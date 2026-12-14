@@ -46,7 +46,7 @@
     <item>Validating traffic against OpenAPI contracts and correlating with backend logs or traces. The analysis extracts the correlation identifiers those steps need.</item>
     <item>Reordering providers by the measured statistics. Routing stays deterministic and auditable; the measures are reported, not applied.</item>
     <item>Token consumption and context efficiency per tool. The runtime does not see the tokens a tool call costs the harness.</item>
-    <item>An integration with Witness. Any browser provider that writes HAR is accepted.</item>
+    <item>An integration with Witness, which the source document itself describes as a future and optional provider. Any browser provider that writes HAR is accepted.</item>
     <item>Installing any tool or MCP server. Recommendations stop at the approval.</item>
   </out-of-scope>
 
@@ -67,6 +67,7 @@
       <requirement id="REQ-013" objective="OBJ-004">The constitution states the debugging principles and the strategies document states the prohibitions and the escalation of each kind of failure.</requirement>
       <requirement id="REQ-014" objective="OBJ-005">The Studio lists HAR captures with a waterfall and their anomalies, and debug sessions with their hypotheses, through endpoints that run the commands.</requirement>
       <requirement id="REQ-015" objective="OBJ-001">`asdd metrics tools` measures, from the evidence and the debug sessions the runtime recorded, the runs, success rate, failure rate, average latency and repeated failures of each capability, and the resolution rate, time to root cause and time to resolution of debugging. The measures inform the agent and never reorder routing.</requirement>
+      <requirement id="REQ-016" objective="OBJ-002">When a task fails its verification, the runtime opens a debug session bound to the task by itself, as debugging.session.required-for decides: always on every failure, unknown-cause from the second failure of the same task, never not at all. A session that already investigates the task is reused. Every change to a session is refused and the session blocked when it outlives debugging.session.max-minutes or the usage the demand recorded since it opened costs more than debugging.session.max-cost-usd, besides the hypothesis budget.</requirement>
     </functional>
     <non-functional>
       <requirement id="NFR-001">The HAR engine and the debug flow are deterministic Go with no new dependency.</requirement>
@@ -131,6 +132,7 @@
     <criterion id="AC-005" requirement="REQ-012 REQ-013">The validator passes and TestSkillsUseExistingCommands proves every command the new skills mention exists.</criterion>
     <criterion id="AC-006" requirement="REQ-014 NFR-004">The Studio suites pass on the real server, the mock and the older runtime with the two new views.</criterion>
     <criterion id="AC-007" requirement="REQ-015">A test measures known evidence and sessions and gets the expected rates, latency, repeated failures and times, and on a fixture `asdd metrics tools` reports the capabilities that ran and the debug session that was verified.</criterion>
+    <criterion id="AC-008" requirement="REQ-016">Tests show a failed verification opening one session for the task under always, none on the first failure and one on the second under unknown-cause, and none under never; and a session older than its time budget or with more recorded cost than its cost budget being blocked on the next change.</criterion>
   </acceptance-criteria>
 
   <verification-strategy>

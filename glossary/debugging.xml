@@ -227,7 +227,7 @@
 
   <element name="hypotheses" category="debugging" context="debug-session">
     <definition>The hypotheses of the session in the order they were proposed.</definition>
-    <semantics>Their number is limited by the debugging.hypotheses.max policy. Reaching the limit blocks the session.</semantics>
+    <semantics>Their number is limited by the debugging.hypotheses.max policy. Reaching the limit blocks the session, as does staying open longer than debugging.session.max-minutes or spending more than debugging.session.max-cost-usd.</semantics>
     <enforcement>blocking</enforcement>
   </element>
 

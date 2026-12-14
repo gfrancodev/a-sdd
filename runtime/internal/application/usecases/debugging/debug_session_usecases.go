@@ -3,6 +3,7 @@ package debugging
 
 import (
 	"context"
+	"encoding/json"
 	"strconv"
 	"strings"
 	"time"
@@ -17,6 +18,13 @@ import (
 const (
 	policyHypothesesMax     = "debugging.hypotheses.max"
 	defaultHypothesesMax    = 5
+	policyMaxMinutes        = "debugging.session.max-minutes"
+	defaultMaxMinutes       = 120
+	policyMaxCostDollars    = "debugging.session.max-cost-usd"
+	defaultMaxCostDollars   = 5
+	microsPerDollar         = 1000000
+	eventUsageRecorded      = "usage.recorded"
+	usageHistoryLimit       = 100000
 	sessionVersion          = "1.0"
 	eventStarted            = "debug.started"
 	eventReproduced         = "debug.reproduced"
@@ -224,10 +232,12 @@ type DebugChangeResult struct {
 }
 
 type changeContext struct {
-	rules  policies.DebugSessionRules
-	budget int
-	redact func(string) string
-	at     string
+	rules     policies.DebugSessionRules
+	budget    int
+	allowance policies.DebugAllowance
+	redact    func(string) string
+	now       time.Time
+	at        string
 }
 
 type changeOutcome struct {
@@ -303,7 +313,14 @@ func (u *ChangeDebugSessionUseCase) Execute(ctx context.Context, input ChangeDeb
 	if err != nil {
 		return DebugChangeResult{}, err
 	}
-	outcome, refusal := step(context, session, input.Change)
+	allowance, err := u.allowance(ctx, session, context)
+	if err != nil {
+		return DebugChangeResult{}, err
+	}
+	outcome, refusal := u.withinBudget(context, session, allowance, input.Change)
+	if refusal == nil {
+		outcome, refusal = step(context, session, input.Change)
+	}
 	return u.record(ctx, outcome, refusal)
 }
 
@@ -328,12 +345,67 @@ func (u *ChangeDebugSessionUseCase) context(ctx context.Context, demand string) 
 	if err != nil {
 		return changeContext{}, err
 	}
-	value, _ := governance.Value(policyHypothesesMax)
-	budget, parseError := strconv.Atoi(value)
-	if parseError != nil || budget <= 0 {
-		budget = defaultHypothesesMax
+	allowance := policies.DebugAllowance{
+		MaxMinutes:    integerPolicy(governance, policyMaxMinutes, defaultMaxMinutes),
+		MaxCostMicros: int64(integerPolicy(governance, policyMaxCostDollars, defaultMaxCostDollars)) * microsPerDollar,
 	}
-	return changeContext{rules: u.rules, budget: budget, redact: redact, at: u.clock.Now().UTC().Format(time.RFC3339)}, nil
+	now := u.clock.Now().UTC()
+	return changeContext{rules: u.rules, budget: integerPolicy(governance, policyHypothesesMax, defaultHypothesesMax), allowance: allowance, redact: redact, now: now, at: now.Format(time.RFC3339)}, nil
+}
+
+// allowance measures the minutes the session has been open and the cost of the usage
+// its demand recorded since it opened.
+func (u *ChangeDebugSessionUseCase) allowance(ctx context.Context, session entities.DebugSession, context changeContext) (policies.DebugAllowance, error) {
+	allowance := context.allowance
+	opened, err := time.Parse(time.RFC3339, session.CreatedAt)
+	if err != nil {
+		return allowance, nil
+	}
+	allowance.SpentMinutes = int(context.now.Sub(opened).Minutes())
+	events, err := u.keeper.store.Events(ctx, session.Demand, usageHistoryLimit)
+	if err != nil {
+		return allowance, err
+	}
+	for _, event := range events {
+		allowance.SpentCostMicros += costSince(event, opened)
+	}
+	return allowance, nil
+}
+
+// withinBudget blocks the session when it spent its time or cost budget. Blocking it by
+// hand is always allowed.
+func (u *ChangeDebugSessionUseCase) withinBudget(context changeContext, session entities.DebugSession, allowance policies.DebugAllowance, change DebugChange) (changeOutcome, error) {
+	if change.Kind == ChangeBlock {
+		return changeOutcome{session: session}, nil
+	}
+	checked, err := context.rules.Spend(session, allowance)
+	return changeOutcome{session: checked}, err
+}
+
+// costSince is the cost of a usage event recorded at or after an instant.
+func costSince(event entities.EventRecord, since time.Time) int64 {
+	if event.Event != eventUsageRecorded {
+		return 0
+	}
+	recorded, err := time.Parse(time.RFC3339, event.At)
+	if err != nil || recorded.Before(since) {
+		return 0
+	}
+	usage := entities.Usage{}
+	if json.Unmarshal([]byte(event.Payload), &usage) != nil {
+		return 0
+	}
+	return usage.CostMicros
+}
+
+// integerPolicy reads a positive integer policy, or its default when it is absent or invalid.
+func integerPolicy(governance entities.EffectiveGovernance, id string, fallback int) int {
+	value, _ := governance.Value(id)
+	parsed, err := strconv.Atoi(value)
+	if err != nil || parsed <= 0 {
+		return fallback
+	}
+	return parsed
 }
 
 // record writes the session when the step succeeded, and also when the hypothesis budget

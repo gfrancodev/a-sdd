@@ -94,6 +94,14 @@ type DebugSession struct {
 	Blocked      string
 }
 
+// InvestigationRequest is a failed verification of a task that may need a debug session.
+type InvestigationRequest struct {
+	Demand   string
+	Task     string
+	Symptom  string
+	Failures int
+}
+
 // ToolPreference is a capability a need prefers, in order, and why.
 type ToolPreference struct {
 	Capability string

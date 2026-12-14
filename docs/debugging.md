@@ -77,6 +77,29 @@ step emits its lifecycle event (`debug.started`, `debug.reproduced`, `debug.hypo
 `debug.regression.verified`, `debug.blocked`), and the text of every step goes through the evidence
 firewall before it is written.
 
+### Sessions the runtime opens by itself
+
+When `asdd task verify` fails, the runtime opens the session of the failure itself, with the
+`verification-failure` signal, bound to the task and with the failed criteria as the symptom, as
+`debugging.session.required-for` decides:
+
+| Value | When the runtime opens the session |
+|---|---|
+| `always` | On every failed verification of the task |
+| `unknown-cause` (default) | From the second failed verification of the same task |
+| `never` | Never |
+
+A session still investigating the task is reused instead of opening another, and the instruction
+of `asdd task verify` points to it. The number of verifications a task may fail is still
+`quality.max-rework-attempts`; after it the task fails and waits for a decision.
+
+### Budgets
+
+Besides `debugging.hypotheses.max`, every change to a session is refused and the session is
+blocked and escalated when it has been open longer than `debugging.session.max-minutes` (default
+120) or when the usage its demand recorded with `asdd metrics record` since it opened costs more
+than `debugging.session.max-cost-usd` (default 5). Blocking a session by hand is always allowed.
+
 ## Tool routing and recommendations
 
 `registries/tool-routing.xml` names, for each need of an investigation, the capabilities that

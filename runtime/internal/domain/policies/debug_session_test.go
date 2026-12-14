@@ -1,6 +1,7 @@
 package policies
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/gfrancodev/a-sdd/runtime/internal/domain/entities"
@@ -99,3 +100,30 @@ func TestStrategyIsChosenBySignal(t *testing.T) {
 }
 
 func second(_ entities.DebugSession, err error) error { return err }
+
+func TestTimeAndCostBudgetsBlockTheSession(t *testing.T) {
+	rules := DebugSessionRules{}
+	limits := DebugAllowance{MaxMinutes: 120, MaxCostMicros: 5000000}
+	cases := []struct {
+		name      string
+		allowance DebugAllowance
+		blocked   bool
+		reason    string
+	}{
+		{"within both budgets", DebugAllowance{MaxMinutes: limits.MaxMinutes, MaxCostMicros: limits.MaxCostMicros, SpentMinutes: 120, SpentCostMicros: 5000000}, false, ""},
+		{"over the time budget", DebugAllowance{MaxMinutes: limits.MaxMinutes, MaxCostMicros: limits.MaxCostMicros, SpentMinutes: 121}, true, "open for 121 minutes, over the time budget of 120"},
+		{"over the cost budget", DebugAllowance{MaxMinutes: limits.MaxMinutes, MaxCostMicros: limits.MaxCostMicros, SpentCostMicros: 5010000}, true, "$5.01 spent while open, over the cost budget of $5.00"},
+	}
+	for _, current := range cases {
+		session, err := rules.Spend(reproducedSession(), current.allowance)
+		if current.blocked != domainerrors.Is(err, domainerrors.DebugBudgetExhausted) {
+			t.Fatalf("%s: got %v", current.name, err)
+		}
+		if current.blocked && (session.Status != entities.DebugStatusBlocked || !strings.HasPrefix(session.Blocked, current.reason)) {
+			t.Fatalf("%s: status %s, reason %q", current.name, session.Status, session.Blocked)
+		}
+		if !current.blocked && session.Status != entities.DebugStatusOpen {
+			t.Fatalf("%s: a session within its budgets was changed to %s", current.name, session.Status)
+		}
+	}
+}

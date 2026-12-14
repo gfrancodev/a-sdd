@@ -5,12 +5,18 @@
 
   <policy-definition id="debugging.session.required-for" type="enum" default="unknown-cause">
     <description>Which failures are investigated in a recorded debug session.</description>
-    <option value="never">Investigations are not recorded.</option>
-    <option value="unknown-cause">A failure whose cause is not known after reading its output and the change that preceded it.</option>
-    <option value="always">Every failure of a hook, test, build or gate that the current change did not obviously cause.</option>
+    <option value="never">Investigations are not recorded and the runtime opens no session by itself.</option>
+    <option value="unknown-cause">A failure whose cause is not known after reading its output and the change that preceded it. The runtime opens the session by itself when the same task fails its verification a second time.</option>
+    <option value="always">Every failure of a hook, test, build or gate that the current change did not obviously cause. The runtime opens the session by itself on every failed verification of a task.</option>
   </policy-definition>
   <policy-definition id="debugging.hypotheses.max" type="integer" default="5" minimum="1" maximum="20">
     <description>How many hypotheses a session tests before it is blocked and escalated.</description>
+  </policy-definition>
+  <policy-definition id="debugging.session.max-minutes" type="integer" default="120" minimum="5" maximum="1440">
+    <description>How long a session stays open before the next change to it is refused and the session is blocked and escalated.</description>
+  </policy-definition>
+  <policy-definition id="debugging.session.max-cost-usd" type="integer" default="5" minimum="1" maximum="1000">
+    <description>How much usage the demand may record while a session is open before the next change to it is refused and the session is blocked and escalated.</description>
   </policy-definition>
   <policy-definition id="debugging.production.allowed" type="boolean" default="false" protected="true">
     <description>Whether an investigation may attach a debugger, run queries or replay traffic against production.</description>

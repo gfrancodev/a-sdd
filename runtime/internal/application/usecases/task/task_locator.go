@@ -32,6 +32,8 @@ type TaskOutcome struct {
 	Transitions []services.TransitionOutcome
 	Record      entities.VerificationRecord
 	Instruction string
+	// Investigation is the debug session the runtime opened for a failed verification.
+	Investigation string
 }
 
 // Refusals returns the gates that refused the last transition attempted.

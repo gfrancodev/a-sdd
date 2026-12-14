@@ -84,5 +84,12 @@
       <requirements><requirement-ref id="REQ-015"/></requirements>
       <deliverables><deliverable>runtime/internal/domain/policies/tool_performance.go</deliverable><deliverable>runtime/internal/application/usecases/metrics/tool_performance_usecase.go</deliverable></deliverables>
     </task>
+    <task id="TASK-012" status="completed" priority="high">
+      <title>Automatic investigation of a failed verification with time and cost limits</title>
+      <objective>A failed task verification opens its debug session as governance decides, and a session is limited by time and cost as well as by hypotheses.</objective>
+      <dependencies><task-ref id="TASK-005"/></dependencies>
+      <requirements><requirement-ref id="REQ-016"/></requirements>
+      <deliverables><deliverable>runtime/internal/application/usecases/debugging/open_investigation_usecase.go</deliverable><deliverable>runtime/internal/domain/policies/debug_session.go</deliverable><deliverable>governance/defaults/debugging.xml</deliverable></deliverables>
+    </task>
   </milestone>
 </task-graph>

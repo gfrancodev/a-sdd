@@ -13,6 +13,7 @@ import (
 
 const (
 	exitBlocked      = 10
+	exitDataError    = 65
 	exitUsage        = 64
 	exitNoInput      = 66
 	exitNoPermission = 77
@@ -461,4 +462,66 @@ func TestStartTaskUseCaseDirectly(t *testing.T) {
 	if !refusedByGate || refused.Record.Complete() {
 		t.Fatalf("the outcome carries the gate that refused and the incomplete record, got %+v", refused.Transitions)
 	}
+}
+
+// sessionsOf lists the debug sessions of the active demand.
+func sessionsOf(t *testing.T, project *testsupport.Project) string {
+	t.Helper()
+	return project.Run("debug", "list").Expect(t, 0).Stdout
+}
+
+// A failed verification opens its debug session by itself, as debugging.session.required-for decides.
+func TestFailedVerificationOpensItsInvestigation(t *testing.T) {
+	cases := []struct {
+		policy  string
+		opensOn int
+	}{
+		{"always", 1},
+		{"unknown-cause", 2},
+		{"never", 0},
+	}
+	for _, current := range cases {
+		t.Run(current.policy, func(t *testing.T) {
+			project := implementing(t, "C1")
+			project.Must("governance", "set", "quality.max-rework-attempts", "3")
+			project.Must("governance", "set", "debugging.session.required-for", current.policy)
+			for failure := 1; failure <= 3; failure++ {
+				verified := project.Run("task", "verify", "TASK-001")
+				verified.Expect(t, exitBlocked, "GATE_FAILED")
+				listed := sessionsOf(t, project)
+				opened := current.opensOn > 0 && failure >= current.opensOn
+				if opened != strings.Contains(listed, "DEBUG-001") {
+					t.Fatalf("failure %d under %s: sessions\n%s", failure, current.policy, listed)
+				}
+				if strings.Contains(listed, "DEBUG-002") {
+					t.Fatalf("failure %d under %s opened a second session for the same task:\n%s", failure, current.policy, listed)
+				}
+				if opened && !strings.Contains(verified.Combined(), "asdd debug show DEBUG-001") {
+					t.Fatalf("failure %d under %s: the instruction does not point to the session:\n%s", failure, current.policy, verified.Combined())
+				}
+				if failure < 3 {
+					project.Must("task", "start", "TASK-001")
+				}
+			}
+		})
+	}
+}
+
+// A session whose demand records more usage than debugging.session.max-cost-usd while it is
+// open is blocked on its next change instead of spending more.
+func TestInvestigationStopsAtItsCostBudget(t *testing.T) {
+	project := implementing(t, "C1")
+	project.Must("governance", "set", "debugging.session.required-for", "always")
+	project.Must("governance", "set", "debugging.session.max-cost-usd", "1")
+	project.Run("task", "verify", "TASK-001").Expect(t, exitBlocked, "asdd debug show DEBUG-001")
+	project.Must("metrics", "record", "--cost-usd", "0.5")
+	project.Must("debug", "reproduce", "DEBUG-001", "--status", "not-reproduced", "--note", "the check passed when run alone")
+	project.Must("metrics", "record", "--cost-usd", "0.75")
+	refused := project.Run("debug", "hypothesis", "add", "DEBUG-001", "--description", "the fixture changed")
+	refused.Expect(t, exitBlocked, "DEBUG_BUDGET_EXHAUSTED", "$1.25 spent while open, over the cost budget of $1.00")
+	shown := project.Run("debug", "show", "DEBUG-001").Expect(t, 0)
+	if !strings.Contains(shown.Stdout, "blocked") {
+		t.Fatalf("the session over its cost budget is not blocked:\n%s", shown.Stdout)
+	}
+	project.Run("debug", "hypothesis", "add", "DEBUG-001", "--description", "another guess").Expect(t, exitDataError, "DEBUG_SESSION_CLOSED")
 }

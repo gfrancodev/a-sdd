@@ -53,15 +53,34 @@ func (DebugSessionRules) Reproduce(session entities.DebugSession, status string,
 	return session, nil
 }
 
+// DebugAllowance is the time and cost a session may spend and what it has spent.
+type DebugAllowance struct {
+	MaxMinutes      int
+	MaxCostMicros   int64
+	SpentMinutes    int
+	SpentCostMicros int64
+}
+
+// Spend blocks a session that stayed open longer than its time budget or whose demand
+// recorded more usage than its cost budget while it was open.
+func (DebugSessionRules) Spend(session entities.DebugSession, allowance DebugAllowance) (entities.DebugSession, error) {
+	if allowance.SpentMinutes > allowance.MaxMinutes {
+		return exhaust(session, fmt.Sprintf("open for %d minutes, over the time budget of %d; escalate through the workflow of the strategy", allowance.SpentMinutes, allowance.MaxMinutes))
+	}
+	if allowance.SpentCostMicros > allowance.MaxCostMicros {
+		return exhaust(session, fmt.Sprintf("%s spent while open, over the cost budget of %s; escalate through the workflow of the strategy", dollars(allowance.SpentCostMicros), dollars(allowance.MaxCostMicros)))
+	}
+	return session, nil
+}
+
 // Propose adds a hypothesis. When the budget is spent the session is blocked instead.
 func (DebugSessionRules) Propose(session entities.DebugSession, description string, budget int) (entities.DebugSession, string, error) {
 	if session.Reproduction == nil {
 		return session, "", domainerrors.New(domainerrors.DebugOutOfOrder, "record the reproduction, or that the failure did not reproduce, before proposing a hypothesis")
 	}
 	if len(session.Hypotheses) >= budget {
-		session.Status = entities.DebugStatusBlocked
-		session.Blocked = fmt.Sprintf("%d hypotheses proposed without a confirmed cause; escalate through the workflow of the strategy", len(session.Hypotheses))
-		return session, "", domainerrors.New(domainerrors.DebugBudgetExhausted, session.Blocked)
+		blocked, err := exhaust(session, fmt.Sprintf("%d hypotheses proposed without a confirmed cause; escalate through the workflow of the strategy", len(session.Hypotheses)))
+		return blocked, "", err
 	}
 	id := fmt.Sprintf(hypothesisIdentifierForm, len(session.Hypotheses)+1)
 	session.Hypotheses = append(session.Hypotheses, entities.DebugHypothesis{ID: id, Status: entities.HypothesisProposed, Description: description})
@@ -141,4 +160,16 @@ func hypothesisPosition(session entities.DebugSession, hypothesis string) int {
 		}
 	}
 	return -1
+}
+
+// exhaust blocks a session that spent one of its budgets.
+func exhaust(session entities.DebugSession, reason string) (entities.DebugSession, error) {
+	session.Status = entities.DebugStatusBlocked
+	session.Blocked = reason
+	return session, domainerrors.New(domainerrors.DebugBudgetExhausted, reason)
+}
+
+// dollars writes an amount in millionths of a dollar with cents.
+func dollars(micros int64) string {
+	return fmt.Sprintf("$%d.%02d", micros/1000000, micros%1000000/10000)
 }

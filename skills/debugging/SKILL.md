@@ -33,7 +33,7 @@ description: "Investigate a failure in a recorded debug session: choose the stra
   <inputs>
     <input id="symptom" required="true">What fails, as observed: output, status, message or measurement.</input>
     <input id="expected" required="false">What should happen instead.</input>
-    <input id="governance" required="true">debugging.session.required-for, debugging.hypotheses.max and debugging.production.allowed, read with asdd governance show.</input>
+    <input id="governance" required="true">debugging.session.required-for, debugging.hypotheses.max, debugging.session.max-minutes, debugging.session.max-cost-usd and debugging.production.allowed, read with asdd governance show.</input>
   </inputs>
 
   <principles>
@@ -45,6 +45,7 @@ description: "Investigate a failure in a recorded debug session: choose the stra
   </principles>
 
   <rules>
+    <require id="continue-the-runtime-session">When asdd task verify names a debug session it opened, continue that session instead of starting another.</require>
     <require id="one-signal">Start the session with the most specific signal of asdd debug strategy. A wrong signal selects the wrong steps and capabilities.</require>
     <require id="resolve-capabilities-first">Resolve the capabilities the strategy names before the first step, so a missing tool is known and routed, not discovered halfway.</require>
     <require id="one-hypothesis-at-a-time">Propose a hypothesis, test it, record the result, then propose the next. A batch of guesses spends the budget without learning.</require>

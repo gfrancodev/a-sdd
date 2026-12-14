@@ -59,3 +59,9 @@ type ToolGuidanceRepository interface {
 	// Recommendations returns the recommendations of discovery/recommendations.xml.
 	Recommendations(ctx context.Context) ([]entities.ToolRecommendation, error)
 }
+
+// FailureInvestigator opens the debug session of a failed verification when governance asks
+// for one, and returns its identifier, or an empty identifier when none is needed.
+type FailureInvestigator interface {
+	Execute(ctx context.Context, request entities.InvestigationRequest) (string, error)
+}

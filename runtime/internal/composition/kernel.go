@@ -178,7 +178,7 @@ func (c *Container) wireKernelUseCases() {
 		List:     task.NewListTasksUseCase(locator),
 		Prepare:  task.NewPrepareTasksUseCase(locator, k.Transitions),
 		Start:    task.NewStartTaskUseCase(locator, k.Store, k.Transitions, k.Leases, k.Revisions, k.Clock),
-		Verify:   task.NewVerifyTaskUseCase(locator, k.Store, k.Governance, k.Hooks, k.Transitions, k.Verification),
+		Verify:   task.NewVerifyTaskUseCase(locator, k.Store, k.Governance, k.Hooks, k.Transitions, k.Verification, c.investigator()),
 		Complete: task.NewCompleteTaskUseCase(locator, k.Store, k.Governance, k.Transitions, k.Capabilities, k.Evidence, k.Revisions),
 		Block:    task.NewBlockTaskUseCase(locator, k.Store, k.Transitions),
 		Skip:     task.NewSkipTaskUseCase(locator, k.Store, k.Transitions, k.Evidence, k.Revisions),

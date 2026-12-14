@@ -106,6 +106,15 @@
     <step id="inspect-locks">Read the locks, transactions and goroutines or threads held at the failure.</step>
   </strategy>
 
+  <strategy id="verification" workflow="lightweight">
+    <description>A control of a task failed its verification: a hook, test, build, lint or gate.</description>
+    <signal>verification-failure</signal>
+    <capability-ref ref="test.unit"/>
+    <step id="read-failed-check">Read the output of the check that failed and the change that preceded it.</step>
+    <step id="run-check-alone">Run the failed check alone on the current revision to reproduce it.</step>
+    <step id="choose-specific-signal">When the output names a more specific signal, follow the steps of its strategy.</step>
+  </strategy>
+
   <strategy id="flaky-test" workflow="lightweight">
     <description>A test passes and fails without a change.</description>
     <signal>flaky-test</signal>

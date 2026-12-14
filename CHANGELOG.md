@@ -6,8 +6,13 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 
 ### Added
 
+- A task that fails its verification gets its debug session opened by the runtime, with the
+  `verification` strategy, as `debugging.session.required-for` decides: on every failure,
+  from the second failure of the same task, or never. Sessions are also limited by
+  `debugging.session.max-minutes` and `debugging.session.max-cost-usd`, besides the hypothesis
+  budget.
 - Protocol: constitution, conditions, state machines for project, demand, task, decision, delivery and resource, and the workflows fast path, lightweight, standard, advanced, milestone and delivery.
-- Content: the central skill `a-sdd`, the orchestrator agent, 81 specialized skills, gates, lifecycle events, the hook registry, the capability registry, 191 governance policies in 22 domains, 5 profiles, 23 questionnaires, 561 discovery detectors and the XML glossary.
+- Content: the central skill `a-sdd`, the orchestrator agent, 81 specialized skills, gates, lifecycle events, the hook registry, the capability registry, 193 governance policies in 22 domains, 5 profiles, 23 questionnaires, 561 discovery detectors and the XML glossary.
 - Runtime `asdd`: plugin validation, governance compilation, demand and task flow with gates and evidence bound to the revision, hooks, capabilities, guards for tool use and completion, leases with write scopes.
 - Discovery, questionnaires and decisions: `asdd init`, `discover`, `doctor`, `governance questions|answer|delegate` and the decision register.
 - Specification and traceability: `spec new|validate`, `task add`, change control, `trace build|show`, checkpoints for recovery after a restart.

@@ -3,8 +3,10 @@ package task
 import (
 	"context"
 	"strconv"
+	"strings"
 
 	"github.com/gfrancodev/a-sdd/runtime/internal/application/services"
+	"github.com/gfrancodev/a-sdd/runtime/internal/domain/entities"
 	domainerrors "github.com/gfrancodev/a-sdd/runtime/internal/domain/errors"
 	"github.com/gfrancodev/a-sdd/runtime/internal/domain/interfaces"
 	"github.com/gfrancodev/a-sdd/runtime/internal/domain/policies"
@@ -23,6 +25,10 @@ const (
 	instructionComplete = "run asdd task complete %TASK%"
 	instructionRework   = "read the failed checks, run asdd task start %TASK%, fix the cause and verify again"
 	instructionEscalate = "the rework limit was reached; block the task with asdd task block %TASK% --reason and ask the owner"
+	instructionDebug    = "; the failure is investigated in debug session %SESSION%, follow it with asdd debug show %SESSION%"
+	sessionPlaceholder  = "%SESSION%"
+	symptomSeparator    = "; "
+	symptomPrefix       = "verification failed: "
 )
 
 // VerifyTaskInput selects the task to verify.
@@ -40,11 +46,12 @@ type VerifyTaskUseCase struct {
 	hooks        *services.HookService
 	transitions  *services.TransitionService
 	verification *services.VerificationService
+	investigator interfaces.FailureInvestigator
 }
 
 // NewVerifyTaskUseCase creates the use case.
-func NewVerifyTaskUseCase(locator *TaskLocator, store interfaces.StateStore, governance *services.GovernanceService, hooks *services.HookService, transitions *services.TransitionService, verification *services.VerificationService) *VerifyTaskUseCase {
-	return &VerifyTaskUseCase{locator: locator, store: store, governance: governance, hooks: hooks, transitions: transitions, verification: verification}
+func NewVerifyTaskUseCase(locator *TaskLocator, store interfaces.StateStore, governance *services.GovernanceService, hooks *services.HookService, transitions *services.TransitionService, verification *services.VerificationService, investigator interfaces.FailureInvestigator) *VerifyTaskUseCase {
+	return &VerifyTaskUseCase{locator: locator, store: store, governance: governance, hooks: hooks, transitions: transitions, verification: verification, investigator: investigator}
 }
 
 // Execute verifies the task.
@@ -65,7 +72,11 @@ func (u *VerifyTaskUseCase) Execute(ctx context.Context, input VerifyTaskInput) 
 	if err != nil {
 		return TaskOutcome{}, err
 	}
-	return u.escalate(ctx, target, outcome)
+	outcome, err = u.escalate(ctx, target, outcome)
+	if err != nil {
+		return TaskOutcome{}, err
+	}
+	return u.investigate(ctx, target, outcome)
 }
 
 func (u *VerifyTaskUseCase) locate(ctx context.Context, input VerifyTaskInput) (TaskTarget, error) {
@@ -145,13 +156,7 @@ func (u *VerifyTaskUseCase) escalate(ctx context.Context, target TaskTarget, out
 			limit = parsed
 		}
 	}
-	attempts := 0
-	for _, change := range history {
-		if change.Transition == transitionFailVerify {
-			attempts++
-		}
-	}
-	if attempts < limit {
+	if countFailures(history) < limit {
 		return outcome, nil
 	}
 	failed, err := u.transitions.Move(ctx, services.TransitionRequest{Entity: services.EntityTask, ID: target.Task.ID, Transition: transitionFail, Scope: target.Scope(), Actor: services.ActorRuntime})
@@ -160,4 +165,50 @@ func (u *VerifyTaskUseCase) escalate(ctx context.Context, target TaskTarget, out
 	}
 	outcome.State, outcome.Instruction = failed.To, instructionEscalate
 	return outcome, nil
+}
+
+// investigate opens, as governance decides, the debug session of a verification that failed,
+// and points the instruction to it.
+func (u *VerifyTaskUseCase) investigate(ctx context.Context, target TaskTarget, outcome TaskOutcome) (TaskOutcome, error) {
+	if outcome.State != policies.TaskReworkRequired && outcome.State != policies.TaskFailed {
+		return outcome, nil
+	}
+	history, err := u.store.History(ctx, services.EntityTask, outcome.Demand, target.Task.ID)
+	if err != nil {
+		return TaskOutcome{}, err
+	}
+	request := entities.InvestigationRequest{Demand: outcome.Demand, Task: target.Task.ID, Symptom: failedSymptom(outcome.Record), Failures: countFailures(history)}
+	session, err := u.investigator.Execute(ctx, request)
+	if err != nil || session == "" {
+		return outcome, err
+	}
+	outcome.Investigation = session
+	outcome.Instruction += strings.ReplaceAll(instructionDebug, sessionPlaceholder, session)
+	return outcome, nil
+}
+
+// countFailures counts the failed verifications in the history of a task.
+func countFailures(history []entities.StateChange) int {
+	failures := 0
+	for _, change := range history {
+		if change.Transition == transitionFailVerify {
+			failures++
+		}
+	}
+	return failures
+}
+
+// failedSymptom describes the criteria that did not pass.
+func failedSymptom(record entities.VerificationRecord) string {
+	failed := []string{}
+	for _, criterion := range record.Criteria {
+		if criterion.Status == entities.OutcomePassed {
+			continue
+		}
+		failed = append(failed, strings.TrimSpace(criterion.Criterion.ID+" "+criterion.Status+" "+criterion.Notes))
+	}
+	if len(failed) == 0 {
+		return symptomPrefix + "a control of the task refused it"
+	}
+	return symptomPrefix + strings.Join(failed, symptomSeparator)
 }
