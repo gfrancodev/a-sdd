@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.png" alt="A-SDD logo" width="160">
+</p>
+
 # A-SDD: Autonomous Spec-Driven Development
 
 A-SDD is an agent plugin that governs software engineering work from the request to verified
