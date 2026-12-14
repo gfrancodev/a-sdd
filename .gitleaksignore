@@ -1,0 +1,6 @@
+# Findings reviewed by hand and allowed one by one, by their exact fingerprint.
+# runtime/internal/domain/policies/secret_firewall_test.go feeds the secret firewall with a
+# private key header without any key material and the literal token=abcdefgh12345678, so the
+# test can prove that the firewall finds them. Neither is a credential.
+f2ef113528ff25542c5ff246212052cc0710501a:runtime/internal/domain/policies/secret_firewall_test.go:generic-api-key:34
+f2ef113528ff25542c5ff246212052cc0710501a:runtime/internal/domain/policies/secret_firewall_test.go:private-key:33

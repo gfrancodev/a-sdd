@@ -200,8 +200,19 @@ def snapshot_from_server(base):
     return result
 
 
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+def loopback_server(base):
+    """Accept only the Studio of this machine over http, so no other scheme or host is read."""
+    parsed = urllib.parse.urlsplit(base or "")
+    if parsed.scheme != "http" or parsed.hostname not in LOOPBACK_HOSTS:
+        raise SystemExit(f"--server must be http on the loopback address, for example http://127.0.0.1:47600, got {base!r}")
+    return base
+
+
 def main():
-    snapshot = snapshot_from_mock() if args.mock else snapshot_from_server(args.server)
+    snapshot = snapshot_from_mock() if args.mock else snapshot_from_server(loopback_server(args.server))
     script = bundle()
     light_styles = "\n".join(style(relative) for relative in STYLES if not relative.endswith("dark.css"))
     dark_style = style("styles/themes/dark.css")
