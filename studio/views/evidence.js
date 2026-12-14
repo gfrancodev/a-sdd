@@ -68,7 +68,7 @@ export async function render(ctx) {
       field('Type', select([['', 'Any type'], ...types.map((value) => [value, sentence(value)])], type, (value) => ctx.update({ type: value || undefined }))),
       h('p', { class: 'toolbar-count', role: 'status' }, `${number(records.length)} of ${number(all.length)}`)),
     h('div', { class: 'master-detail evidence-split' },
-      panel({ title: 'Records', flush: true, body: records.length ? evidenceList(ctx, records, { demand, selected: selectedId }) : empty('No record matches.') }),
+      panel({ title: 'Records', flush: true, body: records.length ? evidenceList(ctx, records, { demand, selected: selectedId }) : empty('No record matches.', 'The search or a filter hides every record.', { label: 'Show every record', view: 'evidence', params: { demand } }) }),
       panel({ title: selectedId ? `Record ${selectedId}` : 'Record', flush: true, body: detail, id: 'evidence-detail' })),
   ];
 }

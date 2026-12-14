@@ -40,7 +40,7 @@ function sessionDetail(answer, demand) {
       h('div', { class: 'stack-tight' },
         h('h3', { class: 'micro-title' }, 'Stages of the session'),
         stepLine(stages.map(([name, done], index) => ({ name, state: done ? 'done' : index === firstOpen ? 'current' : 'todo' }))),
-        h('p', { class: 'micro' }, `${session.hypotheses.length} hypotheses drawn as rays; green confirmed, red refuted, amber inconclusive.`))),
+        h('p', { class: 'micro' }, `${session.hypotheses.length} hypotheses raised on the inner ring, taller when firmer; green confirmed, red refuted, amber inconclusive.`))),
     notice({ title: `Next: ${session.next}`, tone: session.status === 'blocked' ? 'negative' : session.status === 'verified' ? 'positive' : 'neutral' }),
     kv([
       ['Symptom', session.symptom], ['Expected', session.expected], ['Strategy', `${session.strategy}${strategy?.workflow ? `, ${strategy.workflow} workflow` : ''}`],
@@ -68,7 +68,7 @@ export async function render(ctx) {
   const answer = await ctx.attempt(paths.debugSessions(demand));
   if (!answer.ok) return [head, scope.context, unavailable(answer, 'Debug sessions')];
   const sessions = answer.value.sessions ?? [];
-  if (!sessions.length) return [head, scope.context, empty('No debug session.', 'An agent opens one with asdd debug start when a failure has no known cause.')];
+  if (!sessions.length) return [head, scope.context, empty('No debug session.', 'An agent opens one with asdd debug start when a failure has no known cause.', { label: 'See the evidence of the demand', view: 'evidence', params: { demand } })];
   const selected = sessions.some((session) => session.id === ctx.params.session) ? ctx.params.session : sessions[sessions.length - 1].id;
   const detail = await ctx.attempt(paths.debugSession(demand, selected));
   const count = (value) => sessions.filter((session) => session.status === value).length;

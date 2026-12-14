@@ -21,8 +21,8 @@ export async function demandScope(ctx) {
 
 export function exportActions(title) {
   return [
-    button('Export HTML', () => exportHtml(title), { data: { kind: 'quiet' }, 'aria-label': `Export ${title} as a static HTML file` }),
-    button('Print', printView, { data: { kind: 'quiet' } }),
+    button('Export HTML', () => exportHtml(title), { icon: 'download', data: { kind: 'quiet' }, 'aria-label': `Export ${title} as a static HTML file` }),
+    button('Print', printView, { icon: 'print', data: { kind: 'quiet' } }),
   ];
 }
 

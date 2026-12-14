@@ -136,7 +136,7 @@ export async function render(ctx) {
   const listing = await ctx.attempt(paths.captures);
   if (!listing.ok) return [head, unavailable(listing, 'Network captures')];
   const captures = listing.value.captures ?? [];
-  if (!captures.length) return [head, empty('No capture yet.', 'Record the scenario in a browser or with Playwright and run asdd har import FILE. Only the sanitized capture is kept.')];
+  if (!captures.length) return [head, empty('No capture yet.', 'Record the scenario in a browser or with Playwright and run asdd har import FILE. Only the sanitized capture is kept.', { label: 'Open the debug sessions', view: 'debugging' })];
   const capture = captures.some((item) => item.id === ctx.params.capture) ? ctx.params.capture : captures[captures.length - 1].id;
   const tab = TABS.some(([id]) => id === ctx.params.tab) ? ctx.params.tab : ctx.params.request ? 'requests' : 'waterfall';
   const summary = await ctx.attempt(paths.capture(capture));

@@ -61,6 +61,6 @@ export async function render(ctx) {
           refresh();
         } : null,
         refusal: ctx.refusal,
-      })) : empty(show === 'open' ? 'No open question.' : 'Nothing here.'))),
+      })) : empty(show === 'open' ? 'No open question.' : 'Nothing here.', 'Governance answers live in the compiled policies.', { label: 'Open the governance policies', view: 'governance' }))),
   ];
 }

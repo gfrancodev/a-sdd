@@ -44,6 +44,6 @@ export async function specificationViewer(ctx, { scope, path, listing }) {
       h('div', { class: 'cluster viewer-actions' },
         h('span', { class: 'code small muted' }, `${scope}/${path}`),
         button('Markdown', () => exportMarkdown(text, name), { data: { kind: 'quiet' }, 'aria-label': `Download ${name} as Markdown` }),
-        button('Print', printView, { data: { kind: 'quiet' } }))),
+        button('Print', printView, { icon: 'print', data: { kind: 'quiet' } }))),
     tabPanel(mode, body));
 }

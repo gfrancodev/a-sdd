@@ -1,7 +1,7 @@
 // Overview: mission control. Every demand as an orb on one floor, what blocks, what waits for a
 // person, what it cost, with the detail of one demand in a drawer beside the floor.
 
-import { h, s } from '../core/dom.js';
+import { h } from '../core/dom.js';
 import { paths } from '../core/api.js';
 import { href } from '../core/router.js';
 import { usd, number, compact, sentence, clock, plural, duration } from '../core/format.js';
@@ -11,6 +11,10 @@ import { phaseRail, phasesOf } from '../components/phase-rail.js';
 import { orbitField } from '../components/orbit-field.js';
 import { pills, heatGrid, stepLine } from '../components/instruments.js';
 import { exportActions } from './shared.js';
+import { icon } from '../components/icons.js';
+
+// The drawer slides in when a demand is chosen, and stays still while its panes change.
+let shownInDrawer = '';
 
 const OPEN_DECISION = new Set(['unresolved', 'conflicting']);
 
@@ -128,7 +132,7 @@ function story(demand, { entry, view, current }) {
       ? notice({ tone: failing ? 'negative' : 'active', title: `Next${current.next_state ? `: ${sentence(current.next_state).toLowerCase()}` : ''}`, body: h('p', { class: 'small' }, current.next) })
       : null,
     h('div', { class: 'cluster' },
-      h('a', { class: 'button', data: { kind: 'primary' }, href: href('tasks', { demand: demand.id }) }, 'Open tasks'),
+      h('a', { class: 'button', data: { kind: 'primary' }, href: href('tasks', { demand: demand.id }) }, icon('tasks'), 'Open tasks'),
       h('a', { class: 'button', data: { kind: 'quiet' }, href: href('gates', { demand: demand.id }) }, 'Gates'),
       h('a', { class: 'button', data: { kind: 'quiet' }, href: href('decisions', { demand: demand.id }) }, 'Decisions'),
       h('a', { class: 'button', data: { kind: 'quiet' }, href: href('costs', { demand: demand.id }) }, 'Costs')));
@@ -164,21 +168,26 @@ function attentionList(items) {
 function drawer(ctx, { selected, attention, detail }) {
   const close = () => ctx.update({ demand: undefined, pane: undefined });
   if (!selected) {
+    shownInDrawer = '';
     return h('aside', { class: 'drawer', 'aria-labelledby': 'drawer-title' },
       h('div', { class: 'drawer-head' },
         h('h2', { class: 'micro-title', id: 'drawer-title' }, 'Needs attention'),
         h('span', { class: 'micro' }, attention.length ? `${plural(attention.length, 'item')}, blocking first` : 'clear')),
       h('div', { class: 'drawer-body' }, attentionList(attention)),
-      h('p', { class: 'drawer-hint' }, 'Choose an orb to open its demand here.'));
+      h('p', { class: 'drawer-hint' }, icon('arrow-right', { size: 14 }), 'Choose an orb to open its demand here.'));
   }
   const pane = PANES.includes(ctx.params.pane) ? ctx.params.pane : 'story';
+  const entering = shownInDrawer !== selected.id;
+  shownInDrawer = selected.id;
   const mine = attention.filter((item) => item.demand === selected.id);
   const bodies = { story: detail.story, attention: () => attentionList(mine), timeline: detail.timeline };
-  return h('aside', { class: 'drawer', 'aria-labelledby': 'drawer-title', data: { open: 'true' } },
+  return h('aside', {
+    class: 'drawer', 'aria-labelledby': 'drawer-title', data: { open: 'true', enter: entering ? 'true' : null },
+    on: { keydown: (event) => { if (event.key === 'Escape') { event.preventDefault(); close(); } } },
+  },
     h('div', { class: 'drawer-head' },
       h('h2', { class: 'micro-title', id: 'drawer-title' }, selected.id),
-      h('button', { class: 'button button-icon', type: 'button', data: { kind: 'quiet' }, 'aria-label': `Close ${selected.id}`, on: { click: close } },
-        s('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: 'M4 4l8 8M12 4l-8 8', stroke: 'currentColor', 'stroke-width': 1.5, fill: 'none' })))),
+      h('button', { class: 'button button-icon', type: 'button', data: { kind: 'quiet', tip: 'Close' }, 'aria-label': `Close ${selected.id}`, on: { click: close } }, icon('close'))),
     tabs({
       label: `Detail of ${selected.id}`, selected: pane, onSelect: (value) => ctx.update({ pane: value === 'story' ? undefined : value }),
       items: [{ id: 'story', label: 'Story' }, { id: 'attention', label: 'Attention', count: mine.length }, { id: 'timeline', label: 'Timeline' }],
@@ -218,7 +227,7 @@ export async function render(ctx) {
       nodes, selected: selected?.id, label: floorLabel(nodes),
       onSelect: (value) => ctx.update({ demand: value === selected?.id ? undefined : value, pane: undefined }),
     })
-    : empty('No demand yet.', 'A demand appears here as an orb once the agent opens one with asdd demand new.');
+    : empty('No demand yet.', 'A demand appears here as an orb once the agent opens one with asdd demand new.', { label: 'Check the environment', view: 'environment' });
 
   const detail = selected ? {
     story: () => story(selected, { entry: byDemand.get(selected.id), view: views.get(selected.id), current }),
@@ -276,11 +285,11 @@ export async function render(ctx) {
       actions: exportActions('Overview'),
     }),
     pills([
-      { label: 'Waiting on you', value: number(attention.length), tone: blocking ? 'negative' : attention.length ? 'attention' : 'positive', note: `${plural(blocking, 'blocking check')}, ${number(attention.length - blocking)} for a person` },
+      { label: 'Waiting on you', lead: true, value: number(attention.length), tone: blocking ? 'negative' : attention.length ? 'attention' : 'positive', note: `${plural(blocking, 'blocking check')}, ${number(attention.length - blocking)} for a person` },
       { label: 'Open demands', value: number(open.length), note: `${number(demands.length)} in total` },
-      { label: 'Open tasks', value: metrics.ok ? number(openTasks.reduce((sum, value) => sum + value, 0)) : number(current.open_tasks ?? 0), series: metrics.ok ? openTasks : null, note: metrics.ok ? 'bars: open tasks by demand, in order' : `${current.active_demand?.id ?? 'no active demand'}` },
-      { label: 'Evidence', value: metrics.ok ? number(passed) : 'n/a', tone: failedEvidence ? 'negative' : null, note: metrics.ok ? `passed, ${number(failedEvidence)} failed` : 'metrics not served' },
-      { label: 'Spent', value: metrics.ok ? usd(spent) : 'n/a', series: metrics.ok ? entries.map((entry) => entry?.budget?.spent_usd ?? 0) : null, note: metrics.ok ? `${compact(tokens)} tokens; bars: spent by demand` : 'metrics not served' },
+      { label: 'Open tasks', value: metrics.ok ? number(openTasks.reduce((sum, value) => sum + value, 0)) : number(current.open_tasks ?? 0), note: metrics.ok ? `across ${plural(openTasks.filter(Boolean).length, 'demand')}` : `${current.active_demand?.id ?? 'no active demand'}` },
+      { label: 'Evidence passed', value: metrics.ok ? number(passed) : 'n/a', tone: failedEvidence ? 'negative' : null, note: metrics.ok ? `${number(failedEvidence)} failed` : 'metrics not served' },
+      { label: 'Spent', value: metrics.ok ? usd(spent) : 'n/a', note: metrics.ok ? `${compact(tokens)} tokens` : 'metrics not served' },
     ], 'Readings of the project'),
     h('section', { class: 'stage', 'aria-labelledby': 'floor-title', data: { open: selected ? 'true' : null } },
       h('div', { class: 'stage-field' },
@@ -294,7 +303,7 @@ export async function render(ctx) {
       drawer(ctx, { selected, attention, detail })),
     h('div', { class: 'split-even' },
       panel({ title: 'Live activity', aside: h('a', { class: 'link', href: href('audit') }, 'Audit'), body: activity }),
-      panel({ title: 'Time in phase', aside: h('span', { class: 'micro' }, 'brighter is longer'), body: heat })),
+      panel({ title: 'Time in phase', aside: h('span', { class: 'micro' }, 'Brighter is longer'), body: heat })),
     panel({ title: 'Demands', flush: true, body: demandTable }),
   ];
 }

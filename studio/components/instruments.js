@@ -1,37 +1,29 @@
-// Instruments shared by the views: metric pills with a small series, a heat grid that is a
-// real table, a step timeline and the radial face of a debug session. Each one carries its
+// Instruments shared by the views: metric pills, a heat grid that is a real table, a step
+// timeline and the tilted disc of a debug session. Each one carries its
 // reading in text; the drawing is a picture of that text, hidden from assistive technology
 // or labelled as one image.
 
 import { h, s } from '../core/dom.js';
 import { sentence } from '../core/format.js';
-
-/** Small bars of a series, for a pill. The pill says in words what the series is. */
-export function sparkBars(values, tone) {
-  const series = values.length ? values : [0];
-  const top = Math.max(1, ...series);
-  const width = 64;
-  const gap = 2;
-  const bar = Math.max(2, (width - gap * (series.length - 1)) / series.length);
-  return s('svg', { class: 'spark', viewBox: `0 0 ${width} 20`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false', data: { tone } },
-    s('line', { class: 'spark-base', x1: 0, y1: 19.5, x2: width, y2: 19.5 }),
-    series.map((value, index) => {
-      const tall = Math.max(1.5, (value / top) * 18);
-      return s('rect', { class: 'spark-bar', x: (index * (bar + gap)).toFixed(2), y: (19 - tall).toFixed(2), width: bar.toFixed(2), height: tall.toFixed(2), rx: 0.75 });
-    }));
-}
+import { tweenFigure } from './controls.js';
 
 /**
- * A row of metric pills. items: [{ label, value, note, tone, series }]. series draws bars;
- * the note must say what they are, since the bars are hidden from screen readers.
+ * A row of readings. items: [{ label, value, note, tone, lead }]. The figure stays in the text
+ * colour; the tone is a small dot beside the label, with its word for assistive technology.
+ * lead marks the reading that opens the row, set wider. A figure that changes while the page is
+ * open counts to its new value.
  */
 export function pills(items, label) {
-  return h('dl', { class: 'pills', 'aria-label': label }, items.filter(Boolean).map((item) => h('div', { class: 'pill', data: { tone: item.tone } },
-    h('dt', { class: 'pill-label' }, item.label),
-    h('dd', { class: 'pill-value' }, item.value),
-    item.series ? h('dd', { class: 'pill-spark' }, sparkBars(item.series, item.tone)) : null,
+  return h('dl', { class: 'pills', 'aria-label': label }, items.filter(Boolean).map((item) => h('div', { class: 'pill', data: { tone: item.tone, lead: item.lead ? 'true' : null } },
+    h('dt', { class: 'pill-label' },
+      item.tone ? h('span', { class: 'pill-dot', 'aria-hidden': 'true' }) : null,
+      item.label,
+      item.tone ? h('span', { class: 'sr-only' }, ` (${TONE_WORD[item.tone] ?? item.tone})`) : null),
+    tweenFigure(h('dd', { class: 'pill-value' }), `${label}:${item.label}`, String(item.value)),
     item.note ? h('dd', { class: 'pill-note' }, item.note) : null)));
 }
+
+const TONE_WORD = { negative: 'needs action', attention: 'needs a look', positive: 'clear', hold: 'on hold', active: 'in progress' };
 
 /**
  * A dot matrix that is a table: one row per subject, one column per bucket, each cell a dot
@@ -71,53 +63,93 @@ export function debugStages(session) {
   ];
 }
 
+// The disc of a debug session lies on a table seen from above and in front: a point on it at a
+// radius and an angle (0 to the right, a quarter turn towards the viewer), raised by a height,
+// lands here. The far side is smaller than the near one.
+const DISC = { top: 76, width: 600, height: 256, x: 300, y: 186, fold: 0.52, lean: 0.88, distance: 900, rise: 0.9 };
+
+function onDisc(radius, angle, height = 0) {
+  const across = radius * Math.cos(angle);
+  const towards = radius * Math.sin(angle);
+  const scale = DISC.distance / (DISC.distance - towards * DISC.lean);
+  return [DISC.x + across * scale, DISC.y + (towards * DISC.fold - height * DISC.rise) * scale];
+}
+
+function arcOnDisc(radius, from, to, height, steps = 24) {
+  return Array.from({ length: steps + 1 }, (_, step) => onDisc(radius, from + ((to - from) * step) / steps, height));
+}
+
+function polygon(points, props) {
+  return s('polygon', { ...props, points: points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ') });
+}
+
+/** The top of a ring segment between two radii, at a height. */
+function band(inner, outer, from, to, height, props) {
+  return polygon([...arcOnDisc(outer, from, to, height), ...arcOnDisc(inner, to, from, height)], props);
+}
+
+/** The wall of a ring segment at one radius, from the table up to a height. */
+function wall(radius, from, to, height, props) {
+  return polygon([...arcOnDisc(radius, from, to, height), ...arcOnDisc(radius, to, from, 0)], props);
+}
+
+const RAISE = { confirmed: 18, inconclusive: 10, proposed: 7, refuted: 3 };
+
+/** A hypothesis as a raised segment of the inner ring: far wall, near wall, then its top. */
+function prism(hypothesis, from, to) {
+  const tone = HYPOTHESIS_TONE[hypothesis.status] ?? 'neutral';
+  const height = RAISE[hypothesis.status] ?? 6;
+  const near = Math.sin((from + to) / 2) > 0;
+  const [inner, outer] = [78, 112];
+  const walls = near ? [inner, outer] : [outer, inner];
+  return s('g', { class: 'radial-prism', data: { tone } },
+    walls.map((radius) => wall(radius, from, to, height, { class: 'radial-prism-wall' })),
+    band(inner, outer, from, to, height, { class: 'radial-prism-top' }));
+}
+
 /**
- * The face of a debug session: the symptom as an orb in the middle, each hypothesis as a ray
- * ending in a marker of its outcome, and around them a ring of the five stages of the session.
+ * The face of a debug session: a disc tilted in perspective. Its outer ring is the five stages
+ * of the session, segmented and ticked; on the inner ring each hypothesis is a raised segment,
+ * as tall as its outcome is firm; the symptom is an orb standing upright in the middle with the
+ * stages reached as its figure. Every reading is also in the label of the picture.
  */
 export function debugInstrument(session) {
-  const size = 360;
-  const centre = size / 2;
   const stages = debugStages(session);
   const reached = stages.filter(([, done]) => done).length;
-  const ring = 150;
   const ticks = Array.from({ length: 100 }, (_, index) => {
     const angle = (index / 100) * Math.PI * 2 - Math.PI / 2;
     const long = index % 10 === 0;
-    return s('line', {
-      class: 'radial-tick', data: { long },
-      x1: (centre + Math.cos(angle) * ring).toFixed(2), y1: (centre + Math.sin(angle) * ring).toFixed(2),
-      x2: (centre + Math.cos(angle) * (ring + (long ? 8 : 4))).toFixed(2), y2: (centre + Math.sin(angle) * (ring + (long ? 8 : 4))).toFixed(2),
-    });
+    const [x1, y1] = onDisc(158, angle);
+    const [x2, y2] = onDisc(long ? 170 : 164, angle);
+    return s('line', { class: 'radial-tick', data: { long }, x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) });
   });
   const segment = (Math.PI * 2) / stages.length;
   const arcs = stages.map(([name, done], index) => {
-    const start = -Math.PI / 2 + index * segment + 0.04;
-    const end = start + segment - 0.08;
-    const radius = ring - 8;
-    const large = end - start > Math.PI ? 1 : 0;
-    const from = [centre + Math.cos(start) * radius, centre + Math.sin(start) * radius];
-    const to = [centre + Math.cos(end) * radius, centre + Math.sin(end) * radius];
-    const middle = (start + end) / 2;
-    const labelAt = [centre + Math.cos(middle) * (ring + 18), centre + Math.sin(middle) * (ring + 18)];
+    const from = -Math.PI / 2 + index * segment + 0.03;
+    const to = from + segment - 0.06;
+    const middle = (from + to) / 2;
+    const [x, y] = onDisc(186, middle);
     const anchor = Math.cos(middle) > 0.25 ? 'start' : Math.cos(middle) < -0.25 ? 'end' : 'middle';
-    return [
-      s('path', { class: 'radial-stage', data: { done }, d: `M${from[0].toFixed(2)} ${from[1].toFixed(2)}A${radius} ${radius} 0 ${large} 1 ${to[0].toFixed(2)} ${to[1].toFixed(2)}` }),
-      s('text', { class: 'radial-stage-label', x: labelAt[0].toFixed(1), y: labelAt[1].toFixed(1), 'text-anchor': anchor, 'dominant-baseline': 'middle', data: { done } }, name.toUpperCase()),
-    ];
+    return {
+      shape: s('g', { class: 'radial-stage', data: { done } },
+        wall(150, from, to, done ? 5 : 2, { class: 'radial-stage-wall' }),
+        band(134, 150, from, to, done ? 5 : 2, { class: 'radial-stage-top' })),
+      label: s('text', { class: 'radial-stage-label', x: x.toFixed(1), y: (y + Math.sin(middle) * 10).toFixed(1), 'text-anchor': anchor, 'dominant-baseline': 'middle', data: { done } }, name),
+    };
   });
   const count = session.hypotheses.length;
-  const rays = session.hypotheses.map((hypothesis, index) => {
-    const angle = -Math.PI / 2 + ((index + 0.5) / Math.max(count, 1)) * Math.PI * 2;
-    const reach = hypothesis.status === 'confirmed' ? 118 : 100;
-    const tip = [centre + Math.cos(angle) * reach, centre + Math.sin(angle) * reach];
-    const tone = HYPOTHESIS_TONE[hypothesis.status] ?? 'neutral';
-    return s('g', { class: 'radial-ray', data: { tone } },
-      s('line', { x1: (centre + Math.cos(angle) * 40).toFixed(2), y1: (centre + Math.sin(angle) * 40).toFixed(2), x2: tip[0].toFixed(2), y2: tip[1].toFixed(2) }),
-      s('circle', { class: 'radial-marker', cx: tip[0].toFixed(2), cy: tip[1].toFixed(2), r: 5 }),
-      s('circle', { class: 'radial-marker-core', cx: tip[0].toFixed(2), cy: tip[1].toFixed(2), r: 2 }),
-      s('text', { class: 'radial-ray-label', x: (centre + Math.cos(angle) * (reach - 16)).toFixed(1), y: (centre + Math.sin(angle) * (reach - 16) - 8).toFixed(1), 'text-anchor': 'middle' }, hypothesis.id));
-  });
+  const slot = (Math.PI * 2) / Math.max(count, 1);
+  const hypotheses = session.hypotheses.map((hypothesis, index) => {
+    const from = -Math.PI / 2 + index * slot + 0.06;
+    const to = from + slot - 0.12;
+    const middle = (from + to) / 2;
+    const [x, y] = onDisc(95, middle, (RAISE[hypothesis.status] ?? 6) + 12);
+    return {
+      near: Math.sin(middle),
+      shape: prism(hypothesis, from, to),
+      label: s('text', { class: 'radial-ray-label', x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': 'middle' }, hypothesis.id),
+    };
+  }).sort((first, second) => first.near - second.near);
   const random = (() => {
     let state = 7;
     return () => {
@@ -125,20 +157,32 @@ export function debugInstrument(session) {
       return state / 2147483647;
     };
   })();
-  const dots = Array.from({ length: 90 }, () => {
+  const orb = { x: DISC.x, y: DISC.y - 34, r: 28 };
+  const dots = Array.from({ length: 110 }, () => {
     const angle = random() * Math.PI * 2;
-    const distance = Math.sqrt(random()) * 34;
-    return s('circle', { class: 'radial-dot', cx: (centre + Math.cos(angle) * distance).toFixed(1), cy: (centre + Math.sin(angle) * distance).toFixed(1), r: (0.6 + random() * 0.9).toFixed(2) });
+    const distance = Math.sqrt(random()) * (orb.r - 4);
+    return s('circle', { class: 'radial-dot', cx: (orb.x + Math.cos(angle) * distance).toFixed(1), cy: (orb.y + Math.sin(angle) * distance).toFixed(1), r: (0.5 + random() * 0.9).toFixed(2) });
   });
   const outcome = (value) => session.hypotheses.filter((hypothesis) => hypothesis.status === value).length;
   const label = `Session ${session.id}, ${sentence(session.status).toLowerCase()}: ${reached} of ${stages.length} stages reached (${stages.filter(([, done]) => done).map(([name]) => name.toLowerCase()).join(', ') || 'none'}). `
     + `${count} hypotheses: ${outcome('confirmed')} confirmed, ${outcome('refuted')} refuted, ${outcome('inconclusive')} inconclusive, ${outcome('proposed')} proposed.`;
+  const plate = arcOnDisc(178, 0, Math.PI * 2, 0, 72);
   return h('figure', { class: 'radial', data: { status: session.status } },
-    s('svg', { class: 'radial-face', viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': label },
-      s('circle', { class: 'radial-halo', cx: centre, cy: centre, r: 70 }),
-      s('circle', { class: 'radial-guide', cx: centre, cy: centre, r: 100 }),
-      ticks, arcs, rays,
-      s('circle', { class: 'radial-orb', cx: centre, cy: centre, r: 38 }),
+    s('svg', { class: 'radial-face', viewBox: `0 ${DISC.top} ${DISC.width} ${DISC.height}`, role: 'img', 'aria-label': label },
+      polygon([...arcOnDisc(178, 0, Math.PI, 0, 36), ...arcOnDisc(178, Math.PI, 0, -9, 36)], { class: 'radial-plate-edge' }),
+      polygon(plate, { class: 'radial-plate' }),
+      polygon(arcOnDisc(124, 0, Math.PI * 2, 0, 72), { class: 'radial-guide' }),
+      polygon(arcOnDisc(60, 0, Math.PI * 2, 0, 48), { class: 'radial-guide' }),
+      ticks,
+      arcs.map((arc) => arc.shape),
+      hypotheses.filter((item) => item.near < 0).map((item) => item.shape),
+      s('ellipse', { class: 'radial-orb-shadow', cx: DISC.x, cy: DISC.y, rx: orb.r * 1.1, ry: orb.r * 1.1 * DISC.fold }),
+      s('circle', { class: 'radial-halo', cx: orb.x, cy: orb.y, r: orb.r * 1.6 }),
+      s('circle', { class: 'radial-orb', cx: orb.x, cy: orb.y, r: orb.r }),
       dots,
-      s('text', { class: 'radial-figure', x: centre, y: centre + 4, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, `${reached}/${stages.length}`)));
+      s('circle', { class: 'radial-orb-rim', cx: orb.x, cy: orb.y, r: orb.r }),
+      hypotheses.filter((item) => item.near >= 0).map((item) => item.shape),
+      arcs.map((arc) => arc.label),
+      hypotheses.map((item) => item.label),
+      s('text', { class: 'radial-figure', x: orb.x, y: orb.y + 1, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, `${reached}/${stages.length}`)));
 }

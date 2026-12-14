@@ -39,6 +39,6 @@ export async function render(ctx) {
         items: [{ id: 'open', label: 'Open', count: open.length }, { id: 'resolved', label: 'Resolved', count: all.length - open.length }, { id: 'all', label: 'All', count: all.length }],
         onSelect: (value) => ctx.update({ show: value }),
       }),
-      tabPanel(show, visible.length ? visible.map((decision) => decisionCard(decision, { resolve: resolve?.(decision), refusal: ctx.refusal })) : empty('Nothing here.'))),
+      tabPanel(show, visible.length ? visible.map((decision) => decisionCard(decision, { resolve: resolve?.(decision), refusal: ctx.refusal })) : empty('Nothing here.', 'No decision is in this list.', { label: 'Show every decision', view: 'decisions', params: { demand, show: 'all' } }))),
   ];
 }

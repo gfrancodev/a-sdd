@@ -53,7 +53,7 @@ export async function render(ctx) {
   const selected = tasks.find((task) => task.id === ctx.params.task);
   const done = count(['verified', 'completed', 'skipped']);
   const body = !tasks.length
-    ? empty('No task yet.', `${demand} is in ${scope.demand.state}. Tasks appear when the plan is written.`)
+    ? empty('No task yet.', `${demand} is in ${scope.demand.state}. Tasks appear when the plan is written.`, { label: 'Read the planning of the demand', view: 'planning', params: { demand } })
     : mode === 'graph'
       ? taskGraph(tasks, { selected: selected?.id, onSelect: (id) => ctx.update({ task: id }) })
       : kanban(tasks, { demand, selected: selected?.id });

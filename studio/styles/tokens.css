@@ -1,22 +1,23 @@
 /*
  * A-SDD Studio design tokens.
  *
- * Direction: an operations floor for agents at work. A cold steel field lit from above, a
- * fine survey grid, hairline glass instruments with corner brackets, and data drawn as light:
- * each demand an orb of its tasks, rings of ticks for progress, rays for activity. Labels are
- * tiny uppercase monospace, read like the legend of an instrument; figures are large and
- * light. The cold light means "now" (focus, the current phase, the selection). Every other
- * colour is status, and each status keeps its own mark shape. The champagne gold of the
- * logo survives only as the brand and the one primary action of a screen.
+ * Direction: exact, nocturnal, accountable. A quiet graphite frame that stays legible for hours
+ * on a second monitor, and two moments that carry light: the demand floor and the radial face
+ * of a debug session. The chrome has one accent, an ice blue that means selection and "now".
+ * Every other colour is status, and each status keeps its own mark shape. The champagne gold of
+ * the logo lives only in the logo.
+ *
+ * Type: Manrope for reading, a modern grotesk with open apertures, a large x-height and plain
+ * terminals that stay crisp over frosted glass, and Commit Mono for identifiers, figures and meta.
+ * Sentence case everywhere, no tracking on small text, tabular figures.
  *
  * This file holds what does not change with the theme. Colour lives in themes/.
  */
 
 @font-face {
-  font-family: "Instrument Sans";
-  src: url("../assets/fonts/instrument-sans-latin-wdth.woff2") format("woff2");
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
+  font-family: "Manrope";
+  src: url("../assets/fonts/manrope-latin-wght.woff2") format("woff2");
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
@@ -31,11 +32,11 @@
 
 /* Metric matched fallbacks, so the swap to the real face does not move the layout. */
 @font-face {
-  font-family: "Instrument Sans Fallback";
+  font-family: "Manrope Fallback";
   src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
-  size-adjust: 98%;
-  ascent-override: 97%;
-  descent-override: 24%;
+  size-adjust: 103%;
+  ascent-override: 103%;
+  descent-override: 29%;
   line-gap-override: 0%;
 }
 
@@ -50,31 +51,30 @@
 
 :root {
   /* Type */
-  --font-sans: "Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
+  --font-sans: "Manrope", "Manrope Fallback", system-ui, sans-serif;
   --font-mono: "Commit Mono", "Commit Mono Fallback", ui-monospace, monospace;
 
+  /* Six sizes. Meta is mono at xs, body is md, titles are xl and 2xl. */
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-md: 0.875rem;
   --text-lg: 1rem;
-  --text-xl: 1.1875rem;
-  --text-2xl: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.75rem;
   --text-3xl: 2rem;
-  --text-display: clamp(3.5rem, 1.5rem + 5vw, 7rem);
-  --text-figure: clamp(1.625rem, 1.3rem + 0.9vw, 2.125rem);
+  --text-figure: 1.75rem;
 
   --leading-tight: 1.2;
   --leading-snug: 1.35;
-  --leading-body: 1.5;
+  --leading-body: 1.55;
 
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-strong: 620;
-  --weight-display: 430;
+  --weight-strong: 600;
 
-  /* Width axis of the sans: condensed for figures, narrow for dense labels, normal for prose. */
-  --width-display: 75%;
-  --width-dense: 86%;
+  /* Manrope has no width axis; these stay at 100% so older rules that name them do nothing. */
+  --width-display: 100%;
+  --width-dense: 100%;
   --width-prose: 100%;
 
   /* Space, on a 4 pixel step */
@@ -86,44 +86,48 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* Shape: soft instrument panels; small parts keep tight corners */
-  --radius-1: 3px;
+  /* Shape */
+  --radius-1: 4px;
   --radius-2: 6px;
-  --radius-3: 10px;
-  --radius-4: 16px;
+  --radius-3: 8px;
+  --radius-4: 12px;
 
   --rule: 1px;
   --rule-strong: 2px;
 
-  /* Layout */
-  --bar-height: 3.5rem;
-  --nav-width: 14rem;
-  --rail-width: 4.25rem;
-  --rail-open: 15rem;
-  --dock-room: 6.5rem;
+  /* Layout: a fixed sidebar and a centred column right of it */
+  --bar-height: 3.25rem;
+  --nav-width: 15rem;
+  --dock-room: 5.5rem;
   --gutter-id: 7.25rem;
   --measure: 72ch;
-  --content-max: 86rem;
+  --content-max: 96rem;
+  --gutter: clamp(1rem, 2.5vw, 2.5rem);
   --target: 2.75rem;
+  /* The device lies on the plate with this much metal showing around it. */
+  --device-gap: clamp(0.375rem, 1.6vw, 1.75rem);
+  --device-radius: 18px;
+  --device-max: calc(var(--nav-width) + var(--content-max) + 5rem);
+  --control: 2.25rem;
 
-  /* Motion */
+  /* Motion: one curve, three durations. Colour, background, border, opacity and transform only. */
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-1: 110ms;
-  --duration-2: 220ms;
-  --duration-3: 520ms;
-  --stagger: 45ms;
+  --ease-out: var(--ease);
+  --duration-1: 120ms;
+  --duration-2: 200ms;
+  --duration-3: 320ms;
+  --stagger: 40ms;
 
   /* Layers */
   --layer-nav: 20;
-  --layer-bar: 30;
-  --layer-overlay: 40;
-  --layer-dock: 35;
   --layer-rail: 25;
+  --layer-bar: 30;
+  --layer-dock: 35;
+  --layer-overlay: 40;
+  --layer-popup: 50;
+  --layer-dialog: 60;
 
-  /* Micro labels of instruments */
-  --micro: 0.6875rem;
-  --micro-track: 0.12em;
+  --micro: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

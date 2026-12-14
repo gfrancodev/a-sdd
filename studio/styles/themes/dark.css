@@ -1,70 +1,104 @@
 /*
- * Dark theme, the hero. index.html links this file with media="(prefers-color-scheme: dark)";
- * the theme switch rewrites that media attribute to force or to suppress it.
- * A cold operations floor: steel blue black, light that reads white blue, hairline glass.
- * Colour other than the cold light is status. Champagne gold, from the A of the logo, is kept
- * for the brand and for the one primary action of a screen.
+ * Dark theme, frosted. index.html links this file with media="(prefers-color-scheme: dark)"; the theme
+ * menu rewrites that media attribute to force or to suppress it.
+ * A dark glass device lying on a perforated plate of anodized metal: the plate is lit near the top
+ * centre and falls into black at the edges, and the chrome is translucent glass at three levels. Ice blue is the one accent of the
+ * chrome: selection, focus and "now". Status keeps its own colours and shapes. The glow variables
+ * feed only the two moments: the demand floor and the radial debug face.
  */
 :root {
   color-scheme: dark;
 
-  --canvas: #04070c;
-  --surface: rgb(12 18 27 / 0.66);
-  --surface-sunken: rgb(6 10 16 / 0.72);
-  --surface-raised: #0f1722;
-  --surface-glass: rgb(8 13 20 / 0.72);
-  --surface-solid: #0a1019;
+  --canvas: #0a0c10;
+  --surface: rgb(24 28 35 / 0.72);
+  --surface-sunken: rgb(5 7 10 / 0.42);
+  --surface-raised: rgb(32 37 46 / 0.6);
+  --surface-hover: rgb(255 255 255 / 0.06);
+  --surface-glass: rgb(15 18 24 / 0.72);
+  --surface-solid: #141820;
+  --surface-overlay: rgb(24 28 36 / 0.88);
 
-  --line: rgb(150 182 224 / 0.13);
-  --line-strong: rgb(150 182 224 / 0.3);
-  --line-control: #5f7896;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --line-control: rgb(255 255 255 / 0.3);
 
-  --text: #e3ebf5;
-  --text-muted: #97a9be;
-  --text-faint: #8193a9;
+  --text: #e7e9ec;
+  --text-muted: #a4abb5;
+  --text-faint: #8d95a0;
 
-  /* Primary action: the gold of the mark */
-  --inverse: #e4c690;
-  --on-inverse: #120e07;
+  /* The primary action: off-white with dark text. */
+  --inverse: #e7e9ec;
+  --on-inverse: #0e1013;
   --brand: #e4c690;
   --gold-1: #f5e6c6;
   --gold-2: #c8964f;
 
-  /* Signal: "now". Focus, links, the current phase, the selected instrument. */
-  --accent: #8ec6ff;
-  --signal: #8ec6ff;
-  --signal-soft: rgb(142 198 255 / 0.55);
-  --accent-wash: rgb(96 152 230 / 0.14);
-  --accent-glow: rgb(110 172 255 / 0.32);
+  /* The one accent: ice blue, for selection, focus and "now". */
+  --accent: #9ccaff;
+  --signal: #9ccaff;
+  --signal-soft: rgb(156 202 255 / 0.45);
+  --accent-wash: rgb(156 202 255 / 0.1);
+  --accent-strong: rgb(156 202 255 / 0.18);
 
-  --positive: #52e0b2;
-  --positive-wash: rgb(82 224 178 / 0.1);
-  --negative: #ff5f66;
-  --negative-wash: rgb(255 95 102 / 0.12);
-  --attention: #ff9c45;
-  --attention-text: #ffb26b;
-  --attention-wash: rgb(255 156 69 / 0.12);
-  --hold: #ab90ff;
-  --hold-wash: rgb(171 144 255 / 0.12);
-  --neutral: #7d8fa6;
+  --positive: #4fd3a5;
+  --positive-wash: rgb(79 211 165 / 0.1);
+  --negative: #ff6b70;
+  --negative-wash: rgb(255 107 112 / 0.1);
+  --attention: #f5a35b;
+  --attention-text: #f7b57a;
+  --attention-wash: rgb(245 163 91 / 0.1);
+  --hold: #b39dff;
+  --hold-wash: rgb(179 157 255 / 0.1);
+  --neutral: #8d95a0;
 
-  /* Atmosphere: a cold light from above, a deeper one below, a fine survey grid */
+  /* Light of the moments only */
   --glow-1: rgb(64 118 206 / 0.2);
   --glow-2: rgb(38 72 140 / 0.22);
-  --glow-3: rgb(120 160 255 / 0.06);
-  --floor-line: rgb(150 186 232 / 0.04);
-  --sheen: linear-gradient(180deg, rgb(150 190 240 / 0.05), rgb(150 190 240 / 0) 42%);
-  --edge-light: inset 0 1px 0 rgb(190 220 255 / 0.07);
-  --shadow-panel: 0 24px 48px -28px rgb(0 0 0 / 0.95);
-  --bracket: rgb(170 205 250 / 0.42);
+  --glow-3: rgb(120 160 255 / 0.07);
+  --accent-glow: rgb(110 172 255 / 0.32);
+  --grid-dot: rgb(160 190 230 / 0.07);
 
-  --grid-dot: rgb(150 186 232 / 0.08);
-  --shadow-overlay: 0 24px 60px -20px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(150 182 224 / 0.16);
-  --focus: #8ec6ff;
+  --shadow-popup: 0 18px 48px -16px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.09);
+  --shadow-overlay: var(--shadow-popup);
+  --scrim: rgb(4 5 8 / 0.5);
+  --focus: #9ccaff;
+
+  --scrollbar: #353b44;
+  --scrollbar-hover: #4a515c;
 
   /* Instruments drawn on canvas read these */
   --orb-core: #dcebff;
   --orb-rim: rgb(170 205 255 / 0.55);
   --orb-fill: rgb(60 100 170 / 0.16);
   --arc: rgb(150 190 240 / 0.28);
+  /* Glass: three levels of the same frosted material, from the panel to the floating layer. */
+  --glass-1: var(--surface);
+  --glass-2: var(--surface-glass);
+  --glass-3: var(--surface-overlay);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-filter: blur(20px) saturate(1.3);
+  --shadow-float: 0 18px 48px -16px rgb(0 0 0 / 0.6);
+
+  /* The plate: near black anodized metal with a staggered grid of round holes, lit from the top
+     left. Each hole is dark inside; its lower right wall catches the light and its upper left
+     edge falls into shadow. The light is brightest near the top centre and dies at the edges. */
+  --plate: #17181a;
+  --plate-deep: #030304;
+  --plate-sheen: rgb(214 224 240 / 0.06);
+  --plate-grain: linear-gradient(transparent, transparent);
+  --hole: #000;
+  --hole-wall: #26272b;
+  --hole-lip: #222326;
+
+  /* The device: dark glass lying on the plate, with a long soft shadow under it. */
+  --device-glass: rgb(9 11 15 / 0.84);
+  --device-filter: blur(28px) saturate(1.15);
+  --device-edge: inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --device-shadow: 0 2px 6px rgb(0 0 0 / 0.7), 0 28px 70px -12px rgb(0 0 0 / 0.95);
+  --bevel: inset 0 1px 0 rgb(255 255 255 / 0.065), inset 0 -1px 0 rgb(0 0 0 / 0.45), 0 1px 2px rgb(0 0 0 / 0.35);
+  --orb-shadow: rgb(130 180 255 / 0.2);
+  --disc-top: rgb(150 180 230 / 0.05);
+  --disc-top-solid: #11151c;
+  --disc-edge: rgb(150 180 230 / 0.12);
 }

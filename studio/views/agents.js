@@ -19,7 +19,7 @@ export async function render(ctx) {
     title: 'Holding work now', aside: `${number(leases.length)} leases`, flush: true,
     body: leases.length ? ledger(leases.map((lease) => ledgerRow({
       ident: h('span', { class: 'card-owner nowrap' }, lease.owner), body: idLink('tasks', { demand: lease.demand, task: lease.task }, `${lease.demand} ${lease.task}`),
-    })), { gutter: 'wide' }) : h('div', { class: 'panel-body' }, empty('Nobody holds a task.')),
+    })), { gutter: 'wide' }) : h('div', { class: 'panel-body' }, empty('Nobody holds a task.', 'An agent takes a lease when it starts a task.', { label: 'See the tasks', view: 'tasks' })),
   });
   if (!answer.ok) return [head, unavailable(answer, 'The agent registry'), holding];
   const agents = answer.value.agents ?? [];

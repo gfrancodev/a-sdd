@@ -42,6 +42,6 @@ export async function render(ctx) {
     hasSpecs ? null : notice({ tone: 'neutral', title: 'No specification yet.', body: `${scope.demand.id} is in ${scope.demand.state}. Specifications are written in the specification phase; the documents the demand has so far are listed.` }),
     docs.documents.length
       ? h('div', { class: 'master-detail' }, list, selected ? await specificationViewer(ctx, { scope: 'project', path: selected.path, listing: docs.listing }) : empty('Select a document.'))
-      : empty('No document for this demand yet.'),
+      : empty('No document for this demand yet.', 'The specification is written during planning.', { label: 'Open the planning view', view: 'planning', params: { demand: scope.demand?.id } }),
   ];
 }

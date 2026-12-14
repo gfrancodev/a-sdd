@@ -5,6 +5,8 @@ import { h, s, uid } from '../core/dom.js';
 import { toneOf } from '../core/status.js';
 import { sentence, number } from '../core/format.js';
 import { href } from '../core/router.js';
+import { icon } from './icons.js';
+import { selectMenu, slideIndicator } from './controls.js';
 
 /** The shape of each tone, so colour never carries the status alone. */
 const SHAPES = {
@@ -50,9 +52,9 @@ export function idLink(view, params, value) {
   return h('a', { class: 'id link', href: href(view, params) }, value);
 }
 
-export function pageHead({ title, lede, actions, eyebrow }) {
+/** The head of a view. The shell puts the breadcrumbs above the title; eyebrow is kept for callers. */
+export function pageHead({ title, lede, actions }) {
   return h('header', { class: 'page-head' },
-    eyebrow ? h('p', { class: 'label' }, eyebrow) : null,
     h('div', { class: 'page-head-row' },
       h('h1', { class: 'page-title', tabindex: '-1', id: 'view-title' }, title),
       actions?.length ? h('div', { class: 'page-actions' }, actions) : null),
@@ -69,12 +71,15 @@ export function panel({ title, aside, body, flush = false, id: anchor, level = '
     h('div', { class: flush ? 'panel-body-flush' : 'panel-body' }, body));
 }
 
+const TONE_WORD = { negative: 'needs action', attention: 'needs a look', positive: 'clear', hold: 'on hold', active: 'in progress', neutral: '' };
+
+/** The few figures of a view. A tone is a small mark beside the label; the figure keeps the text colour. */
 export function facts(items) {
   return h('dl', { class: 'facts' }, items.filter(Boolean).map((item) =>
-    h('div', { class: 'fact' },
-      h('dt', { class: 'label' }, item.label),
-      h('dd', { class: `fact-figure${item.mono ? ' is-mono' : ''}`, data: { tone: item.tone } },
-        item.tone ? h('span', { class: `tone-${item.tone}` }, item.value) : item.value),
+    h('div', { class: 'fact', data: { tone: item.tone } },
+      h('dt', { class: 'label' }, item.tone ? mark(item.tone) : null, item.label,
+        item.tone && TONE_WORD[item.tone] ? h('span', { class: 'sr-only' }, ` (${TONE_WORD[item.tone]})`) : null),
+      h('dd', { class: `fact-figure${item.mono ? ' is-mono' : ''}` }, item.value),
       item.note ? h('dd', { class: 'fact-note' }, item.note) : null)));
 }
 
@@ -129,8 +134,15 @@ export function notice({ title, body, tone = 'neutral', role }) {
     body ? (typeof body === 'string' ? h('p', null, body) : body) : null);
 }
 
-export function empty(title, body) {
-  return h('div', { class: 'empty' }, h('p', { class: 'empty-title' }, title), body ? h('p', null, body) : null);
+/**
+ * An empty state: what is missing, why, and where to go next. next is { label, view, params }.
+ */
+export function empty(title, body, next) {
+  return h('div', { class: 'empty' },
+    icon('inbox', { size: 18, className: 'empty-icon' }),
+    h('p', { class: 'empty-title' }, title),
+    body ? h('p', null, body) : null,
+    next ? h('a', { class: 'empty-next link', href: href(next.view, next.params ?? {}) }, next.label, icon('arrow-right', { size: 14 })) : null);
 }
 
 /** What a view shows when an endpoint is not served yet or failed. */
@@ -208,7 +220,7 @@ export function tabs({ items, selected, onSelect, label }) {
     'aria-selected': String(item.id === selected), 'aria-controls': `panel-${item.id}`,
     tabindex: item.id === selected ? '0' : '-1',
     on: { click: () => onSelect(item.id) },
-  }, item.label, item.count !== undefined ? h('span', { class: 'muted' }, ` ${number(item.count)}`) : null));
+  }, item.label, item.count !== undefined ? h('span', { class: 'tab-count' }, ` ${number(item.count)}`) : null));
   list.addEventListener('keydown', (event) => {
     const index = buttons.indexOf(document.activeElement);
     if (index === -1) return;
@@ -219,7 +231,9 @@ export function tabs({ items, selected, onSelect, label }) {
     target.focus();
     onSelect(target.id.slice(4));
   });
-  list.append(...buttons);
+  const indicator = h('span', { class: 'tab-indicator', 'aria-hidden': 'true' });
+  list.append(...buttons, indicator);
+  slideIndicator(list, indicator, label);
   return list;
 }
 
@@ -227,33 +241,62 @@ export function tabPanel(idValue, body) {
   return h('div', { role: 'tabpanel', id: `panel-${idValue}`, 'aria-labelledby': `tab-${idValue}`, tabindex: '0', class: 'stack' }, body);
 }
 
-/** A labelled control for toolbars. */
+/** A labelled control for toolbars. A custom control names its focusable part with data-control. */
 export function field(label, control, grow = false) {
-  const name = control.id || uid('field');
-  control.id = name;
+  const target = control.control ?? control;
+  const name = target.id || uid('field');
+  target.id = name;
+  if (target.dataset.control === 'true') {
+    const labelId = `${name}-label`;
+    target.setAttribute('aria-labelledby', labelId);
+    control.querySelector('[role="listbox"]')?.setAttribute('aria-labelledby', labelId);
+    return h('div', { class: `field${grow ? ' field-grow' : ''}` },
+      h('span', { class: 'field-label', id: labelId, on: { click: () => target.focus() } }, label), control);
+  }
   return h('div', { class: `field${grow ? ' field-grow' : ''}` }, h('label', { class: 'field-label', for: name }, label), control);
 }
 
+/** A select: the custom listbox of controls.js, with the same arguments as before. */
 export function select(options, value, onChange, props = {}) {
-  return h('select', { class: 'select', ...props, on: { change: (event) => onChange(event.target.value) } },
-    options.map(([optionValue, label]) => h('option', { value: optionValue, selected: optionValue === value }, label)));
+  return selectMenu(options, value, onChange, props);
 }
 
+/** A search field with its icon and a clear button. Typing waits a moment before it filters. */
 export function search(value, onInput, placeholder) {
   let timer = 0;
-  return h('input', {
-    class: 'input', type: 'search', value: value ?? '', placeholder, autocomplete: 'off', spellcheck: 'false',
+  const input = h('input', {
+    class: 'input search-input', type: 'search', value: value ?? '', placeholder, autocomplete: 'off', spellcheck: 'false',
     on: {
       input: (event) => {
+        clear.hidden = !event.target.value;
         clearTimeout(timer);
         timer = setTimeout(() => onInput(event.target.value), 180);
       },
+      keydown: (event) => {
+        if (event.key === 'Escape' && input.value) {
+          event.preventDefault();
+          event.stopPropagation();
+          input.value = '';
+          clear.hidden = true;
+          onInput('');
+        }
+      },
     },
   });
+  const clear = h('button', {
+    class: 'search-clear', type: 'button', 'aria-label': 'Clear the search', tabindex: '-1',
+    on: { click: () => { input.value = ''; clear.hidden = true; input.focus(); onInput(''); } },
+  }, icon('close', { size: 14 }));
+  clear.hidden = !value;
+  const wrapper = h('div', { class: 'search' }, icon('search', { className: 'search-icon' }), input, clear);
+  wrapper.control = input;
+  return wrapper;
 }
 
+/** A button. icon names an icon of the set, drawn before the label. */
 export function button(label, onClick, props = {}) {
-  return h('button', { class: 'button', type: 'button', ...props, on: { click: onClick } }, label);
+  const { icon: name, ...rest } = props;
+  return h('button', { class: 'button', type: 'button', ...rest, on: { click: onClick } }, name ? icon(name) : null, label);
 }
 
 export function meter(value, max, tone, label) {

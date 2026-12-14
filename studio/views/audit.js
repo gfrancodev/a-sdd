@@ -56,6 +56,6 @@ export async function render(ctx) {
       field('Demand', select([['', 'All demands'], ...demands.map((demand) => [demand.id, demand.id])], wantedDemand, (value) => ctx.update({ demand: value || undefined }))),
       field('Kind', select([['', 'Everything'], ['transition', 'Transitions'], ['evidence', 'Evidence'], ['event', 'Events']], kind, (value) => ctx.update({ kind: value || undefined }))),
       h('p', { class: 'toolbar-count', role: 'status' }, visible.length > LIMIT ? `Newest ${LIMIT} of ${number(visible.length)}` : `${number(visible.length)} entries`)),
-    panel({ title: 'History', flush: true, body: visible.length ? timeline(visible.slice(0, LIMIT), { label: 'Audit history' }) : empty('Nothing recorded yet.') }),
+    panel({ title: 'History', flush: true, body: visible.length ? timeline(visible.slice(0, LIMIT), { label: 'Audit history' }) : empty('Nothing recorded yet.', 'Transitions and evidence appear here as the agent works.', { label: 'See the live activity on the overview', view: 'overview' }) }),
   ];
 }

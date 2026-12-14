@@ -32,7 +32,7 @@ function currentGates({ scope, view, exits, failing }) {
     title: `Exit gates of ${sentence(view.phase?.id ?? view.workflow ?? '').toLowerCase()}`,
     aside: view.ready_to_advance ? status('passed', { label: `Ready to advance to ${view.next_state}` }) : status('blocked', { tone: failing.length ? 'negative' : 'neutral', label: failing.length ? `${failing.length} failing, cannot advance` : 'Not evaluated yet' }),
     flush: true,
-    body: exits.length ? exits.map(gateStatus) : h('div', { class: 'panel-body' }, empty('This phase has no exit gate.')),
+    body: exits.length ? exits.map(gateStatus) : h('div', { class: 'panel-body' }, empty('This phase has no exit gate.', 'The demand can move on when its tasks allow it.', { label: 'See the tasks of the demand', view: 'tasks', params: { demand: scope.demand?.id } })),
   });
 }
 
