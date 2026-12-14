@@ -78,6 +78,51 @@ export function facts(items) {
       item.note ? h('dd', { class: 'fact-note' }, item.note) : null)));
 }
 
+/**
+ * The one figure a view opens with, set very large, with what it is made of beside it.
+ * figure is the number as text; tone colours it; stats are small facts read after it.
+ */
+export function hero({ label, figure, tone, note, aside, stats = [] }) {
+  const heading = uid('hero');
+  return h('section', { class: 'hero', 'aria-labelledby': heading },
+    h('div', { class: 'hero-main' },
+      h('h2', { class: 'hero-label', id: heading }, label),
+      h('p', { class: 'hero-figure', data: { tone } }, figure),
+      note ? h('p', { class: 'hero-note' }, note) : null),
+    aside ? h('div', { class: 'hero-aside' }, aside) : null,
+    stats.length ? h('dl', { class: 'hero-stats' }, stats.filter(Boolean).map((item) =>
+      h('div', { class: 'hero-stat' },
+        h('dt', { class: 'label' }, item.label),
+        h('dd', { class: 'hero-stat-figure' }, item.value),
+        item.note ? h('dd', { class: 'fact-note' }, item.note) : null))) : null);
+}
+
+const GAUGE_TICKS = 72;
+
+/** A ring of ticks with an arc for a share done. The caption carries the reading in text. */
+export function gauge({ value, max, label, note }) {
+  const ratio = max ? Math.max(0, Math.min(value / max, 1)) : 0;
+  const ticks = Array.from({ length: GAUGE_TICKS }, (_, index) => {
+    const angle = (index / GAUGE_TICKS) * Math.PI * 2 - Math.PI / 2;
+    const long = index % 6 === 0;
+    const inner = long ? 70 : 73;
+    return s('line', {
+      class: 'gauge-tick', 'data-on': String(index / GAUGE_TICKS < ratio),
+      x1: (80 + Math.cos(angle) * inner).toFixed(2), y1: (80 + Math.sin(angle) * inner).toFixed(2),
+      x2: (80 + Math.cos(angle) * 77).toFixed(2), y2: (80 + Math.sin(angle) * 77).toFixed(2),
+    });
+  });
+  return h('figure', { class: 'gauge' },
+    s('svg', { class: 'gauge-ring', viewBox: '0 0 160 160', 'aria-hidden': 'true', focusable: 'false' },
+      ticks,
+      s('circle', { class: 'gauge-track', cx: 80, cy: 80, r: 60 }),
+      s('circle', { class: 'gauge-arc', cx: 80, cy: 80, r: 60, pathLength: 100, 'stroke-dasharray': `${(ratio * 100).toFixed(2)} 100`, transform: 'rotate(-90 80 80)' })),
+    h('figcaption', { class: 'gauge-center' },
+      h('span', { class: 'gauge-figure' }, `${Math.round(ratio * 100)}%`),
+      h('span', { class: 'gauge-label' }, label),
+      note ? h('span', { class: 'gauge-note' }, note) : null));
+}
+
 export function notice({ title, body, tone = 'neutral', role }) {
   return h('div', { class: 'notice', data: { tone }, role },
     title ? h('p', { class: 'notice-title' }, title) : null,

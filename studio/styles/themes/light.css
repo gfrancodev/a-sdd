@@ -1,40 +1,55 @@
-/* Light theme. The base: it always applies, and dark.css overrides it when selected. */
+/*
+ * Light theme. The base: it always applies, and dark.css overrides it when selected.
+ * Warm paper under ink, with bronze as the gold of the logo dimmed until it reads as text.
+ */
 :root {
   color-scheme: light;
 
-  --canvas: #eef4f4;
-  --surface: #f9fcfc;
-  --surface-sunken: #e5eded;
+  --canvas: #f4f0e8;
+  --surface: #fbf9f4;
+  --surface-sunken: #ece6da;
   --surface-raised: #ffffff;
+  --surface-glass: rgb(251 249 244 / 0.82);
 
-  --line: #d2dbdb;
-  --line-strong: #9aa8a8;
-  --line-control: #6f7f80;
+  --line: #ddd5c6;
+  --line-strong: #a89e8d;
+  --line-control: #7a7064;
 
-  --text: #152527;
-  --text-muted: #455658;
-  --text-faint: #5c6c6e;
+  --text: #1c1914;
+  --text-muted: #544c40;
+  --text-faint: #685f52;
 
-  --inverse: #152527;
-  --on-inverse: #f8fbfb;
+  --inverse: #1c1914;
+  --on-inverse: #fbf6ea;
 
-  /* Blue means "now": focus, links, the current phase, work in progress. */
-  --accent: #005db6;
-  --accent-wash: #e0f1ff;
+  /* Gold means "now": focus, links, the current phase, work in progress. */
+  --accent: #7f5800;
+  --accent-wash: #f6e8c8;
+  --accent-glow: rgb(201 150 64 / 0.35);
+  --gold-1: #f1dfb6;
+  --gold-2: #c8964f;
 
   /* Status. Each tone also has its own mark shape, colour never stands alone. */
-  --positive: #007a3b;
-  --positive-wash: #e0f7e5;
-  --negative: #c52c2a;
-  --negative-wash: #ffe9e6;
-  --attention: #bc7300;
-  --attention-text: #854a00;
-  --attention-wash: #fff0d0;
-  --hold: #9e366f;
-  --hold-wash: #feeaf2;
-  --neutral: #6f7f80;
+  --positive: #00753a;
+  --positive-wash: #e1f3e4;
+  --negative: #bf2b26;
+  --negative-wash: #fbe6e1;
+  --attention: #b86e00;
+  --attention-text: #814800;
+  --attention-wash: #fbedd3;
+  --hold: #6a3fc0;
+  --hold-wash: #efe8fb;
+  --neutral: #6f6658;
 
-  --grid-dot: #d7e0e0;
-  --shadow-overlay: 0 12px 32px -12px rgb(21 37 39 / 0.35), 0 0 0 1px rgb(21 37 39 / 0.08);
-  --focus: #005db6;
+  /* Atmosphere: the glow behind the brand and the floor of the room */
+  --glow-1: rgb(214 168 88 / 0.28);
+  --glow-2: rgb(232 201 140 / 0.22);
+  --floor-line: rgb(28 25 20 / 0.045);
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55));
+  --edge-light: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --shadow-panel: 0 1px 2px rgb(28 25 20 / 0.05), 0 12px 32px -20px rgb(80 58 20 / 0.28);
+
+  --grid-dot: #e2dacb;
+  --shadow-overlay: 0 12px 32px -12px rgb(28 25 20 / 0.35), 0 0 0 1px rgb(28 25 20 / 0.08);
+  --focus: #7f5800;
 }

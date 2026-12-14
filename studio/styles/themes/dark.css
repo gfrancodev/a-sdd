@@ -1,41 +1,53 @@
 /*
  * Dark theme. index.html links this file with media="(prefers-color-scheme: dark)";
  * the theme switch rewrites that media attribute to force or to suppress it.
+ * The room of the logo: warm black, champagne light, the glow of the mark behind the brand.
  */
 :root {
   color-scheme: dark;
 
-  --canvas: #081011;
-  --surface: #0f1819;
-  --surface-sunken: #040b0b;
-  --surface-raised: #192224;
+  --canvas: #0b0a08;
+  --surface: #15130f;
+  --surface-sunken: #0f0d0a;
+  --surface-raised: #1c1914;
+  --surface-glass: rgb(17 15 12 / 0.78);
 
-  --line: #263031;
-  --line-strong: #4e5b5c;
-  --line-control: #7c8b8b;
+  --line: #2a261f;
+  --line-strong: #4f483d;
+  --line-control: #82796b;
 
-  --text: #e2eae9;
-  --text-muted: #a1aead;
-  --text-faint: #8a9797;
+  --text: #efe9de;
+  --text-muted: #b9b0a1;
+  --text-faint: #9b9284;
 
-  --inverse: #e2eae9;
-  --on-inverse: #081011;
+  --inverse: #e9cf9c;
+  --on-inverse: #14110c;
 
-  --accent: #6bb9f8;
-  --accent-wash: #142f4b;
+  --accent: #e6c58a;
+  --accent-wash: #33281a;
+  --accent-glow: rgb(230 182 98 / 0.45);
+  --gold-1: #f5e6c6;
+  --gold-2: #c8964f;
 
-  --positive: #5fcf83;
-  --positive-wash: #112d1a;
-  --negative: #f97770;
-  --negative-wash: #421c19;
-  --attention: #eeb64f;
-  --attention-text: #f2c36a;
-  --attention-wash: #3b2b0d;
-  --hold: #ee8dbd;
-  --hold-wash: #3e202f;
-  --neutral: #7c8b8b;
+  --positive: #6fd89a;
+  --positive-wash: #12291b;
+  --negative: #ff7d6e;
+  --negative-wash: #3a1814;
+  --attention: #f3a64f;
+  --attention-text: #f6b46a;
+  --attention-wash: #35240f;
+  --hold: #b9a2ff;
+  --hold-wash: #261d3d;
+  --neutral: #968d80;
 
-  --grid-dot: #162021;
-  --shadow-overlay: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(226 234 233 / 0.12);
-  --focus: #6bb9f8;
+  --glow-1: rgb(214 160 72 / 0.22);
+  --glow-2: rgb(120 84 36 / 0.2);
+  --floor-line: rgb(239 233 222 / 0.035);
+  --sheen: linear-gradient(180deg, rgb(28 25 20 / 0.94), rgb(19 17 13 / 0.86));
+  --edge-light: inset 0 1px 0 rgb(255 240 210 / 0.06);
+  --shadow-panel: 0 1px 0 rgb(0 0 0 / 0.4), 0 18px 40px -24px rgb(0 0 0 / 0.9);
+
+  --grid-dot: #1b1813;
+  --shadow-overlay: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(239 233 222 / 0.12);
+  --focus: #e6c58a;
 }

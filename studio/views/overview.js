@@ -5,7 +5,7 @@ import { paths } from '../core/api.js';
 import { href } from '../core/router.js';
 import { usd, number, compact, sentence, clock, plural } from '../core/format.js';
 import { recentEvents } from '../core/events.js';
-import { pageHead, panel, facts, table, status, link, idLink, notice, ledgerRow, ledger, empty } from '../components/ui.js';
+import { pageHead, panel, hero, gauge, table, status, link, idLink, notice, ledgerRow, ledger, empty } from '../components/ui.js';
 import { phaseRail } from '../components/phase-rail.js';
 import { exportActions } from './shared.js';
 
@@ -74,7 +74,9 @@ export async function render(ctx) {
   const open = demands.filter((demand) => !['closed', 'cancelled'].includes(demand.state));
   const attention = attentionItems({ views, questions: questions.ok ? questions.value : null, decisions, metrics: metrics.ok ? metrics.value : null, status: current });
   const blocking = attention.filter((item) => item.tone === 'negative').length;
+  const waiting = attention.filter((item) => item.tone === 'attention').length;
   const info = current.project ?? {};
+  const activeEntry = current.active_demand ? byDemand.get(current.active_demand.id) : null;
 
   const demandTable = table({
     caption: `${plural(demands.length, 'demand')} of ${info.name ?? 'the project'}, newest last`,
@@ -117,13 +119,25 @@ export async function render(ctx) {
       lede: `Profile ${info.profile ?? 'unknown'}, protocol ${info.protocol ?? 'unknown'}. Branch ${current.branch ?? 'unknown'}, working tree ${current.tree_state ?? 'unknown'}.${current.active_demand ? ` ${current.active_demand.id} is in ${sentence(current.phase ?? current.active_demand.state).toLowerCase()}${nextStep(current.next_state)}.` : ''}`,
       actions: exportActions('Overview'),
     }),
-    facts([
-      { label: 'Open demands', value: number(open.length), note: `${number(demands.length)} in total` },
-      { label: 'Open tasks, active demand', value: number(current.open_tasks ?? 0), note: current.active_demand?.id ?? 'no active demand' },
-      { label: 'Blocking checks', value: number(blocking), tone: blocking ? 'negative' : 'positive', note: blocking ? 'the workflow cannot advance' : 'nothing blocks' },
-      { label: 'Waiting for a person', value: number(attention.filter((item) => item.tone === 'attention').length), note: 'decisions, questions, budget' },
-      { label: 'Spent', value: metrics.ok ? usd(spent) : 'n/a', note: metrics.ok ? `${compact(tokens)} tokens` : 'metrics not served' },
-    ]),
+    hero({
+      label: 'Waiting on you',
+      figure: number(attention.length),
+      tone: blocking ? 'negative' : waiting ? 'attention' : 'positive',
+      note: [
+        h('span', { class: blocking ? 'tone-negative strong' : 'strong' }, plural(blocking, 'blocking check')),
+        blocking ? ', the workflow cannot advance; ' : ', nothing blocks; ',
+        h('span', { class: waiting ? 'tone-attention strong' : 'strong' }, number(waiting)),
+        ' waiting for a person: decisions, questions, budget.',
+      ],
+      aside: activeEntry?.tasks?.total
+        ? gauge({ value: activeEntry.tasks.done ?? 0, max: activeEntry.tasks.total, label: `${number(activeEntry.tasks.done ?? 0)} of ${plural(activeEntry.tasks.total, 'task')} done`, note: current.active_demand.id })
+        : null,
+      stats: [
+        { label: 'Open demands', value: number(open.length), note: `${number(demands.length)} in total` },
+        { label: 'Open tasks, active demand', value: number(current.open_tasks ?? 0), note: current.active_demand?.id ?? 'no active demand' },
+        { label: 'Spent', value: metrics.ok ? usd(spent) : 'n/a', note: metrics.ok ? `${compact(tokens)} tokens` : 'metrics not served' },
+      ],
+    }),
     h('div', { class: 'split' },
       panel({
         title: 'Needs attention', aside: attention.length ? `${plural(attention.length, 'item')}, blocking first` : null, flush: true,

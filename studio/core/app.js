@@ -141,6 +141,8 @@ async function show(route, { refresh = false } = {}) {
   if (mine !== renderToken) return;
   shownPaths = read.paths;
   shownView = route.view;
+  // A view that arrives rises into place; a refresh of the one on screen stays still.
+  if (!refresh) node.dataset.enter = 'true';
   main.replaceChildren(node);
   main.removeAttribute('aria-busy');
   document.title = `${entry?.title ?? 'Not found'} | A-SDD Studio`;

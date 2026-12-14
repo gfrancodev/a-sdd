@@ -1,10 +1,12 @@
 /*
  * A-SDD Studio design tokens.
  *
- * Direction: an inspection ledger. Neutral graphite surfaces with a cold tint, ruled
- * with hairlines. Colour is reserved for status, so a failed gate is the loudest thing
- * on any screen. Identifiers, values and evidence are set in a monospace face; prose in
- * a narrow grotesque.
+ * Direction: a night control room lit in champagne. One warm ink field with a gold glow
+ * behind the brand, soft instrument panels floating on it, and very large condensed
+ * numerals for the few figures that matter. Gold, from the A of the logo, means "now":
+ * focus, the current phase, the primary action. Status keeps its own colours and shapes,
+ * so a failed gate is still the loudest thing on any screen. Identifiers, values and
+ * evidence are set in a monospace face; prose in a narrow grotesque.
  *
  * This file holds what does not change with the theme. Colour lives in themes/.
  */
@@ -57,6 +59,8 @@
   --text-xl: 1.1875rem;
   --text-2xl: 1.5rem;
   --text-3xl: 2rem;
+  --text-display: clamp(3.5rem, 1.5rem + 5vw, 7rem);
+  --text-figure: clamp(1.625rem, 1.3rem + 0.9vw, 2.125rem);
 
   --leading-tight: 1.2;
   --leading-snug: 1.35;
@@ -65,8 +69,10 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-strong: 620;
+  --weight-display: 430;
 
-  /* Width axis of the sans: narrow for dense labels, normal for prose. */
+  /* Width axis of the sans: condensed for figures, narrow for dense labels, normal for prose. */
+  --width-display: 75%;
   --width-dense: 86%;
   --width-prose: 100%;
 
@@ -79,17 +85,18 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* Shape: instrument corners, never pills */
-  --radius-1: 2px;
-  --radius-2: 4px;
-  --radius-3: 6px;
+  /* Shape: soft instrument panels; small parts keep tight corners */
+  --radius-1: 3px;
+  --radius-2: 7px;
+  --radius-3: 14px;
+  --radius-4: 20px;
 
   --rule: 1px;
   --rule-strong: 2px;
 
   /* Layout */
-  --bar-height: 3rem;
-  --nav-width: 14.5rem;
+  --bar-height: 3.5rem;
+  --nav-width: 14rem;
   --gutter-id: 7.25rem;
   --measure: 72ch;
   --content-max: 86rem;
@@ -97,8 +104,11 @@
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-1: 110ms;
   --duration-2: 220ms;
+  --duration-3: 520ms;
+  --stagger: 45ms;
 
   /* Layers */
   --layer-nav: 20;
@@ -110,5 +120,7 @@
   :root {
     --duration-1: 0ms;
     --duration-2: 0ms;
+    --duration-3: 0ms;
+    --stagger: 0ms;
   }
 }
