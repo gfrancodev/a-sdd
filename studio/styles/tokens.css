@@ -1,12 +1,13 @@
 /*
  * A-SDD Studio design tokens.
  *
- * Direction: a night control room lit in champagne. One warm ink field with a gold glow
- * behind the brand, soft instrument panels floating on it, and very large condensed
- * numerals for the few figures that matter. Gold, from the A of the logo, means "now":
- * focus, the current phase, the primary action. Status keeps its own colours and shapes,
- * so a failed gate is still the loudest thing on any screen. Identifiers, values and
- * evidence are set in a monospace face; prose in a narrow grotesque.
+ * Direction: an operations floor for agents at work. A cold steel field lit from above, a
+ * fine survey grid, hairline glass instruments with corner brackets, and data drawn as light:
+ * each demand an orb of its tasks, rings of ticks for progress, rays for activity. Labels are
+ * tiny uppercase monospace, read like the legend of an instrument; figures are large and
+ * light. The cold light means "now" (focus, the current phase, the selection). Every other
+ * colour is status, and each status keeps its own mark shape. The champagne gold of the
+ * logo survives only as the brand and the one primary action of a screen.
  *
  * This file holds what does not change with the theme. Colour lives in themes/.
  */
@@ -87,9 +88,9 @@
 
   /* Shape: soft instrument panels; small parts keep tight corners */
   --radius-1: 3px;
-  --radius-2: 7px;
-  --radius-3: 14px;
-  --radius-4: 20px;
+  --radius-2: 6px;
+  --radius-3: 10px;
+  --radius-4: 16px;
 
   --rule: 1px;
   --rule-strong: 2px;
@@ -97,6 +98,9 @@
   /* Layout */
   --bar-height: 3.5rem;
   --nav-width: 14rem;
+  --rail-width: 4.25rem;
+  --rail-open: 15rem;
+  --dock-room: 6.5rem;
   --gutter-id: 7.25rem;
   --measure: 72ch;
   --content-max: 86rem;
@@ -114,6 +118,12 @@
   --layer-nav: 20;
   --layer-bar: 30;
   --layer-overlay: 40;
+  --layer-dock: 35;
+  --layer-rail: 25;
+
+  /* Micro labels of instruments */
+  --micro: 0.6875rem;
+  --micro-track: 0.12em;
 }
 
 @media (prefers-reduced-motion: reduce) {

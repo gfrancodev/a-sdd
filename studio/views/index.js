@@ -51,4 +51,12 @@ export const GROUPS = [
   },
 ];
 
+/** The monogram of each view on the rail: two or three letters, unique, read in monospace. */
+export const CODES = {
+  overview: 'OV', projects: 'PR', brainstorming: 'BS', planning: 'PL', specifications: 'SP', tasks: 'TK', decisions: 'DC', evidence: 'EV',
+  traceability: 'TR', costs: 'CO', governance: 'GV', questionnaires: 'QN', gates: 'GT', hooks: 'HK', quality: 'QA', security: 'SC', audit: 'AU',
+  debugging: 'DB', network: 'NW', delivery: 'DL', branches: 'BR', worktrees: 'WT', agents: 'AG', skills: 'SK', environment: 'EN',
+  harnesses: 'HN', glossary: 'GL', documents: 'DO',
+};
+
 export const VIEWS = new Map(GROUPS.flatMap((group) => group.views.map(([id, title, module]) => [id, { id, title, module, group: group.title }])));

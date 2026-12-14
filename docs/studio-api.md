@@ -93,13 +93,13 @@ They answer `200` with the JSON the command prints with `--json`, the same answe
 
 | View | Source |
 |---|---|
-| Overview | status, demands, metrics |
+| Overview | status, demands, metrics: the demand floor (each demand an orb of its tasks with a progress ring, in a canvas with a list of buttons as its accessible equivalent), a drawer with the story, attention and timeline of the chosen demand, metric pills, live activity and time in phase |
 | Projects | status (one project per server; the view lists the demands of the project and explains how to open another project) |
 | Environment, Harnesses | environment |
 | Governance | governance, with origin and status of each policy |
 | Questionnaires | governance/questions, with answer and delegate |
 | Brainstorming, Planning, Specifications | documents of the demand (master specification and task specifications), rendered and as source |
-| Tasks | tasks: board by state and dependency graph in SVG |
+| Tasks | tasks: dependency graph as a constellation in SVG, first, and board by state, with a progress ring of the demand |
 | Decisions | decisions, with resolve |
 | Agents, Skills | agents, skills |
 | Worktrees, Branches, Delivery | workspace, demand view (delivery state) |
@@ -110,8 +110,8 @@ They answer `200` with the JSON the command prints with `--json`, the same answe
 | Costs | metrics |
 | Audit | events, evidence and transitions in time order |
 | Glossary | glossary, searchable |
-| Debugging | debug sessions of the demand: reproduction, hypotheses with their evidence, root cause, resolution, next step and the steps of the strategy |
-| Network | network captures: anomalies, requests with the sanitized detail of one, waterfall in SVG and the comparison with another capture |
+| Debugging | debug sessions of the demand: reproduction, hypotheses with their evidence, root cause, resolution, next step and the steps of the strategy, with a radial face of the session: hypotheses as rays and a ring of its five stages |
+| Network | network captures: anomalies, requests with the sanitized detail of one, waterfall of glowing bars with anomaly markers, first, and the comparison with another capture |
 
 ### Rendering rules
 

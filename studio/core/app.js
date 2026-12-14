@@ -11,7 +11,8 @@ import { loadRegistry } from './renderer-registry.js';
 import { learnSecrets, secretsSource } from './sanitizer.js';
 import { number, shortHash, sentence } from './format.js';
 import { mark, errorNotice } from '../components/ui.js';
-import { GROUPS, VIEWS } from '../views/index.js';
+import { GROUPS, VIEWS, CODES } from '../views/index.js';
+import { mountDock, showDockRoute } from '../components/dock.js';
 import '../renderers/index.js';
 
 const main = document.getElementById('main');
@@ -49,7 +50,7 @@ function buildNav(route) {
       h('a', {
         class: 'nav-link', href: href(id, route.params.demand ? { demand: route.params.demand } : {}),
         'aria-current': id === route.view ? 'page' : null, data: { view: id },
-      }, h('span', null, title), navCounts.get(id) ? h('span', { class: 'nav-count', 'aria-label': navCounts.get(id).label }, navCounts.get(id).text) : null)))))));
+      }, h('span', { class: 'nav-code', 'aria-hidden': 'true' }, CODES[id] ?? title.slice(0, 2).toUpperCase()), h('span', { class: 'nav-text' }, title), navCounts.get(id) ? h('span', { class: 'nav-count', 'aria-label': navCounts.get(id).label }, navCounts.get(id).text) : null)))))));
 }
 
 const OPEN_DECISION = new Set(['unresolved', 'conflicting']);
@@ -131,6 +132,7 @@ async function show(route, { refresh = false } = {}) {
   document.body.dataset.nav = 'closed';
   navToggle.setAttribute('aria-expanded', 'false');
   if (!refresh) buildNav(route);
+  showDockRoute(route);
   const before = refresh ? remember() : null;
   let pending = 0;
   if (!refresh) pending = setTimeout(() => { if (mine === renderToken) main.replaceChildren(skeleton()); }, 140);
@@ -186,6 +188,7 @@ function wire() {
 async function boot() {
   applyTheme(storedTheme());
   showConnection(connectionState());
+  mountDock(document.getElementById('dock'));
   wire();
   if (!location.hash) history.replaceState(null, '', href('overview'));
   // The summaries every view starts from are asked for together with the session and the

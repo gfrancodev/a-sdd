@@ -1,53 +1,70 @@
 /*
- * Dark theme. index.html links this file with media="(prefers-color-scheme: dark)";
+ * Dark theme, the hero. index.html links this file with media="(prefers-color-scheme: dark)";
  * the theme switch rewrites that media attribute to force or to suppress it.
- * The room of the logo: warm black, champagne light, the glow of the mark behind the brand.
+ * A cold operations floor: steel blue black, light that reads white blue, hairline glass.
+ * Colour other than the cold light is status. Champagne gold, from the A of the logo, is kept
+ * for the brand and for the one primary action of a screen.
  */
 :root {
   color-scheme: dark;
 
-  --canvas: #0b0a08;
-  --surface: #15130f;
-  --surface-sunken: #0f0d0a;
-  --surface-raised: #1c1914;
-  --surface-glass: rgb(17 15 12 / 0.78);
+  --canvas: #04070c;
+  --surface: rgb(12 18 27 / 0.66);
+  --surface-sunken: rgb(6 10 16 / 0.72);
+  --surface-raised: #0f1722;
+  --surface-glass: rgb(8 13 20 / 0.72);
+  --surface-solid: #0a1019;
 
-  --line: #2a261f;
-  --line-strong: #4f483d;
-  --line-control: #82796b;
+  --line: rgb(150 182 224 / 0.13);
+  --line-strong: rgb(150 182 224 / 0.3);
+  --line-control: #5f7896;
 
-  --text: #efe9de;
-  --text-muted: #b9b0a1;
-  --text-faint: #9b9284;
+  --text: #e3ebf5;
+  --text-muted: #97a9be;
+  --text-faint: #8193a9;
 
-  --inverse: #e9cf9c;
-  --on-inverse: #14110c;
-
-  --accent: #e6c58a;
-  --accent-wash: #33281a;
-  --accent-glow: rgb(230 182 98 / 0.45);
+  /* Primary action: the gold of the mark */
+  --inverse: #e4c690;
+  --on-inverse: #120e07;
+  --brand: #e4c690;
   --gold-1: #f5e6c6;
   --gold-2: #c8964f;
 
-  --positive: #6fd89a;
-  --positive-wash: #12291b;
-  --negative: #ff7d6e;
-  --negative-wash: #3a1814;
-  --attention: #f3a64f;
-  --attention-text: #f6b46a;
-  --attention-wash: #35240f;
-  --hold: #b9a2ff;
-  --hold-wash: #261d3d;
-  --neutral: #968d80;
+  /* Signal: "now". Focus, links, the current phase, the selected instrument. */
+  --accent: #8ec6ff;
+  --signal: #8ec6ff;
+  --signal-soft: rgb(142 198 255 / 0.55);
+  --accent-wash: rgb(96 152 230 / 0.14);
+  --accent-glow: rgb(110 172 255 / 0.32);
 
-  --glow-1: rgb(214 160 72 / 0.22);
-  --glow-2: rgb(120 84 36 / 0.2);
-  --floor-line: rgb(239 233 222 / 0.035);
-  --sheen: linear-gradient(180deg, rgb(28 25 20 / 0.94), rgb(19 17 13 / 0.86));
-  --edge-light: inset 0 1px 0 rgb(255 240 210 / 0.06);
-  --shadow-panel: 0 1px 0 rgb(0 0 0 / 0.4), 0 18px 40px -24px rgb(0 0 0 / 0.9);
+  --positive: #52e0b2;
+  --positive-wash: rgb(82 224 178 / 0.1);
+  --negative: #ff5f66;
+  --negative-wash: rgb(255 95 102 / 0.12);
+  --attention: #ff9c45;
+  --attention-text: #ffb26b;
+  --attention-wash: rgb(255 156 69 / 0.12);
+  --hold: #ab90ff;
+  --hold-wash: rgb(171 144 255 / 0.12);
+  --neutral: #7d8fa6;
 
-  --grid-dot: #1b1813;
-  --shadow-overlay: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(239 233 222 / 0.12);
-  --focus: #e6c58a;
+  /* Atmosphere: a cold light from above, a deeper one below, a fine survey grid */
+  --glow-1: rgb(64 118 206 / 0.2);
+  --glow-2: rgb(38 72 140 / 0.22);
+  --glow-3: rgb(120 160 255 / 0.06);
+  --floor-line: rgb(150 186 232 / 0.04);
+  --sheen: linear-gradient(180deg, rgb(150 190 240 / 0.05), rgb(150 190 240 / 0) 42%);
+  --edge-light: inset 0 1px 0 rgb(190 220 255 / 0.07);
+  --shadow-panel: 0 24px 48px -28px rgb(0 0 0 / 0.95);
+  --bracket: rgb(170 205 250 / 0.42);
+
+  --grid-dot: rgb(150 186 232 / 0.08);
+  --shadow-overlay: 0 24px 60px -20px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(150 182 224 / 0.16);
+  --focus: #8ec6ff;
+
+  /* Instruments drawn on canvas read these */
+  --orb-core: #dcebff;
+  --orb-rim: rgb(170 205 255 / 0.55);
+  --orb-fill: rgb(60 100 170 / 0.16);
+  --arc: rgb(150 190 240 / 0.28);
 }

@@ -5,7 +5,7 @@ import { h } from '../core/dom.js';
 import { paths } from '../core/api.js';
 import { href } from '../core/router.js';
 import { clock, number, sentence } from '../core/format.js';
-import { pageHead, panel, facts, tabs, tabPanel, kv, status, empty, unavailable, idLink, ledger, ledgerRow } from '../components/ui.js';
+import { pageHead, panel, facts, gauge, tabs, tabPanel, kv, status, empty, unavailable, idLink, ledger, ledgerRow } from '../components/ui.js';
 import { kanban } from '../components/kanban.js';
 import { taskGraph } from '../components/task-graph.js';
 import { demandScope, demandDocuments, exportActions } from './shared.js';
@@ -48,8 +48,10 @@ export async function render(ctx) {
   const leases = new Map((scope.view?.leases ?? []).map((lease) => [lease.task, lease]));
   const tasks = (answer.value.tasks ?? []).map((task) => ({ ...task, owner: leases.get(task.id)?.owner }));
   const count = (states) => tasks.filter((task) => states.includes(task.state)).length;
-  const mode = ctx.params.tab === 'graph' ? 'graph' : 'board';
+  // The constellation is the first layout; the board stays one arrow key away.
+  const mode = ctx.params.tab === 'board' ? 'board' : 'graph';
   const selected = tasks.find((task) => task.id === ctx.params.task);
+  const done = count(['verified', 'completed', 'skipped']);
   const body = !tasks.length
     ? empty('No task yet.', `${demand} is in ${scope.demand.state}. Tasks appear when the plan is written.`)
     : mode === 'graph'
@@ -58,16 +60,18 @@ export async function render(ctx) {
   return [
     head,
     scope.context,
-    facts([
+    h('div', { class: 'instrument-row' },
+      tasks.length ? gauge({ value: done, max: tasks.length, label: `${number(done)} of ${number(tasks.length)} verified or done`, note: demand }) : null,
+      facts([
       { label: 'Tasks', value: number(tasks.length), note: `${number(answer.value.open_tasks ?? 0)} open` },
       { label: 'In progress', value: number(count(['specifying', 'specified', 'implementing', 'verifying'])), note: `${leases.size} leases held`, tone: count(['specifying', 'specified', 'implementing', 'verifying']) ? 'active' : null },
       { label: 'Ready to start', value: number((answer.value.workable_tasks ?? []).length) },
       { label: 'Rework or blocked', value: number(count(['rework-required', 'failed', 'blocked'])), tone: count(['rework-required', 'failed', 'blocked']) ? 'attention' : null },
-      { label: 'Verified or done', value: number(count(['verified', 'completed', 'skipped'])), tone: 'positive' },
-    ]),
+      { label: 'Verified or done', value: number(done), tone: 'positive' },
+      ])),
     selected ? detail(selected, { demand, tasks, lease: leases.get(selected.id), docs: docs.documents, evidence: evidence.ok ? evidence.value.evidence ?? [] : [] }) : null,
     h('div', { class: 'stack-tight' },
-      tabs({ label: 'Task layout', selected: mode, items: [{ id: 'board', label: 'Board' }, { id: 'graph', label: 'Dependency graph' }], onSelect: (value) => ctx.update({ tab: value === 'board' ? undefined : value }) }),
+      tabs({ label: 'Task layout', selected: mode, items: [{ id: 'graph', label: 'Constellation' }, { id: 'board', label: 'Board' }], onSelect: (value) => ctx.update({ tab: value }) }),
       tabPanel(mode, body)),
   ];
 }

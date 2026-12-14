@@ -6,8 +6,8 @@
   <title>A-SDD Studio</title>
   <meta name="description" content="Local control room of a project governed by A-SDD: where each demand is, which gate blocks and why, who holds each task, the evidence behind each criterion, governance and costs.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#e8edf3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#04070c" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/icons/mark.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles/tokens.css">
@@ -47,6 +47,9 @@
   <link rel="modulepreload" href="components/task-graph.js">
   <link rel="modulepreload" href="components/timeline.js">
   <link rel="modulepreload" href="components/ui.js">
+  <link rel="modulepreload" href="components/orbit-field.js">
+  <link rel="modulepreload" href="components/instruments.js">
+  <link rel="modulepreload" href="components/dock.js">
   <link rel="modulepreload" href="components/xml-viewer.js">
   <link rel="modulepreload" href="renderers/common.js">
   <link rel="modulepreload" href="renderers/decision.js">
@@ -119,5 +122,6 @@
     <noscript><p class="notice">The Studio needs JavaScript. Every view is also available with the command line, for example asdd status --json.</p></noscript>
     <div class="skeleton" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
   </main>
+  <div class="dock" id="dock"></div>
 </body>
 </html>

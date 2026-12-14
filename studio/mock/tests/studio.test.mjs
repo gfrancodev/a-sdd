@@ -100,9 +100,14 @@ for (const scheme of ['light', 'dark']) {
   const tab = page.locator('#main [role="tab"][aria-selected="true"]').first();
   if (await tab.count()) {
     await tab.focus();
+    // The constellation is the first layout: ArrowRight reaches the board, ArrowLeft returns.
     await page.keyboard.press('ArrowRight');
     await ready(page);
-    check('arrow keys move between tabs', await page.evaluate(() => /tab=graph/.test(location.hash)));
+    const board = await page.evaluate(() => /tab=board/.test(location.hash));
+    await page.locator('#main [role="tab"][aria-selected="true"]').first().focus();
+    await page.keyboard.press('ArrowLeft');
+    await ready(page);
+    check('arrow keys move between tabs', board && await page.evaluate(() => /tab=graph/.test(location.hash)));
     const node = page.locator('asdd-task-graph .graph-node[tabindex="0"]');
     if (await node.count()) {
       await node.focus();

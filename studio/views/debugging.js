@@ -7,6 +7,7 @@ import { paths } from '../core/api.js';
 import { href } from '../core/router.js';
 import { number, sentence, clock } from '../core/format.js';
 import { pageHead, panel, facts, kv, empty, unavailable, errorNotice, status, notice } from '../components/ui.js';
+import { debugInstrument, debugStages, stepLine } from '../components/instruments.js';
 import { demandScope, exportActions } from './shared.js';
 
 const STATUS_TONE = { open: 'active', diagnosed: 'attention', resolved: 'attention', verified: 'positive', blocked: 'negative' };
@@ -31,7 +32,15 @@ function sessionDetail(answer, demand) {
   if (!answer.ok) return errorNotice(answer.error);
   const { session, strategy } = answer.value;
   const reproduction = session.reproduction;
+  const stages = debugStages(session);
+  const firstOpen = stages.findIndex(([, done]) => !done);
   return h('div', { class: 'stack' },
+    h('div', { class: 'radial-frame' },
+      debugInstrument(session),
+      h('div', { class: 'stack-tight' },
+        h('h3', { class: 'micro-title' }, 'Stages of the session'),
+        stepLine(stages.map(([name, done], index) => ({ name, state: done ? 'done' : index === firstOpen ? 'current' : 'todo' }))),
+        h('p', { class: 'micro' }, `${session.hypotheses.length} hypotheses drawn as rays; green confirmed, red refuted, amber inconclusive.`))),
     notice({ title: `Next: ${session.next}`, tone: session.status === 'blocked' ? 'negative' : session.status === 'verified' ? 'positive' : 'neutral' }),
     kv([
       ['Symptom', session.symptom], ['Expected', session.expected], ['Strategy', `${session.strategy}${strategy?.workflow ? `, ${strategy.workflow} workflow` : ''}`],

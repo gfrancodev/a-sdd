@@ -2,7 +2,7 @@
 // time: its anomalies, its requests with the detail of one, its waterfall and how it compares
 // with another capture of the same scenario.
 
-import { h, s } from '../core/dom.js';
+import { h } from '../core/dom.js';
 import { paths } from '../core/api.js';
 import { href } from '../core/router.js';
 import { number, sentence } from '../core/format.js';
@@ -10,9 +10,7 @@ import { pageHead, panel, facts, field, select, search, kv, table, tabs, tabPane
 import { exportActions } from './shared.js';
 
 const SEVERITY_TONE = { critical: 'negative', high: 'negative', medium: 'attention', low: 'neutral' };
-const TABS = [['anomalies', 'Anomalies'], ['requests', 'Requests'], ['waterfall', 'Waterfall'], ['compare', 'Compare']];
-const BAR_HEIGHT = 14;
-const BAR_GAP = 6;
+const TABS = [['waterfall', 'Waterfall'], ['anomalies', 'Anomalies'], ['requests', 'Requests'], ['compare', 'Compare']];
 
 const bytes = (value) => (value >= 1048576 ? `${(value / 1048576).toFixed(1)} MB` : value >= 1024 ? `${Math.round(value / 1024)} KB` : `${number(value)} B`);
 const milliseconds = (value) => `${number(Math.round(value ?? 0))} ms`;
@@ -72,18 +70,34 @@ function requestDetail(answer) {
     pairs('Response headers', detail.response_headers), body('Response body', detail.response_body));
 }
 
-function waterfall(answer) {
+function waterfall(answer, anomalies) {
   if (!answer.ok) return unavailable(answer, 'The waterfall');
   const entries = answer.value.entries ?? [];
   if (!entries.length) return empty('The capture has no request.');
-  const width = 40;
-  const height = entries.length * (BAR_HEIGHT + BAR_GAP);
-  const chart = s('svg', { class: 'waterfall-chart', viewBox: `0 0 ${width} ${height}`, width: '100%', height, preserveAspectRatio: 'none', role: 'img', 'aria-label': `Waterfall of ${entries.length} requests over ${milliseconds(answer.value.duration_ms)}` },
-    entries.map((entry, index) => s('rect', { x: entry.offset, y: index * (BAR_HEIGHT + BAR_GAP), width: Math.max(entry.width, 0.4), height: BAR_HEIGHT, class: 'waterfall-bar', data: { tone: statusTone(entry.request) } })));
-  const labels = h('ol', { class: 'waterfall-labels' }, entries.map((entry) => h('li', { data: { outcome: statusTone(entry.request) } },
-    h('span', { class: 'id' }, entry.request.id), ' ', h('span', { class: 'code' }, `${entry.request.method} ${entry.request.url}`), ' ',
-    h('span', { class: 'muted' }, `${statusText(entry.request)}, starts ${milliseconds(entry.request.start_ms)}, takes ${milliseconds(entry.request.duration_ms)}`))));
-  return h('div', { class: 'waterfall' }, labels, h('div', { class: 'waterfall-track' }, chart));
+  // The worst anomaly each request takes part in becomes a marker at the end of its bar.
+  const flagged = new Map();
+  for (const anomaly of anomalies) {
+    const tone = SEVERITY_TONE[anomaly.severity] ?? 'neutral';
+    for (const request of anomaly.requests ?? []) {
+      const known = flagged.get(request);
+      if (!known || (known.tone !== 'negative' && tone === 'negative')) flagged.set(request, { tone, rule: anomaly.rule });
+    }
+  }
+  const scale = 40;
+  return h('ol', { class: 'flow', 'aria-label': `Waterfall of ${entries.length} requests over ${milliseconds(answer.value.duration_ms)}` }, entries.map((entry) => {
+    const marker = flagged.get(entry.request.id);
+    const bar = h('span', { class: 'flow-bar' });
+    const track = h('span', { class: 'flow-track', 'aria-hidden': 'true' }, bar,
+      marker ? h('span', { class: 'flow-marker', data: { tone: marker.tone } }) : null);
+    track.style.setProperty('--start', `${((entry.offset / scale) * 100).toFixed(3)}%`);
+    track.style.setProperty('--span', `${((entry.width / scale) * 100).toFixed(3)}%`);
+    return h('li', { class: 'flow-row', data: { tone: statusTone(entry.request) } },
+      h('span', { class: 'flow-label' },
+        h('span', { class: 'id' }, entry.request.id), ' ', h('span', { class: 'code' }, `${entry.request.method} ${entry.request.url}`), ' ',
+        h('span', { class: 'muted' }, `${statusText(entry.request)}, starts ${milliseconds(entry.request.start_ms)}, takes ${milliseconds(entry.request.duration_ms)}`),
+        marker ? h('span', { class: 'sr-only' }, `, anomaly ${marker.rule}`) : null),
+      track);
+  }));
 }
 
 function comparison(ctx, captures, capture, other, answer) {
@@ -124,7 +138,7 @@ export async function render(ctx) {
   const captures = listing.value.captures ?? [];
   if (!captures.length) return [head, empty('No capture yet.', 'Record the scenario in a browser or with Playwright and run asdd har import FILE. Only the sanitized capture is kept.')];
   const capture = captures.some((item) => item.id === ctx.params.capture) ? ctx.params.capture : captures[captures.length - 1].id;
-  const tab = TABS.some(([id]) => id === ctx.params.tab) ? ctx.params.tab : ctx.params.request ? 'requests' : 'anomalies';
+  const tab = TABS.some(([id]) => id === ctx.params.tab) ? ctx.params.tab : ctx.params.request ? 'requests' : 'waterfall';
   const summary = await ctx.attempt(paths.capture(capture));
   const picker = h('div', { class: 'toolbar' },
     field('Capture', select(captures.map((item) => [item.id, `${item.id} ${item.label || item.source}`]), capture, (value) => ctx.update({ capture: value, request: undefined, against: undefined })), true));
@@ -151,7 +165,7 @@ export async function render(ctx) {
         panel({ title: selected ? `Request ${selected}` : 'Request', body: requestDetail(detail), id: 'network-detail' })),
     ] : unavailable(answer, 'The requests');
   }
-  if (tab === 'waterfall') content = panel({ title: 'Waterfall', body: waterfall(await ctx.attempt(paths.captureWaterfall(capture))) });
+  if (tab === 'waterfall') content = panel({ title: 'Waterfall', aside: h('span', { class: 'micro' }, 'rings mark requests with an anomaly'), body: waterfall(await ctx.attempt(paths.captureWaterfall(capture)), overview.anomalies ?? []) });
   if (tab === 'compare') {
     const other = captures.some((item) => item.id === ctx.params.against) ? ctx.params.against : '';
     const answer = other ? await ctx.attempt(paths.compareCaptures(capture, other)) : { ok: false };

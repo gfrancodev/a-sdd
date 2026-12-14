@@ -1,4 +1,5 @@
-// <asdd-task-graph>: the dependency graph of a demand in SVG. Columns are dependency depth, so
+// <asdd-task-graph>: the dependency graph of a demand in SVG, drawn as a constellation: each
+// task a star in its tone on a glass plate, dependencies as dotted lines of light. Columns are dependency depth, so
 // work flows left to right. Nodes are reachable with the keyboard (one tab stop, arrows move,
 // Enter opens) and the edges of the focused node are highlighted.
 
@@ -11,7 +12,9 @@ const NODE_H = 46;
 const COL_GAP = 52;
 const ROW_GAP = 12;
 const PAD = 16;
-const TITLE_CHARS = 25;
+const TITLE_CHARS = 22;
+const STAR_X = 20;
+const TEXT_X = 38;
 
 /** tasks: [{ id, title, state, dependencies, milestone, owner }] */
 export function layout(tasks) {
@@ -79,10 +82,12 @@ class TaskGraph extends HTMLElement {
         data: { task: task.id, tone, on: task.id === this.#selected },
       },
       s('title', null, `${task.id} ${task.title}`),
-      s('rect', { width: NODE_W, height: NODE_H, rx: 3 }),
-      s('rect', { class: 'graph-flag', width: 4, height: NODE_H, rx: 1 }),
-      s('text', { x: 12, y: 18 }, task.id, s('tspan', { class: 'graph-sub', dx: 8 }, sentence(task.state))),
-      s('text', { x: 12, y: 35, class: 'graph-sub' }, clip(task.title ?? '')));
+      s('rect', { class: 'graph-plate', width: NODE_W, height: NODE_H, rx: NODE_H / 2 }),
+      s('circle', { class: 'graph-halo', cx: STAR_X, cy: NODE_H / 2, r: 11 }),
+      s('circle', { class: 'graph-ring', cx: STAR_X, cy: NODE_H / 2, r: 7.5 }),
+      s('circle', { class: 'graph-flag', cx: STAR_X, cy: NODE_H / 2, r: 3.5 }),
+      s('text', { x: TEXT_X, y: 19 }, task.id, s('tspan', { class: 'graph-sub', dx: 8 }, sentence(task.state))),
+      s('text', { x: TEXT_X, y: 34, class: 'graph-sub' }, clip(task.title ?? '')));
       return node;
     });
     const svg = s('svg', {
