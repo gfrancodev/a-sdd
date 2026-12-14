@@ -41,7 +41,7 @@ The agent reasons; the runtime decides. Everything that must not depend on a pro
 ## Brand Commitments
 
 - Name: A-SDD, Autonomous Spec-Driven Development; the window is A-SDD Studio.
-- Logo: docs/assets/logo.png, a dark rounded square with a champagne gold "A" ribbon and a small star; studio/assets/icons/mark.svg is its vector form.
+- Logo: docs/assets/logo.png, a dark rounded square with a champagne gold "A" ribbon and a small star; studio/assets/icons/mark.svg wraps the same cropped logo at 128 px for the Studio mark, the favicon and the exported report.
 - License: MIT. Repository: github.com/gfrancodev/a-sdd.
 
 ## Evidence on Hand
