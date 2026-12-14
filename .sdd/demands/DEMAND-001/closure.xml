@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<closure demand="DEMAND-001" version="1.0" delivery="local-commit" revision="f33c933" closed-at="2026-12-14T15:00:00Z">
+  <summary>The plugin and its runtime are built and committed locally on main, without push or release. This demand was carried out before the runtime existed, so its evidence is the output of the commands named here and not records of the runtime: the repository is never used as a project of itself. make check passes (gofmt, go vet, go test with -race, plugin validation with 240 documents and 0 blocking issues, 9 evaluations passed and 0 regressions), govulncheck reports no vulnerability with Go 1.26.12, and the PRODIGY scan finds no secret and no vulnerable dependency.</summary>
+  <objective ref="OBJ-001" status="validated">Protocol, glossary, schemas, workflows, state machines, gates, lifecycle, registries and governance model in XML; the validator checks schemas, references, flows, glossary coverage and typography.</objective>
+  <objective ref="OBJ-002" status="validated">The central skill a-sdd, the orchestrator agent and 67 specialized skills; TestSkillsUseExistingCommands proves every command they mention exists.</objective>
+  <objective ref="OBJ-003" status="validated">The asdd binary with 107 commands, an MCP server with 25 tools and the Studio server; the standard flow was played end to end on a fixture, from init to a verified demand.</objective>
+  <objective ref="OBJ-004" status="validated">545 detectors, the questionnaire engine and the decision register; asdd doctor and governance questions were run on fresh fixtures.</objective>
+  <objective ref="OBJ-005" status="partial">Packages for the eight harnesses are generated; claude plugin validate passed and the Copilot and Grok Build packages installed in an isolated home. Codex, OpenCode, Cursor, OpenClaw and ZeroClaw packages were not loaded by their harness.</objective>
+  <objective ref="OBJ-006" status="validated">The Studio is embedded in the binary; 26 views pass a browser suite on the real server and on the mock, with 0 axe violations in both themes; writes were checked against the real server.</objective>
+  <objective ref="OBJ-007" status="validated">Unit, integration and fixture tests, behavior evaluations with a baseline, and CI workflows for validation, tests, evaluations, security, mutation, installers, distributions and releases; actionlint passes.</objective>
+  <gate ref="all-required-tasks-verified" status="passed"/>
+  <gate ref="security.clean" status="passed"/>
+  <gate ref="demand.definition-of-done" status="passed"/>
+  <gap id="GAP-001" severity="medium">The license and the public repository address are decisions of the owner (DEC-009); the package manifests still carry placeholders.</gap>
+  <gap id="GAP-002" severity="medium">install.ps1, install.bat and uninstall.ps1 were not run here because PowerShell is not available; the installers workflow runs them on Windows once pushed.</gap>
+  <gap id="GAP-003" severity="medium">The packages of Codex, OpenCode, Cursor, OpenClaw and ZeroClaw were not loaded by those harnesses, which are not installed or have no validator here.</gap>
+  <gap id="GAP-004" severity="low">The scenarios that hand a prompt to an agent are skipped in CI; they need a harness, credentials and money, and the owner plays them with asdd eval run --harness.</gap>
+  <gap id="GAP-005" severity="low">Studio performance is 76 on the simulated mobile network of Lighthouse, from 74 unbundled modules over HTTP/1.1; it is 100 on the real loopback server.</gap>
+  <gap id="GAP-006" severity="low">Studio follow-ups: title and artifact in the document list, the harness list in doctor, upstream distance of every local branch in workspace status, and asdd studio export.</gap>
+  <gap id="GAP-007" severity="low">workspace.safe judges every resource of a demand; removing one worktree is refused while another resource of the same demand is not clean.</gap>
+  <gap id="GAP-008" severity="informational">The documentation job of the docs-worker runs after this commit; it does not block the delivery.</gap>
+</closure>

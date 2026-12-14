@@ -201,7 +201,7 @@
       <requirements><requirement-ref id="REQ-020"/></requirements>
       <deliverables><deliverable>asdd studio</deliverable></deliverables>
     </task>
-    <task id="TASK-027" status="implementing" priority="medium">
+    <task id="TASK-027" status="completed" priority="medium">
       <title>Studio interface</title>
       <objective>Views, semantic renderers and renderer registry in plain HTML, CSS and JS.</objective>
       <dependencies><task-ref id="TASK-026"/></dependencies>
@@ -242,7 +242,7 @@
       <requirements><requirement-ref id="REQ-018"/></requirements>
       <deliverables><deliverable>installers</deliverable><deliverable>.github</deliverable><deliverable>docs</deliverable></deliverables>
     </task>
-    <task id="TASK-032" status="implementing" priority="high">
+    <task id="TASK-032" status="completed" priority="high">
       <title>Final validation</title>
       <objective>Acceptance criteria proven, security scan and closure with the list of gaps.</objective>
       <dependencies><task-ref id="TASK-030"/><task-ref id="TASK-031"/><task-ref id="TASK-027"/><task-ref id="TASK-029"/><task-ref id="TASK-024"/><task-ref id="TASK-025"/><task-ref id="TASK-023"/><task-ref id="TASK-022"/><task-ref id="TASK-020"/><task-ref id="TASK-010"/></dependencies>
