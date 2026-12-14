@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<recommendations id="recommendations" version="1.0">
+
+  <recommendation id="browser-debugging" capability="browser.automation">
+    <when-finding>^project\.framework\.(react|vue|angular|svelte|sveltekit|nextjs|nuxt|astro|electron|tauri)$</when-finding>
+    <reason>The project has a web interface, but the agent cannot drive a browser to reproduce what a person sees.</reason>
+    <candidate name="Browser tool of the harness" kind="native">Reuses what the harness already offers, with no installation.</candidate>
+    <candidate name="Playwright" kind="cli">Scenarios that repeat, a trace of each run and HAR recording for the network.</candidate>
+    <candidate name="Chrome DevTools MCP" kind="mcp">Console, network and performance of a live page through the protocol of the browser.</candidate>
+  </recommendation>
+
+  <recommendation id="network-capture" capability="browser.network.capture">
+    <when-finding>^project\.framework\.(react|vue|angular|svelte|sveltekit|nextjs|nuxt|astro|express|fastify|nestjs|hono)$</when-finding>
+    <reason>The project exchanges HTTP traffic, and no provider records it as an HTTP Archive for the runtime to analyze.</reason>
+    <candidate name="Playwright" kind="cli">recordHar writes the traffic of a scenario, and routeFromHAR replays it in a test.</candidate>
+    <candidate name="Browser export" kind="native">The network panel of any browser exports a sanitized HAR the person can hand over.</candidate>
+  </recommendation>
+
+  <recommendation id="go-debugger" capability="debug.runtime">
+    <when-finding>^project\.language\.go$</when-finding>
+    <reason>The project is written in Go and no debugger is available to inspect a failing goroutine.</reason>
+    <candidate name="Delve" kind="cli">Breakpoints, goroutines and variables of a Go program.</candidate>
+  </recommendation>
+
+  <recommendation id="python-debugger" capability="debug.runtime">
+    <when-finding>^project\.language\.python$</when-finding>
+    <reason>The project is written in Python and no debugger is available.</reason>
+    <candidate name="debugpy" kind="library">The debug adapter of Python, usable from the command line and editors.</candidate>
+    <candidate name="pdb" kind="native">Ships with Python and needs nothing else.</candidate>
+  </recommendation>
+
+  <recommendation id="node-debugger" capability="debug.runtime">
+    <when-finding>^project\.language\.(javascript|typescript)$</when-finding>
+    <reason>The project runs on a JavaScript runtime and no debugger was recognized.</reason>
+    <candidate name="Node inspector" kind="native">node --inspect ships with Node and speaks the protocol of the browser debuggers.</candidate>
+  </recommendation>
+
+  <recommendation id="language-server" capability="code.references">
+    <when-finding>^project\.language\.(go|typescript|javascript|python|rust)$</when-finding>
+    <reason>References are found by text search alone, which confuses homonyms and misses renamed imports.</reason>
+    <candidate name="Language server of the harness" kind="native">Some harnesses expose the language server of the editor.</candidate>
+    <candidate name="gopls, typescript-language-server, pyright or rust-analyzer" kind="cli">The language server of the main language of the project.</candidate>
+  </recommendation>
+
+  <recommendation id="code-search" capability="code.search">
+    <when-finding>^project\.language\.</when-finding>
+    <reason>No fast search tool was recognized, so finding text costs reading files.</reason>
+    <candidate name="ripgrep" kind="cli">Fast search that respects the ignore rules of the repository.</candidate>
+  </recommendation>
+
+  <recommendation id="git-provider-cli" capability="git.pr.create">
+    <when-finding>^git\.provider\.(github|gitlab)$</when-finding>
+    <reason>The repository is hosted on a provider whose pull requests the agent cannot open or read.</reason>
+    <candidate name="GitHub CLI or GitLab CLI" kind="cli">Pull requests, checks and reviews from the command line.</candidate>
+    <candidate name="MCP server of the provider" kind="mcp">The same operations through the harness, with its own token.</candidate>
+  </recommendation>
+
+  <recommendation id="cluster-tools" capability="cluster.inspect">
+    <when-finding>^infrastructure\.definitions\.(helm|kustomize)$</when-finding>
+    <reason>The project deploys to a cluster and no client reads its resources.</reason>
+    <candidate name="kubectl" kind="cli">Events, logs and resources of the cluster, read only with the right context.</candidate>
+  </recommendation>
+
+  <recommendation id="container-tools" capability="container.inspect">
+    <when-finding>^project\.tooling\.(docker|compose|containerfile)</when-finding>
+    <reason>The project defines containers and no runtime is available to inspect them.</reason>
+    <candidate name="Docker or Podman" kind="cli">State, logs and configuration of local containers.</candidate>
+  </recommendation>
+
+  <recommendation id="security-scanners" capability="security.secrets">
+    <when-finding>^project\.language\.</when-finding>
+    <reason>No secret scanner was recognized, so a committed secret is found only by reading.</reason>
+    <candidate name="Gitleaks" kind="cli">Scans the history and the change for secrets.</candidate>
+  </recommendation>
+
+</recommendations>

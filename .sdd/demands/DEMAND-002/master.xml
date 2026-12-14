@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<specification type="master" id="SPEC-002" demand="DEMAND-002" version="1.0" status="approved">
+
+  <metadata>
+    <title>Tool intelligence, evidence driven debugging and HAR analysis</title>
+    <source>docs/LOG-HAR-DEBUG.md</source>
+    <created-at>2026-12-14</created-at>
+    <complexity>L</complexity>
+    <risk>medium</risk>
+    <workflow>advanced</workflow>
+    <approval authority="owner" basis="explicit-request">Owner set docs/LOG-HAR-DEBUG.md as the goal of the session.</approval>
+  </metadata>
+
+  <context>
+    A-SDD already recognizes tools through detectors that yield capabilities with real commands,
+    resolves a capability to its best provider, detects the MCP configuration of each harness and
+    ships skills for observability, performance and recovery. The planning conversation of
+    docs/LOG-HAR-DEBUG.md adds three things the plugin lacks: choosing a tool by the need of the
+    moment, investigating failures by recorded hypotheses and evidence, and reading HTTP Archive
+    captures as first class evidence of web debugging.
+  </context>
+
+  <problem>
+    Agents fix symptoms by guessing: they change code until an error disappears, retry blindly,
+    and read the source when the cause is in the traffic between components. A HAR file holds that
+    traffic but is too large and too sensitive to hand to a model as it is.
+  </problem>
+
+  <objectives>
+    <objective id="OBJ-001">Route a need to the most efficient permitted provider, deterministic first, and recommend a missing tool with its benefit, alternatives and approval, never installing it.</objective>
+    <objective id="OBJ-002">Record every non trivial investigation as a debug session: symptom, reproduction, hypotheses tested by evidence, root cause, resolution and regression verification.</objective>
+    <objective id="OBJ-003">Analyze HAR captures deterministically: sanitize before anything reads them, then summarize, query, detect anomalies, draw the waterfall, compare two captures and prepare a replay test.</objective>
+    <objective id="OBJ-004">Teach the agent the strategy, order and traps of debugging and tool use through skills, governance and the constitution.</objective>
+    <objective id="OBJ-005">Show networks captures and debug sessions in the Studio.</objective>
+  </objectives>
+
+  <current-state>Capability registry, detectors and capability resolution exist. No routing by need, no recommendation, no debug session, no HAR support.</current-state>
+  <target-state>`asdd tool`, `asdd debug` and `asdd har` command groups over tested use cases, their MCP tools, content documents, skills, lifecycle events and two Studio views.</target-state>
+
+  <scope>
+    <item>Sections 1 to 18 of the first answer and sections 1 to 13 of the HAR answer of docs/LOG-HAR-DEBUG.md, adapted to the structures the plugin already has.</item>
+  </scope>
+
+  <out-of-scope>
+    <item>Capturing traffic from the runtime. A browser provider of the harness or Playwright captures; the runtime imports.</item>
+    <item>Validating traffic against OpenAPI contracts and correlating with backend logs or traces. The analysis extracts the correlation identifiers those steps need.</item>
+    <item>Learning tool statistics to reorder providers. Routing stays deterministic and auditable.</item>
+    <item>An integration with Witness. Any browser provider that writes HAR is accepted.</item>
+    <item>Installing any tool or MCP server. Recommendations stop at the approval.</item>
+  </out-of-scope>
+
+  <requirements>
+    <functional>
+      <requirement id="REQ-001" objective="OBJ-001">`asdd tool route NEED` maps a declared need to capabilities in preference order and returns the first one with a resolved provider, or the reasoning fallback when none resolves.</requirement>
+      <requirement id="REQ-002" objective="OBJ-001">`asdd tool recommend` compares what discovery recorded with declared recommendation rules and returns each missing capability with reason, candidates, benefit and whether installation needs approval.</requirement>
+      <requirement id="REQ-003" objective="OBJ-001">Detectors recognize debuggers, language servers, browser automation, database clients, container and cluster tools, Git provider CLIs and observability tools, and yield capabilities with real commands.</requirement>
+      <requirement id="REQ-004" objective="OBJ-001">The tools governance domain declares discovery, installation approval, recommendation, preference for deterministic and local tools, untrusted tool output, no credential inheritance and approval for production writes, external transfer and destructive operations.</requirement>
+      <requirement id="REQ-005" objective="OBJ-002">`asdd debug start` opens a session bound to the active demand and optionally a task, and selects a strategy by the kind of failure.</requirement>
+      <requirement id="REQ-006" objective="OBJ-002">A hypothesis is confirmed or refuted only with evidence; a root cause is recorded only from a confirmed hypothesis; a session is resolved only with a regression test and verified only with evidence.</requirement>
+      <requirement id="REQ-007" objective="OBJ-002">A session that reaches the hypothesis budget of governance is blocked with the escalation its strategy names, and each step emits its lifecycle event.</requirement>
+      <requirement id="REQ-008" objective="OBJ-003">`asdd har import FILE` validates HAR 1.2, sanitizes it and stores only the sanitized capture under .sdd/local/har; the raw file is never copied.</requirement>
+      <requirement id="REQ-009" objective="OBJ-003">Sanitization redacts authorization, cookies, API keys, passwords, session tokens, signed URL parameters, JSON web tokens and e-mail addresses in headers, query strings, post data and response bodies.</requirement>
+      <requirement id="REQ-010" objective="OBJ-003">`asdd har summary`, `query`, `anomalies`, `waterfall`, `compare`, `report` and `replay` answer from the sanitized capture, in JSON or as a network-analysis XML document.</requirement>
+      <requirement id="REQ-011" objective="OBJ-003">Anomaly rules are declared in XML and cover server and client errors, authentication, CORS preflight, redirects, slow responses, large transfers, missing caching, duplicate requests, failed assets, overlapping writes and GraphQL errors.</requirement>
+      <requirement id="REQ-012" objective="OBJ-004">Skills cover MCP discovery, tool routing, tool recommendation, debugging, root cause analysis, runtime inspection, profiling, incident analysis, regression analysis, network debugging, HAR analysis, HAR replay, browser debugging and evidence correlation.</requirement>
+      <requirement id="REQ-013" objective="OBJ-004">The constitution states the debugging principles and the strategies document states the prohibitions and the escalation of each kind of failure.</requirement>
+      <requirement id="REQ-014" objective="OBJ-005">The Studio lists HAR captures with a waterfall and their anomalies, and debug sessions with their hypotheses, through endpoints that run the commands.</requirement>
+    </functional>
+    <non-functional>
+      <requirement id="NFR-001">The HAR engine and the debug flow are deterministic Go with no new dependency.</requirement>
+      <requirement id="NFR-002">No value redacted by the sanitizer reaches a response, a document, a report or the Studio.</requirement>
+      <requirement id="NFR-003">Code follows docs/runtime-architecture.md and the owner conventions.</requirement>
+      <requirement id="NFR-004">make check stays green and the Studio suites keep zero failures.</requirement>
+    </non-functional>
+  </requirements>
+
+  <business-rules>
+    <rule id="BR-001">Finding a tool does not authorize its use. Availability, health, permission and trust are separate.</rule>
+    <rule id="BR-002">A model proposes hypotheses; tools confirm or refute them.</rule>
+    <rule id="BR-003">The raw HAR never reaches a model, a commit or an external service.</rule>
+    <rule id="BR-004">Replay defaults to mocked responses and never resends writes to a real service.</rule>
+  </business-rules>
+
+  <constraints>
+    <constraint id="CON-001">No push, publication or change to the owner's harness configuration.</constraint>
+    <constraint id="CON-002">Nothing is installed; the owner declined downloads of new tools in this session.</constraint>
+  </constraints>
+
+  <assumptions>
+    <assumption id="ASM-001">HAR 1.2 as browsers and Playwright write it is the input format.</assumption>
+  </assumptions>
+
+  <architecture>
+    <component id="content">registries/tool-routing.xml, discovery/recommendations.xml, discovery/detectors/debugging-tools.xml, protocol/debugging/strategies.xml, protocol/debugging/har-anomalies.xml, governance/defaults/tools.xml and debugging.xml, skills and lifecycle events.</component>
+    <component id="runtime">Use cases tool, debug and har; HAR parsing and sanitizing in infrastructure; anomaly and debug rules in the domain.</component>
+    <component id="storage">Debug sessions in .sdd/demands/DEMAND/debug/DEBUG-NNN.xml; sanitized captures and their analysis in .sdd/local/har, never versioned.</component>
+    <component id="studio">Views network and debugging over /api/v1/har and /api/v1/debug.</component>
+  </architecture>
+
+  <decisions ref="decisions.xml"/>
+
+  <risks>
+    <risk id="RISK-001" severity="high">A sanitizer misses a secret shape. Mitigation: redact by name and by value pattern, test with a capture holding every kind, and keep the raw file out of the store.</risk>
+    <risk id="RISK-002" severity="medium">Large captures exhaust memory. Mitigation: a size limit on import and bodies truncated before storage.</risk>
+    <risk id="RISK-003" severity="medium">Fourteen skills restate each other. Mitigation: each says only what its responsibility knows and points to the commands.</risk>
+  </risks>
+
+  <execution-policy>
+    <autonomy level="full-within-approved-scope"/>
+    <require-approval>
+      <condition>scope-change</condition>
+      <condition>irreversible-unapproved-action</condition>
+      <condition>unapproved-external-cost</condition>
+    </require-approval>
+    <prohibit>
+      <action>skip-required-verification</action>
+      <action>fabricate-evidence</action>
+      <action>complete-unverified-task</action>
+    </prohibit>
+  </execution-policy>
+
+  <task-graph ref="tasks.xml"/>
+
+  <acceptance-criteria>
+    <criterion id="AC-001" requirement="REQ-001 REQ-002 REQ-003 REQ-004">On a fixture, `asdd tool route code.find-references` and `asdd tool recommend` answer from discovery, and a recommendation of an absent tool states that installation needs approval.</criterion>
+    <criterion id="AC-002" requirement="REQ-005 REQ-006 REQ-007">A test plays a session from start to verified and proves each refusal: root cause without a confirmed hypothesis, resolution without a regression test, verification without evidence, a hypothesis beyond the budget.</criterion>
+    <criterion id="AC-003" requirement="REQ-008 REQ-009 NFR-002">Importing a capture that holds every secret kind stores a file in which none of the planted values appears, and the raw file is not in the store.</criterion>
+    <criterion id="AC-004" requirement="REQ-010 REQ-011">Each anomaly rule fires on a fixture capture built for it, and compare reports the difference of requests, errors and duration of two captures.</criterion>
+    <criterion id="AC-005" requirement="REQ-012 REQ-013">The validator passes and TestSkillsUseExistingCommands proves every command the new skills mention exists.</criterion>
+    <criterion id="AC-006" requirement="REQ-014 NFR-004">The Studio suites pass on the real server, the mock and the older runtime with the two new views.</criterion>
+  </acceptance-criteria>
+
+  <verification-strategy>
+    <method>unit tests of the sanitizer, the anomaly rules and the debug rules with fixture captures and sessions</method>
+    <method>command tests over temporary projects with ASDD_HOME in a temporary directory</method>
+    <method>self validation of the semantic base by the runtime</method>
+    <method>Studio browser suites against the real server, the mock and the older runtime</method>
+    <method>security scan with the local scanners</method>
+  </verification-strategy>
+
+  <definition-of-done>
+    <require>All acceptance criteria proven with evidence produced in this session.</require>
+    <require>What could not be verified on this machine is listed in the closure.</require>
+  </definition-of-done>
+</specification>

@@ -17,6 +17,8 @@ import * as hooks from './hooks.js';
 import * as quality from './quality.js';
 import * as security from './security.js';
 import * as audit from './audit.js';
+import * as network from './network.js';
+import * as debugging from './debugging.js';
 import * as worktrees from './worktrees.js';
 import * as branches from './branches.js';
 import * as delivery from './delivery.js';
@@ -40,6 +42,7 @@ export const GROUPS = [
     views: [['governance', 'Governance', governance], ['questionnaires', 'Questionnaires', questionnaires], ['gates', 'Gates', gates],
       ['hooks', 'Hooks', hooks], ['quality', 'Quality', quality], ['security', 'Security', security], ['audit', 'Audit', audit]],
   },
+  { title: 'Diagnostics', views: [['debugging', 'Debugging', debugging], ['network', 'Network', network]] },
   { title: 'Delivery', views: [['delivery', 'Delivery', delivery], ['branches', 'Branches', branches], ['worktrees', 'Worktrees', worktrees]] },
   {
     title: 'Platform',

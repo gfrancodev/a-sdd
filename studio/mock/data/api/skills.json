@@ -1,5 +1,5 @@
 {
- "count": 68,
+ "count": 82,
  "skills": [
   {
    "id": "a-sdd",
@@ -996,6 +996,228 @@
     "lessons",
     "improvement",
     "feedback"
+   ]
+  },
+  {
+   "id": "mcp-discovery",
+   "path": "skills/mcp-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize the MCP servers the harness and the project configure, what each one offers, and what governance lets their output and credentials do.",
+   "keywords": [
+    "mcp",
+    "mcp server",
+    "model context protocol",
+    "tool trust",
+    "harness tools"
+   ]
+  },
+  {
+   "id": "tool-routing",
+   "path": "skills/tool-routing/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Choose the tool for a need in the order of the routing registry: known facts, structured queries, deterministic tools, specialized tools, and reasoning only as the fallback.",
+   "keywords": [
+    "tool routing",
+    "which tool",
+    "search",
+    "language server",
+    "fallback",
+    "deterministic tool"
+   ]
+  },
+  {
+   "id": "tool-recommendation",
+   "path": "skills/tool-recommendation/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Report a tool the project needs but lacks, with the reason and the candidates, and leave installation to the person under the tools installation policy.",
+   "keywords": [
+    "recommend tool",
+    "missing tool",
+    "install",
+    "debugger",
+    "browser driver"
+   ]
+  },
+  {
+   "id": "debugging",
+   "path": "skills/debugging/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Investigate a failure in a recorded debug session: choose the strategy by its signal, reproduce, test hypotheses with evidence, fix the root cause and verify, escalating when the budget runs out.",
+   "keywords": [
+    "debug",
+    "bug",
+    "error",
+    "crash",
+    "failure",
+    "root cause",
+    "investigate",
+    "hypothesis"
+   ]
+  },
+  {
+   "id": "root-cause-analysis",
+   "path": "skills/root-cause-analysis/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Turn a reproduced failure into a confirmed root cause: rank hypotheses, design the test that decides each one and state the cause only from a confirmed hypothesis.",
+   "keywords": [
+    "root cause",
+    "hypothesis",
+    "diagnose",
+    "why it fails",
+    "experiment"
+   ]
+  },
+  {
+   "id": "runtime-inspection",
+   "path": "skills/runtime-inspection/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Observe a running program at the point it fails: a debugger, a failing test or a temporary probe, with real values and no residue.",
+   "keywords": [
+    "debugger",
+    "breakpoint",
+    "stack trace",
+    "exception",
+    "panic",
+    "race condition",
+    "deadlock"
+   ]
+  },
+  {
+   "id": "profiling",
+   "path": "skills/profiling/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Find where time or memory goes with a profiler: comparable profiles, the heaviest paths or the growing retention, and the same measurement after the correction.",
+   "keywords": [
+    "profile",
+    "slow",
+    "cpu",
+    "memory leak",
+    "out of memory",
+    "heap",
+    "benchmark"
+   ]
+  },
+  {
+   "id": "incident-analysis",
+   "path": "skills/incident-analysis/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Handle a failure in production: mitigate by the authorized path first, preserve the evidence before it rotates, then investigate the cause in a demand of its own.",
+   "keywords": [
+    "incident",
+    "production",
+    "outage",
+    "mitigation",
+    "postmortem"
+   ]
+  },
+  {
+   "id": "regression-analysis",
+   "path": "skills/regression-analysis/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Find the change that broke what used to work: a deciding test, the last good revision, bisection, and the regression test that keeps the correction in place.",
+   "keywords": [
+    "regression",
+    "bisect",
+    "worked before",
+    "last good revision",
+    "regression test"
+   ]
+  },
+  {
+   "id": "network-debugging",
+   "path": "skills/network-debugging/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Investigate a failing or slow HTTP exchange from a sanitized capture: status, timing, headers, CORS and authentication, then compare captures before and after the correction.",
+   "keywords": [
+    "network",
+    "http error",
+    "cors",
+    "api response",
+    "authentication flow",
+    "slow request"
+   ]
+  },
+  {
+   "id": "har-analysis",
+   "path": "skills/har-analysis/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Import an HTTP Archive so the runtime sanitizes it, then answer questions from its summary, anomalies, queries, waterfall and report without ever reading the raw file.",
+   "keywords": [
+    "har",
+    "http archive",
+    "network capture",
+    "anomalies",
+    "waterfall",
+    "sanitize"
+   ]
+  },
+  {
+   "id": "har-replay",
+   "path": "skills/har-replay/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Replay a sanitized capture offline with Playwright routeFromHAR to reproduce a network failure or pin a regression test, with no side effects on real services.",
+   "keywords": [
+    "har replay",
+    "routefromhar",
+    "playwright",
+    "offline network",
+    "fixture"
+   ]
+  },
+  {
+   "id": "browser-debugging",
+   "path": "skills/browser-debugging/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Reproduce and diagnose a broken web interface in a driven browser: console, DOM, network capture and a browser test that fails before the correction.",
+   "keywords": [
+    "browser",
+    "console error",
+    "dom",
+    "frontend error",
+    "broken interface",
+    "javascript error"
+   ]
+  },
+  {
+   "id": "evidence-correlation",
+   "path": "skills/evidence-correlation/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Join evidence from captures, console, logs and traces by time and correlation identifier to find the first component that answered wrong.",
+   "keywords": [
+    "correlation id",
+    "trace id",
+    "logs",
+    "timeline",
+    "distributed failure",
+    "integration failure"
    ]
   }
  ]

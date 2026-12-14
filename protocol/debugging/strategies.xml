@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<debugging-strategies id="debugging.strategies" version="1.0">
+
+  <prohibition id="random-code-modifications">Changing code that no confirmed hypothesis points to.</prohibition>
+  <prohibition id="blind-retry-loops">Running the same failing command again without a change or a new question.</prohibition>
+  <prohibition id="silent-error-suppression">Catching, ignoring or logging away an error so that the failure stops showing.</prohibition>
+  <prohibition id="disable-failing-tests">Skipping, deleting or loosening a test that fails.</prohibition>
+  <prohibition id="weaken-validation">Lowering a threshold, widening a schema or removing a check to obtain a passing result.</prohibition>
+  <prohibition id="masking-timeouts">Raising a timeout or adding unbounded retries without a confirmed cause that justifies it.</prohibition>
+  <prohibition id="fabricate-root-cause">Stating a root cause that no evidence confirmed.</prohibition>
+  <prohibition id="unauthorized-production-debugging">Attaching a debugger, querying or replaying traffic against production without the authority of governance.</prohibition>
+  <prohibition id="expose-secrets-in-debug-output">Printing, recording or sending secrets, tokens, cookies or personal data while investigating.</prohibition>
+  <prohibition id="leftover-instrumentation">Leaving temporary logs, breakpoints or probes in the delivered change.</prohibition>
+
+  <strategy id="compilation" workflow="fast-path">
+    <description>The build or the type checker rejects the code.</description>
+    <signal>compile-error</signal>
+    <signal>type-error</signal>
+    <capability-ref ref="build.compile"/>
+    <capability-ref ref="quality.typecheck"/>
+    <capability-ref ref="code.references"/>
+    <step id="read-diagnostics">Read the first diagnostic in full; later ones often follow from it.</step>
+    <step id="locate-definition">Find the definition and the uses of the symbol the diagnostic names.</step>
+    <step id="correct-and-rebuild">Correct the cause and run the same build again.</step>
+  </strategy>
+
+  <strategy id="runtime-error" workflow="lightweight">
+    <description>A program fails while running with an exception, a panic or an exit code.</description>
+    <signal>exception</signal>
+    <signal>panic</signal>
+    <signal>crash</signal>
+    <capability-ref ref="debug.runtime"/>
+    <capability-ref ref="test.unit"/>
+    <step id="read-stack">Read the stack trace from the frame of the project closest to the failure.</step>
+    <step id="reproduce-in-test">Write the smallest test that fails the same way.</step>
+    <step id="inspect-state">Inspect the state at the failing frame under a debugger or with a temporary probe.</step>
+  </strategy>
+
+  <strategy id="web-network" workflow="lightweight">
+    <description>A web interface or a client fails in its traffic: an HTTP error, a rejected preflight, an unexpected response or a slow request.</description>
+    <signal>http-error</signal>
+    <signal>frontend-runtime-error</signal>
+    <signal>cors-error</signal>
+    <signal>unexpected-api-response</signal>
+    <signal>authentication-flow-failure</signal>
+    <signal>network-performance-regression</signal>
+    <capability-ref ref="browser.network.capture"/>
+    <capability-ref ref="har.analysis"/>
+    <capability-ref ref="browser.console"/>
+    <step id="use-provided-capture">When the person gave a capture, import it before reproducing anything.</step>
+    <step id="capture-baseline">Capture the failing scenario as an HTTP Archive with the browser provider.</step>
+    <step id="sanitize-evidence">Import the capture so that it is sanitized before anything reads it.</step>
+    <step id="analyze-network">Read the summary and the anomalies, then query the requests they point to.</step>
+    <step id="correlate-evidence">Match the failing request with console errors and server logs by time and correlation identifier.</step>
+    <step id="recapture-network">After the correction, capture the same scenario and compare the two captures.</step>
+  </strategy>
+
+  <strategy id="browser-runtime" workflow="lightweight">
+    <description>The interface renders wrong, does not respond or throws in the browser.</description>
+    <signal>broken-interface</signal>
+    <signal>javascript-error</signal>
+    <capability-ref ref="browser.automation"/>
+    <capability-ref ref="browser.console"/>
+    <step id="reproduce-in-browser">Drive the scenario in a browser and read the console.</step>
+    <step id="inspect-dom">Inspect the elements, styles and events of the broken part.</step>
+    <step id="write-browser-test">Turn the scenario into a browser test that fails.</step>
+  </strategy>
+
+  <strategy id="database" workflow="lightweight">
+    <description>A query is slow, wrong or fails.</description>
+    <signal>slow-query</signal>
+    <signal>database-error</signal>
+    <capability-ref ref="database.explain"/>
+    <capability-ref ref="database.query"/>
+    <step id="read-plan">Read the plan of the query on a development database.</step>
+    <step id="check-indexes">Compare the predicates of the query with the indexes of the tables.</step>
+    <step id="measure-again">Measure the same query after the change with the same data.</step>
+  </strategy>
+
+  <strategy id="memory" workflow="lightweight">
+    <description>Memory grows without bound or a process is killed for memory.</description>
+    <signal>memory-leak</signal>
+    <signal>out-of-memory</signal>
+    <capability-ref ref="debug.profile"/>
+    <step id="take-snapshots">Take two heap profiles under the same load, some time apart.</step>
+    <step id="diff-retention">Compare what grew and who retains it.</step>
+  </strategy>
+
+  <strategy id="cpu" workflow="lightweight">
+    <description>A process uses more processor time than its work explains.</description>
+    <signal>high-cpu</signal>
+    <signal>slow-code</signal>
+    <capability-ref ref="debug.profile"/>
+    <step id="profile-hot-path">Profile the slow operation and read the heaviest call paths.</step>
+    <step id="benchmark">Write a benchmark of the hot path and compare before and after.</step>
+  </strategy>
+
+  <strategy id="concurrency" workflow="standard">
+    <description>Results depend on timing: races, deadlocks and lost updates.</description>
+    <signal>race-condition</signal>
+    <signal>deadlock</signal>
+    <capability-ref ref="test.unit"/>
+    <capability-ref ref="debug.runtime"/>
+    <step id="run-race-detector">Run the tests with the race detector or the equivalent of the language.</step>
+    <step id="control-interleaving">Reproduce with a controlled interleaving or many parallel runs.</step>
+    <step id="inspect-locks">Read the locks, transactions and goroutines or threads held at the failure.</step>
+  </strategy>
+
+  <strategy id="flaky-test" workflow="lightweight">
+    <description>A test passes and fails without a change.</description>
+    <signal>flaky-test</signal>
+    <capability-ref ref="test.unit"/>
+    <step id="repeat-isolated">Run the test alone many times, then with its neighbors and in random order.</step>
+    <step id="find-shared-state">Look for time, order, randomness, network or shared state the test depends on.</step>
+  </strategy>
+
+  <strategy id="regression" workflow="lightweight">
+    <description>Something that worked stopped working after a change.</description>
+    <signal>regression</signal>
+    <capability-ref ref="test.unit"/>
+    <step id="find-last-good">Find a revision where the behavior was right.</step>
+    <step id="bisect">Bisect between the good and the bad revision with a test that decides each step.</step>
+    <step id="read-culprit">Read the change that introduced the failure.</step>
+  </strategy>
+
+  <strategy id="distributed" workflow="standard">
+    <description>A request fails across services and no single service explains it.</description>
+    <signal>distributed-failure</signal>
+    <capability-ref ref="observability.query"/>
+    <capability-ref ref="har.analysis"/>
+    <step id="follow-correlation">Follow the correlation or trace identifier through every service.</step>
+    <step id="locate-first-error">Find the first service that answered wrong.</step>
+  </strategy>
+
+  <strategy id="infrastructure" workflow="standard">
+    <description>A container, a cluster resource or a configuration keeps the service from running.</description>
+    <signal>infrastructure-failure</signal>
+    <signal>container-failure</signal>
+    <capability-ref ref="container.inspect"/>
+    <capability-ref ref="cluster.inspect"/>
+    <step id="read-events">Read the events and the state of the resource.</step>
+    <step id="read-configuration">Compare the effective configuration with the expected one.</step>
+  </strategy>
+
+  <strategy id="ci-cd" workflow="lightweight">
+    <description>The pipeline fails where the local run passes.</description>
+    <signal>pipeline-failure</signal>
+    <capability-ref ref="test.all"/>
+    <step id="read-pipeline-log">Read the log of the failing job from its first error.</step>
+    <step id="diff-environment">List what differs between the pipeline and the machine: versions, variables, services and caches.</step>
+  </strategy>
+
+  <strategy id="integration" workflow="lightweight">
+    <description>Two systems disagree about a request or a response.</description>
+    <signal>integration-failure</signal>
+    <signal>contract-mismatch</signal>
+    <capability-ref ref="har.analysis"/>
+    <capability-ref ref="test.integration"/>
+    <step id="capture-exchange">Capture the exchange between the two systems.</step>
+    <step id="compare-contract">Compare the request and the response with the contract each side expects.</step>
+  </strategy>
+
+  <strategy id="authentication" workflow="lightweight">
+    <description>Access is refused or a session ends early.</description>
+    <signal>authentication-error</signal>
+    <signal>authorization-error</signal>
+    <capability-ref ref="har.analysis"/>
+    <step id="trace-flow">Follow the sequence of requests of the flow and the status of each.</step>
+    <step id="read-claims">Read the claims and scopes of the token with its signature and values redacted.</step>
+  </strategy>
+
+  <strategy id="incident" workflow="recovery">
+    <description>A failure in production affects users now.</description>
+    <signal>production-incident</signal>
+    <capability-ref ref="observability.query"/>
+    <step id="mitigate-first">Restore the service by the fastest authorized path before searching for the cause.</step>
+    <step id="preserve-evidence">Keep logs, traces and captures of the incident before they rotate.</step>
+    <step id="correct-afterwards">Investigate and correct the cause in a demand of its own.</step>
+  </strategy>
+
+</debugging-strategies>

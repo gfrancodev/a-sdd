@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The tools the runtime serves over MCP with asdd mcp serve. Each tool runs exactly one command
+  of the runtime, in process, with JSON output, so a tool and its command can never disagree.
+
+  How the runtime builds the command from a call:
+  - an arg without braces is passed as written;
+  - an arg of the form flag={name} is passed only when the caller supplied the parameter; a list repeats the flag
+    once for each item;
+  - {name} alone is allowed only after the arg that ends the flags or for an enum parameter, so a value
+    sent by the caller can never become a flag;
+  - an arg with when="name" is passed only when the boolean parameter is true or the parameter
+    was supplied.
+  No tool records the authority of the user: the caller of a tool is the agent. What only the
+  owner can decide stays in the command line, typed by the owner, or in the studio.
+-->
+<tool-registry id="tools" version="1.0">
+
+  <tool name="asdd_get_status" mutating="false">
+    <description>Orient the session: the project, its governance, the active demand and the next step.</description>
+    <run><arg>status</arg></run>
+  </tool>
+
+  <tool name="asdd_discover" mutating="true">
+    <description>Recognize the machine, the harness and the project with the declared detectors and record the findings.</description>
+    <parameter name="scope" type="enum" required="false" options="machine harness project all">What to recognize; all by default.</parameter>
+    <run><arg>discover</arg><arg>--scope={scope}</arg></run>
+  </tool>
+
+  <tool name="asdd_get_governance" mutating="false">
+    <description>Read the effective governance: every policy with its value and the layer it came from.</description>
+    <parameter name="demand" type="string" required="false">Demand whose governance is read; the project governance by default.</parameter>
+    <run><arg>governance</arg><arg>show</arg><arg>--demand={demand}</arg></run>
+  </tool>
+
+  <tool name="asdd_get_skill" mutating="false">
+    <description>Read a skill by section instead of loading the whole file.</description>
+    <parameter name="skill" type="string" required="true">Identifier of the skill, such as planning.</parameter>
+    <parameter name="section" type="list" required="false">Sections to return: summary, all or the name of a section such as rules.</parameter>
+    <run><arg>skill</arg><arg>show</arg><arg>--section={section}</arg><arg>--</arg><arg>{skill}</arg></run>
+  </tool>
+
+  <tool name="asdd_resolve_capability" mutating="false">
+    <description>Say which provider would run a capability in this project, without running it.</description>
+    <parameter name="capability" type="string" required="true">Identifier of the capability, such as test.unit.</parameter>
+    <run><arg>capability</arg><arg>resolve</arg><arg>--</arg><arg>{capability}</arg></run>
+  </tool>
+
+  <tool name="asdd_resolve_agent" mutating="false">
+    <description>Recommend who should take a task or a capability, and say why. Nothing is started.</description>
+    <parameter name="task" type="string" required="false">Task to place.</parameter>
+    <parameter name="capability" type="string" required="false">Capability the work needs; task.execution for a task.</parameter>
+    <parameter name="harness" type="string" required="false">Harness that will run the executor.</parameter>
+    <parameter name="demand" type="string" required="false">Demand of the task; the active one by default.</parameter>
+    <run><arg>agent</arg><arg>route</arg><arg>--task={task}</arg><arg>--capability={capability}</arg><arg>--harness={harness}</arg><arg>--demand={demand}</arg></run>
+  </tool>
+
+  <tool name="asdd_get_context" mutating="false">
+    <description>Recover where a demand stands after a restart or a compaction: the latest checkpoint next to what is true now, what is open and the exact next command.</description>
+    <parameter name="demand" type="string" required="false">Demand to recover; the active one by default.</parameter>
+    <run><arg>checkpoint</arg><arg>restore</arg><arg>--demand={demand}</arg></run>
+  </tool>
+
+  <tool name="asdd_create_demand" mutating="true">
+    <description>Register a demand with its objective and acceptance criteria.</description>
+    <parameter name="title" type="string" required="true">Short title of the demand.</parameter>
+    <parameter name="objective" type="string" required="true">What must be true when the demand is done.</parameter>
+    <parameter name="criterion" type="list" required="true">Acceptance criteria, one item each.</parameter>
+    <parameter name="request" type="string" required="false">The request exactly as the user stated it.</parameter>
+    <run><arg>demand</arg><arg>create</arg><arg>--title={title}</arg><arg>--objective={objective}</arg><arg>--criterion={criterion}</arg><arg>--request={request}</arg></run>
+  </tool>
+
+  <tool name="asdd_get_next_task" mutating="true">
+    <description>Make ready the tasks whose dependencies are verified and list what can be worked on now.</description>
+    <parameter name="demand" type="string" required="false">Demand of the tasks; the active one by default.</parameter>
+    <run><arg>task</arg><arg>next</arg><arg>--demand={demand}</arg></run>
+  </tool>
+
+  <tool name="asdd_update_task" mutating="true">
+    <description>Ask for a transition of a task. The gates of the transition decide; a refusal says which check failed. Skipping a task belongs to the owner and is not offered here.</description>
+    <parameter name="action" type="enum" required="true" options="start verify complete release">start reserves the task and moves it toward implementation, verify runs its controls, complete closes a verified task, release gives up its lease.</parameter>
+    <parameter name="task" type="string" required="true">Identifier of the task, such as TASK-001.</parameter>
+    <parameter name="demand" type="string" required="false">Demand of the task; the active one by default.</parameter>
+    <run><arg>task</arg><arg>{action}</arg><arg>--demand={demand}</arg><arg>--</arg><arg>{task}</arg></run>
+  </tool>
+
+  <tool name="asdd_block_task" mutating="true">
+    <description>Park a task that cannot continue, with what is missing and who can provide it.</description>
+    <parameter name="task" type="string" required="true">Identifier of the task, such as TASK-001.</parameter>
+    <parameter name="reason" type="string" required="true">What is missing and who can provide it.</parameter>
+    <parameter name="demand" type="string" required="false">Demand of the task; the active one by default.</parameter>
+    <run><arg>task</arg><arg>block</arg><arg>--reason={reason}</arg><arg>--demand={demand}</arg><arg>--</arg><arg>{task}</arg></run>
+  </tool>
+
+  <tool name="asdd_validate_spec" mutating="false">
+    <description>Validate a document against its schema and its semantic assertions.</description>
+    <parameter name="file" type="string" required="true">Path of the document, relative to the project root.</parameter>
+    <run><arg>spec</arg><arg>validate</arg><arg>--</arg><arg>{file}</arg></run>
+  </tool>
+
+  <tool name="asdd_execute_hook" mutating="true">
+    <description>Emit a lifecycle event and run the hooks that apply to it, as the skills require before a push, a pull request or a release.</description>
+    <parameter name="event" type="string" required="true">Identifier of the event, such as delivery.before-push.</parameter>
+    <parameter name="payload" type="list" required="false">Payload of the event, one key=value item each.</parameter>
+    <run><arg>hook</arg><arg>run</arg><arg>--payload={payload}</arg><arg>--</arg><arg>{event}</arg></run>
+  </tool>
+
+  <tool name="asdd_check_gate" mutating="false">
+    <description>Evaluate a gate and report each of its checks.</description>
+    <parameter name="gate" type="string" required="true">Identifier of the gate, such as task.verification.</parameter>
+    <parameter name="task" type="string" required="false">Task the gate applies to.</parameter>
+    <parameter name="demand" type="string" required="false">Demand the gate applies to; the active one by default.</parameter>
+    <run><arg>gate</arg><arg>evaluate</arg><arg>--task={task}</arg><arg>--demand={demand}</arg><arg>--</arg><arg>{gate}</arg></run>
+  </tool>
+
+  <tool name="asdd_register_evidence" mutating="true">
+    <description>Record what the agent observed for an acceptance criterion. The evidence is bound to the current tree, so it goes stale when the files change.</description>
+    <parameter name="subject" type="string" required="true">Acceptance criterion or attestation subject, such as AC-001.</parameter>
+    <parameter name="observation" type="string" required="true">What was observed and how it was observed.</parameter>
+    <parameter name="status" type="enum" required="false" options="passed failed">passed by default.</parameter>
+    <parameter name="task" type="string" required="false">Task the observation belongs to.</parameter>
+    <parameter name="demand" type="string" required="false">Demand of the criterion; the active one by default.</parameter>
+    <run><arg>evidence</arg><arg>attest</arg><arg>--observation={observation}</arg><arg>--status={status}</arg><arg>--task={task}</arg><arg>--demand={demand}</arg><arg>--</arg><arg>{subject}</arg></run>
+  </tool>
+
+  <tool name="asdd_verify_demand" mutating="true">
+    <description>Run the verification of the whole demand and check every acceptance criterion against evidence of the current tree.</description>
+    <parameter name="demand" type="string" required="false">Demand to verify; the active one by default.</parameter>
+    <run><arg>demand</arg><arg>verify</arg><arg>--demand={demand}</arg></run>
+  </tool>
+
+  <tool name="asdd_sync_workspace" mutating="true">
+    <description>Bring the current branch up to date with its base under the synchronization policy. A conflict stops and is reported; nothing is forced.</description>
+    <run><arg>workspace</arg><arg>sync</arg></run>
+  </tool>
+
+  <tool name="asdd_cleanup_workspace" mutating="true">
+    <description>Remove the worktrees, branches and temporary resources the runtime created, only when the safe cleanup gate passes: clean, integrated, unlocked and owned.</description>
+    <parameter name="dry_run" type="boolean" required="false">Only report what would be removed.</parameter>
+    <run><arg>workspace</arg><arg>cleanup</arg><arg when="dry_run">--dry-run</arg></run>
+  </tool>
+
+  <tool name="xml_query" mutating="false">
+    <description>Run a read only XPath 3.1 expression over one collection of the semantic base and return the matching fragments, within the limits of the query policy.</description>
+    <parameter name="collection" type="string" required="true">Collection to read, such as demand.tasks or governance.effective.</parameter>
+    <parameter name="xpath" type="string" required="true">XPath 3.1 expression; functions that read files or the network are refused.</parameter>
+    <parameter name="demand" type="string" required="false">Demand a demand collection is read for.</parameter>
+    <parameter name="task" type="string" required="false">Task a task collection is read for.</parameter>
+    <parameter name="limit" type="integer" required="false">Most items to return.</parameter>
+    <run><arg>query</arg><arg>run</arg><arg>--collection={collection}</arg><arg>--xpath={xpath}</arg><arg>--demand={demand}</arg><arg>--task={task}</arg><arg>--limit={limit}</arg></run>
+  </tool>
+
+  <tool name="xml_run_query" mutating="false">
+    <description>Run a registered query by name, such as tasks.workable or criteria.unproven, with its parameters. Prefer it to xml_query: registered queries are reviewed and bounded.</description>
+    <parameter name="query" type="string" required="true">Name of the registered query; xml_index lists them.</parameter>
+    <parameter name="param" type="list" required="false">Parameters of the query, one name=value item each.</parameter>
+    <parameter name="demand" type="string" required="false">Demand the query reads.</parameter>
+    <parameter name="task" type="string" required="false">Task the query reads.</parameter>
+    <parameter name="limit" type="integer" required="false">Most items to return.</parameter>
+    <run><arg>query</arg><arg>run</arg><arg>--param={param}</arg><arg>--demand={demand}</arg><arg>--task={task}</arg><arg>--limit={limit}</arg><arg>--</arg><arg>{query}</arg></run>
+  </tool>
+
+  <tool name="xml_index" mutating="false">
+    <description>List the registered queries with their parameters and what each returns.</description>
+    <run><arg>query</arg><arg>list</arg></run>
+  </tool>
+
+  <tool name="xml_search" mutating="false">
+    <description>Find documents and records of the plugin and of the project by text, best match first.</description>
+    <parameter name="terms" type="list" required="true">Words to search for.</parameter>
+    <parameter name="scope" type="enum" required="false" options="plugin project">Search only the plugin or only the project.</parameter>
+    <parameter name="limit" type="integer" required="false">Most matches to return.</parameter>
+    <run><arg>index</arg><arg>search</arg><arg>--scope={scope}</arg><arg>--limit={limit}</arg><arg>--</arg><arg>{terms}</arg></run>
+  </tool>
+
+  <tool name="xml_get" mutating="false">
+    <description>Read one element, document or collection by reference, such as gate:task.verification, skill:planning or demand.master, optionally narrowed by an XPath expression. References between documents are resolved by the reference itself.</description>
+    <parameter name="reference" type="string" required="true">TYPE:ID, a collection, an index identifier or a plugin path.</parameter>
+    <parameter name="xpath" type="string" required="false">XPath 3.1 expression that selects the fragment wanted.</parameter>
+    <parameter name="demand" type="string" required="false">Demand a demand document is read for.</parameter>
+    <parameter name="task" type="string" required="false">Task a task document is read for.</parameter>
+    <parameter name="limit" type="integer" required="false">Most items to return.</parameter>
+    <run><arg>resource</arg><arg>show</arg><arg>--xpath={xpath}</arg><arg>--demand={demand}</arg><arg>--task={task}</arg><arg>--limit={limit}</arg><arg>--</arg><arg>{reference}</arg></run>
+  </tool>
+
+  <tool name="xml_glossary" mutating="false">
+    <description>Read what an XML element of the protocol means: its definition, attributes, semantics and how it is evaluated.</description>
+    <parameter name="term" type="string" required="true">Name of the element, such as gate or acceptance-criteria.</parameter>
+    <run><arg>query</arg><arg>run</arg><arg>--param=term={term}</arg><arg>--</arg><arg>glossary.term</arg></run>
+  </tool>
+
+  <tool name="xml_context" mutating="false">
+    <description>Build the context of one task without loading the master specification: title, objective, dependencies, requirements, write scope and deliverables.</description>
+    <parameter name="task" type="string" required="true">Identifier of the task.</parameter>
+    <parameter name="demand" type="string" required="false">Demand of the task; the active one by default.</parameter>
+    <run><arg>query</arg><arg>run</arg><arg>--param=task={task}</arg><arg>--demand={demand}</arg><arg>--</arg><arg>task.get</arg></run>
+  </tool>
+
+  <tool name="asdd_har_analyze" mutating="false">
+    <description>Overview of an imported HTTP Archive capture: counts, slowest requests, anomalies with their rules and correlation identifiers. The capture was sanitized on import.</description>
+    <parameter name="capture" type="string" required="true">Identifier of the capture, such as HAR-001, from asdd har list.</parameter>
+    <run><arg>har</arg><arg>summary</arg><arg>--</arg><arg>{capture}</arg></run>
+  </tool>
+
+  <tool name="asdd_har_query" mutating="false">
+    <description>Requests of a sanitized capture that pass every filter given, in the order they started.</description>
+    <parameter name="capture" type="string" required="true">Identifier of the capture, such as HAR-001.</parameter>
+    <parameter name="method" type="string" required="false">Only this HTTP method.</parameter>
+    <parameter name="status_min" type="integer" required="false">Only statuses from this one.</parameter>
+    <parameter name="status_max" type="integer" required="false">Only statuses up to this one.</parameter>
+    <parameter name="url_contains" type="string" required="false">Only addresses that contain this text.</parameter>
+    <parameter name="min_duration_ms" type="integer" required="false">Only requests that took at least this long.</parameter>
+    <parameter name="type" type="enum" required="false" options="document script stylesheet image font fetch xhr preflight other">Only this resource type.</parameter>
+    <parameter name="failed" type="boolean" required="false">Only requests that never got a response.</parameter>
+    <parameter name="limit" type="integer" required="false">Most requests to return; 50 by default, 500 at most.</parameter>
+    <run><arg>har</arg><arg>query</arg><arg>--method={method}</arg><arg>--status-min={status_min}</arg><arg>--status-max={status_max}</arg><arg>--url-contains={url_contains}</arg><arg>--min-duration-ms={min_duration_ms}</arg><arg>--type={type}</arg><arg when="failed">--failed</arg><arg>--limit={limit}</arg><arg>--</arg><arg>{capture}</arg></run>
+  </tool>
+
+  <tool name="asdd_har_compare" mutating="false">
+    <description>How a capture taken after a change differs from one taken before it: requests, duration, errors, anomalies fixed, new and kept, and each endpoint.</description>
+    <parameter name="before" type="string" required="true">Capture taken before the change.</parameter>
+    <parameter name="after" type="string" required="true">Capture taken after the change.</parameter>
+    <run><arg>har</arg><arg>compare</arg><arg>--</arg><arg>{before}</arg><arg>{after}</arg></run>
+  </tool>
+
+  <tool name="asdd_route_tool" mutating="false">
+    <description>Which capability serves a need in this project, in the order of the routing registry, or the fallback when none resolves. Without a need, every need.</description>
+    <parameter name="need" type="string" required="false">Identifier of the need, such as network.failure or code.find-references.</parameter>
+    <run><arg>tool</arg><arg>route</arg><arg>--</arg><arg>{need}</arg></run>
+  </tool>
+
+  <tool name="asdd_debug_session" mutating="false">
+    <description>A debug session with its reproduction, hypotheses, root cause, the steps of its strategy and the next step the protocol expects.</description>
+    <parameter name="session" type="string" required="true">Identifier of the session, such as DEBUG-001.</parameter>
+    <parameter name="demand" type="string" required="false">Demand of the session; the active one by default.</parameter>
+    <run><arg>debug</arg><arg>show</arg><arg>--demand={demand}</arg><arg>--</arg><arg>{session}</arg></run>
+  </tool>
+
+</tool-registry>

@@ -41,6 +41,16 @@ with its reason, and seven tools over the semantic base:
 | `xml_glossary` | the registered query `glossary.term` |
 | `xml_context` | the registered query `task.get` |
 
+Five read only tools serve an investigation (see `docs/debugging.md`):
+
+| Tool | Command |
+|------|---------|
+| `asdd_har_analyze` | `har summary`: requests, errors, slowest requests and anomalies of a capture |
+| `asdd_har_query` | `har query` with method, status, address, duration, type and failure filters |
+| `asdd_har_compare` | `har compare`: what changed between the capture before and after a fix |
+| `asdd_route_tool` | `tool route`: the capability that answers a need, or its fallback |
+| `asdd_debug_session` | `debug show`: a session with its hypotheses and the next step |
+
 The design also names `xml_xquery`, `xml_describe`, `xml_resolve`, `xml_validate`, `xml_assert`,
 `xml_aggregate`, `xml_diff` and `xml_transform`. They are not offered: the runtime has no XQuery
 engine and no authorized transformation, `xml_get` resolves references, `asdd_validate_spec` and

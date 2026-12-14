@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.debugging" version="1.0">
+
+  <element name="debugging-strategies" category="debugging" context="root">
+    <definition>The prohibitions of every investigation and the strategy for each kind of failure.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>The runtime selects a strategy by the signal given when a debug session starts and returns its steps and capabilities. The agent follows the steps in order and never does what a prohibition names.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="prohibition" category="debugging" context="debugging-strategies">
+    <definition>A behavior an investigation never shows.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the prohibition, cited when it is broken.</attribute>
+    </attributes>
+    <semantics>Each one names a way of making a failure disappear without removing its cause. Review rejects a change that shows one.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="strategy" category="debugging" context="debugging-strategies">
+    <definition>How to investigate one kind of failure: when it applies, which capabilities it needs and which steps it takes.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the strategy, recorded in the debug session.</attribute>
+      <attribute name="workflow" type="identifier" required="true">Workflow the investigation escalates to when the correction outgrows the current task or the session is blocked.</attribute>
+    </attributes>
+    <semantics>A strategy is chosen by its signals. Its capabilities are resolved against the project, so the agent knows before starting which tools it has and which it lacks.</semantics>
+  </element>
+
+  <element name="signal" category="debugging" context="strategy">
+    <definition>A kind of failure that selects the strategy, such as http-error or flaky-test.</definition>
+    <semantics>The first strategy that declares the signal given at the start of a session is selected. A signal no strategy declares is refused.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="capability-ref" category="debugging" context="strategy">
+    <definition>A capability the strategy uses.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Identifier of a capability of registries/capabilities.xml.</attribute>
+    </attributes>
+    <semantics>The runtime resolves each one and reports its provider, or that none is available, when the strategy is shown.</semantics>
+  </element>
+
+  <element name="step" category="debugging" context="strategy">
+    <definition>One step of the strategy, in the order it is taken.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the step.</attribute>
+    </attributes>
+    <semantics>The text says what to do and what to look at. A step that cannot be taken for lack of a capability is reported with the fallback of the matching need.</semantics>
+  </element>
+
+  <element name="har-anomalies" category="debugging" context="root">
+    <definition>The rules the runtime applies to a sanitized HTTP Archive to point at requests worth investigating.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>An anomaly is a lead, not a diagnosis. The agent reads the requests an anomaly names and tests a hypothesis about them.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="anomaly-rule" category="debugging" context="har-anomalies">
+    <definition>One rule: what it detects, its category, its severity and its condition.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier reported with each request the rule matches.</attribute>
+      <attribute name="category" type="identifier" required="true">Area of the problem: http, authentication, cors, performance, cache, assets, graphql, frontend, redirect or concurrency.</attribute>
+      <attribute name="severity" type="enumeration" required="true">How much the anomaly is likely to matter: critical, high, medium, low or informational.</attribute>
+    </attributes>
+    <semantics>A rule holds exactly one condition: a match over each request, or one of repeat, redirect-chain and overlap over the whole capture.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="match" category="debugging" context="anomaly-rule">
+    <definition>A condition over one request. Every attribute present must hold.</definition>
+    <attributes>
+      <attribute name="method" type="text" required="false">Methods separated by spaces; the request has one of them.</attribute>
+      <attribute name="status-min" type="integer" required="false">Lowest response status, inclusive.</attribute>
+      <attribute name="status-max" type="integer" required="false">Highest response status, inclusive.</attribute>
+      <attribute name="failed" type="boolean" required="false">The request got no response: status zero or an error of the browser.</attribute>
+      <attribute name="min-duration-ms" type="integer" required="false">Total time of the request, from start to end, at least this.</attribute>
+      <attribute name="min-wait-ms" type="integer" required="false">Time to the first byte at least this.</attribute>
+      <attribute name="min-size-bytes" type="integer" required="false">Size of the response body at least this.</attribute>
+      <attribute name="resource-type" type="text" required="false">Types separated by spaces: document, script, stylesheet, font, image, fetch, xhr, websocket or other.</attribute>
+      <attribute name="url-pattern" type="text" required="false">Regular expression the address matches.</attribute>
+      <attribute name="response-header-absent" type="text" required="false">Header names separated by spaces; none of them is in the response.</attribute>
+      <attribute name="response-header-present" type="text" required="false">Header names separated by spaces; all of them are in the response.</attribute>
+      <attribute name="response-body-pattern" type="text" required="false">Regular expression the sanitized response body matches.</attribute>
+      <attribute name="cross-origin" type="boolean" required="false">The request goes to another origin than the page.</attribute>
+    </attributes>
+    <semantics>Patterns use RE2. Header names are compared without case.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="repeat" category="debugging" context="anomaly-rule">
+    <definition>The same method and address requested at least a number of times in one capture.</definition>
+    <attributes>
+      <attribute name="min" type="integer" required="true">Smallest number of identical requests reported.</attribute>
+    </attributes>
+    <semantics>The address is compared without its fragment. Every request of the group is reported.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="redirect-chain" category="debugging" context="anomaly-rule">
+    <definition>A chain of redirects of at least a number of hops.</definition>
+    <attributes>
+      <attribute name="min" type="integer" required="true">Smallest number of redirects reported.</attribute>
+    </attributes>
+    <semantics>A chain follows each redirect response to the request of its location. A chain that returns to an address it visited is a loop and is reported whatever its length.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="overlap" category="debugging" context="anomaly-rule">
+    <definition>Two requests with one of the given methods to the same address in flight at the same time.</definition>
+    <attributes>
+      <attribute name="method" type="text" required="true">Methods separated by spaces, usually the methods that write.</attribute>
+    </attributes>
+    <semantics>Overlapping writes are a lead to a race condition: duplicated records, lost updates or a double charge.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="tool-routing" category="debugging" context="root">
+    <definition>The needs an agent routes to tools, each with its capabilities in order of preference and a fallback.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>asdd tool route returns the first preferred capability that has a provider in the project. Order puts deterministic and local tools first, so a model reasons only about what tools cannot answer.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="need" category="debugging" context="tool-routing">
+    <definition>Something an agent needs to do, independent of the tool that does it.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier given to asdd tool route.</attribute>
+    </attributes>
+    <semantics>A need names a goal such as finding the references of a symbol. The tools that serve it vary by project; the need does not.</semantics>
+  </element>
+
+  <element name="prefer" category="debugging" context="need">
+    <definition>A capability that serves the need, with why it is preferred at its position.</definition>
+    <attributes>
+      <attribute name="capability" type="identifier" required="true">Identifier of a capability of registries/capabilities.xml.</attribute>
+    </attributes>
+    <semantics>The first one with a provider wins. Availability is not permission: governance still decides whether the provider may run.</semantics>
+  </element>
+
+  <element name="fallback" category="debugging" context="need">
+    <definition>What to do when no preferred capability has a provider.</definition>
+    <semantics>The fallback is always possible without a new tool. When it is used, the runtime also reports the need as unavailable so a recommendation can follow.</semantics>
+  </element>
+
+  <element name="recommendations" category="debugging" context="root">
+    <definition>The rules that recommend a tool when the project needs a capability that no provider resolves.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>A recommendation is never an installation. It states the reason and the candidates; installing follows the tools.installation policy.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="recommendation" category="debugging" context="recommendations">
+    <definition>One rule: the capability it fills, when the project needs it, why and with which candidates.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the recommendation.</attribute>
+      <attribute name="capability" type="identifier" required="true">Capability that is missing when the rule applies.</attribute>
+    </attributes>
+    <semantics>The rule applies when a finding of discovery matches one of its patterns and the capability has no provider.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="when-finding" category="debugging" context="recommendation">
+    <definition>A regular expression over the identifiers of discovery findings that shows the project needs the capability.</definition>
+    <semantics>Any matching finding with the status detected or inferred makes the rule apply. Patterns use RE2.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="reason" category="debugging" context="recommendation">
+    <definition>Why the project needs the missing capability, in terms of what the agent cannot do without it.</definition>
+    <semantics>Shown to the person with the candidates, so the benefit is explicit before any approval.</semantics>
+  </element>
+
+  <element name="candidate" category="debugging" context="recommendation">
+    <definition>A tool that would provide the capability, with its benefit as text.</definition>
+    <attributes>
+      <attribute name="name" type="text" required="true">Name of the tool.</attribute>
+      <attribute name="kind" type="enumeration" required="true">native for a tool the harness already offers, cli for a command, mcp for an MCP server, library for a dependency of the project.</attribute>
+    </attributes>
+    <semantics>Candidates are listed in order; a native one comes first because it needs no installation.</semantics>
+  </element>
+
+  <element name="debug-session" category="debugging" context="root">
+    <definition>The record of one investigation of a failure, bound to a demand and optionally to a task.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Identifier of the session, DEBUG followed by a number.</attribute>
+      <attribute name="demand" type="record-identifier" required="true">Demand the investigation belongs to.</attribute>
+      <attribute name="task" type="record-identifier" required="false">Task whose failure is investigated.</attribute>
+      <attribute name="strategy" type="identifier" required="true">Strategy selected by the signal of the failure.</attribute>
+      <attribute name="status" type="enumeration" required="true">open, diagnosed once a root cause is confirmed, resolved once a resolution with a regression test is recorded, verified once evidence proves it, or blocked.</attribute>
+      <attribute name="created-at" type="text" required="true">When the session was opened.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document format.</attribute>
+    </attributes>
+    <semantics>Only the runtime writes a session, through asdd debug. It is not a specification: it records what was observed and proven while a task or a demand was being carried out.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="symptom" category="debugging" context="debug-session">
+    <definition>What was observed, as the failing output or behavior shows it.</definition>
+    <semantics>Stated before any hypothesis, without a cause. Secrets are redacted before it is written.</semantics>
+  </element>
+
+  <element name="expected-behavior" category="debugging" context="debug-session">
+    <definition>What should have happened instead.</definition>
+    <semantics>The verification of the session proves this behavior, not only the absence of the symptom.</semantics>
+  </element>
+
+  <element name="reproduction" category="debugging" context="debug-session">
+    <definition>Whether the failure was reproduced, with the evidence of the attempt.</definition>
+    <attributes>
+      <attribute name="status" type="enumeration" required="true">confirmed or not-reproduced.</attribute>
+    </attributes>
+    <semantics>A failure that does not reproduce is investigated through differences of environment, timing, configuration and the evidence available, never by inventing a cause.</semantics>
+  </element>
+
+  <element name="hypotheses" category="debugging" context="debug-session">
+    <definition>The hypotheses of the session in the order they were proposed.</definition>
+    <semantics>Their number is limited by the debugging.hypotheses.max policy. Reaching the limit blocks the session.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="hypothesis" category="debugging" context="hypotheses">
+    <definition>A possible cause and its status after testing.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Identifier of the hypothesis, HYP followed by a number.</attribute>
+      <attribute name="status" type="enumeration" required="true">proposed, confirmed, refuted or inconclusive.</attribute>
+    </attributes>
+    <semantics>A hypothesis leaves proposed only with evidence: a record of the runtime or a capture it imported.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="evidence-ref" category="debugging" context="debug-session">
+    <definition>A reference to evidence that supports a reproduction, a hypothesis or a verification.</definition>
+    <attributes>
+      <attribute name="id" type="reference" required="true">Identifier of an evidence record of the runtime or of an imported capture.</attribute>
+    </attributes>
+    <semantics>The runtime refuses an identifier that does not exist, so a session cannot cite evidence that was never produced.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="note" category="debugging" context="debug-session">
+    <definition>What the evidence showed, in a sentence.</definition>
+    <semantics>Redacted before it is written.</semantics>
+  </element>
+
+  <element name="root-cause" category="debugging" context="debug-session">
+    <definition>The cause of the failure, stated from a confirmed hypothesis.</definition>
+    <attributes>
+      <attribute name="hypothesis" type="record-identifier" required="true">The confirmed hypothesis the cause comes from.</attribute>
+    </attributes>
+    <semantics>The runtime refuses a root cause whose hypothesis is not confirmed.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="resolution" category="debugging" context="debug-session">
+    <definition>How the cause was removed.</definition>
+    <attributes>
+      <attribute name="regression-test" type="text" required="true">The test that failed before the correction and passes after it.</attribute>
+    </attributes>
+    <semantics>Recorded only after the root cause, and only with a regression test.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="verification" category="debugging" context="debug-session">
+    <definition>The evidence that the resolution works.</definition>
+    <semantics>Recorded only after the resolution. It closes the session as verified.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="blocked" category="debugging" context="debug-session">
+    <definition>Why the session stopped and the workflow it escalates to.</definition>
+    <semantics>Written when the hypothesis budget is reached. The demand keeps its checkpoint so the investigation resumes after the escalation.</semantics>
+  </element>
+
+</glossary>

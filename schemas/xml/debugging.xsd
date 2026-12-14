@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Debugging: the strategies by kind of failure, the anomaly rules of HTTP Archive analysis and the record of one investigation.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="debugging-strategies">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="prohibition" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:string">
+                <xs:attribute name="id" type="Identifier" use="required"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="strategy" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="signal" type="Identifier" maxOccurs="unbounded"/>
+              <xs:element name="capability-ref" type="ReferenceOnly" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="step" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:simpleContent>
+                    <xs:extension base="xs:string">
+                      <xs:attribute name="id" type="Identifier" use="required"/>
+                    </xs:extension>
+                  </xs:simpleContent>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="workflow" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueStrategy">
+      <xs:selector xpath="strategy"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+    <xs:unique name="UniqueProhibition">
+      <xs:selector xpath="prohibition"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="har-anomalies">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="anomaly-rule" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:choice>
+                <xs:element name="match" type="RequestMatch"/>
+                <xs:element name="repeat">
+                  <xs:complexType>
+                    <xs:attribute name="min" type="xs:positiveInteger" use="required"/>
+                  </xs:complexType>
+                </xs:element>
+                <xs:element name="redirect-chain">
+                  <xs:complexType>
+                    <xs:attribute name="min" type="xs:positiveInteger" use="required"/>
+                  </xs:complexType>
+                </xs:element>
+                <xs:element name="overlap">
+                  <xs:complexType>
+                    <xs:attribute name="method" type="xs:string" use="required"/>
+                  </xs:complexType>
+                </xs:element>
+              </xs:choice>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="category" type="Identifier" use="required"/>
+            <xs:attribute name="severity" type="Severity" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueAnomalyRule">
+      <xs:selector xpath="anomaly-rule"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="RequestMatch">
+    <xs:attribute name="method" type="xs:string"/>
+    <xs:attribute name="status-min" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="status-max" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="failed" type="xs:boolean"/>
+    <xs:attribute name="min-duration-ms" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="min-wait-ms" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="min-size-bytes" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="resource-type" type="xs:string"/>
+    <xs:attribute name="url-pattern" type="xs:string"/>
+    <xs:attribute name="response-header-absent" type="xs:string"/>
+    <xs:attribute name="response-header-present" type="xs:string"/>
+    <xs:attribute name="response-body-pattern" type="xs:string"/>
+    <xs:attribute name="cross-origin" type="xs:boolean"/>
+  </xs:complexType>
+
+  <xs:element name="debug-session">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="symptom" type="xs:string"/>
+        <xs:element name="expected-behavior" type="xs:string" minOccurs="0"/>
+        <xs:element name="reproduction" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="evidence-ref" type="EvidenceReference" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="note" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="status" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="confirmed"/>
+                  <xs:enumeration value="not-reproduced"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="hypotheses" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="hypothesis" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="description" type="xs:string"/>
+                    <xs:element name="evidence-ref" type="EvidenceReference" minOccurs="0" maxOccurs="unbounded"/>
+                    <xs:element name="note" type="xs:string" minOccurs="0"/>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+                  <xs:attribute name="status" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="proposed"/>
+                        <xs:enumeration value="confirmed"/>
+                        <xs:enumeration value="refuted"/>
+                        <xs:enumeration value="inconclusive"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="root-cause" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:string">
+                <xs:attribute name="hypothesis" type="RecordIdentifier" use="required"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="resolution" minOccurs="0">
+          <xs:complexType>
+            <xs:simpleContent>
+              <xs:extension base="xs:string">
+                <xs:attribute name="regression-test" type="xs:string" use="required"/>
+              </xs:extension>
+            </xs:simpleContent>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="verification" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="evidence-ref" type="EvidenceReference" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="blocked" type="xs:string" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="task" type="RecordIdentifier"/>
+      <xs:attribute name="strategy" type="Identifier" use="required"/>
+      <xs:attribute name="status" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="open"/>
+            <xs:enumeration value="diagnosed"/>
+            <xs:enumeration value="resolved"/>
+            <xs:enumeration value="verified"/>
+            <xs:enumeration value="blocked"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="created-at" type="xs:string" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+    </xs:complexType>
+    <xs:unique name="UniqueHypothesis">
+      <xs:selector xpath="hypotheses/hypothesis"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="EvidenceReference">
+    <xs:attribute name="id" type="Reference" use="required"/>
+  </xs:complexType>
+
+</xs:schema>

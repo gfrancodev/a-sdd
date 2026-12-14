@@ -1,0 +1,72 @@
+{
+ "session": {
+  "id": "DEBUG-002",
+  "demand": "DEMAND-001",
+  "strategy": "web-network",
+  "status": "open",
+  "created_at": "2026-12-14T17:05:33Z",
+  "symptom": "The cart polls its status four times in two seconds",
+  "expected": "One status request per minute",
+  "reproduction": {
+   "status": "confirmed",
+   "evidence": [
+    "HAR-001"
+   ],
+   "note": "REQ-008 and three more repeat the same call"
+  },
+  "hypotheses": [
+   {
+    "id": "HYP-001",
+    "status": "proposed",
+    "description": "The status effect is registered on every render",
+    "evidence": []
+   }
+  ],
+  "verification": [],
+  "next": "propose and test one hypothesis at a time; record the root cause from a confirmed one"
+ },
+ "strategy": {
+  "id": "web-network",
+  "workflow": "lightweight",
+  "description": "A web interface or a client fails in its traffic: an HTTP error, a rejected preflight, an unexpected response or a slow request.",
+  "signals": [
+   "http-error",
+   "frontend-runtime-error",
+   "cors-error",
+   "unexpected-api-response",
+   "authentication-flow-failure",
+   "network-performance-regression"
+  ],
+  "capabilities": [
+   "browser.network.capture",
+   "har.analysis",
+   "browser.console"
+  ],
+  "steps": [
+   {
+    "id": "use-provided-capture",
+    "text": "When the person gave a capture, import it before reproducing anything."
+   },
+   {
+    "id": "capture-baseline",
+    "text": "Capture the failing scenario as an HTTP Archive with the browser provider."
+   },
+   {
+    "id": "sanitize-evidence",
+    "text": "Import the capture so that it is sanitized before anything reads it."
+   },
+   {
+    "id": "analyze-network",
+    "text": "Read the summary and the anomalies, then query the requests they point to."
+   },
+   {
+    "id": "correlate-evidence",
+    "text": "Match the failing request with console errors and server logs by time and correlation identifier."
+   },
+   {
+    "id": "recapture-network",
+    "text": "After the correction, capture the same scenario and compare the two captures."
+   }
+  ]
+ }
+}

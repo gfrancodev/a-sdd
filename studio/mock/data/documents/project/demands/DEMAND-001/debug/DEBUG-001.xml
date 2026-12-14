@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<debug-session id="DEBUG-001" demand="DEMAND-001" strategy="web-network" status="verified" created-at="2026-12-14T17:05:33Z" version="1.0">
+  <symptom>Placing an order answers 500 and the checkout shows a blank error</symptom>
+  <expected-behavior>The order is created and the confirmation page opens</expected-behavior>
+  <reproduction status="confirmed">
+    <evidence-ref id="HAR-001"></evidence-ref>
+    <note>REQ-006 POST /v1/orders answers 500 payment gateway timeout</note>
+  </reproduction>
+  <hypotheses>
+    <hypothesis id="HYP-001" status="refuted">
+      <description>The order payload is missing the currency</description>
+      <evidence-ref id="HAR-001"></evidence-ref>
+      <note>the request body of REQ-006 carries the currency</note>
+    </hypothesis>
+    <hypothesis id="HYP-002" status="confirmed">
+      <description>The payment gateway call has no timeout and the slow products call delays it past the gateway limit</description>
+      <evidence-ref id="HAR-001"></evidence-ref>
+      <note>REQ-005 waits 1250 ms before REQ-006 starts</note>
+    </hypothesis>
+  </hypotheses>
+  <root-cause hypothesis="HYP-002">Products and the payment call ran in sequence without a timeout, so the gateway gave up</root-cause>
+  <resolution regression-test="TestCheckoutCreatesTheOrderWhenProductsAreSlow">Load products in parallel and give the gateway call a timeout with one retry</resolution>
+  <verification>
+    <evidence-ref id="HAR-002"></evidence-ref>
+  </verification>
+</debug-session>

@@ -1,0 +1,28 @@
+{
+ "captures": [
+  {
+   "id": "HAR-001",
+   "label": "checkout before the fix",
+   "demand": "DEMAND-001",
+   "source": "checkout-before.har",
+   "imported_at": "2026-12-14T17:05:22Z",
+   "requests": 12,
+   "errors": 1,
+   "redactions": 15,
+   "duration_ms": 3525,
+   "path": "/work/fixture/.sdd/local/har/HAR-001.har"
+  },
+  {
+   "id": "HAR-002",
+   "label": "checkout after the fix",
+   "demand": "DEMAND-001",
+   "source": "checkout-after.har",
+   "imported_at": "2026-12-14T17:05:22Z",
+   "requests": 7,
+   "errors": 0,
+   "redactions": 10,
+   "duration_ms": 1130,
+   "path": "/work/fixture/.sdd/local/har/HAR-002.har"
+  }
+ ]
+}

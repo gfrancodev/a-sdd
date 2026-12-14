@@ -1,0 +1,453 @@
+{
+ "prohibitions": [
+  {
+   "id": "random-code-modifications",
+   "text": "Changing code that no confirmed hypothesis points to."
+  },
+  {
+   "id": "blind-retry-loops",
+   "text": "Running the same failing command again without a change or a new question."
+  },
+  {
+   "id": "silent-error-suppression",
+   "text": "Catching, ignoring or logging away an error so that the failure stops showing."
+  },
+  {
+   "id": "disable-failing-tests",
+   "text": "Skipping, deleting or loosening a test that fails."
+  },
+  {
+   "id": "weaken-validation",
+   "text": "Lowering a threshold, widening a schema or removing a check to obtain a passing result."
+  },
+  {
+   "id": "masking-timeouts",
+   "text": "Raising a timeout or adding unbounded retries without a confirmed cause that justifies it."
+  },
+  {
+   "id": "fabricate-root-cause",
+   "text": "Stating a root cause that no evidence confirmed."
+  },
+  {
+   "id": "unauthorized-production-debugging",
+   "text": "Attaching a debugger, querying or replaying traffic against production without the authority of governance."
+  },
+  {
+   "id": "expose-secrets-in-debug-output",
+   "text": "Printing, recording or sending secrets, tokens, cookies or personal data while investigating."
+  },
+  {
+   "id": "leftover-instrumentation",
+   "text": "Leaving temporary logs, breakpoints or probes in the delivered change."
+  }
+ ],
+ "strategies": [
+  {
+   "id": "compilation",
+   "workflow": "fast-path",
+   "description": "The build or the type checker rejects the code.",
+   "signals": [
+    "compile-error",
+    "type-error"
+   ],
+   "capabilities": [
+    "build.compile",
+    "quality.typecheck",
+    "code.references"
+   ],
+   "steps": [
+    {
+     "id": "read-diagnostics",
+     "text": "Read the first diagnostic in full; later ones often follow from it."
+    },
+    {
+     "id": "locate-definition",
+     "text": "Find the definition and the uses of the symbol the diagnostic names."
+    },
+    {
+     "id": "correct-and-rebuild",
+     "text": "Correct the cause and run the same build again."
+    }
+   ]
+  },
+  {
+   "id": "runtime-error",
+   "workflow": "lightweight",
+   "description": "A program fails while running with an exception, a panic or an exit code.",
+   "signals": [
+    "exception",
+    "panic",
+    "crash"
+   ],
+   "capabilities": [
+    "debug.runtime",
+    "test.unit"
+   ],
+   "steps": [
+    {
+     "id": "read-stack",
+     "text": "Read the stack trace from the frame of the project closest to the failure."
+    },
+    {
+     "id": "reproduce-in-test",
+     "text": "Write the smallest test that fails the same way."
+    },
+    {
+     "id": "inspect-state",
+     "text": "Inspect the state at the failing frame under a debugger or with a temporary probe."
+    }
+   ]
+  },
+  {
+   "id": "web-network",
+   "workflow": "lightweight",
+   "description": "A web interface or a client fails in its traffic: an HTTP error, a rejected preflight, an unexpected response or a slow request.",
+   "signals": [
+    "http-error",
+    "frontend-runtime-error",
+    "cors-error",
+    "unexpected-api-response",
+    "authentication-flow-failure",
+    "network-performance-regression"
+   ],
+   "capabilities": [
+    "browser.network.capture",
+    "har.analysis",
+    "browser.console"
+   ],
+   "steps": [
+    {
+     "id": "use-provided-capture",
+     "text": "When the person gave a capture, import it before reproducing anything."
+    },
+    {
+     "id": "capture-baseline",
+     "text": "Capture the failing scenario as an HTTP Archive with the browser provider."
+    },
+    {
+     "id": "sanitize-evidence",
+     "text": "Import the capture so that it is sanitized before anything reads it."
+    },
+    {
+     "id": "analyze-network",
+     "text": "Read the summary and the anomalies, then query the requests they point to."
+    },
+    {
+     "id": "correlate-evidence",
+     "text": "Match the failing request with console errors and server logs by time and correlation identifier."
+    },
+    {
+     "id": "recapture-network",
+     "text": "After the correction, capture the same scenario and compare the two captures."
+    }
+   ]
+  },
+  {
+   "id": "browser-runtime",
+   "workflow": "lightweight",
+   "description": "The interface renders wrong, does not respond or throws in the browser.",
+   "signals": [
+    "broken-interface",
+    "javascript-error"
+   ],
+   "capabilities": [
+    "browser.automation",
+    "browser.console"
+   ],
+   "steps": [
+    {
+     "id": "reproduce-in-browser",
+     "text": "Drive the scenario in a browser and read the console."
+    },
+    {
+     "id": "inspect-dom",
+     "text": "Inspect the elements, styles and events of the broken part."
+    },
+    {
+     "id": "write-browser-test",
+     "text": "Turn the scenario into a browser test that fails."
+    }
+   ]
+  },
+  {
+   "id": "database",
+   "workflow": "lightweight",
+   "description": "A query is slow, wrong or fails.",
+   "signals": [
+    "slow-query",
+    "database-error"
+   ],
+   "capabilities": [
+    "database.explain",
+    "database.query"
+   ],
+   "steps": [
+    {
+     "id": "read-plan",
+     "text": "Read the plan of the query on a development database."
+    },
+    {
+     "id": "check-indexes",
+     "text": "Compare the predicates of the query with the indexes of the tables."
+    },
+    {
+     "id": "measure-again",
+     "text": "Measure the same query after the change with the same data."
+    }
+   ]
+  },
+  {
+   "id": "memory",
+   "workflow": "lightweight",
+   "description": "Memory grows without bound or a process is killed for memory.",
+   "signals": [
+    "memory-leak",
+    "out-of-memory"
+   ],
+   "capabilities": [
+    "debug.profile"
+   ],
+   "steps": [
+    {
+     "id": "take-snapshots",
+     "text": "Take two heap profiles under the same load, some time apart."
+    },
+    {
+     "id": "diff-retention",
+     "text": "Compare what grew and who retains it."
+    }
+   ]
+  },
+  {
+   "id": "cpu",
+   "workflow": "lightweight",
+   "description": "A process uses more processor time than its work explains.",
+   "signals": [
+    "high-cpu",
+    "slow-code"
+   ],
+   "capabilities": [
+    "debug.profile"
+   ],
+   "steps": [
+    {
+     "id": "profile-hot-path",
+     "text": "Profile the slow operation and read the heaviest call paths."
+    },
+    {
+     "id": "benchmark",
+     "text": "Write a benchmark of the hot path and compare before and after."
+    }
+   ]
+  },
+  {
+   "id": "concurrency",
+   "workflow": "standard",
+   "description": "Results depend on timing: races, deadlocks and lost updates.",
+   "signals": [
+    "race-condition",
+    "deadlock"
+   ],
+   "capabilities": [
+    "test.unit",
+    "debug.runtime"
+   ],
+   "steps": [
+    {
+     "id": "run-race-detector",
+     "text": "Run the tests with the race detector or the equivalent of the language."
+    },
+    {
+     "id": "control-interleaving",
+     "text": "Reproduce with a controlled interleaving or many parallel runs."
+    },
+    {
+     "id": "inspect-locks",
+     "text": "Read the locks, transactions and goroutines or threads held at the failure."
+    }
+   ]
+  },
+  {
+   "id": "flaky-test",
+   "workflow": "lightweight",
+   "description": "A test passes and fails without a change.",
+   "signals": [
+    "flaky-test"
+   ],
+   "capabilities": [
+    "test.unit"
+   ],
+   "steps": [
+    {
+     "id": "repeat-isolated",
+     "text": "Run the test alone many times, then with its neighbors and in random order."
+    },
+    {
+     "id": "find-shared-state",
+     "text": "Look for time, order, randomness, network or shared state the test depends on."
+    }
+   ]
+  },
+  {
+   "id": "regression",
+   "workflow": "lightweight",
+   "description": "Something that worked stopped working after a change.",
+   "signals": [
+    "regression"
+   ],
+   "capabilities": [
+    "test.unit"
+   ],
+   "steps": [
+    {
+     "id": "find-last-good",
+     "text": "Find a revision where the behavior was right."
+    },
+    {
+     "id": "bisect",
+     "text": "Bisect between the good and the bad revision with a test that decides each step."
+    },
+    {
+     "id": "read-culprit",
+     "text": "Read the change that introduced the failure."
+    }
+   ]
+  },
+  {
+   "id": "distributed",
+   "workflow": "standard",
+   "description": "A request fails across services and no single service explains it.",
+   "signals": [
+    "distributed-failure"
+   ],
+   "capabilities": [
+    "observability.query",
+    "har.analysis"
+   ],
+   "steps": [
+    {
+     "id": "follow-correlation",
+     "text": "Follow the correlation or trace identifier through every service."
+    },
+    {
+     "id": "locate-first-error",
+     "text": "Find the first service that answered wrong."
+    }
+   ]
+  },
+  {
+   "id": "infrastructure",
+   "workflow": "standard",
+   "description": "A container, a cluster resource or a configuration keeps the service from running.",
+   "signals": [
+    "infrastructure-failure",
+    "container-failure"
+   ],
+   "capabilities": [
+    "container.inspect",
+    "cluster.inspect"
+   ],
+   "steps": [
+    {
+     "id": "read-events",
+     "text": "Read the events and the state of the resource."
+    },
+    {
+     "id": "read-configuration",
+     "text": "Compare the effective configuration with the expected one."
+    }
+   ]
+  },
+  {
+   "id": "ci-cd",
+   "workflow": "lightweight",
+   "description": "The pipeline fails where the local run passes.",
+   "signals": [
+    "pipeline-failure"
+   ],
+   "capabilities": [
+    "test.all"
+   ],
+   "steps": [
+    {
+     "id": "read-pipeline-log",
+     "text": "Read the log of the failing job from its first error."
+    },
+    {
+     "id": "diff-environment",
+     "text": "List what differs between the pipeline and the machine: versions, variables, services and caches."
+    }
+   ]
+  },
+  {
+   "id": "integration",
+   "workflow": "lightweight",
+   "description": "Two systems disagree about a request or a response.",
+   "signals": [
+    "integration-failure",
+    "contract-mismatch"
+   ],
+   "capabilities": [
+    "har.analysis",
+    "test.integration"
+   ],
+   "steps": [
+    {
+     "id": "capture-exchange",
+     "text": "Capture the exchange between the two systems."
+    },
+    {
+     "id": "compare-contract",
+     "text": "Compare the request and the response with the contract each side expects."
+    }
+   ]
+  },
+  {
+   "id": "authentication",
+   "workflow": "lightweight",
+   "description": "Access is refused or a session ends early.",
+   "signals": [
+    "authentication-error",
+    "authorization-error"
+   ],
+   "capabilities": [
+    "har.analysis"
+   ],
+   "steps": [
+    {
+     "id": "trace-flow",
+     "text": "Follow the sequence of requests of the flow and the status of each."
+    },
+    {
+     "id": "read-claims",
+     "text": "Read the claims and scopes of the token with its signature and values redacted."
+    }
+   ]
+  },
+  {
+   "id": "incident",
+   "workflow": "recovery",
+   "description": "A failure in production affects users now.",
+   "signals": [
+    "production-incident"
+   ],
+   "capabilities": [
+    "observability.query"
+   ],
+   "steps": [
+    {
+     "id": "mitigate-first",
+     "text": "Restore the service by the fastest authorized path before searching for the cause."
+    },
+    {
+     "id": "preserve-evidence",
+     "text": "Keep logs, traces and captures of the incident before they rotate."
+    },
+    {
+     "id": "correct-afterwards",
+     "text": "Investigate and correct the cause in a demand of its own."
+    }
+   ]
+  }
+ ]
+}

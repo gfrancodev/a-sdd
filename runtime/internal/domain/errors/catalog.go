@@ -66,6 +66,8 @@ var catalog = index(
 	questionnaireErrors,
 	evaluationErrors,
 	specificationErrors,
+	networkErrors,
+	debuggingErrors,
 )
 
 func index(groups ...[]Definition) map[Identifier]Definition {

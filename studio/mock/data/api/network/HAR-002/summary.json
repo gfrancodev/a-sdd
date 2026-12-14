@@ -1,0 +1,123 @@
+{
+ "capture": {
+  "id": "HAR-002",
+  "label": "checkout after the fix",
+  "demand": "DEMAND-001",
+  "source": "checkout-after.har",
+  "imported_at": "2026-12-14T17:05:22Z",
+  "requests": 7,
+  "errors": 0,
+  "redactions": 10,
+  "duration_ms": 1130,
+  "path": "/work/fixture/.sdd/local/har/HAR-002.har"
+ },
+ "pages": 1,
+ "requests": 7,
+ "failed": 0,
+ "client_errors": 0,
+ "server_errors": 0,
+ "duration_ms": 1130,
+ "transfer_bytes": 195640,
+ "by_type": [
+  {
+   "name": "fetch",
+   "count": 3
+  },
+  {
+   "name": "document",
+   "count": 1
+  },
+  {
+   "name": "image",
+   "count": 1
+  },
+  {
+   "name": "script",
+   "count": 1
+  },
+  {
+   "name": "stylesheet",
+   "count": 1
+  }
+ ],
+ "by_host": [
+  {
+   "name": "shop.example.test",
+   "count": 4
+  },
+  {
+   "name": "api.example.test",
+   "count": 3
+  }
+ ],
+ "slowest": [
+  {
+   "id": "REQ-005",
+   "method": "GET",
+   "url": "https://api.example.test/v1/products?ids=7,9",
+   "status": 200,
+   "resource_type": "fetch",
+   "start_ms": 420,
+   "duration_ms": 320,
+   "wait_ms": 200,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-006",
+   "method": "POST",
+   "url": "https://api.example.test/v1/orders",
+   "status": 201,
+   "resource_type": "fetch",
+   "start_ms": 800,
+   "duration_ms": 210,
+   "wait_ms": 126,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-001",
+   "method": "GET",
+   "url": "https://shop.example.test/checkout",
+   "status": 200,
+   "resource_type": "document",
+   "start_ms": 0,
+   "duration_ms": 180,
+   "wait_ms": 108,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-004",
+   "method": "GET",
+   "url": "https://api.example.test/v1/cart",
+   "status": 200,
+   "resource_type": "fetch",
+   "start_ms": 400,
+   "duration_ms": 120,
+   "wait_ms": 72,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-002",
+   "method": "GET",
+   "url": "https://shop.example.test/assets/app.js",
+   "status": 200,
+   "resource_type": "script",
+   "start_ms": 200,
+   "duration_ms": 90,
+   "wait_ms": 54,
+   "size_bytes": 180000
+  }
+ ],
+ "anomalies": [],
+ "correlations": [
+  {
+   "request": "REQ-004",
+   "header": "x-request-id",
+   "value": "req-cart-2"
+  },
+  {
+   "request": "REQ-006",
+   "header": "traceparent",
+   "value": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  }
+ ]
+}

@@ -10,4 +10,5 @@
   <glossary-ref id="glossary.security" path="glossary/security.xml" loading="on-demand">Protocol policies, guards, secret patterns and the permissions allow, approval and deny.</glossary-ref>
   <glossary-ref id="glossary.verification" path="glossary/verification.xml" loading="on-demand">Gates and gate checks, lifecycle events and hooks, capabilities and providers, evidence, verification records, traceability and evaluation datasets.</glossary-ref>
   <glossary-ref id="glossary.delivery" path="glossary/delivery.xml" loading="on-demand">Harness adapters, distribution and installation, renderers, the workspace of a demand and the command and tool registries.</glossary-ref>
+  <glossary-ref id="glossary.debugging" path="glossary/debugging.xml" loading="on-demand">Debugging strategies and prohibitions, HTTP Archive anomaly rules, debug sessions, tool routing by need and tool recommendations.</glossary-ref>
 </glossary-index>

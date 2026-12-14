@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<decision-register demand="DEMAND-002" version="1.0">
+
+  <decision id="DEC-001" domain="architecture" severity="high" status="confirmed" authority="agent">
+    <title>Where the tool registry lives</title>
+    <context>The conversation proposes a tools/ directory with its own registry, capabilities and catalogs. The plugin already has a capability registry with typed providers, detectors that yield capabilities with commands, and registries/tools.xml for the MCP tools of the runtime.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>A new tools/ tree beside the capability registry</name>
+        <benefit>Mirrors the conversation one to one.</benefit>
+        <trade-off>Two registries of the same thing, and a name that collides with registries/tools.xml.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Extend what exists: capabilities and detectors, plus a routing registry of needs and a set of recommendation rules</name>
+        <benefit>One source of truth for what a tool can do; discovery and resolution already work and are tested.</benefit>
+        <trade-off>The layout differs from the conversation.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="B"/>
+    <justification>Reuse before creating. Availability, health and permission already come from discovery, the doctor and governance.</justification>
+  </decision>
+
+  <decision id="DEC-002" domain="security" severity="critical" status="confirmed" authority="agent">
+    <title>What of a HAR is stored</title>
+    <context>A HAR holds cookies, tokens, personal data and full bodies. The policy of the conversation forbids model access, commit and upload of the raw file.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Store the raw file and sanitize on read</name>
+        <benefit>Nothing is lost.</benefit>
+        <trade-off>A raw secret sits in the project, one bug away from a response.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Sanitize on import and store only the sanitized capture, under .sdd/local, with bodies truncated</name>
+        <benefit>No raw value is ever kept; the store is outside Git by the ignore rules of the plugin.</benefit>
+        <trade-off>A redaction that was too eager needs a new import from the original file.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="B"/>
+    <justification>Security first. The original file stays wherever the person keeps it.</justification>
+  </decision>
+
+  <decision id="DEC-003" domain="architecture" severity="high" status="confirmed" authority="agent">
+    <title>Shape of a debug session</title>
+    <context>The conversation wants investigations recorded and queryable, without a third kind of specification.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>A register per demand holding every session</name>
+        <benefit>One file to read.</benefit>
+        <trade-off>Concurrent investigations write the same file.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>One debug-session document per session in the debug directory of the demand</name>
+        <benefit>Each investigation is independent, queryable by XPath and listed by the Studio.</benefit>
+        <trade-off>More files.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="B"/>
+    <justification>A session is a record with its own lifecycle, like a checkpoint.</justification>
+  </decision>
+
+  <decision id="DEC-004" domain="architecture" severity="medium" status="confirmed" authority="agent">
+    <title>Which skills are new</title>
+    <context>The conversation lists twenty skills. Several match skills the plugin has.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Create all twenty</name>
+        <benefit>Matches the list.</benefit>
+        <trade-off>Duplicates capability-discovery, environment-provisioning, performance, recovery and continuous-improvement.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Create the fourteen that are new and extend the existing ones</name>
+        <benefit>No two skills own the same responsibility.</benefit>
+        <trade-off>tool-discovery, tool-provisioning, tool-governance, network-performance, failure-recovery and tool-optimization are names that resolve to existing skills or to governance.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="B"/>
+    <justification>One responsibility per skill.</justification>
+  </decision>
+
+  <decision id="DEC-005" domain="architecture" severity="medium" status="confirmed" authority="agent">
+    <title>One MCP tool per HAR question or one parameterized tool</title>
+    <context>Every tool schema costs context in each session of the harness.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Fifteen HAR tools</name>
+        <benefit>Each is simple.</benefit>
+        <trade-off>Fifteen schemas in every session.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Three tools: analyze, query and compare, over the sanitized capture</name>
+        <benefit>The questions an agent asks most, with a small schema; the rest stays in the command line.</benefit>
+        <trade-off>Import and replay are command line only.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="B"/>
+    <justification>The conversation itself suggests grouping to reduce schemas.</justification>
+  </decision>
+</decision-register>

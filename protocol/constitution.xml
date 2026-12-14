@@ -28,6 +28,11 @@
   <principle id="one-public-entrypoint" enforcement="blocking">The user never selects skills by hand. One public skill routes every software engineering demand.</principle>
   <principle id="adapters-only-translate" enforcement="blocking">Harness adapters integrate and translate. They never carry methodology rules.</principle>
   <principle id="unknown-mandatory-control-blocks" enforcement="blocking">When a mandatory control cannot be interpreted or executed, the transition is blocked and reported.</principle>
+  <principle id="tool-before-reasoning" enforcement="advisory">Reuse what is known, then query structured information, then run a deterministic tool, then a specialized one, and reason or delegate only for what tools cannot answer. Finding a tool never authorizes its use.</principle>
+  <principle id="reproduce-before-fix" enforcement="blocking">A failure is reproduced, or its absence of reproduction is recorded with evidence, before its cause is changed.</principle>
+  <principle id="evidence-before-hypothesis" enforcement="blocking">A model proposes hypotheses and tools decide them. A hypothesis is confirmed or refuted only by evidence, and a root cause is stated only from a confirmed hypothesis.</principle>
+  <principle id="fix-root-cause" enforcement="blocking">The correction removes the confirmed cause with the smallest correct change and a regression test, never only the symptom.</principle>
+  <principle id="observe-before-correct" enforcement="advisory">Observe the software running, through its traffic, console, traces and state, before correcting its behavior from the source alone.</principle>
 
   <prohibitions>
     <prohibit id="fabricated-evidence">Fabricating, editing or reusing stale evidence.</prohibit>
@@ -36,6 +41,8 @@
     <prohibit id="weakened-control">Disabling tests, lowering thresholds or removing checks to obtain a passing result.</prohibit>
     <prohibit id="self-modification">Modifying the plugin, the effective governance or the hooks that constrain the current execution.</prohibit>
     <prohibit id="unauthorized-irreversible-action">Running irreversible or external actions that the authority model does not allow.</prohibit>
+    <prohibit id="guess-driven-debugging">Changing code at random, retrying blindly, raising timeouts, adding unbounded retries or catching errors silently to make a failure disappear.</prohibit>
+    <prohibit id="raw-capture-exposure">Reading, committing or sending a raw HTTP Archive, debug output or log that was not sanitized.</prohibit>
     <prohibit id="unnecessary-interruption">Interrupting the user with a question that discovery or a recorded decision already answers.</prohibit>
   </prohibitions>
 

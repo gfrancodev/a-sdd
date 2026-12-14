@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<task-graph demand="DEMAND-002" specification="SPEC-002" version="1.0">
+
+  <milestone id="M1" title="Content">
+    <task id="TASK-001" status="completed" priority="high">
+      <title>Schemas, glossary and references for the new documents</title>
+      <objective>debug-session, debugging-strategies, har-anomalies, tool-routing and recommendations validate and every element is defined.</objective>
+      <requirements><requirement-ref id="REQ-011"/><requirement-ref id="REQ-013"/></requirements>
+      <deliverables><deliverable>schemas/xml/debugging.xsd</deliverable><deliverable>schemas/xml/tooling.xsd</deliverable><deliverable>glossary/debugging.xml</deliverable></deliverables>
+    </task>
+    <task id="TASK-002" status="completed" priority="high">
+      <title>Tools and debugging governance, constitution and lifecycle events</title>
+      <objective>Policy catalogs tools and debugging, debugging principles in the constitution, debug and HAR events in the lifecycle.</objective>
+      <dependencies><task-ref id="TASK-001"/></dependencies>
+      <requirements><requirement-ref id="REQ-004"/><requirement-ref id="REQ-007"/><requirement-ref id="REQ-013"/></requirements>
+      <deliverables><deliverable>governance/defaults/tools.xml</deliverable><deliverable>governance/defaults/debugging.xml</deliverable></deliverables>
+    </task>
+    <task id="TASK-003" status="completed" priority="high">
+      <title>Strategies, anomaly rules, routing needs, recommendations and detectors</title>
+      <objective>The declarative sources the runtime reads.</objective>
+      <dependencies><task-ref id="TASK-001"/></dependencies>
+      <requirements><requirement-ref id="REQ-001"/><requirement-ref id="REQ-002"/><requirement-ref id="REQ-003"/><requirement-ref id="REQ-011"/></requirements>
+      <deliverables><deliverable>protocol/debugging/strategies.xml</deliverable><deliverable>protocol/debugging/har-anomalies.xml</deliverable><deliverable>registries/tool-routing.xml</deliverable><deliverable>discovery/recommendations.xml</deliverable><deliverable>discovery/detectors/debugging-tools.xml</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M2" title="Runtime">
+    <task id="TASK-004" status="completed" priority="high">
+      <title>HAR engine</title>
+      <objective>Import with sanitization, summary, query, anomalies, waterfall, compare, report and replay.</objective>
+      <dependencies><task-ref id="TASK-003"/></dependencies>
+      <requirements><requirement-ref id="REQ-008"/><requirement-ref id="REQ-009"/><requirement-ref id="REQ-010"/><requirement-ref id="REQ-011"/></requirements>
+      <deliverables><deliverable>asdd har</deliverable></deliverables>
+    </task>
+    <task id="TASK-005" status="completed" priority="high">
+      <title>Debug sessions</title>
+      <objective>Start, reproduce, hypotheses, root cause, resolution, verification, list, show and strategy, with their guards and events.</objective>
+      <dependencies><task-ref id="TASK-003"/></dependencies>
+      <requirements><requirement-ref id="REQ-005"/><requirement-ref id="REQ-006"/><requirement-ref id="REQ-007"/></requirements>
+      <deliverables><deliverable>asdd debug</deliverable></deliverables>
+    </task>
+    <task id="TASK-006" status="completed" priority="high">
+      <title>Tool routing and recommendation</title>
+      <objective>Route a need and recommend missing tools from discovery.</objective>
+      <dependencies><task-ref id="TASK-003"/></dependencies>
+      <requirements><requirement-ref id="REQ-001"/><requirement-ref id="REQ-002"/></requirements>
+      <deliverables><deliverable>asdd tool</deliverable></deliverables>
+    </task>
+    <task id="TASK-007" status="completed" priority="medium">
+      <title>MCP tools and command registry</title>
+      <objective>har_analyze, har_query, har_compare, asdd_route_tool and asdd_debug_session in registries/tools.xml; commands.xml generated again.</objective>
+      <dependencies><task-ref id="TASK-004"/><task-ref id="TASK-005"/><task-ref id="TASK-006"/></dependencies>
+      <requirements><requirement-ref id="REQ-010"/></requirements>
+      <deliverables><deliverable>registries/tools.xml</deliverable><deliverable>registries/commands.xml</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M3" title="Skills and Studio">
+    <task id="TASK-008" status="completed" priority="high">
+      <title>Fourteen skills</title>
+      <objective>The skills of DEC-004 in the universal contract, registered and routed.</objective>
+      <dependencies><task-ref id="TASK-007"/></dependencies>
+      <requirements><requirement-ref id="REQ-012"/></requirements>
+      <deliverables><deliverable>skills</deliverable><deliverable>registries/skills.xml</deliverable></deliverables>
+    </task>
+    <task id="TASK-009" status="completed" priority="medium">
+      <title>Studio network and debugging views</title>
+      <objective>Endpoints, views, mock data and suite assertions.</objective>
+      <dependencies><task-ref id="TASK-007"/></dependencies>
+      <requirements><requirement-ref id="REQ-014"/></requirements>
+      <deliverables><deliverable>studio/views/network.js</deliverable><deliverable>studio/views/debugging.js</deliverable></deliverables>
+    </task>
+    <task id="TASK-010" status="completed" priority="medium">
+      <title>Documentation, evaluation and closure</title>
+      <objective>README, CHANGELOG, studio-api, an evaluation scenario for the debugging guards, make check, security scan and the closure of the demand.</objective>
+      <dependencies><task-ref id="TASK-008"/><task-ref id="TASK-009"/></dependencies>
+      <requirements><requirement-ref id="NFR-004"/></requirements>
+      <deliverables><deliverable>closure.xml</deliverable></deliverables>
+    </task>
+  </milestone>
+</task-graph>

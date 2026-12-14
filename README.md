@@ -10,7 +10,7 @@ lives in a deterministic Go binary, `asdd`, that every harness calls the same wa
 
 ## What it does
 
-- **Recognizes** the machine, the harness and the project with 545 declared detectors, and asks
+- **Recognizes** the machine, the harness and the project with 561 declared detectors, and asks
   the owner only the governance questions that matter, in small batches.
 - **Classifies** each demand by type, complexity and risk, and picks a workflow: a fast path for
   a typo, a specification and a task graph for a feature, milestones for a large change.
@@ -78,7 +78,7 @@ asdd studio                       # the same, in a local web view
 
 | Path | What it holds |
 |------|---------------|
-| `skills/`, `agents/` | The central skill, 67 specialized skills and the orchestrator agent |
+| `skills/`, `agents/` | The central skill, 81 specialized skills and the orchestrator agent |
 | `protocol/`, `gates/`, `hooks/`, `policies/` | Workflows, state machines, gates, lifecycle events and policies |
 | `governance/`, `questionnaires/`, `discovery/` | Policies with defaults and profiles, the questions behind them, the detectors |
 | `schemas/`, `semantic/`, `glossary/`, `registries/` | XSD, Schematron assertions, queries, the meaning of every element, the registries |
@@ -93,6 +93,7 @@ asdd studio                       # the same, in a local web view
 - [Authoring content](docs/authoring.md)
 - [MCP server](docs/mcp-server.md)
 - [Studio API](docs/studio-api.md)
+- [Debugging, network captures and tool routing](docs/debugging.md)
 - [Evaluations](docs/evaluations.md)
 - [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md)
 

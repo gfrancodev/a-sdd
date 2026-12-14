@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="debugging" version="1.0">
+  <title>Debugging</title>
+  <description>How failures are investigated: the budget of an investigation, when it is recorded and how HTTP Archive captures are handled.</description>
+
+  <policy-definition id="debugging.session.required-for" type="enum" default="unknown-cause">
+    <description>Which failures are investigated in a recorded debug session.</description>
+    <option value="never">Investigations are not recorded.</option>
+    <option value="unknown-cause">A failure whose cause is not known after reading its output and the change that preceded it.</option>
+    <option value="always">Every failure of a hook, test, build or gate that the current change did not obviously cause.</option>
+  </policy-definition>
+  <policy-definition id="debugging.hypotheses.max" type="integer" default="5" minimum="1" maximum="20">
+    <description>How many hypotheses a session tests before it is blocked and escalated.</description>
+  </policy-definition>
+  <policy-definition id="debugging.production.allowed" type="boolean" default="false" protected="true">
+    <description>Whether an investigation may attach a debugger, run queries or replay traffic against production.</description>
+  </policy-definition>
+  <policy-definition id="debugging.har.retention-hours" type="integer" default="24" minimum="1" maximum="720">
+    <description>How long a sanitized capture stays in the local store of the project before cleanup removes it.</description>
+  </policy-definition>
+  <policy-definition id="debugging.har.max-size-mb" type="integer" default="100" minimum="1" maximum="1024">
+    <description>The largest capture the runtime imports.</description>
+  </policy-definition>
+  <policy-definition id="debugging.har.replay-side-effects" type="enum" default="approval" protected="true">
+    <description>Whether a replay may send a write to a real service instead of answering it from the capture.</description>
+    <option value="never">A replay answers every request from the capture.</option>
+    <option value="approval">A replay that reaches a real service needs the approval of the person and an isolated environment.</option>
+  </policy-definition>
+</policy-catalog>

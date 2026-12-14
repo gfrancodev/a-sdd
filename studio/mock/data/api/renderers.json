@@ -6,59 +6,14 @@
    "view": "specifications"
   },
   {
-   "element": "objectives",
-   "component": "objective-list",
-   "view": "specifications"
-  },
-  {
-   "element": "objective",
-   "component": "objective",
-   "view": "specifications"
-  },
-  {
-   "element": "requirements",
-   "component": "requirement-list",
-   "view": "specifications"
-  },
-  {
-   "element": "acceptance-criteria",
-   "component": "verification-checklist",
-   "view": "specifications"
-  },
-  {
-   "element": "definition-of-done",
-   "component": "verification-checklist",
-   "view": "specifications"
-  },
-  {
-   "element": "risks",
-   "component": "risk-matrix",
-   "view": "specifications"
-  },
-  {
-   "element": "architecture",
-   "component": "component-list",
-   "view": "specifications"
-  },
-  {
-   "element": "dependencies",
-   "component": "dependency-list",
-   "view": "planning"
-  },
-  {
-   "element": "implementation",
-   "component": "implementation-plan",
+   "element": "demand",
+   "component": "demand-record",
    "view": "specifications"
   },
   {
    "element": "task-graph",
-   "component": "dependency-graph",
+   "component": "task-graph",
    "view": "planning"
-  },
-  {
-   "element": "task",
-   "component": "task-card",
-   "view": "tasks"
   },
   {
    "element": "decision-register",
@@ -71,58 +26,13 @@
    "view": "decisions"
   },
   {
-   "element": "alternatives",
-   "component": "alternatives-comparison",
-   "view": "decisions"
-  },
-  {
    "element": "governance",
-   "component": "governance-policies",
+   "component": "governance-document",
    "view": "governance"
-  },
-  {
-   "element": "policy-catalog",
-   "component": "governance-policies",
-   "view": "governance"
-  },
-  {
-   "element": "policy",
-   "component": "policy-row",
-   "view": "governance"
-  },
-  {
-   "element": "hooks",
-   "component": "hook-list",
-   "view": "hooks"
-  },
-  {
-   "element": "hook",
-   "component": "lifecycle-step",
-   "view": "hooks"
-  },
-  {
-   "element": "lifecycle",
-   "component": "lifecycle",
-   "view": "hooks"
-  },
-  {
-   "element": "gates",
-   "component": "gate-list",
-   "view": "gates"
-  },
-  {
-   "element": "gate",
-   "component": "gate-status",
-   "view": "gates"
   },
   {
    "element": "evidence-register",
    "component": "evidence-register",
-   "view": "evidence"
-  },
-  {
-   "element": "evidence",
-   "component": "evidence-report",
    "view": "evidence"
   },
   {
@@ -131,14 +41,84 @@
    "view": "evidence"
   },
   {
+   "element": "traceability",
+   "component": "traceability-matrix",
+   "view": "traceability"
+  },
+  {
+   "element": "baseline",
+   "component": "baseline-record",
+   "view": "audit"
+  },
+  {
+   "element": "checkpoint",
+   "component": "checkpoint-record",
+   "view": "audit"
+  },
+  {
+   "element": "hooks",
+   "component": "hook-registry",
+   "view": "hooks"
+  },
+  {
+   "element": "lifecycle",
+   "component": "lifecycle-events",
+   "view": "hooks"
+  },
+  {
+   "element": "gates",
+   "component": "gate-set",
+   "view": "gates"
+  },
+  {
+   "element": "gate",
+   "component": "gate-status",
+   "view": "gates"
+  },
+  {
    "element": "glossary",
-   "component": "glossary-terms",
+   "component": "glossary-document",
    "view": "glossary"
   },
   {
-   "element": "demand",
-   "component": "demand-record",
-   "view": "brainstorming"
+   "element": "questionnaire",
+   "component": "questionnaire-document",
+   "view": "questionnaires"
+  },
+  {
+   "element": "capabilities",
+   "component": "capability-list",
+   "view": "environment"
+  },
+  {
+   "element": "capability-registry",
+   "component": "capability-list",
+   "view": "environment"
+  },
+  {
+   "element": "skill",
+   "component": "skill-document",
+   "view": "skills"
+  },
+  {
+   "element": "skill-registry",
+   "component": "registry-list",
+   "view": "skills"
+  },
+  {
+   "element": "agent-registry",
+   "component": "registry-list",
+   "view": "agents"
+  },
+  {
+   "element": "artifact-registry",
+   "component": "registry-list",
+   "view": "glossary"
+  },
+  {
+   "element": "project",
+   "component": "project-record",
+   "view": "projects"
   }
  ],
  "fallback": "generic-xml-tree"

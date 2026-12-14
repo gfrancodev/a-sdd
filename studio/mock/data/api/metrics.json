@@ -26,7 +26,7 @@
     },
     {
      "state": "delivery",
-     "seconds": 770,
+     "seconds": 16552,
      "visits": 1
     }
    ],
@@ -74,7 +74,7 @@
     },
     {
      "state": "execution",
-     "seconds": 746,
+     "seconds": 16528,
      "visits": 1
     }
    ],
@@ -127,7 +127,7 @@
     },
     {
      "state": "blocked",
-     "seconds": 680,
+     "seconds": 16462,
      "visits": 1
     }
    ],
@@ -195,7 +195,7 @@
     },
     {
      "state": "execution",
-     "seconds": 633,
+     "seconds": 16415,
      "visits": 1
     }
    ],

@@ -1,0 +1,156 @@
+{
+ "before": {
+  "id": "HAR-001",
+  "label": "checkout before the fix",
+  "demand": "DEMAND-001",
+  "source": "checkout-before.har",
+  "imported_at": "2026-12-14T17:05:22Z",
+  "requests": 12,
+  "errors": 1,
+  "redactions": 15,
+  "duration_ms": 3525,
+  "path": "/work/fixture/.sdd/local/har/HAR-001.har"
+ },
+ "after": {
+  "id": "HAR-002",
+  "label": "checkout after the fix",
+  "demand": "DEMAND-001",
+  "source": "checkout-after.har",
+  "imported_at": "2026-12-14T17:05:22Z",
+  "requests": 7,
+  "errors": 0,
+  "redactions": 10,
+  "duration_ms": 1130,
+  "path": "/work/fixture/.sdd/local/har/HAR-002.har"
+ },
+ "requests_change_percent": -41.7,
+ "duration_change_percent": -67.9,
+ "transfer_change_percent": -5,
+ "errors_before": 1,
+ "errors_after": 0,
+ "anomalies_fixed": [
+  "cache.validator-missing",
+  "cors.allow-origin-missing",
+  "frontend.duplicate-request",
+  "http.server-error",
+  "performance.slow-response",
+  "performance.slow-server"
+ ],
+ "anomalies_new": [],
+ "anomalies_stayed": [],
+ "endpoints": [
+  {
+   "endpoint": "GET api.example.test/v1/cart",
+   "before_count": 1,
+   "after_count": 1,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [
+    200
+   ],
+   "before_average_ms": 120,
+   "after_average_ms": 120
+  },
+  {
+   "endpoint": "GET api.example.test/v1/cart/status",
+   "before_count": 4,
+   "after_count": 0,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [],
+   "before_average_ms": 25,
+   "after_average_ms": 0
+  },
+  {
+   "endpoint": "GET api.example.test/v1/products",
+   "before_count": 1,
+   "after_count": 1,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [
+    200
+   ],
+   "before_average_ms": 1480,
+   "after_average_ms": 320
+  },
+  {
+   "endpoint": "GET api.example.test/v1/recommendations",
+   "before_count": 1,
+   "after_count": 0,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [],
+   "before_average_ms": 60,
+   "after_average_ms": 0
+  },
+  {
+   "endpoint": "GET shop.example.test/assets/app.css",
+   "before_count": 1,
+   "after_count": 1,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [
+    200
+   ],
+   "before_average_ms": 40,
+   "after_average_ms": 40
+  },
+  {
+   "endpoint": "GET shop.example.test/assets/app.js",
+   "before_count": 1,
+   "after_count": 1,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [
+    200
+   ],
+   "before_average_ms": 90,
+   "after_average_ms": 90
+  },
+  {
+   "endpoint": "GET shop.example.test/assets/logo.png",
+   "before_count": 1,
+   "after_count": 1,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [
+    200
+   ],
+   "before_average_ms": 30,
+   "after_average_ms": 30
+  },
+  {
+   "endpoint": "GET shop.example.test/checkout",
+   "before_count": 1,
+   "after_count": 1,
+   "before_statuses": [
+    200
+   ],
+   "after_statuses": [
+    200
+   ],
+   "before_average_ms": 180,
+   "after_average_ms": 180
+  },
+  {
+   "endpoint": "POST api.example.test/v1/orders",
+   "before_count": 1,
+   "after_count": 1,
+   "before_statuses": [
+    500
+   ],
+   "after_statuses": [
+    201
+   ],
+   "before_average_ms": 210,
+   "after_average_ms": 210
+  }
+ ]
+}

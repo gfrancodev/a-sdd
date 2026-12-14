@@ -1520,6 +1520,24 @@
      "description": "Collection whose documents are the context of the expression. Only inside query-registry."
     },
     {
+     "name": "scope",
+     "type": "enumeration",
+     "required": false,
+     "description": "Scope of the collection: plugin, machine, project, demand or task. A demand or task query is read for the demand and the task the caller names, or for the active demand. Only inside query-registry."
+    },
+    {
+     "name": "limit",
+     "type": "integer",
+     "required": false,
+     "description": "Most items the query returns. The runtime never returns more than the limit of its query policy and says when a result was cut. Only inside query-registry."
+    },
+    {
+     "name": "tags",
+     "type": "identifier-list",
+     "required": false,
+     "description": "Words that group the query in listings. The tag reference marks a query that resolves a typed reference such as gate:ID, where the type is the first segment of the query identifier. Only inside query-registry."
+    },
+    {
      "name": "ref",
      "type": "identifier",
      "required": false,
@@ -1573,7 +1591,13 @@
      "name": "type",
      "type": "name",
      "required": false,
-     "description": "Type of the value that the tool accepts. Only in a tool."
+     "description": "Type of the value. In a query it is string, identifier, record, name, integer or boolean, and the runtime rejects a value of another shape before it binds it. In a tool it is string, integer, boolean, list or enum, and the runtime refuses a call whose value has another shape before it builds the command. Only in a query or a tool."
+    },
+    {
+     "name": "options",
+     "type": "text",
+     "required": false,
+     "description": "Values an enum parameter accepts, separated by spaces. Only in a tool."
     },
     {
      "name": "id",
@@ -2130,6 +2154,689 @@
    "attributes": []
   },
   {
+   "name": "debugging-strategies",
+   "category": "debugging",
+   "context": [
+    "root"
+   ],
+   "definition": "The prohibitions of every investigation and the strategy for each kind of failure.",
+   "semantics": "The runtime selects a strategy by the signal given when a debug session starts and returns its steps and capabilities. The agent follows the steps in order and never does what a prohibition names.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the document."
+    },
+    {
+     "name": "version",
+     "type": "version",
+     "required": true,
+     "description": "Version of the document."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "prohibition",
+   "category": "debugging",
+   "context": [
+    "debugging-strategies"
+   ],
+   "definition": "A behavior an investigation never shows.",
+   "semantics": "Each one names a way of making a failure disappear without removing its cause. Review rejects a change that shows one.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the prohibition, cited when it is broken."
+    }
+   ],
+   "enforcement": "blocking"
+  },
+  {
+   "name": "strategy",
+   "category": "debugging",
+   "context": [
+    "debugging-strategies"
+   ],
+   "definition": "How to investigate one kind of failure: when it applies, which capabilities it needs and which steps it takes.",
+   "semantics": "A strategy is chosen by its signals. Its capabilities are resolved against the project, so the agent knows before starting which tools it has and which it lacks.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the strategy, recorded in the debug session."
+    },
+    {
+     "name": "workflow",
+     "type": "identifier",
+     "required": true,
+     "description": "Workflow the investigation escalates to when the correction outgrows the current task or the session is blocked."
+    }
+   ]
+  },
+  {
+   "name": "signal",
+   "category": "debugging",
+   "context": [
+    "strategy"
+   ],
+   "definition": "A kind of failure that selects the strategy, such as http-error or flaky-test.",
+   "semantics": "The first strategy that declares the signal given at the start of a session is selected. A signal no strategy declares is refused.",
+   "attributes": [],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "capability-ref",
+   "category": "debugging",
+   "context": [
+    "strategy"
+   ],
+   "definition": "A capability the strategy uses.",
+   "semantics": "The runtime resolves each one and reports its provider, or that none is available, when the strategy is shown.",
+   "attributes": [
+    {
+     "name": "ref",
+     "type": "reference",
+     "required": true,
+     "description": "Identifier of a capability of registries/capabilities.xml."
+    }
+   ]
+  },
+  {
+   "name": "step",
+   "category": "debugging",
+   "context": [
+    "strategy"
+   ],
+   "definition": "One step of the strategy, in the order it is taken.",
+   "semantics": "The text says what to do and what to look at. A step that cannot be taken for lack of a capability is reported with the fallback of the matching need.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the step."
+    }
+   ]
+  },
+  {
+   "name": "har-anomalies",
+   "category": "debugging",
+   "context": [
+    "root"
+   ],
+   "definition": "The rules the runtime applies to a sanitized HTTP Archive to point at requests worth investigating.",
+   "semantics": "An anomaly is a lead, not a diagnosis. The agent reads the requests an anomaly names and tests a hypothesis about them.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the document."
+    },
+    {
+     "name": "version",
+     "type": "version",
+     "required": true,
+     "description": "Version of the document."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "anomaly-rule",
+   "category": "debugging",
+   "context": [
+    "har-anomalies"
+   ],
+   "definition": "One rule: what it detects, its category, its severity and its condition.",
+   "semantics": "A rule holds exactly one condition: a match over each request, or one of repeat, redirect-chain and overlap over the whole capture.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier reported with each request the rule matches."
+    },
+    {
+     "name": "category",
+     "type": "identifier",
+     "required": true,
+     "description": "Area of the problem: http, authentication, cors, performance, cache, assets, graphql, frontend, redirect or concurrency."
+    },
+    {
+     "name": "severity",
+     "type": "enumeration",
+     "required": true,
+     "description": "How much the anomaly is likely to matter: critical, high, medium, low or informational."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "match",
+   "category": "debugging",
+   "context": [
+    "anomaly-rule"
+   ],
+   "definition": "A condition over one request. Every attribute present must hold.",
+   "semantics": "Patterns use RE2. Header names are compared without case.",
+   "attributes": [
+    {
+     "name": "method",
+     "type": "text",
+     "required": false,
+     "description": "Methods separated by spaces; the request has one of them."
+    },
+    {
+     "name": "status-min",
+     "type": "integer",
+     "required": false,
+     "description": "Lowest response status, inclusive."
+    },
+    {
+     "name": "status-max",
+     "type": "integer",
+     "required": false,
+     "description": "Highest response status, inclusive."
+    },
+    {
+     "name": "failed",
+     "type": "boolean",
+     "required": false,
+     "description": "The request got no response: status zero or an error of the browser."
+    },
+    {
+     "name": "min-duration-ms",
+     "type": "integer",
+     "required": false,
+     "description": "Total time of the request, from start to end, at least this."
+    },
+    {
+     "name": "min-wait-ms",
+     "type": "integer",
+     "required": false,
+     "description": "Time to the first byte at least this."
+    },
+    {
+     "name": "min-size-bytes",
+     "type": "integer",
+     "required": false,
+     "description": "Size of the response body at least this."
+    },
+    {
+     "name": "resource-type",
+     "type": "text",
+     "required": false,
+     "description": "Types separated by spaces: document, script, stylesheet, font, image, fetch, xhr, websocket or other."
+    },
+    {
+     "name": "url-pattern",
+     "type": "text",
+     "required": false,
+     "description": "Regular expression the address matches."
+    },
+    {
+     "name": "response-header-absent",
+     "type": "text",
+     "required": false,
+     "description": "Header names separated by spaces; none of them is in the response."
+    },
+    {
+     "name": "response-header-present",
+     "type": "text",
+     "required": false,
+     "description": "Header names separated by spaces; all of them are in the response."
+    },
+    {
+     "name": "response-body-pattern",
+     "type": "text",
+     "required": false,
+     "description": "Regular expression the sanitized response body matches."
+    },
+    {
+     "name": "cross-origin",
+     "type": "boolean",
+     "required": false,
+     "description": "The request goes to another origin than the page."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "repeat",
+   "category": "debugging",
+   "context": [
+    "anomaly-rule"
+   ],
+   "definition": "The same method and address requested at least a number of times in one capture.",
+   "semantics": "The address is compared without its fragment. Every request of the group is reported.",
+   "attributes": [
+    {
+     "name": "min",
+     "type": "integer",
+     "required": true,
+     "description": "Smallest number of identical requests reported."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "redirect-chain",
+   "category": "debugging",
+   "context": [
+    "anomaly-rule"
+   ],
+   "definition": "A chain of redirects of at least a number of hops.",
+   "semantics": "A chain follows each redirect response to the request of its location. A chain that returns to an address it visited is a loop and is reported whatever its length.",
+   "attributes": [
+    {
+     "name": "min",
+     "type": "integer",
+     "required": true,
+     "description": "Smallest number of redirects reported."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "overlap",
+   "category": "debugging",
+   "context": [
+    "anomaly-rule"
+   ],
+   "definition": "Two requests with one of the given methods to the same address in flight at the same time.",
+   "semantics": "Overlapping writes are a lead to a race condition: duplicated records, lost updates or a double charge.",
+   "attributes": [
+    {
+     "name": "method",
+     "type": "text",
+     "required": true,
+     "description": "Methods separated by spaces, usually the methods that write."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "tool-routing",
+   "category": "debugging",
+   "context": [
+    "root"
+   ],
+   "definition": "The needs an agent routes to tools, each with its capabilities in order of preference and a fallback.",
+   "semantics": "asdd tool route returns the first preferred capability that has a provider in the project. Order puts deterministic and local tools first, so a model reasons only about what tools cannot answer.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the registry."
+    },
+    {
+     "name": "version",
+     "type": "version",
+     "required": true,
+     "description": "Version of the registry."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "need",
+   "category": "debugging",
+   "context": [
+    "tool-routing"
+   ],
+   "definition": "Something an agent needs to do, independent of the tool that does it.",
+   "semantics": "A need names a goal such as finding the references of a symbol. The tools that serve it vary by project; the need does not.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier given to asdd tool route."
+    }
+   ]
+  },
+  {
+   "name": "prefer",
+   "category": "debugging",
+   "context": [
+    "need"
+   ],
+   "definition": "A capability that serves the need, with why it is preferred at its position.",
+   "semantics": "The first one with a provider wins. Availability is not permission: governance still decides whether the provider may run.",
+   "attributes": [
+    {
+     "name": "capability",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of a capability of registries/capabilities.xml."
+    }
+   ]
+  },
+  {
+   "name": "fallback",
+   "category": "debugging",
+   "context": [
+    "need"
+   ],
+   "definition": "What to do when no preferred capability has a provider.",
+   "semantics": "The fallback is always possible without a new tool. When it is used, the runtime also reports the need as unavailable so a recommendation can follow.",
+   "attributes": []
+  },
+  {
+   "name": "recommendations",
+   "category": "debugging",
+   "context": [
+    "root"
+   ],
+   "definition": "The rules that recommend a tool when the project needs a capability that no provider resolves.",
+   "semantics": "A recommendation is never an installation. It states the reason and the candidates; installing follows the tools.installation policy.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the document."
+    },
+    {
+     "name": "version",
+     "type": "version",
+     "required": true,
+     "description": "Version of the document."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "recommendation",
+   "category": "debugging",
+   "context": [
+    "recommendations"
+   ],
+   "definition": "One rule: the capability it fills, when the project needs it, why and with which candidates.",
+   "semantics": "The rule applies when a finding of discovery matches one of its patterns and the capability has no provider.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "identifier",
+     "required": true,
+     "description": "Identifier of the recommendation."
+    },
+    {
+     "name": "capability",
+     "type": "identifier",
+     "required": true,
+     "description": "Capability that is missing when the rule applies."
+    }
+   ],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "when-finding",
+   "category": "debugging",
+   "context": [
+    "recommendation"
+   ],
+   "definition": "A regular expression over the identifiers of discovery findings that shows the project needs the capability.",
+   "semantics": "Any matching finding with the status detected or inferred makes the rule apply. Patterns use RE2.",
+   "attributes": [],
+   "evaluation": "deterministic"
+  },
+  {
+   "name": "reason",
+   "category": "debugging",
+   "context": [
+    "recommendation"
+   ],
+   "definition": "Why the project needs the missing capability, in terms of what the agent cannot do without it.",
+   "semantics": "Shown to the person with the candidates, so the benefit is explicit before any approval.",
+   "attributes": []
+  },
+  {
+   "name": "candidate",
+   "category": "debugging",
+   "context": [
+    "recommendation"
+   ],
+   "definition": "A tool that would provide the capability, with its benefit as text.",
+   "semantics": "Candidates are listed in order; a native one comes first because it needs no installation.",
+   "attributes": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "description": "Name of the tool."
+    },
+    {
+     "name": "kind",
+     "type": "enumeration",
+     "required": true,
+     "description": "native for a tool the harness already offers, cli for a command, mcp for an MCP server, library for a dependency of the project."
+    }
+   ]
+  },
+  {
+   "name": "debug-session",
+   "category": "debugging",
+   "context": [
+    "root"
+   ],
+   "definition": "The record of one investigation of a failure, bound to a demand and optionally to a task.",
+   "semantics": "Only the runtime writes a session, through asdd debug. It is not a specification: it records what was observed and proven while a task or a demand was being carried out.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "record-identifier",
+     "required": true,
+     "description": "Identifier of the session, DEBUG followed by a number."
+    },
+    {
+     "name": "demand",
+     "type": "record-identifier",
+     "required": true,
+     "description": "Demand the investigation belongs to."
+    },
+    {
+     "name": "task",
+     "type": "record-identifier",
+     "required": false,
+     "description": "Task whose failure is investigated."
+    },
+    {
+     "name": "strategy",
+     "type": "identifier",
+     "required": true,
+     "description": "Strategy selected by the signal of the failure."
+    },
+    {
+     "name": "status",
+     "type": "enumeration",
+     "required": true,
+     "description": "open, diagnosed once a root cause is confirmed, resolved once a resolution with a regression test is recorded, verified once evidence proves it, or blocked."
+    },
+    {
+     "name": "created-at",
+     "type": "text",
+     "required": true,
+     "description": "When the session was opened."
+    },
+    {
+     "name": "version",
+     "type": "version",
+     "required": true,
+     "description": "Version of the document format."
+    }
+   ],
+   "evaluation": "deterministic",
+   "enforcement": "blocking"
+  },
+  {
+   "name": "symptom",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "What was observed, as the failing output or behavior shows it.",
+   "semantics": "Stated before any hypothesis, without a cause. Secrets are redacted before it is written.",
+   "attributes": []
+  },
+  {
+   "name": "expected-behavior",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "What should have happened instead.",
+   "semantics": "The verification of the session proves this behavior, not only the absence of the symptom.",
+   "attributes": []
+  },
+  {
+   "name": "reproduction",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "Whether the failure was reproduced, with the evidence of the attempt.",
+   "semantics": "A failure that does not reproduce is investigated through differences of environment, timing, configuration and the evidence available, never by inventing a cause.",
+   "attributes": [
+    {
+     "name": "status",
+     "type": "enumeration",
+     "required": true,
+     "description": "confirmed or not-reproduced."
+    }
+   ]
+  },
+  {
+   "name": "hypotheses",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "The hypotheses of the session in the order they were proposed.",
+   "semantics": "Their number is limited by the debugging.hypotheses.max policy. Reaching the limit blocks the session.",
+   "attributes": [],
+   "enforcement": "blocking"
+  },
+  {
+   "name": "hypothesis",
+   "category": "debugging",
+   "context": [
+    "hypotheses"
+   ],
+   "definition": "A possible cause and its status after testing.",
+   "semantics": "A hypothesis leaves proposed only with evidence: a record of the runtime or a capture it imported.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "record-identifier",
+     "required": true,
+     "description": "Identifier of the hypothesis, HYP followed by a number."
+    },
+    {
+     "name": "status",
+     "type": "enumeration",
+     "required": true,
+     "description": "proposed, confirmed, refuted or inconclusive."
+    }
+   ],
+   "evaluation": "deterministic",
+   "enforcement": "blocking"
+  },
+  {
+   "name": "evidence-ref",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "A reference to evidence that supports a reproduction, a hypothesis or a verification.",
+   "semantics": "The runtime refuses an identifier that does not exist, so a session cannot cite evidence that was never produced.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "reference",
+     "required": true,
+     "description": "Identifier of an evidence record of the runtime or of an imported capture."
+    }
+   ],
+   "evaluation": "deterministic",
+   "enforcement": "blocking"
+  },
+  {
+   "name": "note",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "What the evidence showed, in a sentence.",
+   "semantics": "Redacted before it is written.",
+   "attributes": []
+  },
+  {
+   "name": "root-cause",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "The cause of the failure, stated from a confirmed hypothesis.",
+   "semantics": "The runtime refuses a root cause whose hypothesis is not confirmed.",
+   "attributes": [
+    {
+     "name": "hypothesis",
+     "type": "record-identifier",
+     "required": true,
+     "description": "The confirmed hypothesis the cause comes from."
+    }
+   ],
+   "evaluation": "deterministic",
+   "enforcement": "blocking"
+  },
+  {
+   "name": "resolution",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "How the cause was removed.",
+   "semantics": "Recorded only after the root cause, and only with a regression test.",
+   "attributes": [
+    {
+     "name": "regression-test",
+     "type": "text",
+     "required": true,
+     "description": "The test that failed before the correction and passes after it."
+    }
+   ],
+   "enforcement": "blocking"
+  },
+  {
+   "name": "verification",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "The evidence that the resolution works.",
+   "semantics": "Recorded only after the resolution. It closes the session as verified.",
+   "attributes": [],
+   "enforcement": "blocking"
+  },
+  {
+   "name": "blocked",
+   "category": "debugging",
+   "context": [
+    "debug-session"
+   ],
+   "definition": "Why the session stopped and the workflow it escalates to.",
+   "semantics": "Written when the hypothesis budget is reached. The demand keeps its checkpoint so the investigation resumes after the escalation.",
+   "attributes": []
+  },
+  {
    "name": "decision-register",
    "category": "decision",
    "context": [
@@ -2632,7 +3339,7 @@
     "distribution"
    ],
    "definition": "A file of the package that is generated from a template.",
-   "semantics": "The runtime fills the template with the values of the plugin and writes the result at the target.",
+   "semantics": "The runtime fills the template with the values of the plugin and writes the result at the target. A file marked for the repository is generated by the same template, so the copy in the repository never differs from the one in the package.",
    "attributes": [
     {
      "name": "template",
@@ -2645,6 +3352,12 @@
      "type": "path",
      "required": true,
      "description": "Path of the generated file inside the package."
+    },
+    {
+     "name": "repository",
+     "type": "boolean",
+     "required": false,
+     "description": "true when the same generated file is also kept at the same path in the plugin repository, because the harness or its marketplace reads it from there."
     }
    ]
   },
@@ -2728,6 +3441,23 @@
      "type": "identifier",
      "required": true,
      "description": "Identifier of the hook protocol of the harness, which tells the runtime how to read the native input and how to answer."
+    }
+   ]
+  },
+  {
+   "name": "unsupported",
+   "category": "adapter",
+   "context": [
+    "events"
+   ],
+   "definition": "A canonical event that the harness cannot raise.",
+   "semantics": "The harness never calls the runtime for this event, so no hook bound to it runs through the harness. The text says why and names the fallback that enforces the control instead.",
+   "attributes": [
+    {
+     "name": "canonical",
+     "type": "identifier",
+     "required": true,
+     "description": "Canonical event that has no native equivalent in the harness."
     }
    ]
   },
@@ -4534,6 +5264,118 @@
     }
    ],
    "enforcement": "blocking"
+  },
+  {
+   "name": "resource-register",
+   "category": "record",
+   "context": [
+    "root"
+   ],
+   "definition": "The register of the temporary resources the runtime created or adopted for the demands of a project.",
+   "semantics": "Written only by the runtime, through asdd workspace and asdd resource. Read it with asdd workspace resources. The runtime removes only what this register holds; a resource that is not in it is never touched.",
+   "attributes": [
+    {
+     "name": "version",
+     "type": "version",
+     "required": true,
+     "description": "Version of the register."
+    },
+    {
+     "name": "updated-at",
+     "type": "text",
+     "required": true,
+     "description": "When the runtime last wrote the register."
+    }
+   ]
+  },
+  {
+   "name": "tracked-resource",
+   "category": "record",
+   "context": [
+    "resource-register"
+   ],
+   "definition": "One branch, worktree, temporary directory, process or other temporary resource with its owner, origin and state.",
+   "semantics": "A preserved resource holds work that cleanup must not destroy: its reason says what. Release a resource with asdd resource release when its use ends, and remove it only through asdd workspace cleanup or asdd workspace worktree remove, which pass the safe cleanup gate.",
+   "attributes": [
+    {
+     "name": "id",
+     "type": "record-identifier",
+     "required": true,
+     "description": "Record identifier of the resource."
+    },
+    {
+     "name": "kind",
+     "type": "enumeration",
+     "required": true,
+     "description": "branch, worktree, temporary-directory, temporary-file, process, container, port, database or credential."
+    },
+    {
+     "name": "state",
+     "type": "enumeration",
+     "required": true,
+     "description": "State in the resource state machine: planned, active, idle, preserved or removed."
+    },
+    {
+     "name": "origin",
+     "type": "enumeration",
+     "required": true,
+     "description": "runtime when the runtime created it, adopted when the runtime took over one that already existed."
+    },
+    {
+     "name": "demand",
+     "type": "record-identifier",
+     "required": false,
+     "description": "Demand that owns the resource."
+    },
+    {
+     "name": "task",
+     "type": "record-identifier",
+     "required": false,
+     "description": "Task that uses the resource."
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": true,
+     "description": "Path, name or address of the resource, relative to the project root when it is inside it."
+    },
+    {
+     "name": "branch",
+     "type": "text",
+     "required": false,
+     "description": "Branch the resource holds."
+    },
+    {
+     "name": "base-branch",
+     "type": "text",
+     "required": false,
+     "description": "Branch the work of the resource is integrated into."
+    },
+    {
+     "name": "process-id",
+     "type": "integer",
+     "required": false,
+     "description": "Identifier of the process, for a process."
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "required": false,
+     "description": "Why the resource exists, or why it was preserved."
+    },
+    {
+     "name": "created-at",
+     "type": "text",
+     "required": true,
+     "description": "When the resource was registered."
+    },
+    {
+     "name": "updated-at",
+     "type": "text",
+     "required": true,
+     "description": "When the resource last changed state."
+    }
+   ]
   },
   {
    "name": "policy-catalog",
@@ -8297,8 +9139,15 @@
     "run"
    ],
    "definition": "One argument of a command.",
-   "semantics": "Passed to the program exactly as written, as a single argument. No shell expands or splits it.",
-   "attributes": []
+   "semantics": "Passed to the program exactly as written, as a single argument. No shell expands or splits it. Inside the run of a tool, {name} is replaced by the value of the parameter of that name: in the form --flag={name} the arg is dropped when the parameter is absent and repeated for each item of a list; alone, {name} is allowed only after the arg -- or for an enum, so a value can never become a flag.",
+   "attributes": [
+    {
+     "name": "when",
+     "type": "name",
+     "required": false,
+     "description": "Parameter that decides whether the arg is passed: it is passed only when that boolean parameter is true or that parameter was supplied. Only inside the run of a tool."
+    }
+   ]
   },
   {
    "name": "working-directory",
@@ -8717,10 +9566,11 @@
    "name": "run",
    "category": "evaluation",
    "context": [
-    "step"
+    "step",
+    "tool"
    ],
-   "definition": "The command of an evaluation step, as an argument vector.",
-   "semantics": "The evaluator runs it inside the copy of the fixture, isolated from the project and from the machine state. The first arg is asdd, which is the running binary itself, or git, which changes the files of the copy. Any other command is refused.",
+   "definition": "A command of the runtime, as an argument vector.",
+   "semantics": "In an evaluation step the evaluator runs it inside the copy of the fixture, isolated from the project and from the machine state; the first arg is asdd, which is the running binary itself, or git, which changes the files of the copy, and any other command is refused. In a tool it is the command of asdd, without the program name, that answers a call: the runtime runs it in process with JSON output and returns what it printed.",
    "attributes": []
   },
   {

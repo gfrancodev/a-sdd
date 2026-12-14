@@ -16,6 +16,17 @@
   <command id="checkpoint.save" usage="asdd checkpoint save [flags]" mutating="true">Record where the demand is, what is open and the exact next command</command>
   <command id="debt.add" usage="asdd debt add [flags]" mutating="true">Record a debt: where it is, why it stays, how risky it is and what was decided</command>
   <command id="debt.list" usage="asdd debt list [flags]" mutating="false">List the technical debt of a demand or of the whole project</command>
+  <command id="debug.block" usage="asdd debug block SESSION [flags]" mutating="true">Stop a session that cannot go on, with the reason, and escalate</command>
+  <command id="debug.hypothesis.add" usage="asdd debug hypothesis add SESSION [flags]" mutating="true">Propose one hypothesis; the budget of governance blocks the session when it runs out</command>
+  <command id="debug.hypothesis.test" usage="asdd debug hypothesis test SESSION HYPOTHESIS [flags]" mutating="true">Record what testing a hypothesis showed, with the evidence it produced</command>
+  <command id="debug.list" usage="asdd debug list" mutating="false">List the debug sessions of a demand</command>
+  <command id="debug.reproduce" usage="asdd debug reproduce SESSION [flags]" mutating="true">Record a reproduction attempt; a confirmed one cites the evidence of the failure</command>
+  <command id="debug.resolve" usage="asdd debug resolve SESSION [flags]" mutating="false">Record the correction with the regression test that would have caught the failure</command>
+  <command id="debug.root-cause" usage="asdd debug root-cause SESSION HYPOTHESIS [flags]" mutating="true">Record the root cause a confirmed hypothesis established</command>
+  <command id="debug.show" usage="asdd debug show SESSION" mutating="false" tool="asdd_debug_session">A session with its hypotheses, its strategy and the next step the protocol expects</command>
+  <command id="debug.start" usage="asdd debug start [flags]" mutating="true">Open a session with the strategy the signal selects</command>
+  <command id="debug.strategy" usage="asdd debug strategy" mutating="true">The debugging strategies with their signals, and what a debugging agent never does</command>
+  <command id="debug.verify" usage="asdd debug verify SESSION [flags]" mutating="true">Close a resolved session with the evidence that the failure is gone</command>
   <command id="decision.add" usage="asdd decision add [flags]" mutating="true">Register an open choice of the demand: options with what each gives and costs, one recommendation</command>
   <command id="decision.delegate" usage="asdd decision delegate &lt;decision&gt; [flags]" mutating="true">Record that the authority left the decision to the agent: the recommendation applies</command>
   <command id="decision.list" usage="asdd decision list [flags]" mutating="false">List the decisions of the demand</command>
@@ -52,6 +63,17 @@
   <command id="governance.set" usage="asdd governance set &lt;policy&gt; &lt;value&gt; [flags]" mutating="true">Record the value of a policy; a protected policy needs the owner</command>
   <command id="governance.show" usage="asdd governance show [policy]" mutating="false" tool="asdd_get_governance">Show the effective governance or one policy</command>
   <command id="guard.tool-use" usage="asdd guard tool-use [flags]" mutating="true">Judge a command or a file access: allow, ask or deny</command>
+  <command id="har.anomalies" usage="asdd har anomalies ID" mutating="true">The anomalies the rules of protocol/debugging/har-anomalies.xml find in a capture</command>
+  <command id="har.compare" usage="asdd har compare BEFORE AFTER" mutating="true" tool="asdd_har_compare">How a capture taken after a change differs from one taken before it</command>
+  <command id="har.import" usage="asdd har import FILE [flags]" mutating="true">Sanitize a HAR file and keep only the sanitized capture in .sdd/local/har</command>
+  <command id="har.list" usage="asdd har list" mutating="false">List the stored captures</command>
+  <command id="har.query" usage="asdd har query ID [flags]" mutating="true" tool="asdd_har_query">Requests of a capture that pass every filter given</command>
+  <command id="har.remove" usage="asdd har remove ID" mutating="true">Delete a capture from the local store</command>
+  <command id="har.replay" usage="asdd har replay ID [flags]" mutating="true">Playwright routeFromHAR snippet that serves a capture offline</command>
+  <command id="har.report" usage="asdd har report ID" mutating="true">Markdown report of a capture, safe to attach to a pull request</command>
+  <command id="har.request" usage="asdd har request ID REQUEST" mutating="true">One request of a capture with its sanitized headers, query, bodies and timings</command>
+  <command id="har.summary" usage="asdd har summary ID" mutating="true" tool="asdd_har_analyze">Overview of a capture: counts, slowest requests, anomalies and correlation identifiers</command>
+  <command id="har.waterfall" usage="asdd har waterfall ID" mutating="true">Timeline of a capture, one bar per request</command>
   <command id="hook.dispatch" usage="asdd hook dispatch [flags]" mutating="true">Translate one hook call of a harness, payload on the standard input</command>
   <command id="hook.list" usage="asdd hook list" mutating="false">List every hook and whether governance enables it</command>
   <command id="hook.run" usage="asdd hook run &lt;event&gt; [flags]" mutating="true" tool="asdd_execute_hook">Emit a lifecycle event and run its hooks</command>
@@ -95,6 +117,8 @@
   <command id="task.skip" usage="asdd task skip &lt;task&gt; [flags]" mutating="true">Skip a task; only the owner can authorize it</command>
   <command id="task.start" usage="asdd task start &lt;task&gt; [flags]" mutating="true" tool="asdd_update_task">Reserve a task and move it toward implementation</command>
   <command id="task.verify" usage="asdd task verify &lt;task&gt;" mutating="true" tool="asdd_update_task">Run the controls of a task and let the verification gate decide</command>
+  <command id="tool.recommend" usage="asdd tool recommend" mutating="true">Tools for capabilities the project would use but cannot perform; nothing is installed</command>
+  <command id="tool.route" usage="asdd tool route [need]" mutating="false" tool="asdd_route_tool">Which capability serves a need here, in the order of registries/tool-routing.xml, or the fallback</command>
   <command id="trace.build" usage="asdd trace build [flags]" mutating="true">Refresh the verification record and write the traceability matrix of a demand</command>
   <command id="trace.show" usage="asdd trace show [flags]" mutating="false">Show objective, requirement, task, criterion and evidence of every requirement, with what has no proof</command>
   <command id="uninstall" usage="asdd uninstall [flags]" mutating="true">Remove what an installation wrote and restore what it replaced</command>

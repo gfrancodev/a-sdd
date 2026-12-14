@@ -96,6 +96,11 @@
    "title": "Data"
   },
   {
+   "path": "governance/defaults/debugging.xml",
+   "root": "policy-catalog",
+   "title": "Debugging"
+  },
+  {
    "path": "governance/defaults/dependencies.xml",
    "root": "policy-catalog",
    "title": "Dependencies"
@@ -161,6 +166,11 @@
    "title": "Testing"
   },
   {
+   "path": "governance/defaults/tools.xml",
+   "root": "policy-catalog",
+   "title": "Tools"
+  },
+  {
    "path": "governance/defaults/worktrees.xml",
    "root": "policy-catalog",
    "title": "Worktrees"
@@ -206,9 +216,29 @@
    "title": "capabilities"
   },
   {
+   "path": "registries/commands.xml",
+   "root": "command-registry",
+   "title": "commands"
+  },
+  {
+   "path": "registries/renderers.xml",
+   "root": "renderer-registry",
+   "title": "renderers"
+  },
+  {
    "path": "registries/skills.xml",
    "root": "skill-registry",
    "title": "skills"
+  },
+  {
+   "path": "registries/tool-routing.xml",
+   "root": "tool-routing",
+   "title": "tool-routing"
+  },
+  {
+   "path": "registries/tools.xml",
+   "root": "tool-registry",
+   "title": "tools"
   },
   {
    "path": "glossary/index.xml",

@@ -598,6 +598,90 @@
    "demand": "DEMAND-004",
    "task": "TASK-010",
    "at": "2026-12-14T12:51:08Z"
+  },
+  {
+   "sequence": 89,
+   "event": "har.imported",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:22Z"
+  },
+  {
+   "sequence": 90,
+   "event": "har.imported",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:22Z"
+  },
+  {
+   "sequence": 91,
+   "event": "debug.started",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 92,
+   "event": "debug.reproduced",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 93,
+   "event": "debug.hypothesis.created",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 94,
+   "event": "debug.hypothesis.created",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 95,
+   "event": "debug.hypothesis.tested",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 96,
+   "event": "debug.hypothesis.tested",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 97,
+   "event": "debug.root-cause.confirmed",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 98,
+   "event": "debug.fix.applied",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 99,
+   "event": "debug.regression.verified",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 100,
+   "event": "debug.started",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 101,
+   "event": "debug.reproduced",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
+  },
+  {
+   "sequence": 102,
+   "event": "debug.hypothesis.created",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T17:05:33Z"
   }
  ]
 }

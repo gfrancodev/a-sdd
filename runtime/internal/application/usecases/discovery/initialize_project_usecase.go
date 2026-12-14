@@ -20,7 +20,7 @@ const (
 
 	projectRecordFile   = "project.xml"
 	ignoreFile          = ".gitignore"
-	ignoreContent       = "state/\n"
+	ignoreContent       = "state/\nlocal/\n"
 	defaultBranchPrefix = "git.default-branch."
 	providerPrefix      = "git.provider."
 )

@@ -7,7 +7,7 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 ### Added
 
 - Protocol: constitution, conditions, state machines for project, demand, task, decision, delivery and resource, and the workflows fast path, lightweight, standard, advanced, milestone and delivery.
-- Content: the central skill `a-sdd`, the orchestrator agent, 67 specialized skills, gates, lifecycle events, the hook registry, the capability registry, 175 governance policies in 20 domains, 5 profiles, 23 questionnaires, 545 discovery detectors and the XML glossary.
+- Content: the central skill `a-sdd`, the orchestrator agent, 81 specialized skills, gates, lifecycle events, the hook registry, the capability registry, 191 governance policies in 22 domains, 5 profiles, 23 questionnaires, 561 discovery detectors and the XML glossary.
 - Runtime `asdd`: plugin validation, governance compilation, demand and task flow with gates and evidence bound to the revision, hooks, capabilities, guards for tool use and completion, leases with write scopes.
 - Discovery, questionnaires and decisions: `asdd init`, `discover`, `doctor`, `governance questions|answer|delegate` and the decision register.
 - Specification and traceability: `spec new|validate`, `task add`, change control, `trace build|show`, checkpoints for recovery after a restart.
@@ -18,11 +18,15 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 - Metrics and budget: phase durations, task and evidence metrics, usage and cost per demand, and a budget that blocks the demand when governance enforces it.
 - Evaluations: behavior scenarios on disposable fixtures, a deterministic judge, a harness and model matrix for scenarios played by an agent, and a baseline that detects regressions.
 - Semantic assertions in Schematron for task graphs, decision registers, questionnaires, policy catalogs, specifications, evaluation datasets and gates.
-- MCP server: `asdd mcp serve` offers 25 tools declared in `registries/tools.xml`, each one a command of the runtime with typed parameters that can never become flags.
+- MCP server: `asdd mcp serve` offers 30 tools declared in `registries/tools.xml`, each one a command of the runtime with typed parameters that can never become flags.
 - Studio report: `asdd studio export --output FILE [--demand D]` writes one HTML file that opens without the runtime, with the API answers inlined and a content security policy that allows nothing outside the file.
 - Doctor and workspace: `asdd doctor` lists the harnesses the plugin has an adapter for, whether harness discovery found each one and what its adapter enforces; `asdd workspace status` lists every local branch with its upstream and distance; the document list of the Studio names the artifact of the registry each project document is.
 - Studio: `asdd studio` serves the local interface on the loopback address, with a token for every change and an API that is the command line.
 - Adapters and packages for eight harnesses, `asdd package`, `install` and `uninstall` with backups and a manifest, and the installers for Linux, macOS and Windows.
+- Network captures: `asdd har import|list|summary|anomalies|query|request|waterfall|compare|report|replay|remove` sanitize an HTTP Archive on import (credentials, cookies, tokens, e-mail addresses, address passwords, binary bodies), keep it out of Git under `.sdd/local/har/`, find 16 kinds of anomaly and write a Playwright `routeFromHAR` snippet that replays it offline.
+- Debug sessions: `asdd debug start|reproduce|hypothesis add|hypothesis test|root-cause|resolve|verify|block|list|show|strategy` record an investigation in `.sdd/demands/<demand>/debug/`, choose the strategy by signal and enforce the order: reproduction with evidence, one hypothesis at a time within `debugging.hypotheses.max`, a root cause only from a confirmed hypothesis, a resolution with its regression test and a verification with evidence.
+- Tool routing: `asdd tool route` picks the capability that answers each need of `registries/tool-routing.xml` or reports the fallback, and `asdd tool recommend` lists the tools that would cover a missing capability, from the findings of discovery, without installing anything.
+- Fourteen skills for debugging, network captures, browser and runtime inspection, profiling, incidents, regressions, evidence correlation and tool selection; the Network and Debugging views of the Studio; governance for debugging and tools; and two evaluation scenarios.
 - `registries/commands.xml`, generated from the command tree and kept current by a test.
 - Continuous integration: validation, tests on three systems, evaluations, security scans, mutation testing, installers, distributions and signed releases.
 

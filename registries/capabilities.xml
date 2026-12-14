@@ -129,4 +129,55 @@
     <provider type="agent" ref="self" origin="plugin" priority="1"/>
   </capability>
 
+  <capability id="code.search" category="code" evidence="false">
+    <description>Finds text and patterns in the files of the project.</description>
+  </capability>
+  <capability id="code.references" category="code" evidence="false">
+    <description>Finds the definition and the references of a symbol through a language server.</description>
+  </capability>
+  <capability id="code.structure" category="code" evidence="false">
+    <description>Searches and rewrites code by its syntax tree.</description>
+  </capability>
+  <capability id="debug.runtime" category="debugging" evidence="true">
+    <description>Runs a program under a debugger: breakpoints, stack and state.</description>
+  </capability>
+  <capability id="debug.profile" category="debugging" evidence="true">
+    <description>Profiles CPU, memory, allocations or blocking of a running program.</description>
+  </capability>
+  <capability id="debug.session" category="debugging" evidence="true">
+    <description>Records an investigation: symptom, reproduction, hypotheses with evidence, root cause, resolution and verification.</description>
+    <provider type="skill" ref="debugging" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="har.analysis" category="debugging" evidence="true">
+    <description>Sanitizes and analyzes HTTP Archive captures: summary, queries, anomalies, waterfall, comparison and replay.</description>
+    <provider type="skill" ref="har-analysis" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="browser.automation" category="browser" evidence="true">
+    <description>Drives a browser through a scenario that can be repeated.</description>
+  </capability>
+  <capability id="browser.network.capture" category="browser" evidence="true">
+    <description>Records the traffic of a browser session as an HTTP Archive.</description>
+  </capability>
+  <capability id="browser.console" category="browser" evidence="true">
+    <description>Reads the console messages and the uncaught errors of a page.</description>
+  </capability>
+  <capability id="database.query" category="database" evidence="true">
+    <description>Runs a read only query against a development database.</description>
+  </capability>
+  <capability id="database.explain" category="database" evidence="true">
+    <description>Reads the plan of a query and the indexes it uses.</description>
+  </capability>
+  <capability id="container.inspect" category="infrastructure" evidence="true">
+    <description>Reads the state, logs and configuration of local containers.</description>
+  </capability>
+  <capability id="cluster.inspect" category="infrastructure" evidence="true">
+    <description>Reads the resources, events and logs of a cluster the project deploys to.</description>
+  </capability>
+  <capability id="observability.query" category="observability" evidence="true">
+    <description>Reads logs, metrics or traces of a running service.</description>
+  </capability>
+  <capability id="docs.lookup" category="documentation" evidence="false">
+    <description>Reads current documentation of a library, tool or service.</description>
+  </capability>
+
 </capabilities>

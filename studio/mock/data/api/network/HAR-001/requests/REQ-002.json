@@ -1,0 +1,50 @@
+{
+ "request": {
+  "id": "REQ-002",
+  "method": "GET",
+  "url": "https://shop.example.test/assets/app.js",
+  "status": 200,
+  "resource_type": "script",
+  "start_ms": 200,
+  "duration_ms": 90,
+  "wait_ms": 54,
+  "size_bytes": 180000
+ },
+ "page": "page_1",
+ "started_at": "2026-12-14T09:30:00.200Z",
+ "http_version": "HTTP/2",
+ "status_text": "",
+ "request_headers": [
+  {
+   "name": "accept",
+   "value": "*/*"
+  }
+ ],
+ "request_cookies": [
+  {
+   "name": "session",
+   "value": "[REDACTED]"
+  }
+ ],
+ "query": [],
+ "request_body": {
+  "size_bytes": 0,
+  "truncated": false
+ },
+ "response_headers": [],
+ "response_cookies": [],
+ "response_body": {
+  "mime_type": "text/html",
+  "size_bytes": 180000,
+  "truncated": false
+ },
+ "timings": {
+  "blocked": 2,
+  "dns": -1,
+  "connect": -1,
+  "ssl": -1,
+  "send": 1,
+  "wait": 54,
+  "receive": 33
+ }
+}

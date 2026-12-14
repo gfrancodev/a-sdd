@@ -1,0 +1,181 @@
+{
+ "capture": {
+  "id": "HAR-001",
+  "label": "checkout before the fix",
+  "demand": "DEMAND-001",
+  "source": "checkout-before.har",
+  "imported_at": "2026-12-14T17:05:22Z",
+  "requests": 12,
+  "errors": 1,
+  "redactions": 15,
+  "duration_ms": 3525,
+  "path": "/work/fixture/.sdd/local/har/HAR-001.har"
+ },
+ "pages": 1,
+ "requests": 12,
+ "failed": 0,
+ "client_errors": 0,
+ "server_errors": 1,
+ "duration_ms": 3525,
+ "transfer_bytes": 205880,
+ "by_type": [
+  {
+   "name": "fetch",
+   "count": 8
+  },
+  {
+   "name": "document",
+   "count": 1
+  },
+  {
+   "name": "image",
+   "count": 1
+  },
+  {
+   "name": "script",
+   "count": 1
+  },
+  {
+   "name": "stylesheet",
+   "count": 1
+  }
+ ],
+ "by_host": [
+  {
+   "name": "api.example.test",
+   "count": 8
+  },
+  {
+   "name": "shop.example.test",
+   "count": 4
+  }
+ ],
+ "slowest": [
+  {
+   "id": "REQ-005",
+   "method": "GET",
+   "url": "https://api.example.test/v1/products?ids=7,9",
+   "status": 200,
+   "resource_type": "fetch",
+   "start_ms": 420,
+   "duration_ms": 1480,
+   "wait_ms": 1250,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-006",
+   "method": "POST",
+   "url": "https://api.example.test/v1/orders",
+   "status": 500,
+   "resource_type": "fetch",
+   "start_ms": 1950,
+   "duration_ms": 210,
+   "wait_ms": 126,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-001",
+   "method": "GET",
+   "url": "https://shop.example.test/checkout",
+   "status": 200,
+   "resource_type": "document",
+   "start_ms": 0,
+   "duration_ms": 180,
+   "wait_ms": 108,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-004",
+   "method": "GET",
+   "url": "https://api.example.test/v1/cart",
+   "status": 200,
+   "resource_type": "fetch",
+   "start_ms": 400,
+   "duration_ms": 120,
+   "wait_ms": 72,
+   "size_bytes": 2048
+  },
+  {
+   "id": "REQ-002",
+   "method": "GET",
+   "url": "https://shop.example.test/assets/app.js",
+   "status": 200,
+   "resource_type": "script",
+   "start_ms": 200,
+   "duration_ms": 90,
+   "wait_ms": 54,
+   "size_bytes": 180000
+  }
+ ],
+ "anomalies": [
+  {
+   "rule": "http.server-error",
+   "category": "http",
+   "severity": "high",
+   "description": "The server answered with an error of its own.",
+   "requests": [
+    "REQ-006"
+   ]
+  },
+  {
+   "rule": "cors.allow-origin-missing",
+   "category": "cors",
+   "severity": "medium",
+   "description": "A cross origin call returned without an allowed origin, so the page cannot read the answer.",
+   "requests": [
+    "REQ-009"
+   ]
+  },
+  {
+   "rule": "performance.slow-response",
+   "category": "performance",
+   "severity": "medium",
+   "description": "The request took more than one second from start to end.",
+   "requests": [
+    "REQ-005"
+   ]
+  },
+  {
+   "rule": "performance.slow-server",
+   "category": "performance",
+   "severity": "medium",
+   "description": "The server took more than 600 milliseconds to send the first byte.",
+   "requests": [
+    "REQ-005"
+   ]
+  },
+  {
+   "rule": "cache.validator-missing",
+   "category": "cache",
+   "severity": "low",
+   "description": "A static asset has neither a caching policy nor a validator, so every visit downloads it again.",
+   "requests": [
+    "REQ-002"
+   ]
+  },
+  {
+   "rule": "frontend.duplicate-request",
+   "category": "frontend",
+   "severity": "low",
+   "description": "The same method and address were requested three times or more in one capture.",
+   "requests": [
+    "REQ-008",
+    "REQ-010",
+    "REQ-011",
+    "REQ-012"
+   ]
+  }
+ ],
+ "correlations": [
+  {
+   "request": "REQ-004",
+   "header": "x-request-id",
+   "value": "req-cart-1"
+  },
+  {
+   "request": "REQ-006",
+   "header": "traceparent",
+   "value": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  }
+ ]
+}

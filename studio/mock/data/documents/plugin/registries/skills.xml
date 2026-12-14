@@ -272,4 +272,60 @@
     <description>Learn from a closed demand: what failed, what to change in governance, hooks or skills.</description>
     <keywords><keyword>retrospective</keyword><keyword>lessons</keyword><keyword>improvement</keyword><keyword>feedback</keyword></keywords>
   </skill>
+  <skill id="mcp-discovery" path="skills/mcp-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Recognize the MCP servers the harness and the project configure, what each one offers, and what governance lets their output and credentials do.</description>
+    <keywords><keyword>mcp</keyword><keyword>mcp server</keyword><keyword>model context protocol</keyword><keyword>tool trust</keyword><keyword>harness tools</keyword></keywords>
+  </skill>
+  <skill id="tool-routing" path="skills/tool-routing/SKILL.md" category="execution" visibility="library">
+    <description>Choose the tool for a need in the order of the routing registry: known facts, structured queries, deterministic tools, specialized tools, and reasoning only as the fallback.</description>
+    <keywords><keyword>tool routing</keyword><keyword>which tool</keyword><keyword>search</keyword><keyword>language server</keyword><keyword>fallback</keyword><keyword>deterministic tool</keyword></keywords>
+  </skill>
+  <skill id="tool-recommendation" path="skills/tool-recommendation/SKILL.md" category="discovery" visibility="library">
+    <description>Report a tool the project needs but lacks, with the reason and the candidates, and leave installation to the person under the tools installation policy.</description>
+    <keywords><keyword>recommend tool</keyword><keyword>missing tool</keyword><keyword>install</keyword><keyword>debugger</keyword><keyword>browser driver</keyword></keywords>
+  </skill>
+  <skill id="debugging" path="skills/debugging/SKILL.md" category="execution" visibility="library">
+    <description>Investigate a failure in a recorded debug session: choose the strategy by its signal, reproduce, test hypotheses with evidence, fix the root cause and verify, escalating when the budget runs out.</description>
+    <keywords><keyword>debug</keyword><keyword>bug</keyword><keyword>error</keyword><keyword>crash</keyword><keyword>failure</keyword><keyword>root cause</keyword><keyword>investigate</keyword><keyword>hypothesis</keyword></keywords>
+  </skill>
+  <skill id="root-cause-analysis" path="skills/root-cause-analysis/SKILL.md" category="execution" visibility="library">
+    <description>Turn a reproduced failure into a confirmed root cause: rank hypotheses, design the test that decides each one and state the cause only from a confirmed hypothesis.</description>
+    <keywords><keyword>root cause</keyword><keyword>hypothesis</keyword><keyword>diagnose</keyword><keyword>why it fails</keyword><keyword>experiment</keyword></keywords>
+  </skill>
+  <skill id="runtime-inspection" path="skills/runtime-inspection/SKILL.md" category="operations" visibility="library">
+    <description>Observe a running program at the point it fails: a debugger, a failing test or a temporary probe, with real values and no residue.</description>
+    <keywords><keyword>debugger</keyword><keyword>breakpoint</keyword><keyword>stack trace</keyword><keyword>exception</keyword><keyword>panic</keyword><keyword>race condition</keyword><keyword>deadlock</keyword></keywords>
+  </skill>
+  <skill id="profiling" path="skills/profiling/SKILL.md" category="operations" visibility="library">
+    <description>Find where time or memory goes with a profiler: comparable profiles, the heaviest paths or the growing retention, and the same measurement after the correction.</description>
+    <keywords><keyword>profile</keyword><keyword>slow</keyword><keyword>cpu</keyword><keyword>memory leak</keyword><keyword>out of memory</keyword><keyword>heap</keyword><keyword>benchmark</keyword></keywords>
+  </skill>
+  <skill id="incident-analysis" path="skills/incident-analysis/SKILL.md" category="operations" visibility="library">
+    <description>Handle a failure in production: mitigate by the authorized path first, preserve the evidence before it rotates, then investigate the cause in a demand of its own.</description>
+    <keywords><keyword>incident</keyword><keyword>production</keyword><keyword>outage</keyword><keyword>mitigation</keyword><keyword>postmortem</keyword></keywords>
+  </skill>
+  <skill id="regression-analysis" path="skills/regression-analysis/SKILL.md" category="execution" visibility="library">
+    <description>Find the change that broke what used to work: a deciding test, the last good revision, bisection, and the regression test that keeps the correction in place.</description>
+    <keywords><keyword>regression</keyword><keyword>bisect</keyword><keyword>worked before</keyword><keyword>last good revision</keyword><keyword>regression test</keyword></keywords>
+  </skill>
+  <skill id="network-debugging" path="skills/network-debugging/SKILL.md" category="operations" visibility="library">
+    <description>Investigate a failing or slow HTTP exchange from a sanitized capture: status, timing, headers, CORS and authentication, then compare captures before and after the correction.</description>
+    <keywords><keyword>network</keyword><keyword>http error</keyword><keyword>cors</keyword><keyword>api response</keyword><keyword>authentication flow</keyword><keyword>slow request</keyword></keywords>
+  </skill>
+  <skill id="har-analysis" path="skills/har-analysis/SKILL.md" category="operations" visibility="library">
+    <description>Import an HTTP Archive so the runtime sanitizes it, then answer questions from its summary, anomalies, queries, waterfall and report without ever reading the raw file.</description>
+    <keywords><keyword>har</keyword><keyword>http archive</keyword><keyword>network capture</keyword><keyword>anomalies</keyword><keyword>waterfall</keyword><keyword>sanitize</keyword></keywords>
+  </skill>
+  <skill id="har-replay" path="skills/har-replay/SKILL.md" category="verification" visibility="library">
+    <description>Replay a sanitized capture offline with Playwright routeFromHAR to reproduce a network failure or pin a regression test, with no side effects on real services.</description>
+    <keywords><keyword>har replay</keyword><keyword>routefromhar</keyword><keyword>playwright</keyword><keyword>offline network</keyword><keyword>fixture</keyword></keywords>
+  </skill>
+  <skill id="browser-debugging" path="skills/browser-debugging/SKILL.md" category="operations" visibility="library">
+    <description>Reproduce and diagnose a broken web interface in a driven browser: console, DOM, network capture and a browser test that fails before the correction.</description>
+    <keywords><keyword>browser</keyword><keyword>console error</keyword><keyword>dom</keyword><keyword>frontend error</keyword><keyword>broken interface</keyword><keyword>javascript error</keyword></keywords>
+  </skill>
+  <skill id="evidence-correlation" path="skills/evidence-correlation/SKILL.md" category="execution" visibility="library">
+    <description>Join evidence from captures, console, logs and traces by time and correlation identifier to find the first component that answered wrong.</description>
+    <keywords><keyword>correlation id</keyword><keyword>trace id</keyword><keyword>logs</keyword><keyword>timeline</keyword><keyword>distributed failure</keyword><keyword>integration failure</keyword></keywords>
+  </skill>
 </skill-registry>

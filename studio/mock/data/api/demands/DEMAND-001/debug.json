@@ -1,0 +1,74 @@
+{
+ "sessions": [
+  {
+   "id": "DEBUG-001",
+   "demand": "DEMAND-001",
+   "strategy": "web-network",
+   "status": "verified",
+   "created_at": "2026-12-14T17:05:33Z",
+   "symptom": "Placing an order answers 500 and the checkout shows a blank error",
+   "expected": "The order is created and the confirmation page opens",
+   "reproduction": {
+    "status": "confirmed",
+    "evidence": [
+     "HAR-001"
+    ],
+    "note": "REQ-006 POST /v1/orders answers 500 payment gateway timeout"
+   },
+   "hypotheses": [
+    {
+     "id": "HYP-001",
+     "status": "refuted",
+     "description": "The order payload is missing the currency",
+     "evidence": [
+      "HAR-001"
+     ],
+     "note": "the request body of REQ-006 carries the currency"
+    },
+    {
+     "id": "HYP-002",
+     "status": "confirmed",
+     "description": "The payment gateway call has no timeout and the slow products call delays it past the gateway limit",
+     "evidence": [
+      "HAR-001"
+     ],
+     "note": "REQ-005 waits 1250 ms before REQ-006 starts"
+    }
+   ],
+   "root_cause": "Products and the payment call ran in sequence without a timeout, so the gateway gave up",
+   "root_cause_hypothesis": "HYP-002",
+   "resolution": "Load products in parallel and give the gateway call a timeout with one retry",
+   "regression_test": "TestCheckoutCreatesTheOrderWhenProductsAreSlow",
+   "verification": [
+    "HAR-002"
+   ],
+   "next": "nothing; the session is closed"
+  },
+  {
+   "id": "DEBUG-002",
+   "demand": "DEMAND-001",
+   "strategy": "web-network",
+   "status": "open",
+   "created_at": "2026-12-14T17:05:33Z",
+   "symptom": "The cart polls its status four times in two seconds",
+   "expected": "One status request per minute",
+   "reproduction": {
+    "status": "confirmed",
+    "evidence": [
+     "HAR-001"
+    ],
+    "note": "REQ-008 and three more repeat the same call"
+   },
+   "hypotheses": [
+    {
+     "id": "HYP-001",
+     "status": "proposed",
+     "description": "The status effect is registered on every render",
+     "evidence": []
+    }
+   ],
+   "verification": [],
+   "next": "propose and test one hypothesis at a time; record the root cause from a confirmed one"
+  }
+ ]
+}

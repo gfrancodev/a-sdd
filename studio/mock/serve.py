@@ -34,7 +34,8 @@ RUNTIME_PREFIXES = ("/api/v1/status", "/api/v1/demands", "/api/v1/metrics", "/ap
                     "/api/v1/events")
 # Routes an earlier runtime lacked, kept to test tolerance of a missing endpoint.
 NOT_IN_RUNTIME = ("/decisions", "/trace", "/checkpoint", "/api/v1/governance/questions", "/api/v1/skills",
-                  "/api/v1/agents", "/api/v1/environment", "/api/v1/workspace", "/api/v1/audit")
+                  "/api/v1/agents", "/api/v1/environment", "/api/v1/workspace", "/api/v1/audit",
+                  "/api/v1/network", "/debug")
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--port", type=int, default=18778)
@@ -145,7 +146,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(200, load(f"api/documents-{scope}.json"))
         if path == "/api/v1/documents/content":
             return self.document((query.get("scope") or [""])[0], (query.get("path") or [""])[0])
-        relative = ROUTES.get(path)
+        # The comparison is the only route that selects by query: its answers are keyed with it.
+        relative = ROUTES.get(f"{path}?{parts.query}" if path == "/api/v1/network/compare" else path)
         if relative is None:
             return self.fail(404, "STUDIO_ROUTE_UNKNOWN", "The route does not exist.", path)
         payload = load(relative)

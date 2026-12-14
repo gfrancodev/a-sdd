@@ -1,6 +1,6 @@
 {
  "profile": "startup",
- "hash": "5a0bfbd332e05c968870820c62014e09ece40ff298f50ea78dd92cc4a6182c01",
+ "hash": "e5e1fb76e56de9aee9ad7b8be23a634b2460bc7f2949f77a0a81ebacea00eeb6",
  "valid": true,
  "policies": [
   {
@@ -423,6 +423,60 @@
    "layer": "plugin",
    "status": "default",
    "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "debugging.har.max-size-mb",
+   "value": "100",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "debugging.har.replay-side-effects",
+   "value": "approval",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "debugging.har.retention-hours",
+   "value": "24",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "debugging.hypotheses.max",
+   "value": "5",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "debugging.production.allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "debugging.session.required-for",
+   "value": "unknown-cause",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
    "locked": false,
    "type": "enum"
   },
@@ -1493,6 +1547,96 @@
    "value": "true",
    "layer": "repository",
    "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "tools.destructive-operation",
+   "value": "approval",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "tools.discovery.automatic",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "tools.external-transfer",
+   "value": "approval",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "tools.installation",
+   "value": "approval",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "tools.mcp.credential-inheritance",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "tools.mcp.output-trusted",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "tools.production-write",
+   "value": "approval",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "tools.recommendations.enabled",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "tools.selection.prefer-deterministic",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "tools.selection.prefer-local",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
    "protected": false,
    "locked": false,
    "type": "boolean"

@@ -1,0 +1,90 @@
+{
+ "session": {
+  "id": "DEBUG-001",
+  "demand": "DEMAND-001",
+  "strategy": "web-network",
+  "status": "verified",
+  "created_at": "2026-12-14T17:05:33Z",
+  "symptom": "Placing an order answers 500 and the checkout shows a blank error",
+  "expected": "The order is created and the confirmation page opens",
+  "reproduction": {
+   "status": "confirmed",
+   "evidence": [
+    "HAR-001"
+   ],
+   "note": "REQ-006 POST /v1/orders answers 500 payment gateway timeout"
+  },
+  "hypotheses": [
+   {
+    "id": "HYP-001",
+    "status": "refuted",
+    "description": "The order payload is missing the currency",
+    "evidence": [
+     "HAR-001"
+    ],
+    "note": "the request body of REQ-006 carries the currency"
+   },
+   {
+    "id": "HYP-002",
+    "status": "confirmed",
+    "description": "The payment gateway call has no timeout and the slow products call delays it past the gateway limit",
+    "evidence": [
+     "HAR-001"
+    ],
+    "note": "REQ-005 waits 1250 ms before REQ-006 starts"
+   }
+  ],
+  "root_cause": "Products and the payment call ran in sequence without a timeout, so the gateway gave up",
+  "root_cause_hypothesis": "HYP-002",
+  "resolution": "Load products in parallel and give the gateway call a timeout with one retry",
+  "regression_test": "TestCheckoutCreatesTheOrderWhenProductsAreSlow",
+  "verification": [
+   "HAR-002"
+  ],
+  "next": "nothing; the session is closed"
+ },
+ "strategy": {
+  "id": "web-network",
+  "workflow": "lightweight",
+  "description": "A web interface or a client fails in its traffic: an HTTP error, a rejected preflight, an unexpected response or a slow request.",
+  "signals": [
+   "http-error",
+   "frontend-runtime-error",
+   "cors-error",
+   "unexpected-api-response",
+   "authentication-flow-failure",
+   "network-performance-regression"
+  ],
+  "capabilities": [
+   "browser.network.capture",
+   "har.analysis",
+   "browser.console"
+  ],
+  "steps": [
+   {
+    "id": "use-provided-capture",
+    "text": "When the person gave a capture, import it before reproducing anything."
+   },
+   {
+    "id": "capture-baseline",
+    "text": "Capture the failing scenario as an HTTP Archive with the browser provider."
+   },
+   {
+    "id": "sanitize-evidence",
+    "text": "Import the capture so that it is sanitized before anything reads it."
+   },
+   {
+    "id": "analyze-network",
+    "text": "Read the summary and the anomalies, then query the requests they point to."
+   },
+   {
+    "id": "correlate-evidence",
+    "text": "Match the failing request with console errors and server logs by time and correlation identifier."
+   },
+   {
+    "id": "recapture-network",
+    "text": "After the correction, capture the same scenario and compare the two captures."
+   }
+  ]
+ }
+}

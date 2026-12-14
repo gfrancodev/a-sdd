@@ -9,6 +9,7 @@
       <assert id="objectives-have-requirements" collection="demand.master" test="every $objective in /specification/objectives/objective/@id satisfies $objective = /specification/requirements/functional/requirement/tokenize(@objective, '\s+')">Every objective has at least one requirement.</assert>
       <assert id="criteria-reference-requirements" collection="demand.master" test="every $requirement in /specification/acceptance-criteria/criterion/tokenize(@requirement, '\s+') satisfies $requirement = /specification/requirements//requirement/@id">Every acceptance criterion references existing requirements.</assert>
       <assert id="requirements-have-criteria" collection="demand.master" test="every $requirement in /specification/requirements/functional/requirement/@id satisfies $requirement = /specification/acceptance-criteria/criterion/tokenize(@requirement, '\s+')">Every functional requirement has an acceptance criterion.</assert>
+      <assert id="no-placeholder-left" collection="demand.master" test="not(//text()[starts-with(normalize-space(.), 'TODO:')])">No text of the skeleton written by asdd spec new is still marked TODO:.</assert>
     </checks>
   </gate>
   <gate id="demand.definition-of-ready" scope="demand" evaluation="deterministic" enforcement="blocking">
@@ -39,6 +40,7 @@
       <assert id="parent-matches" collection="task.specification" bind="master=demand.master" test="/specification/parent-specification/@ref = $master/specification/@id">The task specification names its master specification.</assert>
       <assert id="requirements-exist" collection="task.specification" bind="master=demand.master" test="every $reference in /specification/requirement-references/requirement-ref/@id satisfies $reference = $master/specification/requirements//requirement/@id">Every referenced requirement exists.</assert>
       <assert id="decisions-exist" collection="task.specification" bind="decisions=demand.decisions" test="every $reference in /specification/decision-references/decision-ref/@id satisfies $reference = $decisions//decision/@id">Every referenced decision exists.</assert>
+      <assert id="no-placeholder-left" collection="task.specification" test="not(//text()[starts-with(normalize-space(.), 'TODO:')])">No text of the skeleton written by asdd spec new task is still marked TODO:.</assert>
     </checks>
   </gate>
   <gate id="task.dependencies-verified" scope="task" evaluation="deterministic" enforcement="blocking">

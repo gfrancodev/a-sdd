@@ -1,0 +1,55 @@
+{
+ "request": {
+  "id": "REQ-001",
+  "method": "GET",
+  "url": "https://shop.example.test/checkout",
+  "status": 200,
+  "resource_type": "document",
+  "start_ms": 0,
+  "duration_ms": 180,
+  "wait_ms": 108,
+  "size_bytes": 2048
+ },
+ "page": "page_1",
+ "started_at": "2026-12-14T09:30:00.000Z",
+ "http_version": "HTTP/2",
+ "status_text": "",
+ "request_headers": [
+  {
+   "name": "accept",
+   "value": "*/*"
+  }
+ ],
+ "request_cookies": [
+  {
+   "name": "session",
+   "value": "[REDACTED]"
+  }
+ ],
+ "query": [],
+ "request_body": {
+  "size_bytes": 0,
+  "truncated": false
+ },
+ "response_headers": [
+  {
+   "name": "cache-control",
+   "value": "max-age=3600"
+  }
+ ],
+ "response_cookies": [],
+ "response_body": {
+  "mime_type": "text/html",
+  "size_bytes": 2048,
+  "truncated": false
+ },
+ "timings": {
+  "blocked": 2,
+  "dns": -1,
+  "connect": -1,
+  "ssl": -1,
+  "send": 1,
+  "wait": 108,
+  "receive": 69
+ }
+}

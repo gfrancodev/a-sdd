@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tool-routing id="tool-routing" version="1.0">
+
+  <need id="code.find-text">
+    <description>Find where a text, a name or a pattern appears in the project.</description>
+    <prefer capability="code.search">Search is exact, fast and costs no context.</prefer>
+    <fallback>Read the files the task names, directory by directory.</fallback>
+  </need>
+  <need id="code.find-references">
+    <description>Find the definition and every use of a symbol.</description>
+    <prefer capability="code.references">A language server resolves the symbol, not its text.</prefer>
+    <prefer capability="code.structure">A syntax tree search ignores comments and strings.</prefer>
+    <prefer capability="code.search">Text search finds candidates that still need reading.</prefer>
+    <fallback>Search the name as text and read each result to tell uses from homonyms.</fallback>
+  </need>
+  <need id="code.rewrite">
+    <description>Change the same construct in many places.</description>
+    <prefer capability="code.structure">A structural rewrite changes only the matching syntax.</prefer>
+    <fallback>Edit each occurrence and run the build after the change.</fallback>
+  </need>
+  <need id="tests.run">
+    <description>Run the tests of the project.</description>
+    <prefer capability="test.unit">The command of the project, as discovery recorded it.</prefer>
+    <prefer capability="test.all">The full suite when the unit command is unknown.</prefer>
+    <fallback>Read the manifest and the continuous integration file for the test command and confirm it with the person.</fallback>
+  </need>
+  <need id="docs.current">
+    <description>Read the current documentation of a library, tool or service.</description>
+    <prefer capability="docs.lookup">A documentation provider answers for the version in use.</prefer>
+    <fallback>Read the documentation shipped in the dependency directory, then the official site.</fallback>
+  </need>
+  <need id="frontend.error">
+    <description>Investigate an error of a web interface.</description>
+    <prefer capability="browser.console">The console shows the error the page threw.</prefer>
+    <prefer capability="browser.automation">A driven browser reproduces the scenario.</prefer>
+    <prefer capability="har.analysis">The traffic shows what the page received.</prefer>
+    <fallback>Ask the person for the console output and a capture of the network.</fallback>
+  </need>
+  <need id="network.failure">
+    <description>Investigate a failing or slow HTTP exchange.</description>
+    <prefer capability="har.analysis">A sanitized capture answers with status, timing and headers.</prefer>
+    <prefer capability="browser.network.capture">A browser records the exchange when no capture exists.</prefer>
+    <fallback>Ask the person to export the network of the browser as a sanitized HTTP Archive.</fallback>
+  </need>
+  <need id="runtime.state">
+    <description>See the state of a running program at the point it fails.</description>
+    <prefer capability="debug.runtime">A debugger stops at the failure with the real values.</prefer>
+    <prefer capability="test.unit">A failing test reproduces the state.</prefer>
+    <fallback>Add a temporary probe, run once and remove it before the change is delivered.</fallback>
+  </need>
+  <need id="performance.profile">
+    <description>Find where time or memory goes.</description>
+    <prefer capability="debug.profile">A profiler measures instead of guessing.</prefer>
+    <fallback>Time the suspected operations with the clock of the language and compare.</fallback>
+  </need>
+  <need id="database.slow-query">
+    <description>Understand why a query is slow.</description>
+    <prefer capability="database.explain">The plan shows the scans and the indexes used.</prefer>
+    <fallback>Read the query, the schema and the indexes, and ask for the plan from the person.</fallback>
+  </need>
+  <need id="container.investigate">
+    <description>Understand why a container does not run as expected.</description>
+    <prefer capability="container.inspect">State, logs and configuration of the container.</prefer>
+    <fallback>Read the container definition and the start command.</fallback>
+  </need>
+  <need id="cluster.investigate">
+    <description>Understand why a deployed resource fails.</description>
+    <prefer capability="cluster.inspect">Events, logs and the effective resource.</prefer>
+    <fallback>Read the manifests of the project and ask the person for the events.</fallback>
+  </need>
+  <need id="production.error">
+    <description>Investigate an error seen in production.</description>
+    <prefer capability="observability.query">Logs, metrics and traces of the service.</prefer>
+    <fallback>Ask the person for the logs of the period, with secrets removed.</fallback>
+  </need>
+  <need id="pull-request.create">
+    <description>Open a pull request for the delivered branch.</description>
+    <prefer capability="git.pr.create">The provider of the project, through its command line or MCP server.</prefer>
+    <fallback>Push nothing and give the person the title, the body and the branch.</fallback>
+  </need>
+  <need id="security.scan">
+    <description>Look for secrets, vulnerable dependencies and dangerous code.</description>
+    <prefer capability="security.secrets">A secret scanner over the change.</prefer>
+    <prefer capability="security.dependencies">A dependency scanner over the lock files.</prefer>
+    <prefer capability="security.static-analysis">A static analyzer over the code.</prefer>
+    <fallback>Review the change for secrets and unsafe input handling by reading it.</fallback>
+  </need>
+
+</tool-routing>

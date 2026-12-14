@@ -9,7 +9,7 @@
   "state": "ready",
   "protocol": "1.0",
   "profile": "startup",
-  "governance_hash": "5a0bfbd332e05c968870820c62014e09ece40ff298f50ea78dd92cc4a6182c01",
+  "governance_hash": "e5e1fb76e56de9aee9ad7b8be23a634b2460bc7f2949f77a0a81ebacea00eeb6",
   "governance_valid": true,
   "governance_drifted": false
  },

@@ -39,6 +39,11 @@
   <schema root="artifact-registry" path="schemas/xml/registry.xsd"/>
   <schema root="renderer-registry" path="schemas/xml/registry.xsd"/>
   <schema root="namespace-registry" path="schemas/xml/registry.xsd"/>
+  <schema root="debugging-strategies" path="schemas/xml/debugging.xsd"/>
+  <schema root="har-anomalies" path="schemas/xml/debugging.xsd"/>
+  <schema root="debug-session" path="schemas/xml/debugging.xsd"/>
+  <schema root="tool-routing" path="schemas/xml/tooling.xsd"/>
+  <schema root="recommendations" path="schemas/xml/tooling.xsd"/>
   <schema root="detectors" path="schemas/xml/discovery.xsd"/>
   <schema root="discovery" path="schemas/xml/discovery.xsd"/>
   <schema root="fingerprints" path="schemas/xml/discovery.xsd"/>

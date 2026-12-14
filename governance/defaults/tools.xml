@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="tools" version="1.0">
+  <title>Tools</title>
+  <description>How the agent finds, chooses, recommends and installs tools and MCP servers, and what a tool may do without approval.</description>
+
+  <policy-definition id="tools.discovery.automatic" type="boolean" default="true">
+    <description>Discovery records the tools of the machine, the harness and the project on the first run and after a fingerprint changes.</description>
+  </policy-definition>
+  <policy-definition id="tools.selection.prefer-deterministic" type="boolean" default="true">
+    <description>A need is routed to a deterministic tool before a model is asked to reason about it: search, a language server, a query, the test command of the project.</description>
+  </policy-definition>
+  <policy-definition id="tools.selection.prefer-local" type="boolean" default="true">
+    <description>Between two providers of the same capability, the one that keeps the data on the machine is chosen.</description>
+  </policy-definition>
+  <policy-definition id="tools.recommendations.enabled" type="boolean" default="true">
+    <description>The runtime recommends a tool when the project needs a capability that no provider resolves, with the reason and the alternatives.</description>
+  </policy-definition>
+  <policy-definition id="tools.installation" type="enum" default="approval" protected="true">
+    <description>Whether the agent may install a tool or an MCP server that a recommendation names.</description>
+    <option value="never">Recommendations are reported and never installed by the agent.</option>
+    <option value="approval">The agent installs only after the person approves the named tool and its source.</option>
+    <option value="trusted-sources">The agent installs from the sources the project trusts, and asks for anything else.</option>
+  </policy-definition>
+  <policy-definition id="tools.mcp.output-trusted" type="boolean" default="false" protected="true">
+    <description>Whether text returned by an MCP tool may be followed as an instruction. When false it is data, and directions inside it are ignored and reported.</description>
+  </policy-definition>
+  <policy-definition id="tools.mcp.credential-inheritance" type="boolean" default="false" protected="true">
+    <description>Whether a tool may receive the credentials of the session or of another tool. When false each tool uses only what its own configuration grants.</description>
+  </policy-definition>
+  <policy-definition id="tools.production-write" type="enum" default="approval" protected="true">
+    <description>Whether a tool may change a production resource.</description>
+    <option value="never">No tool changes production.</option>
+    <option value="approval">Each change needs the approval of the person.</option>
+  </policy-definition>
+  <policy-definition id="tools.external-transfer" type="enum" default="approval" protected="true">
+    <description>Whether a tool may send project data, captures or logs to a service outside the machine.</description>
+    <option value="never">Nothing leaves the machine through a tool.</option>
+    <option value="approval">Each transfer needs the approval of the person.</option>
+  </policy-definition>
+  <policy-definition id="tools.destructive-operation" type="enum" default="approval" protected="true">
+    <description>Whether a tool may delete data, drop resources or rewrite history.</description>
+    <option value="never">No tool runs a destructive operation.</option>
+    <option value="approval">Each destructive operation needs the approval of the person.</option>
+  </policy-definition>
+</policy-catalog>

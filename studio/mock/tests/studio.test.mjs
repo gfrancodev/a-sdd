@@ -18,7 +18,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright')
 const axeSource = process.env.AXE_PATH ? readFileSync(process.env.AXE_PATH, 'utf8') : null;
 
 const VIEWS = ['overview', 'projects', 'brainstorming', 'planning', 'specifications', 'tasks', 'decisions', 'evidence', 'traceability', 'costs',
-  'governance', 'questionnaires', 'gates', 'hooks', 'quality', 'security', 'audit', 'delivery', 'branches', 'worktrees', 'agents', 'skills',
+  'governance', 'questionnaires', 'gates', 'hooks', 'quality', 'security', 'audit', 'debugging', 'network', 'delivery', 'branches', 'worktrees', 'agents', 'skills',
   'environment', 'harnesses', 'glossary', 'documents'];
 const MAIN_FLOWS = ['overview', 'tasks', 'gates', 'specifications', 'evidence', 'governance', 'questionnaires', 'costs'];
 const results = [];

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<debug-session id="DEBUG-002" demand="DEMAND-001" strategy="web-network" status="open" created-at="2026-12-14T17:05:33Z" version="1.0">
+  <symptom>The cart polls its status four times in two seconds</symptom>
+  <expected-behavior>One status request per minute</expected-behavior>
+  <reproduction status="confirmed">
+    <evidence-ref id="HAR-001"></evidence-ref>
+    <note>REQ-008 and three more repeat the same call</note>
+  </reproduction>
+  <hypotheses>
+    <hypothesis id="HYP-001" status="proposed">
+      <description>The status effect is registered on every render</description>
+    </hypothesis>
+  </hypotheses>
+</debug-session>

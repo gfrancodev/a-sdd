@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<capabilities id="project.capabilities" version="1.0">
+  <capability id="test.unit" category="test" evidence="true">
+    <provider type="command" origin="project" priority="50" confidence="high">
+      <command><arg>git</arg><arg>grep</arg><arg>--quiet</arg><arg>--fixed-strings</arg><arg>Hello, {name}!</arg><arg>--</arg><arg>greet/greeting.txt</arg></command>
+    </provider>
+  </capability>
+  <capability id="test.all" category="test" evidence="true">
+    <provider type="command" origin="project" priority="50" confidence="high">
+      <command><arg>git</arg><arg>grep</arg><arg>--quiet</arg><arg>--fixed-strings</arg><arg>Hello, {name}!</arg><arg>--</arg><arg>greet/greeting.txt</arg></command>
+    </provider>
+  </capability>
+  <capability id="build.compile" category="build" evidence="true">
+    <provider type="command" origin="project" priority="50" confidence="high">
+      <command><arg>git</arg><arg>ls-files</arg><arg>--error-unmatch</arg><arg>greet/greeting.txt</arg></command>
+    </provider>
+  </capability>
+  <capability id="quality.lint" category="quality" evidence="true">
+    <provider type="command" origin="project" priority="50" confidence="high">
+      <command><arg>git</arg><arg>diff</arg><arg>--check</arg></command>
+    </provider>
+  </capability>
+</capabilities>

@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="debugging-tools" version="1.0" scope="project" domain="tools">
+
+  <detector id="ripgrep">
+    <description>ripgrep, the search tool that respects the ignore rules of the repository.</description>
+    <match mode="all">
+      <executable name="rg" version-argument="--version" version-pattern="ripgrep (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.search.ripgrep" confidence="high" strategy="adopt">ripgrep is installed. Its command is an entry point that the agent completes with the pattern.</finding>
+      <capability id="code.search" confidence="high" priority="60">
+        <command><arg>rg</arg><arg>--line-number</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ast-grep">
+    <description>ast-grep, search and rewrite by syntax tree.</description>
+    <match mode="all">
+      <executable name="ast-grep" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.structure.ast-grep" confidence="high" strategy="adopt">ast-grep is installed.</finding>
+      <capability id="code.structure" confidence="high" priority="60">
+        <command><arg>ast-grep</arg><arg>run</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="gopls">
+    <description>The language server of Go in a Go module.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="gopls" version-argument="version" version-pattern="v(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.language-server.gopls" confidence="high" strategy="adopt">gopls is installed for this Go module.</finding>
+      <capability id="code.references" confidence="high" priority="60">
+        <command><arg>gopls</arg><arg>references</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="typescript-language-server">
+    <description>The TypeScript language server in a TypeScript project.</description>
+    <match mode="all">
+      <file path="tsconfig.json"/>
+      <executable name="typescript-language-server" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.language-server.typescript" confidence="high" strategy="adopt">The TypeScript language server is installed. It speaks the language server protocol over standard input, so a harness or editor drives it.</finding>
+      <capability id="code.references" confidence="medium" priority="40">
+        <command><arg>typescript-language-server</arg><arg>--stdio</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="rust-analyzer">
+    <description>The language server of Rust in a Cargo project.</description>
+    <match mode="all">
+      <file path="Cargo.toml"/>
+      <executable name="rust-analyzer" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.language-server.rust-analyzer" confidence="high" strategy="adopt">rust-analyzer is installed for this Cargo project.</finding>
+      <capability id="code.references" confidence="medium" priority="40">
+        <command><arg>rust-analyzer</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="delve">
+    <description>Delve, the debugger of Go, in a Go module.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="dlv" version-argument="version" version-pattern="Version: (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.debugger.delve" confidence="high" strategy="adopt">Delve is installed for this Go module.</finding>
+      <capability id="debug.runtime" confidence="high" priority="60">
+        <command><arg>dlv</arg><arg>test</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="go-profiler">
+    <description>The profiler that ships with Go.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="go"/>
+    </match>
+    <yields>
+      <finding id="tools.profiler.pprof" confidence="high" strategy="adopt">The Go toolchain profiles through go test and go tool pprof.</finding>
+      <capability id="debug.profile" confidence="high" priority="50">
+        <command><arg>go</arg><arg>tool</arg><arg>pprof</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="python-debugger">
+    <description>pdb, the debugger that ships with Python, in a Python project.</description>
+    <match mode="any">
+      <file path="pyproject.toml"/>
+      <file path="setup.py"/>
+      <file path="requirements.txt"/>
+    </match>
+    <yields>
+      <finding id="tools.debugger.pdb" confidence="medium" strategy="adopt">The project is Python, whose interpreter ships pdb.</finding>
+      <capability id="debug.runtime" confidence="medium" priority="40">
+        <command><arg>python3</arg><arg>-m</arg><arg>pdb</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-inspector">
+    <description>The inspector that ships with Node, in a Node package.</description>
+    <match mode="all">
+      <file path="package.json"/>
+      <executable name="node"/>
+    </match>
+    <yields>
+      <finding id="tools.debugger.node-inspector" confidence="medium" strategy="adopt">Node ships an inspector that speaks the protocol of the browser debuggers.</finding>
+      <capability id="debug.runtime" confidence="medium" priority="40">
+        <command><arg>node</arg><arg>--inspect-brk</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="gdb">
+    <description>The GNU debugger.</description>
+    <match mode="all">
+      <executable name="gdb" version-argument="--version" version-pattern="(\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.debugger.gdb" confidence="high" strategy="adopt">gdb is installed.</finding>
+      <capability id="debug.runtime" confidence="low" priority="10">
+        <command><arg>gdb</arg><arg>--args</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="playwright">
+    <description>Playwright declared by the project.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/devDependencies/@playwright~1test"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <finding id="tools.browser.playwright" confidence="high" strategy="adopt">The project declares Playwright. It drives browsers and records and replays traffic as HAR.</finding>
+      <capability id="browser.automation" confidence="high" priority="60">
+        <command><arg>npx</arg><arg>playwright</arg><arg>test</arg></command>
+      </capability>
+      <capability id="browser.network.capture" confidence="high" priority="60">
+        <command><arg>npx</arg><arg>playwright</arg><arg>open</arg><arg>--save-har=network.har</arg></command>
+      </capability>
+      <capability id="browser.console" confidence="medium" priority="40">
+        <command><arg>npx</arg><arg>playwright</arg><arg>test</arg><arg>--trace=on</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="postgres-client">
+    <description>The PostgreSQL client.</description>
+    <match mode="all">
+      <executable name="psql" version-argument="--version" version-pattern="(\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="tools.database.psql" confidence="high" strategy="adopt">psql is installed. Its connection comes from the environment of the person, never from a value in the project.</finding>
+      <capability id="database.query" confidence="medium" priority="40">
+        <command><arg>psql</arg><arg>--no-psqlrc</arg><arg>--set=default_transaction_read_only=on</arg></command>
+      </capability>
+      <capability id="database.explain" confidence="medium" priority="40">
+        <command><arg>psql</arg><arg>--no-psqlrc</arg><arg>--set=default_transaction_read_only=on</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="sqlite-client">
+    <description>The SQLite shell.</description>
+    <match mode="all">
+      <executable name="sqlite3" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.database.sqlite3" confidence="high" strategy="adopt">sqlite3 is installed.</finding>
+      <capability id="database.query" confidence="low" priority="20">
+        <command><arg>sqlite3</arg><arg>-readonly</arg></command>
+      </capability>
+      <capability id="database.explain" confidence="low" priority="20">
+        <command><arg>sqlite3</arg><arg>-readonly</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="containerfile">
+    <description>A container definition with a container runtime to inspect it.</description>
+    <match mode="all">
+      <glob pattern="{Dockerfile,Containerfile,docker-compose.yml,docker-compose.yaml,compose.yml,compose.yaml}"/>
+      <executable name="docker"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.containerfile" confidence="high" strategy="adopt">The project defines containers and Docker is installed.</finding>
+      <capability id="container.inspect" confidence="high" priority="50">
+        <command><arg>docker</arg><arg>ps</arg><arg>--all</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="kubectl">
+    <description>The Kubernetes client in a project that deploys to a cluster.</description>
+    <match mode="all">
+      <glob pattern="**/{Chart.yaml,kustomization.yaml}"/>
+      <executable name="kubectl"/>
+    </match>
+    <yields>
+      <finding id="tools.cluster.kubectl" confidence="medium" strategy="adopt">kubectl is installed. The context it points to decides which cluster it reads, so the agent confirms it before any command.</finding>
+      <capability id="cluster.inspect" confidence="medium" priority="40">
+        <command><arg>kubectl</arg><arg>get</arg><arg>events</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="sentry-cli">
+    <description>The Sentry command line in a project configured for Sentry.</description>
+    <match mode="all">
+      <file path=".sentryclirc"/>
+      <executable name="sentry-cli" version-argument="--version" version-pattern="sentry-cli (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="tools.observability.sentry-cli" confidence="medium" strategy="adopt">The Sentry command line is installed and the project names its Sentry organization and project. It reads production data, so debugging.production.allowed decides whether the agent may run it.</finding>
+      <capability id="observability.query" confidence="medium" priority="40">
+        <command><arg>sentry-cli</arg><arg>issues</arg><arg>list</arg><arg>--status</arg><arg>unresolved</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+</detectors>

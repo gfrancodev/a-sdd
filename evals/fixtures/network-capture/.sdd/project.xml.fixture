@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project id="initialized-project" version="1.0" protocol="1.0" profile="startup" state="ready" initialized-at="2026-01-01T00:00:00Z">
+  <name>initialized-project</name>
+  <repository vcs="git" default-branch="main"/>
+</project>

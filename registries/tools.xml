@@ -196,4 +196,44 @@
     <run><arg>query</arg><arg>run</arg><arg>--param=task={task}</arg><arg>--demand={demand}</arg><arg>--</arg><arg>task.get</arg></run>
   </tool>
 
+  <tool name="asdd_har_analyze" mutating="false">
+    <description>Overview of an imported HTTP Archive capture: counts, slowest requests, anomalies with their rules and correlation identifiers. The capture was sanitized on import.</description>
+    <parameter name="capture" type="string" required="true">Identifier of the capture, such as HAR-001, from asdd har list.</parameter>
+    <run><arg>har</arg><arg>summary</arg><arg>--</arg><arg>{capture}</arg></run>
+  </tool>
+
+  <tool name="asdd_har_query" mutating="false">
+    <description>Requests of a sanitized capture that pass every filter given, in the order they started.</description>
+    <parameter name="capture" type="string" required="true">Identifier of the capture, such as HAR-001.</parameter>
+    <parameter name="method" type="string" required="false">Only this HTTP method.</parameter>
+    <parameter name="status_min" type="integer" required="false">Only statuses from this one.</parameter>
+    <parameter name="status_max" type="integer" required="false">Only statuses up to this one.</parameter>
+    <parameter name="url_contains" type="string" required="false">Only addresses that contain this text.</parameter>
+    <parameter name="min_duration_ms" type="integer" required="false">Only requests that took at least this long.</parameter>
+    <parameter name="type" type="enum" required="false" options="document script stylesheet image font fetch xhr preflight other">Only this resource type.</parameter>
+    <parameter name="failed" type="boolean" required="false">Only requests that never got a response.</parameter>
+    <parameter name="limit" type="integer" required="false">Most requests to return; 50 by default, 500 at most.</parameter>
+    <run><arg>har</arg><arg>query</arg><arg>--method={method}</arg><arg>--status-min={status_min}</arg><arg>--status-max={status_max}</arg><arg>--url-contains={url_contains}</arg><arg>--min-duration-ms={min_duration_ms}</arg><arg>--type={type}</arg><arg when="failed">--failed</arg><arg>--limit={limit}</arg><arg>--</arg><arg>{capture}</arg></run>
+  </tool>
+
+  <tool name="asdd_har_compare" mutating="false">
+    <description>How a capture taken after a change differs from one taken before it: requests, duration, errors, anomalies fixed, new and kept, and each endpoint.</description>
+    <parameter name="before" type="string" required="true">Capture taken before the change.</parameter>
+    <parameter name="after" type="string" required="true">Capture taken after the change.</parameter>
+    <run><arg>har</arg><arg>compare</arg><arg>--</arg><arg>{before}</arg><arg>{after}</arg></run>
+  </tool>
+
+  <tool name="asdd_route_tool" mutating="false">
+    <description>Which capability serves a need in this project, in the order of the routing registry, or the fallback when none resolves. Without a need, every need.</description>
+    <parameter name="need" type="string" required="false">Identifier of the need, such as network.failure or code.find-references.</parameter>
+    <run><arg>tool</arg><arg>route</arg><arg>--</arg><arg>{need}</arg></run>
+  </tool>
+
+  <tool name="asdd_debug_session" mutating="false">
+    <description>A debug session with its reproduction, hypotheses, root cause, the steps of its strategy and the next step the protocol expects.</description>
+    <parameter name="session" type="string" required="true">Identifier of the session, such as DEBUG-001.</parameter>
+    <parameter name="demand" type="string" required="false">Demand of the session; the active one by default.</parameter>
+    <run><arg>debug</arg><arg>show</arg><arg>--demand={demand}</arg><arg>--</arg><arg>{session}</arg></run>
+  </tool>
+
 </tool-registry>

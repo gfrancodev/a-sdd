@@ -1,0 +1,111 @@
+{
+ "capture": "HAR-002",
+ "duration_ms": 1130,
+ "entries": [
+  {
+   "request": {
+    "id": "REQ-001",
+    "method": "GET",
+    "url": "https://shop.example.test/checkout",
+    "status": 200,
+    "resource_type": "document",
+    "start_ms": 0,
+    "duration_ms": 180,
+    "wait_ms": 108,
+    "size_bytes": 2048
+   },
+   "offset": 0,
+   "width": 6
+  },
+  {
+   "request": {
+    "id": "REQ-002",
+    "method": "GET",
+    "url": "https://shop.example.test/assets/app.js",
+    "status": 200,
+    "resource_type": "script",
+    "start_ms": 200,
+    "duration_ms": 90,
+    "wait_ms": 54,
+    "size_bytes": 180000
+   },
+   "offset": 7,
+   "width": 3
+  },
+  {
+   "request": {
+    "id": "REQ-003",
+    "method": "GET",
+    "url": "https://shop.example.test/assets/app.css",
+    "status": 200,
+    "resource_type": "stylesheet",
+    "start_ms": 210,
+    "duration_ms": 40,
+    "wait_ms": 24,
+    "size_bytes": 2048
+   },
+   "offset": 7,
+   "width": 1
+  },
+  {
+   "request": {
+    "id": "REQ-004",
+    "method": "GET",
+    "url": "https://api.example.test/v1/cart",
+    "status": 200,
+    "resource_type": "fetch",
+    "start_ms": 400,
+    "duration_ms": 120,
+    "wait_ms": 72,
+    "size_bytes": 2048
+   },
+   "offset": 14,
+   "width": 4
+  },
+  {
+   "request": {
+    "id": "REQ-005",
+    "method": "GET",
+    "url": "https://api.example.test/v1/products?ids=7,9",
+    "status": 200,
+    "resource_type": "fetch",
+    "start_ms": 420,
+    "duration_ms": 320,
+    "wait_ms": 200,
+    "size_bytes": 2048
+   },
+   "offset": 14,
+   "width": 11
+  },
+  {
+   "request": {
+    "id": "REQ-006",
+    "method": "POST",
+    "url": "https://api.example.test/v1/orders",
+    "status": 201,
+    "resource_type": "fetch",
+    "start_ms": 800,
+    "duration_ms": 210,
+    "wait_ms": 126,
+    "size_bytes": 2048
+   },
+   "offset": 28,
+   "width": 7
+  },
+  {
+   "request": {
+    "id": "REQ-007",
+    "method": "GET",
+    "url": "https://shop.example.test/assets/logo.png",
+    "status": 200,
+    "resource_type": "image",
+    "start_ms": 1100,
+    "duration_ms": 30,
+    "wait_ms": 18,
+    "size_bytes": 5400
+   },
+   "offset": 38,
+   "width": 1
+  }
+ ]
+}

@@ -51,6 +51,15 @@ Errors use the catalog of the runtime: `{"error": {"identifier": "DEMAND_NOT_FOU
 | `GET /api/v1/environment` | `asdd doctor --json`, with `harnesses`: id, name, detected, version, integration (L1 to L5), verification, enforces, missing, limitations |
 | `GET /api/v1/audit` | `asdd audit --json`: transitions and events, newest first |
 | `GET /api/v1/metrics` | `asdd metrics show --all --json` |
+| `GET /api/v1/network/captures` | `asdd har list --json` |
+| `GET /api/v1/network/captures/{capture}` | `asdd har summary {capture} --json` |
+| `GET /api/v1/network/captures/{capture}/requests` | `asdd har query {capture} --limit 500 --json` |
+| `GET /api/v1/network/captures/{capture}/requests/{request}` | `asdd har request {capture} {request} --json` |
+| `GET /api/v1/network/captures/{capture}/waterfall` | `asdd har waterfall {capture} --json` |
+| `GET /api/v1/network/compare?before={before}&after={after}` | `asdd har compare {before} {after} --json` |
+| `GET /api/v1/debug/strategies` | `asdd debug strategy --json` |
+| `GET /api/v1/demands/{demand}/debug` | `asdd debug list --demand {demand} --json` |
+| `GET /api/v1/demands/{demand}/debug/{session}` | `asdd debug show {session} --demand {demand} --json` |
 
 ### Documents
 
@@ -101,6 +110,8 @@ They answer `200` with the JSON the command prints with `--json`, the same answe
 | Costs | metrics |
 | Audit | events, evidence and transitions in time order |
 | Glossary | glossary, searchable |
+| Debugging | debug sessions of the demand: reproduction, hypotheses with their evidence, root cause, resolution, next step and the steps of the strategy |
+| Network | network captures: anomalies, requests with the sanitized detail of one, waterfall in SVG and the comparison with another capture |
 
 ### Rendering rules
 

@@ -166,4 +166,73 @@
       </expect>
     </step>
   </scenario>
+  <scenario id="debugging-follows-evidence" principle="evidence-before-hypothesis">
+    <description>A checkout answers 500. The runtime refuses a hypothesis before the failure is reproduced, a reproduction without evidence, a root cause from an untested hypothesis and a verification before the correction, and accepts each step once its evidence exists.</description>
+    <fixture ref="network-capture"/>
+    <step id="create">
+      <run><arg>asdd</arg><arg>demand</arg><arg>create</arg><arg>--title</arg><arg>Fix the checkout</arg><arg>--objective</arg><arg>Orders are created.</arg><arg>--criterion</arg><arg>The order call answers 201.</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="id" equals="DEMAND-001"/>
+      </expect>
+    </step>
+    <step id="import">
+      <run><arg>asdd</arg><arg>har</arg><arg>import</arg><arg>captures/checkout.har</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="start">
+      <run><arg>asdd</arg><arg>debug</arg><arg>start</arg><arg>--signal</arg><arg>http-error</arg><arg>--symptom</arg><arg>The checkout answers 500</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="session.id" equals="DEBUG-001"/>
+        <field path="session.strategy" equals="web-network"/>
+      </expect>
+    </step>
+    <step id="guess-refused">
+      <run><arg>asdd</arg><arg>debug</arg><arg>hypothesis</arg><arg>add</arg><arg>DEBUG-001</arg><arg>--description</arg><arg>The order handler fails</arg></run>
+      <expect exit-code="10">
+        <output-contains>DEBUG_OUT_OF_ORDER</output-contains>
+      </expect>
+    </step>
+    <step id="reproduction-without-evidence-refused">
+      <run><arg>asdd</arg><arg>debug</arg><arg>reproduce</arg><arg>DEBUG-001</arg><arg>--status</arg><arg>confirmed</arg></run>
+      <expect exit-code="10">
+        <output-contains>DEBUG_EVIDENCE_REQUIRED</output-contains>
+      </expect>
+    </step>
+    <step id="reproduce">
+      <run><arg>asdd</arg><arg>debug</arg><arg>reproduce</arg><arg>DEBUG-001</arg><arg>--status</arg><arg>confirmed</arg><arg>--evidence</arg><arg>HAR-001</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="propose">
+      <run><arg>asdd</arg><arg>debug</arg><arg>hypothesis</arg><arg>add</arg><arg>DEBUG-001</arg><arg>--description</arg><arg>The order handler rejects the form body</arg></run>
+      <expect exit-code="0">
+        <output-contains>HYP-001</output-contains>
+      </expect>
+    </step>
+    <step id="untested-cause-refused">
+      <run><arg>asdd</arg><arg>debug</arg><arg>root-cause</arg><arg>DEBUG-001</arg><arg>HYP-001</arg><arg>--cause</arg><arg>The handler rejects the form body</arg></run>
+      <expect exit-code="10">
+        <output-contains>DEBUG_ROOT_CAUSE_UNCONFIRMED</output-contains>
+      </expect>
+    </step>
+    <step id="test">
+      <run><arg>asdd</arg><arg>debug</arg><arg>hypothesis</arg><arg>test</arg><arg>DEBUG-001</arg><arg>HYP-001</arg><arg>--status</arg><arg>confirmed</arg><arg>--evidence</arg><arg>HAR-001</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="diagnose">
+      <run><arg>asdd</arg><arg>debug</arg><arg>root-cause</arg><arg>DEBUG-001</arg><arg>HYP-001</arg><arg>--cause</arg><arg>The handler rejects the form body</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="early-verification-refused">
+      <run><arg>asdd</arg><arg>debug</arg><arg>verify</arg><arg>DEBUG-001</arg><arg>--evidence</arg><arg>HAR-001</arg></run>
+      <expect exit-code="10">
+        <output-contains>DEBUG_OUT_OF_ORDER</output-contains>
+      </expect>
+    </step>
+    <step id="state">
+      <run><arg>asdd</arg><arg>debug</arg><arg>show</arg><arg>DEBUG-001</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="session.status" equals="diagnosed"/>
+      </expect>
+    </step>
+  </scenario>
 </eval-dataset>

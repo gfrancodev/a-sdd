@@ -302,6 +302,216 @@
    "source": "shape of asdd audit --json (served by the runtime): transition_log and event_log, newest first"
   },
   {
+   "endpoint": "/api/v1/network/captures",
+   "file": "api/network/captures.json",
+   "provisional": false,
+   "source": "asdd har list --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001",
+   "file": "api/network/HAR-001/summary.json",
+   "provisional": false,
+   "source": "asdd har summary HAR-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests",
+   "file": "api/network/HAR-001/requests.json",
+   "provisional": false,
+   "source": "asdd har query --limit=500 HAR-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/waterfall",
+   "file": "api/network/HAR-001/waterfall.json",
+   "provisional": false,
+   "source": "asdd har waterfall HAR-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-001",
+   "file": "api/network/HAR-001/requests/REQ-001.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-002",
+   "file": "api/network/HAR-001/requests/REQ-002.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-003",
+   "file": "api/network/HAR-001/requests/REQ-003.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-004",
+   "file": "api/network/HAR-001/requests/REQ-004.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-004 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-005",
+   "file": "api/network/HAR-001/requests/REQ-005.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-005 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-006",
+   "file": "api/network/HAR-001/requests/REQ-006.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-006 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-007",
+   "file": "api/network/HAR-001/requests/REQ-007.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-007 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-008",
+   "file": "api/network/HAR-001/requests/REQ-008.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-008 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-009",
+   "file": "api/network/HAR-001/requests/REQ-009.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-009 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-010",
+   "file": "api/network/HAR-001/requests/REQ-010.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-010 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-011",
+   "file": "api/network/HAR-001/requests/REQ-011.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-011 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-001/requests/REQ-012",
+   "file": "api/network/HAR-001/requests/REQ-012.json",
+   "provisional": false,
+   "source": "asdd har request HAR-001 REQ-012 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002",
+   "file": "api/network/HAR-002/summary.json",
+   "provisional": false,
+   "source": "asdd har summary HAR-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests",
+   "file": "api/network/HAR-002/requests.json",
+   "provisional": false,
+   "source": "asdd har query --limit=500 HAR-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/waterfall",
+   "file": "api/network/HAR-002/waterfall.json",
+   "provisional": false,
+   "source": "asdd har waterfall HAR-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests/REQ-001",
+   "file": "api/network/HAR-002/requests/REQ-001.json",
+   "provisional": false,
+   "source": "asdd har request HAR-002 REQ-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests/REQ-002",
+   "file": "api/network/HAR-002/requests/REQ-002.json",
+   "provisional": false,
+   "source": "asdd har request HAR-002 REQ-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests/REQ-003",
+   "file": "api/network/HAR-002/requests/REQ-003.json",
+   "provisional": false,
+   "source": "asdd har request HAR-002 REQ-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests/REQ-004",
+   "file": "api/network/HAR-002/requests/REQ-004.json",
+   "provisional": false,
+   "source": "asdd har request HAR-002 REQ-004 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests/REQ-005",
+   "file": "api/network/HAR-002/requests/REQ-005.json",
+   "provisional": false,
+   "source": "asdd har request HAR-002 REQ-005 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests/REQ-006",
+   "file": "api/network/HAR-002/requests/REQ-006.json",
+   "provisional": false,
+   "source": "asdd har request HAR-002 REQ-006 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/captures/HAR-002/requests/REQ-007",
+   "file": "api/network/HAR-002/requests/REQ-007.json",
+   "provisional": false,
+   "source": "asdd har request HAR-002 REQ-007 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/compare?before=HAR-001&after=HAR-002",
+   "file": "api/network/compare-HAR-001-HAR-002.json",
+   "provisional": false,
+   "source": "asdd har compare HAR-001 HAR-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/network/compare?before=HAR-002&after=HAR-001",
+   "file": "api/network/compare-HAR-002-HAR-001.json",
+   "provisional": false,
+   "source": "asdd har compare HAR-002 HAR-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/debug/strategies",
+   "file": "api/debug/strategies.json",
+   "provisional": false,
+   "source": "asdd debug strategy --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/debug",
+   "file": "api/demands/DEMAND-001/debug.json",
+   "provisional": false,
+   "source": "asdd debug list --demand DEMAND-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/debug/DEBUG-001",
+   "file": "api/demands/DEMAND-001/debug/DEBUG-001.json",
+   "provisional": false,
+   "source": "asdd debug show --demand DEMAND-001 DEBUG-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/debug/DEBUG-002",
+   "file": "api/demands/DEMAND-001/debug/DEBUG-002.json",
+   "provisional": false,
+   "source": "asdd debug show --demand DEMAND-001 DEBUG-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/debug",
+   "file": "api/demands/DEMAND-002/debug.json",
+   "provisional": false,
+   "source": "asdd debug list --demand DEMAND-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/debug",
+   "file": "api/demands/DEMAND-003/debug.json",
+   "provisional": false,
+   "source": "asdd debug list --demand DEMAND-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/debug",
+   "file": "api/demands/DEMAND-004/debug.json",
+   "provisional": false,
+   "source": "asdd debug list --demand DEMAND-004 --json"
+  },
+  {
    "endpoint": "/api/v1/session",
    "file": "api/session.json",
    "provisional": true,

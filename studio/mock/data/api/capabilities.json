@@ -1,6 +1,21 @@
 {
  "capabilities": [
   {
+   "id": "browser.automation",
+   "category": "browser",
+   "resolved": false
+  },
+  {
+   "id": "browser.console",
+   "category": "browser",
+   "resolved": false
+  },
+  {
+   "id": "browser.network.capture",
+   "category": "browser",
+   "resolved": false
+  },
+  {
    "id": "build.compile",
    "category": "build",
    "resolved": true,
@@ -11,6 +26,63 @@
     "build",
     "./..."
    ]
+  },
+  {
+   "id": "cluster.inspect",
+   "category": "infrastructure",
+   "resolved": false
+  },
+  {
+   "id": "code.references",
+   "category": "code",
+   "resolved": false
+  },
+  {
+   "id": "code.search",
+   "category": "code",
+   "resolved": false
+  },
+  {
+   "id": "code.structure",
+   "category": "code",
+   "resolved": false
+  },
+  {
+   "id": "container.inspect",
+   "category": "infrastructure",
+   "resolved": false
+  },
+  {
+   "id": "database.explain",
+   "category": "database",
+   "resolved": false
+  },
+  {
+   "id": "database.query",
+   "category": "database",
+   "resolved": false
+  },
+  {
+   "id": "debug.profile",
+   "category": "debugging",
+   "resolved": false
+  },
+  {
+   "id": "debug.runtime",
+   "category": "debugging",
+   "resolved": false
+  },
+  {
+   "id": "debug.session",
+   "category": "debugging",
+   "resolved": true,
+   "provider": "skill",
+   "origin": "plugin"
+  },
+  {
+   "id": "docs.lookup",
+   "category": "documentation",
+   "resolved": false
   },
   {
    "id": "git.branch.synchronize",
@@ -105,6 +177,18 @@
    "resolved": true,
    "provider": "builtin",
    "origin": "plugin"
+  },
+  {
+   "id": "har.analysis",
+   "category": "debugging",
+   "resolved": true,
+   "provider": "skill",
+   "origin": "plugin"
+  },
+  {
+   "id": "observability.query",
+   "category": "observability",
+   "resolved": false
   },
   {
    "id": "quality.format",

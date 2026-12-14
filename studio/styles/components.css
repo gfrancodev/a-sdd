@@ -1757,3 +1757,70 @@ tr[data-tone="hold"] > td:first-child {
     flex: 1 1 0;
   }
 }
+
+/* Network and debugging views */
+.panel-subtitle {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+}
+
+.network-split {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.waterfall {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(8rem, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.waterfall-labels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+}
+
+.waterfall-labels li {
+  height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+
+.waterfall-labels li[data-outcome="negative"] .id {
+  color: var(--negative);
+}
+
+.waterfall-track {
+  padding-top: 3px;
+  background-image: linear-gradient(to right, var(--line) var(--rule), transparent var(--rule));
+  background-size: 25% 100%;
+}
+
+.waterfall-chart {
+  display: block;
+  width: 100%;
+}
+
+.waterfall-bar {
+  fill: var(--accent);
+}
+
+.waterfall-bar[data-tone="attention"] {
+  fill: var(--attention);
+}
+
+.waterfall-bar[data-tone="negative"] {
+  fill: var(--negative);
+}
+
+@media (max-width: 60rem) {
+  .network-split,
+  .waterfall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

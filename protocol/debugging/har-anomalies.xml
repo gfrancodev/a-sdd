@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<har-anomalies id="har.anomalies" version="1.0">
+
+  <anomaly-rule id="http.server-error" category="http" severity="high">
+    <description>The server answered with an error of its own.</description>
+    <match status-min="500" status-max="599"/>
+  </anomaly-rule>
+  <anomaly-rule id="http.client-error" category="http" severity="medium">
+    <description>The server refused the request as the client sent it.</description>
+    <match status-min="400" status-max="499"/>
+  </anomaly-rule>
+  <anomaly-rule id="network.failed" category="http" severity="high">
+    <description>The request never got an answer: blocked, aborted, refused or timed out.</description>
+    <match failed="true"/>
+  </anomaly-rule>
+  <anomaly-rule id="auth.unauthorized" category="authentication" severity="medium">
+    <description>The request carried no valid credentials, or the session expired.</description>
+    <match status-min="401" status-max="401"/>
+  </anomaly-rule>
+  <anomaly-rule id="auth.forbidden" category="authentication" severity="medium">
+    <description>The credentials were valid and the server refused the operation.</description>
+    <match status-min="403" status-max="403"/>
+  </anomaly-rule>
+  <anomaly-rule id="cors.preflight-failed" category="cors" severity="high">
+    <description>A preflight request was refused, so the browser never sent the real one.</description>
+    <match method="OPTIONS" status-min="400" status-max="599"/>
+  </anomaly-rule>
+  <anomaly-rule id="cors.allow-origin-missing" category="cors" severity="medium">
+    <description>A cross origin call returned without an allowed origin, so the page cannot read the answer.</description>
+    <match cross-origin="true" resource-type="fetch xhr" status-min="200" status-max="399" response-header-absent="access-control-allow-origin"/>
+  </anomaly-rule>
+  <anomaly-rule id="performance.slow-response" category="performance" severity="medium">
+    <description>The request took more than one second from start to end.</description>
+    <match min-duration-ms="1000"/>
+  </anomaly-rule>
+  <anomaly-rule id="performance.slow-server" category="performance" severity="medium">
+    <description>The server took more than 600 milliseconds to send the first byte.</description>
+    <match min-wait-ms="600"/>
+  </anomaly-rule>
+  <anomaly-rule id="performance.large-transfer" category="performance" severity="low">
+    <description>The response is larger than one megabyte.</description>
+    <match min-size-bytes="1048576"/>
+  </anomaly-rule>
+  <anomaly-rule id="cache.validator-missing" category="cache" severity="low">
+    <description>A static asset has neither a caching policy nor a validator, so every visit downloads it again.</description>
+    <match resource-type="script stylesheet font image" status-min="200" status-max="299" response-header-absent="cache-control etag last-modified"/>
+  </anomaly-rule>
+  <anomaly-rule id="assets.failed" category="assets" severity="high">
+    <description>A script, style sheet, font or image failed to load.</description>
+    <match resource-type="script stylesheet font image" status-min="400" status-max="599"/>
+  </anomaly-rule>
+  <anomaly-rule id="graphql.errors" category="graphql" severity="high">
+    <description>A GraphQL operation answered with success and an errors list in its body.</description>
+    <match url-pattern="graphql" status-min="200" status-max="299" response-body-pattern="&quot;errors&quot;\s*:\s*\[\s*\{"/>
+  </anomaly-rule>
+  <anomaly-rule id="frontend.duplicate-request" category="frontend" severity="low">
+    <description>The same method and address were requested three times or more in one capture.</description>
+    <repeat min="3"/>
+  </anomaly-rule>
+  <anomaly-rule id="redirect.chain" category="redirect" severity="medium">
+    <description>A request went through three redirects or more before its answer.</description>
+    <redirect-chain min="3"/>
+  </anomaly-rule>
+  <anomaly-rule id="concurrency.overlapping-writes" category="concurrency" severity="medium">
+    <description>Two writes to the same address were in flight at the same time.</description>
+    <overlap method="POST PUT PATCH DELETE"/>
+  </anomaly-rule>
+
+</har-anomalies>

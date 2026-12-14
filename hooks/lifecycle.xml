@@ -77,4 +77,15 @@
   <event id="resource.preserved" scope="resource" source="runtime" blocking="false">A resource was kept because removing it would lose work.</event>
   <event id="resource.removed" scope="resource" source="runtime" blocking="false">A temporary resource was removed.</event>
   <event id="usage.recorded" scope="demand" source="runtime" blocking="false">Usage of tokens, model and cost was reported for a demand and compared with its budget.</event>
+  <event id="tool.unavailable" scope="tool" source="runtime" blocking="false">No provider resolves any capability preferred for a need. The router returns the reasoning fallback of the need.</event>
+  <event id="tool.recommended" scope="project" source="runtime" blocking="false">A capability the project needs has no provider and recommendation rules name candidates for it.</event>
+  <event id="debug.started" scope="demand" source="runtime" blocking="false">A debug session was opened with its symptom and strategy.</event>
+  <event id="debug.reproduced" scope="demand" source="runtime" blocking="false">The failure of a debug session was reproduced, or reported as not reproduced, with evidence.</event>
+  <event id="debug.hypothesis.created" scope="demand" source="runtime" blocking="false">A hypothesis was proposed in a debug session.</event>
+  <event id="debug.hypothesis.tested" scope="demand" source="runtime" blocking="false">A hypothesis was confirmed, refuted or found inconclusive with evidence.</event>
+  <event id="debug.root-cause.confirmed" scope="demand" source="runtime" blocking="false">A root cause was recorded from a confirmed hypothesis.</event>
+  <event id="debug.fix.applied" scope="demand" source="runtime" blocking="false">The resolution of a debug session was recorded with its regression test.</event>
+  <event id="debug.regression.verified" scope="demand" source="runtime" blocking="false">The resolution was verified with evidence and the session is closed.</event>
+  <event id="debug.blocked" scope="demand" source="runtime" blocking="false">A debug session reached its hypothesis budget and waits for the escalation its strategy names.</event>
+  <event id="har.imported" scope="project" source="runtime" blocking="false">An HTTP Archive was validated, sanitized and stored for analysis.</event>
 </lifecycle>

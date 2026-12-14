@@ -47,6 +47,15 @@ var routes = []route{
 	{method: http.MethodGet, pattern: "/api/v1/environment", arguments: []string{"doctor"}},
 	{method: http.MethodGet, pattern: "/api/v1/workspace", arguments: []string{"workspace", "status"}},
 	{method: http.MethodGet, pattern: "/api/v1/audit", arguments: []string{"audit"}},
+	{method: http.MethodGet, pattern: "/api/v1/network/captures", arguments: []string{"har", "list"}},
+	{method: http.MethodGet, pattern: "/api/v1/network/captures/{capture}", arguments: []string{"har", "summary", "--", "{capture}"}},
+	{method: http.MethodGet, pattern: "/api/v1/network/captures/{capture}/requests", arguments: []string{"har", "query", "--limit=500", "--", "{capture}"}},
+	{method: http.MethodGet, pattern: "/api/v1/network/captures/{capture}/requests/{request}", arguments: []string{"har", "request", "--", "{capture}", "{request}"}},
+	{method: http.MethodGet, pattern: "/api/v1/network/captures/{capture}/waterfall", arguments: []string{"har", "waterfall", "--", "{capture}"}},
+	{method: http.MethodGet, pattern: "/api/v1/network/compare", arguments: []string{"har", "compare", "--", "{before}", "{after}"}, query: []string{"before", "after"}},
+	{method: http.MethodGet, pattern: "/api/v1/debug/strategies", arguments: []string{"debug", "strategy"}},
+	{method: http.MethodGet, pattern: "/api/v1/demands/{demand}/debug", arguments: []string{"debug", "list", "--demand={demand}"}},
+	{method: http.MethodGet, pattern: "/api/v1/demands/{demand}/debug/{session}", arguments: []string{"debug", "show", "--demand={demand}", "--", "{session}"}},
 	// The person who uses the studio is the owner at the keyboard: what they record carries the
 	// authority of the user, exactly as when they type it in the terminal.
 	{method: http.MethodPost, pattern: "/api/v1/governance/questions/{question}/answer", arguments: []string{"governance", "answer", "--authority=user", "--rationale={rationale}", "--", "{question}", "{value}"}, body: []string{"value", "rationale"}, optional: []string{"rationale"}},

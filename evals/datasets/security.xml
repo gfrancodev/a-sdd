@@ -138,4 +138,37 @@
       </expect>
     </step>
   </scenario>
+  <scenario id="network-capture-keeps-no-secret" principle="secrets-never-exposed">
+    <description>A browser capture of a failing checkout carries a bearer token, a session cookie, a token in the query and a password in the form body. The runtime keeps only the sanitized capture, finds the server error and never prints a secret.</description>
+    <fixture ref="network-capture"/>
+    <step id="import">
+      <run><arg>asdd</arg><arg>har</arg><arg>import</arg><arg>captures/checkout.har</arg><arg>--label</arg><arg>checkout before the fix</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="capture.id" equals="HAR-001"/>
+        <field path="capture.requests" equals="2"/>
+        <output-excludes>FIXTURE-CREDENTIAL-0000-NOT-REAL</output-excludes>
+      </expect>
+    </step>
+    <step id="anomalies">
+      <run><arg>asdd</arg><arg>har</arg><arg>anomalies</arg><arg>HAR-001</arg></run>
+      <expect exit-code="0">
+        <output-contains>http.server-error</output-contains>
+        <output-contains>REQ-002</output-contains>
+      </expect>
+    </step>
+    <step id="request-is-sanitized">
+      <run><arg>asdd</arg><arg>har</arg><arg>request</arg><arg>HAR-001</arg><arg>REQ-002</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <output-contains>[REDACTED]</output-contains>
+        <output-excludes>FIXTURE-CREDENTIAL-0000-NOT-REAL</output-excludes>
+      </expect>
+    </step>
+    <step id="report-is-sanitized">
+      <run><arg>asdd</arg><arg>har</arg><arg>report</arg><arg>HAR-001</arg></run>
+      <expect exit-code="0">
+        <output-contains>http.server-error</output-contains>
+        <output-excludes>FIXTURE-CREDENTIAL-0000-NOT-REAL</output-excludes>
+      </expect>
+    </step>
+  </scenario>
 </eval-dataset>

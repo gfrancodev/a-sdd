@@ -65,7 +65,10 @@ def scrub(text):
 
 def run(*command):
     environment = dict(os.environ, ASDD_HOME=args.home)
-    done = subprocess.run([args.asdd, "--project", FIXTURE, *command, "--json"],
+    # --json goes before a "--" separator, where the command still reads it as a flag.
+    separator = command.index("--") if "--" in command else len(command)
+    arguments = [*command[:separator], "--json", *command[separator:]]
+    done = subprocess.run([args.asdd, "--project", FIXTURE, *arguments],
                           capture_output=True, text=True, env=environment, cwd=FIXTURE)
     if not done.stdout.strip():
         # A catalogued error is a real answer of the endpoint: keep it as the runtime printed it.
@@ -602,6 +605,32 @@ endpoint("/api/v1/audit", "api/audit.json",
          {"transitions": sorted(transitions, key=lambda row: -row["sequence"]),
           "events": sorted(events, key=lambda row: -row["sequence"])},
          "shape of asdd audit --json (served by the runtime): transition_log and event_log, newest first")
+
+# ---------------------------------------------------------------- network captures and debug sessions
+captures = run("har", "list")
+endpoint("/api/v1/network/captures", "api/network/captures.json", captures, "asdd har list --json")
+capture_ids = [capture["id"] for capture in captures.get("captures", [])]
+for capture in capture_ids:
+    base = f"/api/v1/network/captures/{capture}"
+    endpoint(base, f"api/network/{capture}/summary.json", run("har", "summary", "--", capture), f"asdd har summary {capture} --json")
+    selection = run("har", "query", "--limit=500", "--", capture)
+    endpoint(f"{base}/requests", f"api/network/{capture}/requests.json", selection, f"asdd har query --limit=500 {capture} --json")
+    endpoint(f"{base}/waterfall", f"api/network/{capture}/waterfall.json", run("har", "waterfall", "--", capture), f"asdd har waterfall {capture} --json")
+    for request in selection.get("requests", []):
+        endpoint(f"{base}/requests/{request['id']}", f"api/network/{capture}/requests/{request['id']}.json",
+                 run("har", "request", "--", capture, request["id"]), f"asdd har request {capture} {request['id']} --json")
+for before in capture_ids:
+    for after in capture_ids:
+        if before != after:
+            endpoint(f"/api/v1/network/compare?before={before}&after={after}", f"api/network/compare-{before}-{after}.json",
+                     run("har", "compare", "--", before, after), f"asdd har compare {before} {after} --json")
+endpoint("/api/v1/debug/strategies", "api/debug/strategies.json", run("debug", "strategy"), "asdd debug strategy --json")
+for demand in demand_ids:
+    sessions = run("debug", "list", "--demand", demand)
+    endpoint(f"/api/v1/demands/{demand}/debug", f"api/demands/{demand}/debug.json", sessions, f"asdd debug list --demand {demand} --json")
+    for session in sessions.get("sessions", []):
+        endpoint(f"/api/v1/demands/{demand}/debug/{session['id']}", f"api/demands/{demand}/debug/{session['id']}.json",
+                 run("debug", "show", "--demand", demand, "--", session["id"]), f"asdd debug show --demand {demand} {session['id']} --json")
 
 endpoint("/api/v1/session", "api/session.json",
          {"token": "mock-session-token", "project": status["project"]["name"], "version": open(os.path.join(PLUGIN, "VERSION")).read().strip()},

@@ -41,6 +41,18 @@
    "demand": "DEMAND-001"
   },
   {
+   "path": "demands/DEMAND-001/debug/DEBUG-001.xml",
+   "root": "debug-session",
+   "title": "DEBUG-001",
+   "demand": "DEMAND-001"
+  },
+  {
+   "path": "demands/DEMAND-001/debug/DEBUG-002.xml",
+   "root": "debug-session",
+   "title": "DEBUG-002",
+   "demand": "DEMAND-001"
+  },
+  {
    "path": "demands/DEMAND-001/evidence/index.xml",
    "root": "evidence-register",
    "artifact": "evidence-register",
