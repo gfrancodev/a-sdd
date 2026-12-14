@@ -19,7 +19,81 @@
   <link rel="stylesheet" href="styles/utilities.css">
   <link rel="preload" href="assets/fonts/instrument-sans-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/commit-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Every module of the static graph, so the browser fetches them in parallel instead of one level at a time. -->
+  <link rel="modulepreload" href="core/api.js">
   <link rel="modulepreload" href="core/app.js">
+  <link rel="modulepreload" href="core/dom.js">
+  <link rel="modulepreload" href="core/events.js">
+  <link rel="modulepreload" href="core/format.js">
+  <link rel="modulepreload" href="core/permissions.js">
+  <link rel="modulepreload" href="core/renderer-registry.js">
+  <link rel="modulepreload" href="core/renderer.js">
+  <link rel="modulepreload" href="core/router.js">
+  <link rel="modulepreload" href="core/sanitizer.js">
+  <link rel="modulepreload" href="core/status.js">
+  <link rel="modulepreload" href="core/store.js">
+  <link rel="modulepreload" href="core/xml-parser.js">
+  <link rel="modulepreload" href="components/agent-profile.js">
+  <link rel="modulepreload" href="components/decision-card.js">
+  <link rel="modulepreload" href="components/demand-context.js">
+  <link rel="modulepreload" href="components/evidence-viewer.js">
+  <link rel="modulepreload" href="components/gate-status.js">
+  <link rel="modulepreload" href="components/governance-editor.js">
+  <link rel="modulepreload" href="components/kanban.js">
+  <link rel="modulepreload" href="components/phase-rail.js">
+  <link rel="modulepreload" href="components/questionnaire.js">
+  <link rel="modulepreload" href="components/risk-matrix.js">
+  <link rel="modulepreload" href="components/specification-viewer.js">
+  <link rel="modulepreload" href="components/task-graph.js">
+  <link rel="modulepreload" href="components/timeline.js">
+  <link rel="modulepreload" href="components/ui.js">
+  <link rel="modulepreload" href="components/xml-viewer.js">
+  <link rel="modulepreload" href="renderers/common.js">
+  <link rel="modulepreload" href="renderers/decision.js">
+  <link rel="modulepreload" href="renderers/evidence.js">
+  <link rel="modulepreload" href="renderers/gate.js">
+  <link rel="modulepreload" href="renderers/generic-xml.js">
+  <link rel="modulepreload" href="renderers/glossary.js">
+  <link rel="modulepreload" href="renderers/governance.js">
+  <link rel="modulepreload" href="renderers/hook.js">
+  <link rel="modulepreload" href="renderers/index.js">
+  <link rel="modulepreload" href="renderers/master-spec.js">
+  <link rel="modulepreload" href="renderers/task-graph.js">
+  <link rel="modulepreload" href="renderers/task-spec.js">
+  <link rel="modulepreload" href="views/agents.js">
+  <link rel="modulepreload" href="views/assurance.js">
+  <link rel="modulepreload" href="views/audit.js">
+  <link rel="modulepreload" href="views/brainstorming.js">
+  <link rel="modulepreload" href="views/branches.js">
+  <link rel="modulepreload" href="views/costs.js">
+  <link rel="modulepreload" href="views/decisions.js">
+  <link rel="modulepreload" href="views/delivery.js">
+  <link rel="modulepreload" href="views/documents.js">
+  <link rel="modulepreload" href="views/environment.js">
+  <link rel="modulepreload" href="views/evidence.js">
+  <link rel="modulepreload" href="views/gates.js">
+  <link rel="modulepreload" href="views/glossary.js">
+  <link rel="modulepreload" href="views/governance.js">
+  <link rel="modulepreload" href="views/harnesses.js">
+  <link rel="modulepreload" href="views/hooks.js">
+  <link rel="modulepreload" href="views/index.js">
+  <link rel="modulepreload" href="views/overview.js">
+  <link rel="modulepreload" href="views/planning.js">
+  <link rel="modulepreload" href="views/projects.js">
+  <link rel="modulepreload" href="views/quality.js">
+  <link rel="modulepreload" href="views/questionnaires.js">
+  <link rel="modulepreload" href="views/security.js">
+  <link rel="modulepreload" href="views/shared.js">
+  <link rel="modulepreload" href="views/skills.js">
+  <link rel="modulepreload" href="views/specifications.js">
+  <link rel="modulepreload" href="views/tasks.js">
+  <link rel="modulepreload" href="views/traceability.js">
+  <link rel="modulepreload" href="views/workspace.js">
+  <link rel="modulepreload" href="views/worktrees.js">
+  <link rel="modulepreload" href="exports/download.js">
+  <link rel="modulepreload" href="exports/html.js">
+  <link rel="modulepreload" href="exports/markdown.js">
+  <link rel="modulepreload" href="exports/print.js">
   <script type="module" src="core/app.js"></script>
 </head>
 <body data-nav="closed">

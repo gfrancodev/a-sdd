@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Which component of the Studio renders each XML element, and in which view. The Studio keeps its
+  own defaults; a component named here that the Studio does not have is ignored in favor of them.
+  Any element not listed is shown by the fallback, a generic tree of the document.
+-->
+<renderer-registry id="renderers" version="1.0" fallback="generic-xml-tree">
+  <renderer element="specification" component="specification-document" view="specifications">A master or task specification.</renderer>
+  <renderer element="objectives" component="objective-list" view="specifications">The objectives of a specification.</renderer>
+  <renderer element="objective" component="objective" view="specifications">One objective and what traces back to it.</renderer>
+  <renderer element="requirements" component="requirement-list" view="specifications">The requirements of a specification.</renderer>
+  <renderer element="acceptance-criteria" component="verification-checklist" view="specifications">Acceptance criteria with their verification.</renderer>
+  <renderer element="definition-of-done" component="verification-checklist" view="specifications">What must hold before the work is done.</renderer>
+  <renderer element="risks" component="risk-matrix" view="specifications">Risks by probability and impact.</renderer>
+  <renderer element="architecture" component="component-list" view="specifications">The components of the solution.</renderer>
+  <renderer element="implementation" component="implementation-plan" view="specifications">How the work will be carried out.</renderer>
+  <renderer element="dependencies" component="dependency-list" view="planning">What a task or a demand depends on.</renderer>
+  <renderer element="task-graph" component="dependency-graph" view="planning">Tasks and milestones as a graph.</renderer>
+  <renderer element="task" component="task-card" view="tasks">One task with its state and scope.</renderer>
+  <renderer element="decision-register" component="decision-register" view="decisions">The decisions of a demand.</renderer>
+  <renderer element="decision" component="decision-card" view="decisions">One decision with its options.</renderer>
+  <renderer element="alternatives" component="alternatives-comparison" view="decisions">The options of a decision side by side.</renderer>
+  <renderer element="governance" component="governance-policies" view="governance">The compiled governance of the project.</renderer>
+  <renderer element="policy-catalog" component="governance-policies" view="governance">A catalog of governance policies.</renderer>
+  <renderer element="policy" component="policy-row" view="governance">One policy with its value and origin.</renderer>
+  <renderer element="hooks" component="hook-list" view="hooks">The hooks of the plugin.</renderer>
+  <renderer element="hook" component="lifecycle-step" view="hooks">One hook in the lifecycle.</renderer>
+  <renderer element="lifecycle" component="lifecycle" view="hooks">The lifecycle events in order.</renderer>
+  <renderer element="gates" component="gate-list" view="gates">The gates of the plugin.</renderer>
+  <renderer element="gate" component="gate-status" view="gates">One gate and its result.</renderer>
+  <renderer element="evidence-register" component="evidence-register" view="evidence">The evidence of a demand.</renderer>
+  <renderer element="evidence" component="evidence-report" view="evidence">One evidence record.</renderer>
+  <renderer element="verification" component="verification-record" view="evidence">How a criterion was verified.</renderer>
+  <renderer element="glossary" component="glossary-terms" view="glossary">The terms of the glossary.</renderer>
+  <renderer element="demand" component="demand-record" view="brainstorming">A demand as it was received.</renderer>
+</renderer-registry>

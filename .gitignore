@@ -27,3 +27,5 @@ evals/reports/*
 
 # Harness state
 .claude/*.lock
+__pycache__/
+*.pyc

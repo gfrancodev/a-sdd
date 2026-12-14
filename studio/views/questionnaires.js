@@ -38,7 +38,7 @@ export async function render(ctx) {
     head,
     facts([
       { label: 'Critical open', value: number(critical), tone: critical ? 'negative' : 'positive', note: critical ? 'block autonomous work in their domain' : 'nothing critical waits' },
-      { label: 'Open', value: number(open.length), tone: open.length ? 'attention' : 'positive', note: `asked in batches of ${batch.batch_limit ?? 'any size'}` },
+      { label: 'Asked now', value: number(open.length), tone: open.length ? 'attention' : 'positive', note: `of ${plural((batch.open_questions ?? []).length, 'open question')}; the rest wait on another answer or a later batch of ${batch.batch_limit ?? 'any size'}` },
       { label: 'Agent decides', value: number((batch.delegated_by_threshold ?? []).length), note: `below the ask threshold, ${batch.ask_threshold ?? 'unset'}` },
       { label: 'Governance gaps', value: number((batch.governance_gaps ?? []).length), tone: (batch.governance_gaps ?? []).length ? 'attention' : null },
     ]),

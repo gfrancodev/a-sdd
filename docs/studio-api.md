@@ -70,11 +70,11 @@ Errors use the catalog of the runtime: `{"error": {"identifier": "DEMAND_NOT_FOU
 
 | Endpoint | Body | Does |
 |---|---|---|
-| `POST /api/v1/governance/questions/{question}/answer` | `{"value": "...", "rationale": "..."}` | `asdd governance answer {question} {value} --authority user` |
-| `POST /api/v1/governance/questions/{question}/delegate` | `{}` | `asdd governance delegate {question} --authority user` |
-| `POST /api/v1/demands/{demand}/decisions/{decision}/resolve` | `{"option": "...", "rationale": "..."}` | `asdd decision resolve {decision} --option ... --authority user` |
+| `POST /api/v1/governance/questions/{question}/answer` | `{"value": "...", "rationale": "..."}`, rationale optional | `asdd governance answer --authority=user --rationale=... -- {question} {value}` |
+| `POST /api/v1/governance/questions/{question}/delegate` | `{"rationale": "..."}`, optional | `asdd governance delegate --authority=user --rationale=... -- {question}` |
+| `POST /api/v1/demands/{demand}/decisions/{decision}/resolve` | `{"option": "...", "rationale": "..."}`, rationale optional | `asdd decision resolve --authority=user --demand={demand} --rationale=... -- {decision} {option}` |
 
-They answer with the JSON the command prints. Nothing else is writable: no policy editor, no specification editor, no state change.
+They answer `200` with the JSON the command prints with `--json`, the same answer the terminal gives, and the interface reads the affected endpoints again instead of trusting it. A refusal answers with the status of its identifier in the error catalog and the body `{"error": {"identifier", "code", "message", "detail", "severity"}}`. A body key that the route does not declare, a missing required field or a value longer than the limit is refused before any command runs. Nothing else is writable: no policy editor, no specification editor, no state change.
 
 ## Interface
 
