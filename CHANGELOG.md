@@ -26,12 +26,14 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 - Network captures: `asdd har import|list|summary|anomalies|query|request|waterfall|compare|report|replay|remove` sanitize an HTTP Archive on import (credentials, cookies, tokens, e-mail addresses, address passwords, binary bodies), keep it out of Git under `.sdd/local/har/`, find 16 kinds of anomaly and write a Playwright `routeFromHAR` snippet that replays it offline.
 - Debug sessions: `asdd debug start|reproduce|hypothesis add|hypothesis test|root-cause|resolve|verify|block|list|show|strategy` record an investigation in `.sdd/demands/<demand>/debug/`, choose the strategy by signal and enforce the order: reproduction with evidence, one hypothesis at a time within `debugging.hypotheses.max`, a root cause only from a confirmed hypothesis, a resolution with its regression test and a verification with evidence.
 - Tool routing: `asdd tool route` picks the capability that answers each need of `registries/tool-routing.xml` or reports the fallback, and `asdd tool recommend` lists the tools that would cover a missing capability, from the findings of discovery, without installing anything.
+- Tool measures: `asdd metrics tools` reports the runs, success and failure rate, average latency and repeated failures of each capability, and the resolution rate and the time to root cause and to resolution of debug sessions, without reordering routing.
 - Fourteen skills for debugging, network captures, browser and runtime inspection, profiling, incidents, regressions, evidence correlation and tool selection; the Network and Debugging views of the Studio; governance for debugging and tools; and two evaluation scenarios.
 - `registries/commands.xml`, generated from the command tree and kept current by a test.
 - Continuous integration: validation, tests on three systems, evaluations, security scans, mutation testing, installers, distributions and signed releases.
 
 ### Fixed
 
+- The project area of the Studio top bar has the group role, so its label is valid while the bar is still empty; axe reported it intermittently when a view was checked before the project status arrived.
 - The safe cleanup gate judges the resource being removed: a clean worktree is no longer kept because another resource of the same demand is not clean.
 
 - `install.ps1` and `uninstall.ps1` accept a list of harnesses separated by commas, as the README shows, handle a single harness in strict mode and exit with 77 instead of failing when a confirmation is needed and nothing can answer it; `install.bat` passes the exit code of the installer through.
