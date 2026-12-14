@@ -89,6 +89,9 @@ func (s CollectionSet) Find(id string) (Collection, bool) {
 type ScopeContext struct {
 	DemandID string
 	TaskID   string
+	// ResourceID narrows a gate about workspace resources to the one being removed. Empty, the
+	// gate judges every resource of the demand.
+	ResourceID string
 }
 
 // ReferenceTarget is a set of identifiers that references may point to.

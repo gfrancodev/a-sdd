@@ -146,8 +146,10 @@ func TestSafeCleanupRefusesDirtyAndUnmergedWorkAndDeliveryWalksToPushed(t *testi
 	if err := os.Remove(filepath.Join(worktree, "notes.txt")); err != nil {
 		t.Fatalf("remove the untracked file: %v", err)
 	}
-	project.Run("workspace", "worktree", "remove", "RES-001").Expect(t, exitBlocked, "WORKSPACE_UNSAFE", "RES-002: commits of "+demandBranch+" are not in main")
-	project.Run("workspace", "cleanup").Expect(t, exitSuccess, "RES-001 worktree "+demandWorktree+" removed", "RES-002 branch "+demandBranch+" preserved")
+	// The gate judges the resource being removed: the clean, published worktree goes even though
+	// the branch of the same demand still holds commits that are not in main.
+	project.Run("workspace", "worktree", "remove", "RES-001").Expect(t, exitSuccess, "RES-001 worktree "+demandWorktree+" removed")
+	project.Run("workspace", "cleanup").Expect(t, exitSuccess, "RES-002 branch "+demandBranch+" preserved", "not in main")
 	if project.Exists(demandWorktree) {
 		t.Fatal("the clean and published worktree was not removed")
 	}

@@ -18,7 +18,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const studioAssetsDirectory = "studio"
+const (
+	studioAssetsDirectory  = "studio"
+	studioReportPermission = 0o644
+)
 
 // studioBrowsers name the command that opens an address on each operating system.
 var studioBrowsers = map[string][]string{
@@ -40,16 +43,24 @@ func registerStudioCommands(root *cobra.Command, current *session) {
 	}
 	commands.Flags().IntVar(&port, "port", 0, "port of the loopback address, 0 picks a free one")
 	commands.Flags().BoolVar(&silent, "no-open", false, "do not open the browser")
-	commands.AddCommand(studioDocumentsCommand(current), studioDocumentCommand(current), studioGlossaryCommand(current), studioRenderersCommand(current), studioEventsCommand(current))
+	commands.AddCommand(studioDocumentsCommand(current), studioDocumentCommand(current), studioGlossaryCommand(current), studioRenderersCommand(current), studioEventsCommand(current), studioExportCommand(current))
+}
+
+func studioAssets(current *session) (fs.FS, error) {
+	assets, err := fs.Sub(current.container.Resources.FileSystem(), studioAssetsDirectory)
+	if err != nil {
+		return nil, domainerrors.Wrap(domainerrors.StudioUnavailable, err, "the interface is missing")
+	}
+	if _, err := fs.Stat(assets, "index.html"); err != nil {
+		return nil, domainerrors.New(domainerrors.StudioUnavailable, "the interface is missing from the plugin sources")
+	}
+	return assets, nil
 }
 
 func studioServe(command *cobra.Command, current *session, port int, silent bool) error {
-	assets, err := fs.Sub(current.container.Resources.FileSystem(), studioAssetsDirectory)
+	assets, err := studioAssets(current)
 	if err != nil {
-		return domainerrors.Wrap(domainerrors.StudioUnavailable, err, "the interface is missing")
-	}
-	if _, err := fs.Stat(assets, "index.html"); err != nil {
-		return domainerrors.New(domainerrors.StudioUnavailable, "the interface is missing from the plugin sources")
+		return err
 	}
 	server, err := studioserver.NewServer(studioserver.Options{Port: port, Assets: assets, Execute: studioExecutor(current), Project: current.container.ProjectRoot, Version: version()})
 	if err != nil {
@@ -62,6 +73,39 @@ func studioServe(command *cobra.Command, current *session, port int, silent bool
 	ctx, stop := signal.NotifyContext(command.Context(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	return server.Serve(ctx)
+}
+
+// studioExportCommand writes the report. The output is a path the person names; nothing is
+// written anywhere else.
+func studioExportCommand(current *session) *cobra.Command {
+	demand, output := "", ""
+	command := &cobra.Command{
+		Use: "export", Short: "Write one self contained HTML report of the project, readable without the runtime", Args: cobra.NoArgs,
+		RunE: func(command *cobra.Command, _ []string) error {
+			assets, err := studioAssets(current)
+			if err != nil {
+				return err
+			}
+			exporter, err := studioserver.NewExporter(studioserver.Options{Assets: assets, Execute: studioExecutor(current), Project: current.container.ProjectRoot, Version: version()})
+			if err != nil {
+				return err
+			}
+			defer exporter.Close()
+			report, err := exporter.Export(command.Context(), demand)
+			if err != nil {
+				return err
+			}
+			if err := os.WriteFile(output, report.Page, studioReportPermission); err != nil {
+				return domainerrors.Wrap(domainerrors.StudioExportFailed, err, output)
+			}
+			fmt.Fprintf(command.OutOrStdout(), "%s: %d KiB, %d endpoints\n", output, len(report.Page)/1024, report.Endpoints)
+			return nil
+		},
+	}
+	command.Flags().StringVar(&demand, "demand", "", "keep only this demand in the report")
+	command.Flags().StringVar(&output, "output", "", "file to write the report to")
+	_ = command.MarkFlagRequired("output")
+	return command
 }
 
 // studioExecutor runs a command of this same runtime, on the same project and plugin sources.

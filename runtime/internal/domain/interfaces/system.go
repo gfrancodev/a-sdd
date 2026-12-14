@@ -70,6 +70,7 @@ type Builtin func(ctx context.Context, input BuiltinInput) (BuiltinResult, error
 type ProbeInput struct {
 	Demand     string
 	Task       string
+	Resource   string
 	Revision   entities.Revision
 	Governance entities.EffectiveGovernance
 }

@@ -6,7 +6,8 @@ scope), styles and fonts are inlined, and the snapshot travels in a JSON block t
 first. The content security policy is a meta element that allows the inline blocks by hash and
 nothing else: no request leaves the file.
 
-This is the reference for `asdd studio export`; the runtime may embed the same steps.
+`asdd studio export` does the same in the runtime and is what a person uses; this script stays
+for the mock, which has no runtime behind it.
 
 Usage:
   python3 studio/mock/export_snapshot.py --mock --output report.html

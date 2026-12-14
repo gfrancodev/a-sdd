@@ -234,7 +234,7 @@ func (c *Cleaner) carryOut(ctx context.Context, verdict entities.CleanupVerdict)
 	if err != nil {
 		return verdict, err
 	}
-	gate, err := c.gates.Evaluate(ctx, GateSafeCleanup, entities.ScopeContext{DemandID: released.Demand})
+	gate, err := c.gates.Evaluate(ctx, GateSafeCleanup, entities.ScopeContext{DemandID: released.Demand, ResourceID: released.ID})
 	if err != nil {
 		return verdict, err
 	}

@@ -39,7 +39,7 @@ func (w *Workspace) everyResource(check workspaceResourceCheck) interfaces.Probe
 		}
 		judged, refusals := 0, []string{}
 		for _, resource := range resources {
-			if !resource.Removable() || !w.checks.Exists(ctx, resource) {
+			if !judgedNow(resource, input.Resource) || !w.checks.Exists(ctx, resource) {
 				continue
 			}
 			judged++
@@ -56,6 +56,15 @@ func (w *Workspace) everyResource(check workspaceResourceCheck) interfaces.Probe
 		}
 		return true, fmt.Sprintf("%d resources to remove were checked", judged), nil
 	}
+}
+
+// judgedNow keeps the resources the gate is about: the one being removed when the scope names
+// it, and otherwise every resource the cleanup of the demand would remove.
+func judgedNow(resource entities.WorkspaceResource, named string) bool {
+	if named != "" {
+		return resource.ID == named
+	}
+	return resource.Removable()
 }
 
 func (w *Workspace) noOpenResources(ctx context.Context, input interfaces.ProbeInput) (bool, string, error) {

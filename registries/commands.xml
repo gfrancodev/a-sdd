@@ -83,6 +83,7 @@
   <command id="studio.document" usage="asdd studio document [flags]" mutating="false">Print one listed document with its secrets redacted</command>
   <command id="studio.documents" usage="asdd studio documents [flags]" mutating="false">List the XML documents the studio can open</command>
   <command id="studio.events" usage="asdd studio events [flags]" mutating="false">List the lifecycle events recorded after a sequence</command>
+  <command id="studio.export" usage="asdd studio export [flags]" mutating="true">Write one self contained HTML report of the project, readable without the runtime</command>
   <command id="studio.glossary" usage="asdd studio glossary" mutating="false">Print the vocabulary: every element and concept with its meaning</command>
   <command id="studio.renderers" usage="asdd studio renderers" mutating="false">Print which component shows each element</command>
   <command id="task.add" usage="asdd task add [flags]" mutating="true">Add a task to the task graph; an approved master specification needs an approved change</command>

@@ -83,7 +83,7 @@ export async function render(ctx) {
     tone: (demand) => ((views.get(demand.id)?.exit_gates ?? []).some((gate) => gate.status === 'failed' && gate.enforcement === 'blocking') ? 'negative' : null),
     columns: [
       { label: 'Demand', cell: (demand) => h('span', { class: 'stack-tight' }, idLink('tasks', { demand: demand.id }, demand.id), demand.id === current.active_demand?.id ? h('span', { class: 'label' }, 'Active') : null) },
-      { label: 'Title', wrap: true, cell: (demand) => h('span', null, demand.title, h('span', { class: 'muted small' }, ` ${demand.type ? sentence(demand.type).toLowerCase() : ''}, ${demand.complexity ?? ''}`)) },
+      { label: 'Title', wrap: true, cell: (demand) => h('span', null, demand.title, h('span', { class: 'muted small' }, classification(demand))) },
       {
         label: 'Workflow', cell: (demand) => {
           const view = views.get(demand.id);
@@ -114,7 +114,7 @@ export async function render(ctx) {
     pageHead({
       eyebrow: 'Overview',
       title: info.name ?? 'Project',
-      lede: `Profile ${info.profile ?? 'unknown'}, protocol ${info.protocol ?? 'unknown'}. Branch ${current.branch ?? 'unknown'}, working tree ${current.tree_state ?? 'unknown'}.${current.active_demand ? ` ${current.active_demand.id} is in ${sentence(current.phase ?? current.active_demand.state).toLowerCase()}; next it goes to ${sentence(current.next_state ?? '').toLowerCase()}.` : ''}`,
+      lede: `Profile ${info.profile ?? 'unknown'}, protocol ${info.protocol ?? 'unknown'}. Branch ${current.branch ?? 'unknown'}, working tree ${current.tree_state ?? 'unknown'}.${current.active_demand ? ` ${current.active_demand.id} is in ${sentence(current.phase ?? current.active_demand.state).toLowerCase()}${nextStep(current.next_state)}.` : ''}`,
       actions: exportActions('Overview'),
     }),
     facts([
@@ -134,4 +134,15 @@ export async function render(ctx) {
       panel({ title: 'Live activity', aside: h('a', { class: 'link', href: href('audit') }, 'Audit'), flush: true, body: activity })),
     panel({ title: 'Demands', flush: true, body: demandTable }),
   ];
+}
+
+// classification reads ", feature development, M" once a demand is classified, and nothing before.
+function classification(demand) {
+  const parts = [demand.type ? sentence(demand.type).toLowerCase() : '', demand.complexity ?? ''].filter(Boolean);
+  return parts.length ? ` ${parts.join(', ')}` : '';
+}
+
+// nextStep names the next state only when the runtime knows it.
+function nextStep(state) {
+  return state ? `; next it goes to ${sentence(state).toLowerCase()}` : '';
 }

@@ -102,7 +102,7 @@ func (r *ResourceRegister) Record(ctx context.Context, draft entities.WorkspaceR
 // where it is and the outcome carries the failed checks.
 func (r *ResourceRegister) Move(ctx context.Context, resource entities.WorkspaceResource, transition string, reason string) (entities.WorkspaceResource, services.TransitionOutcome, error) {
 	outcome, err := r.transitions.Move(ctx, services.TransitionRequest{
-		Entity: EntityResource, ID: resource.ID, Transition: transition, Scope: entities.ScopeContext{DemandID: resource.Demand}, Actor: services.ActorRuntime,
+		Entity: EntityResource, ID: resource.ID, Transition: transition, Scope: entities.ScopeContext{DemandID: resource.Demand, ResourceID: resource.ID}, Actor: services.ActorRuntime,
 		Payload: map[string]string{payloadResource: resource.ID, payloadKind: resource.Kind, payloadLocation: resource.Location, payloadReason: reason},
 	})
 	if !outcome.Moved {

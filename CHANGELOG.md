@@ -19,10 +19,15 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 - Evaluations: behavior scenarios on disposable fixtures, a deterministic judge, a harness and model matrix for scenarios played by an agent, and a baseline that detects regressions.
 - Semantic assertions in Schematron for task graphs, decision registers, questionnaires, policy catalogs, specifications, evaluation datasets and gates.
 - MCP server: `asdd mcp serve` offers 25 tools declared in `registries/tools.xml`, each one a command of the runtime with typed parameters that can never become flags.
+- Studio report: `asdd studio export --output FILE [--demand D]` writes one HTML file that opens without the runtime, with the API answers inlined and a content security policy that allows nothing outside the file.
 - Studio: `asdd studio` serves the local interface on the loopback address, with a token for every change and an API that is the command line.
 - Adapters and packages for eight harnesses, `asdd package`, `install` and `uninstall` with backups and a manifest, and the installers for Linux, macOS and Windows.
 - `registries/commands.xml`, generated from the command tree and kept current by a test.
 - Continuous integration: validation, tests on three systems, evaluations, security scans, mutation testing, installers, distributions and signed releases.
+
+### Fixed
+
+- The safe cleanup gate judges the resource being removed: a clean worktree is no longer kept because another resource of the same demand is not clean.
 
 ### Security
 

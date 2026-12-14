@@ -279,7 +279,7 @@ func (s *GateService) checkProbe(ctx context.Context, evaluation gateEvaluation,
 	if !known {
 		return false, check.Probe + ": " + probeMissingText, nil
 	}
-	return probe(ctx, interfaces.ProbeInput{Demand: evaluation.scope.DemandID, Task: evaluation.scope.TaskID, Revision: evaluation.revision, Governance: evaluation.governance})
+	return probe(ctx, interfaces.ProbeInput{Demand: evaluation.scope.DemandID, Task: evaluation.scope.TaskID, Resource: evaluation.scope.ResourceID, Revision: evaluation.revision, Governance: evaluation.governance})
 }
 
 // evidenceTask returns the task whose evidence a check reads: the task for task gates and
