@@ -11,7 +11,7 @@ JSON of the matching command (--json), so the mock and the real server never dis
   demands/*/checkpoint   asdd checkpoint restore           (CheckpointResponse)
   agents                 asdd agent list
   skills                 asdd skill list                   (count)
-  environment            asdd doctor                       (healthy, passed, warnings, failed, checks)
+  environment            asdd doctor                       (healthy, passed, warnings, failed, checks, harnesses)
 
 Every conversion recognizes a file already converted and leaves it as it is.
 """
@@ -177,12 +177,14 @@ def environment():
         if check.get("repair"):
             row["remedy"] = check["repair"]
         checks.append(row)
+    # Without a harness record the runtime detects no harness, so neither does the mock.
     checks.append({"id": "harness.findings", "group": "harness", "status": "warning", "blocking": False,
                    "observed": "nothing was recorded yet", "remedy": "Run asdd discover --scope harness."})
     save("environment.json", {"healthy": not any(row["blocking"] for row in checks),
                               "passed": sum(1 for row in checks if row["status"] == "passed"),
                               "warnings": sum(1 for row in checks if row["status"] == "warning"),
-                              "failed": sum(1 for row in checks if row["status"] == "failed"), "checks": checks})
+                              "failed": sum(1 for row in checks if row["status"] == "failed"), "checks": checks,
+                              "harnesses": [dict(harness, detected=False) for harness in diagnosis.get("harnesses", [])]})
 
 
 def main():

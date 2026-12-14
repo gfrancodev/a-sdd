@@ -167,6 +167,7 @@ type WorkspaceStatus struct {
 	Current    WorkingCopyStatus
 	Remote     string
 	Worktrees  []WorkspaceWorktree
+	Branches   []BranchTracking
 	Resources  []WorkspaceResource
 	Missing    []WorkspaceResource
 }

@@ -25,8 +25,20 @@ export function branchLink(name) {
  */
 export function branchesOf(space) {
   const rows = new Map();
+  // A runtime that lists every local branch gives each one its own upstream and distance.
+  for (const branch of space.branches ?? []) {
+    rows.set(branch.name, {
+      name: branch.name, head: branch.head, worktree: branch.worktree || null, dirty: false, current: false,
+      upstream: branch.upstream_gone ? null : branch.upstream || null, ahead: branch.ahead, behind: branch.behind, ...branchLink(branch.name),
+    });
+  }
   for (const tree of space.worktrees ?? []) {
-    if (!tree.branch || rows.has(tree.branch)) continue;
+    if (!tree.branch) continue;
+    const known = rows.get(tree.branch);
+    if (known) {
+      rows.set(tree.branch, { ...known, worktree: tree.path, dirty: tree.dirty });
+      continue;
+    }
     rows.set(tree.branch, { name: tree.branch, head: tree.head, worktree: tree.path, dirty: tree.dirty, current: false, ...branchLink(tree.branch) });
   }
   if (space.branch) {

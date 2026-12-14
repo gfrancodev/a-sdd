@@ -14,14 +14,14 @@ export async function render(ctx) {
   const answer = await ctx.attempt(paths.documents(scope));
   const listing = answer.ok ? answer.value.documents ?? [] : [];
   const needle = (ctx.params.q ?? '').toLowerCase();
-  const visible = listing.filter((item) => !needle || `${item.path} ${item.root} ${item.title ?? ''}`.toLowerCase().includes(needle));
+  const visible = listing.filter((item) => !needle || `${item.path} ${item.root} ${item.artifact ?? ''} ${item.title ?? ''}`.toLowerCase().includes(needle));
   const selected = listing.find((item) => item.path === ctx.params.path);
   const list = h('nav', { class: 'stack-tight doc-index', 'aria-label': `Documents of the ${scope}` },
-    field('Filter', search(ctx.params.q, (value) => ctx.update({ q: value || undefined }), 'Path or root element')),
+    field('Filter', search(ctx.params.q, (value) => ctx.update({ q: value || undefined }), 'Path, root element or artifact')),
     h('p', { class: 'small muted', role: 'status' }, `${number(visible.length)} of ${number(listing.length)}`),
     h('ul', null, visible.map((item) => h('li', null, h('a', {
-      class: 'nav-link', href: href('documents', { scope, path: item.path }), 'aria-current': item.path === selected?.path ? 'page' : null, title: item.path,
-    }, h('span', { class: 'truncate code' }, item.path), h('span', { class: 'tag' }, item.root))))));
+      class: 'nav-link', href: href('documents', { scope, path: item.path }), 'aria-current': item.path === selected?.path ? 'page' : null, title: item.title ? `${item.title}, ${item.path}` : item.path,
+    }, h('span', { class: 'truncate code' }, item.path), h('span', { class: 'tag' }, item.artifact ?? item.root))))));
   return [
     head,
     h('div', { class: 'stack-tight' },

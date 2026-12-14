@@ -101,7 +101,8 @@ func TestWorktreeCreateListAndRefusedRemovals(t *testing.T) {
 	project.Run("workspace", "worktree", "create").Expect(t, exitSuccess, "reused the worktree")
 	project.Run("workspace", "worktree", "list").Expect(t, exitSuccess, demandWorktree+" "+demandBranch+" [RES-001 DEMAND-001 active]", "[main working tree]")
 	project.Run("workspace", "resources").Expect(t, exitSuccess, "RES-001 worktree", "RES-002 branch "+demandBranch)
-	project.Run("workspace", "status").Expect(t, exitSuccess, "branch main", "upstream origin/main, 0 ahead, 0 behind", "open resources: 2")
+	project.Run("workspace", "status").Expect(t, exitSuccess, "branch main", "upstream origin/main, 0 ahead, 0 behind", "open resources: 2",
+		"branches: 2", demandBranch+" at ", "not published", ", upstream origin/main, 0 ahead, 0 behind")
 
 	foreign := filepath.Join(t.TempDir(), "foreign")
 	project.Git("worktree", "add", "--quiet", "-b", "foreign", foreign)

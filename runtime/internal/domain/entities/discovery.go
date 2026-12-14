@@ -285,7 +285,22 @@ type DiscoveryDiagnosisCheck struct {
 
 // DiscoveryDiagnosis is the health report of the machine, the harness, the plugin and the project.
 type DiscoveryDiagnosis struct {
-	Checks []DiscoveryDiagnosisCheck
+	Checks    []DiscoveryDiagnosisCheck
+	Harnesses []HarnessSupport
+}
+
+// HarnessSupport is one harness the plugin has an adapter for: whether harness discovery found
+// it on this machine and what its adapter can and cannot enforce.
+type HarnessSupport struct {
+	Harness      string
+	Name         string
+	Detected     bool
+	Version      string
+	Level        string
+	Verification string
+	Supported    []string
+	Unsupported  []string
+	Limitations  []string
 }
 
 // Healthy reports whether no blocking check failed.

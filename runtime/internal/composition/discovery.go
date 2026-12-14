@@ -7,6 +7,7 @@ import (
 	"github.com/gfrancodev/a-sdd/runtime/internal/application/usecases/discovery"
 	"github.com/gfrancodev/a-sdd/runtime/internal/domain/entities"
 	"github.com/gfrancodev/a-sdd/runtime/internal/domain/interfaces"
+	adapterinfrastructure "github.com/gfrancodev/a-sdd/runtime/internal/infrastructure/adapter"
 	infrastructurediscovery "github.com/gfrancodev/a-sdd/runtime/internal/infrastructure/discovery"
 	"github.com/gfrancodev/a-sdd/runtime/internal/infrastructure/xmlstore"
 )
@@ -55,6 +56,7 @@ func (c *Container) Discovery() DiscoveryUseCases {
 		Diagnose: discovery.NewDiagnoseUseCase(discovery.DiagnoseDependencies{
 			Plugin: c.ValidatePlugin, Project: k.Documents, Records: assembly.records, Resolver: k.Resolver, Governance: k.Governance,
 			Lifecycle: assembly.lifecycle, Fingerprints: assembly.fingerprints, Tools: assembly.tools, Probes: k.Probes,
+			Adapters: adapterinfrastructure.NewXMLAdapterRepository(c.Resources),
 		}),
 		Drift: discovery.NewDetectDriftUseCase(k.Documents, assembly.records, assembly.catalog, k.Store, k.Governance, assembly.fingerprints, assembly.lifecycle),
 	}

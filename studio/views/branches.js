@@ -24,7 +24,7 @@ export async function render(ctx) {
       panel({
         title: 'Branches', aside: plural(branches.length, 'branch', 'branches'), flush: true,
         body: table({
-          caption: 'Branches checked out in a worktree, with their demand and upstream',
+          caption: 'Local branches with their worktree, demand and upstream',
           rows: branches,
           rowKey: (branch) => branch.name,
           columns: [
@@ -56,7 +56,8 @@ export async function render(ctx) {
 }
 
 function upstreamCell(branch) {
-  if (!branch.current) return h('span', { class: 'muted' }, 'Reported for the current branch only');
+  // A runtime that lists every branch gives each one its distance; an older one, the current only.
+  if (!branch.current && branch.ahead === undefined) return h('span', { class: 'muted' }, 'Reported for the current branch only');
   if (!branch.upstream) return status('unpublished', { tone: 'neutral', label: 'Not published' });
   return h('span', { class: 'code' }, `${branch.upstream} +${branch.ahead} -${branch.behind}`);
 }

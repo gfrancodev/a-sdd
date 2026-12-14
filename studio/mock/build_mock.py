@@ -10,6 +10,7 @@ Usage:
       --home /path/to/asdd-home [--plugin-root .]
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -561,16 +562,20 @@ checks.append({"id": "state.store", "category": "state", "required": True, "stat
 checks.append({"id": "governance.compiles", "category": "governance", "required": True,
                "status": "passed" if status["project"]["governance_valid"] else "failed",
                "found": status["project"]["governance_hash"][:12], "path": ""})
-HARNESSES = [("claude-code", "Claude Code", "claude"), ("codex", "Codex", "codex"), ("copilot", "Copilot", "copilot"),
-             ("cursor", "Cursor", "cursor-agent"), ("grok-build", "Grok Build", "grok"), ("opencode", "OpenCode", "opencode"),
-             ("openclaw", "OpenClaw", "openclaw"), ("zeroclaw", "ZeroClaw", "zeroclaw")]
+HARNESS_BINARIES = {"claude-code": "claude", "codex": "codex", "copilot": "copilot", "cursor": "cursor-agent",
+                    "grok-build": "grok", "opencode": "opencode", "openclaw": "openclaw", "zeroclaw": "zeroclaw"}
 harnesses = []
-for identifier, name, binary in HARNESSES:
-    found = shutil.which(binary)
-    harnesses.append({"id": identifier, "name": name, "detected": bool(found),
-                      "integration": "native" if found else "none",
-                      "enforces": ["hooks", "skills", "agents"] if identifier == "claude-code" and found else [],
-                      "limitations": [] if found else ["not installed on this machine"]})
+for descriptor in sorted(glob.glob(os.path.join(PLUGIN, "adapters", "*", "adapter.xml"))):
+    adapter = xml_from_file(descriptor)
+    identifier = adapter.findtext("identity/harness")
+    compatibility = adapter.find("compatibility")
+    capabilities = adapter.findall("capabilities/capability")
+    harnesses.append({"id": identifier, "name": adapter.findtext("identity/name"),
+                      "detected": bool(shutil.which(HARNESS_BINARIES.get(identifier, identifier))),
+                      "integration": compatibility.get("level"), "verification": compatibility.get("verification"),
+                      "enforces": [item.get("id") for item in capabilities if item.get("supported") == "true"],
+                      "missing": [item.get("id") for item in capabilities if item.get("supported") != "true"],
+                      "limitations": [" ".join((item.text or "").split()) for item in adapter.findall("limitations/limitation")]})
 endpoint("/api/v1/environment", "api/environment.json",
          {"compatibility": {"level": "full" if all(c["status"] != "failed" for c in checks) else "degraded",
                             "summary": f"{sum(1 for c in checks if c['status'] == 'passed')} of {len(checks)} checks passed"},

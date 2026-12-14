@@ -265,6 +265,28 @@ type DiscoveryDiagnosisResponse struct {
 	Warnings int                      `json:"warnings"`
 	Failed   int                      `json:"failed"`
 	Checks   []DiscoveryCheckResponse `json:"checks"`
+	// Harnesses are the harnesses the plugin has an adapter for, found or not on this machine.
+	Harnesses []DiscoveryHarnessResponse `json:"harnesses"`
+}
+
+// DiscoveryHarnessResponse is one harness: whether discovery found it and what its adapter
+// enforces. Integration is the compatibility level of the adapter, L1 to L5.
+type DiscoveryHarnessResponse struct {
+	ID           string   `json:"id"`
+	Name         string   `json:"name"`
+	Detected     bool     `json:"detected"`
+	Version      string   `json:"version,omitempty"`
+	Integration  string   `json:"integration"`
+	Verification string   `json:"verification"`
+	Enforces     []string `json:"enforces"`
+	Missing      []string `json:"missing"`
+	Limitations  []string `json:"limitations"`
+}
+
+// Lines renders the harness as text.
+func (r DiscoveryHarnessResponse) Lines() []string {
+	found := map[bool]string{true: "detected " + r.Version, false: "not found"}[r.Detected]
+	return []string{fmt.Sprintf("%-8s %-24s %s, adapter %s %s", "harness", r.ID, strings.TrimSpace(found), r.Integration, r.Verification)}
 }
 
 // Lines renders the diagnosis as text.
@@ -276,6 +298,9 @@ func (r DiscoveryDiagnosisResponse) Lines() []string {
 			lines = append(lines, "         fix: "+check.Remedy)
 		}
 	}
+	for _, harness := range r.Harnesses {
+		lines = append(lines, harness.Lines()...)
+	}
 	verdict := map[bool]string{true: "healthy", false: "a blocking check failed"}[r.Healthy]
 	return append(lines, fmt.Sprintf("doctor: %s (%d passed, %d warnings, %d failed)", verdict, r.Passed, r.Warnings, r.Failed))
 }
@@ -285,9 +310,15 @@ type DiscoveryDiagnosisMapper struct{}
 
 // ToResponse maps a diagnosis.
 func (DiscoveryDiagnosisMapper) ToResponse(diagnosis entities.DiscoveryDiagnosis) DiscoveryDiagnosisResponse {
-	response := DiscoveryDiagnosisResponse{Healthy: diagnosis.Healthy(), Passed: diagnosis.Count(entities.DiscoveryCheckPassed), Warnings: diagnosis.Count(entities.DiscoveryCheckWarning), Failed: diagnosis.Count(entities.DiscoveryCheckFailed), Checks: []DiscoveryCheckResponse{}}
+	response := DiscoveryDiagnosisResponse{Healthy: diagnosis.Healthy(), Passed: diagnosis.Count(entities.DiscoveryCheckPassed), Warnings: diagnosis.Count(entities.DiscoveryCheckWarning), Failed: diagnosis.Count(entities.DiscoveryCheckFailed), Checks: []DiscoveryCheckResponse{}, Harnesses: []DiscoveryHarnessResponse{}}
 	for _, check := range diagnosis.Checks {
 		response.Checks = append(response.Checks, DiscoveryCheckResponse{ID: check.ID, Group: check.Group, Status: check.Status, Blocking: check.Blocking, Observed: check.Observed, Remedy: check.Remedy})
+	}
+	for _, harness := range diagnosis.Harnesses {
+		response.Harnesses = append(response.Harnesses, DiscoveryHarnessResponse{
+			ID: harness.Harness, Name: harness.Name, Detected: harness.Detected, Version: harness.Version, Integration: harness.Level, Verification: harness.Verification,
+			Enforces: append([]string{}, harness.Supported...), Missing: append([]string{}, harness.Unsupported...), Limitations: append([]string{}, harness.Limitations...),
+		})
 	}
 	return response
 }

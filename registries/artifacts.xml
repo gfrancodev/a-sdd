@@ -6,6 +6,7 @@
   <artifact id="project-hooks" root="hooks" location=".sdd/hooks.xml" versioned="true">Hooks the project adds to the lifecycle events.</artifact>
   <artifact id="agent-registry" root="agent-registry" location=".sdd/agents.xml" versioned="true">Agents the project makes available, added to the agents of the plugin.</artifact>
   <artifact id="discovery-findings" root="discovery" location=".sdd/discovery/{scope}.xml" versioned="false">What discovery found in one scope, with the evidence of each finding.</artifact>
+  <artifact id="discovery-fingerprints" root="fingerprints" location=".sdd/discovery/fingerprints.xml" versioned="false">Hashes of the files discovery read, which tell when its findings must be produced again.</artifact>
   <artifact id="knowledge" root="knowledge" location=".sdd/knowledge/{topic}.xml" versioned="true">Durable facts about the project learned during the work.</artifact>
   <artifact id="resource-register" root="resource-register" location=".sdd/workspace/resources.xml" versioned="false">Branches, worktrees and temporary resources the runtime created or adopted, with their owner and state.</artifact>
   <artifact id="demand-record" root="demand" location=".sdd/demands/{demand}/demand.xml" versioned="true">The request, its objective, its acceptance criteria and its classification.</artifact>

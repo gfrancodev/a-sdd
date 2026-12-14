@@ -20,6 +20,7 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 - Semantic assertions in Schematron for task graphs, decision registers, questionnaires, policy catalogs, specifications, evaluation datasets and gates.
 - MCP server: `asdd mcp serve` offers 25 tools declared in `registries/tools.xml`, each one a command of the runtime with typed parameters that can never become flags.
 - Studio report: `asdd studio export --output FILE [--demand D]` writes one HTML file that opens without the runtime, with the API answers inlined and a content security policy that allows nothing outside the file.
+- Doctor and workspace: `asdd doctor` lists the harnesses the plugin has an adapter for, whether harness discovery found each one and what its adapter enforces; `asdd workspace status` lists every local branch with its upstream and distance; the document list of the Studio names the artifact of the registry each project document is.
 - Studio: `asdd studio` serves the local interface on the loopback address, with a token for every change and an API that is the command line.
 - Adapters and packages for eight harnesses, `asdd package`, `install` and `uninstall` with backups and a manifest, and the installers for Linux, macOS and Windows.
 - `registries/commands.xml`, generated from the command tree and kept current by a test.

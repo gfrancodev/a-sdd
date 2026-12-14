@@ -47,8 +47,8 @@ Errors use the catalog of the runtime: `{"error": {"identifier": "DEMAND_NOT_FOU
 | `GET /api/v1/evaluations` | `asdd eval list --json` |
 | `GET /api/v1/skills` | `asdd skill list --json` |
 | `GET /api/v1/agents` | `asdd agent list --json` |
-| `GET /api/v1/workspace` | `asdd workspace status --json` |
-| `GET /api/v1/environment` | `asdd doctor --json` |
+| `GET /api/v1/workspace` | `asdd workspace status --json`, with `branches`: every local branch with its upstream, ahead, behind and worktree |
+| `GET /api/v1/environment` | `asdd doctor --json`, with `harnesses`: id, name, detected, version, integration (L1 to L5), verification, enforces, missing, limitations |
 | `GET /api/v1/audit` | `asdd audit --json`: transitions and events, newest first |
 | `GET /api/v1/metrics` | `asdd metrics show --all --json` |
 

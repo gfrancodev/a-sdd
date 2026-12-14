@@ -1,6 +1,6 @@
 // Harnesses: which coding agents are installed, how A-SDD integrates with each, and what each
-// can enforce. The runtime learns harnesses through discovery; asdd doctor reports whether that
-// discovery ran. A per-harness list is shown when the diagnosis carries one.
+// can enforce. asdd doctor joins the adapters of the plugin with what harness discovery recorded;
+// a runtime older than that list shows the discovery checks only.
 
 import { h } from '../core/dom.js';
 import { paths } from '../core/api.js';
@@ -25,7 +25,7 @@ export async function render(ctx) {
     head,
     facts([
       { label: 'Detected', value: `${number(harnesses.filter((item) => item.detected).length)} / ${number(harnesses.length)}` },
-      { label: 'Native integration', value: number(harnesses.filter((item) => item.integration === 'native').length) },
+      { label: 'Validated locally', value: number(harnesses.filter((item) => item.verification === 'validated-locally').length) },
       { label: 'With limitations', value: number(harnesses.filter((item) => item.limitations?.length).length), tone: harnesses.some((item) => item.limitations?.length) ? 'attention' : null },
     ]),
     panel({
@@ -35,10 +35,11 @@ export async function render(ctx) {
         rows: [...harnesses].sort((left, right) => Number(right.detected) - Number(left.detected)),
         columns: [
           { label: 'Harness', cell: (item) => h('span', null, item.name, h('span', { class: 'id muted' }, ` ${item.id}`)) },
-          { label: 'Detected', cell: (item) => status(item.detected ? 'detected' : 'absent', { tone: item.detected ? 'positive' : 'neutral', label: item.detected ? 'Detected' : 'Not found' }) },
-          { label: 'Integration', cell: (item) => sentence(item.integration) },
+          { label: 'Detected', cell: (item) => status(item.detected ? 'detected' : 'absent', { tone: item.detected ? 'positive' : 'neutral', label: item.detected ? `Detected${item.version ? ` ${item.version}` : ''}` : 'Not found' }) },
+          { label: 'Integration', cell: (item) => h('span', { class: 'stack-tight' }, h('span', { class: 'code' }, item.integration), h('span', { class: 'small muted' }, sentence(item.verification ?? ''))) },
           { label: 'Enforces', cell: (item) => h('span', { class: 'refs' }, (item.enforces ?? []).map((value) => h('span', null, value))) },
-          { label: 'Limitations', wrap: true, cell: (item) => (item.limitations?.length ? item.limitations.join('; ') : h('span', { class: 'muted' }, 'None reported')) },
+          { label: 'Cannot enforce', cell: (item) => (item.missing?.length ? h('span', { class: 'refs' }, item.missing.map((value) => h('span', null, value))) : h('span', { class: 'muted' }, 'Nothing')) },
+          { label: 'Limitations', wrap: true, cell: (item) => (item.limitations?.length ? h('span', { class: 'stack-tight small' }, item.limitations.map((value) => h('span', null, value))) : h('span', { class: 'muted' }, 'None reported')) },
         ],
       }),
     }),

@@ -14,6 +14,8 @@ type StudioDocument struct {
 	ID     string
 	Title  string
 	Demand string
+	// Artifact is the kind of record of the artifact registry the document is, for the project scope.
+	Artifact string
 }
 
 // GlossaryAttribute is one attribute of an element of the vocabulary.

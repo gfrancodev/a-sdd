@@ -128,19 +128,42 @@ func (r WorkspaceWorktreeListResponse) Lines() []string {
 
 // WorkspaceStatusResponse is the state of the repository and of the register.
 type WorkspaceStatusResponse struct {
-	Repository bool                        `json:"repository"`
-	Root       string                      `json:"root"`
-	Branch     string                      `json:"branch"`
-	Head       string                      `json:"head"`
-	Upstream   string                      `json:"upstream"`
-	Ahead      int                         `json:"ahead"`
-	Behind     int                         `json:"behind"`
-	Dirty      bool                        `json:"dirty"`
-	Changed    []string                    `json:"changed"`
-	Remote     string                      `json:"remote"`
-	Worktrees  []WorkspaceWorktreeResponse `json:"worktrees"`
-	Resources  []WorkspaceResourceResponse `json:"open_resources"`
-	Missing    []WorkspaceResourceResponse `json:"missing_resources"`
+	Repository bool                           `json:"repository"`
+	Root       string                         `json:"root"`
+	Branch     string                         `json:"branch"`
+	Head       string                         `json:"head"`
+	Upstream   string                         `json:"upstream"`
+	Ahead      int                            `json:"ahead"`
+	Behind     int                            `json:"behind"`
+	Dirty      bool                           `json:"dirty"`
+	Changed    []string                       `json:"changed"`
+	Remote     string                         `json:"remote"`
+	Worktrees  []WorkspaceWorktreeResponse    `json:"worktrees"`
+	Branches   []WorkspaceLocalBranchResponse `json:"branches"`
+	Resources  []WorkspaceResourceResponse    `json:"open_resources"`
+	Missing    []WorkspaceResourceResponse    `json:"missing_resources"`
+}
+
+// WorkspaceLocalBranchResponse is one local branch with the remote branch it follows.
+type WorkspaceLocalBranchResponse struct {
+	Name         string `json:"name"`
+	Head         string `json:"head"`
+	Upstream     string `json:"upstream"`
+	Ahead        int    `json:"ahead"`
+	Behind       int    `json:"behind"`
+	UpstreamGone bool   `json:"upstream_gone"`
+	Worktree     string `json:"worktree,omitempty"`
+}
+
+// Lines renders the branch as text.
+func (r WorkspaceLocalBranchResponse) Lines() []string {
+	if r.UpstreamGone {
+		return []string{fmt.Sprintf("%s at %s, upstream %s is gone", r.Name, workspaceShort(r.Head), r.Upstream)}
+	}
+	if r.Upstream == "" {
+		return []string{fmt.Sprintf("%s at %s, not published", r.Name, workspaceShort(r.Head))}
+	}
+	return []string{fmt.Sprintf("%s at %s, upstream %s, %d ahead, %d behind", r.Name, workspaceShort(r.Head), workspaceOr(r.Upstream), r.Ahead, r.Behind)}
 }
 
 // Lines renders the status as text.
@@ -161,6 +184,10 @@ func (r WorkspaceStatusResponse) Lines() []string {
 	lines = append(lines, fmt.Sprintf("worktrees: %d", len(r.Worktrees)))
 	for _, worktree := range r.Worktrees {
 		lines = append(lines, "  "+worktree.Lines()[0])
+	}
+	lines = append(lines, fmt.Sprintf("branches: %d", len(r.Branches)))
+	for _, branch := range r.Branches {
+		lines = append(lines, "  "+branch.Lines()[0])
 	}
 	lines = append(lines, fmt.Sprintf("open resources: %d", len(r.Resources)))
 	for _, resource := range r.Resources {
@@ -404,8 +431,16 @@ func (m WorkspaceMapper) ToStatus(status entities.WorkspaceStatus) WorkspaceStat
 	return WorkspaceStatusResponse{
 		Repository: status.Repository, Root: status.Root, Branch: workspaceBranch(current), Head: current.Head, Upstream: current.Upstream,
 		Ahead: current.Ahead, Behind: current.Behind, Dirty: current.Dirty(), Changed: append([]string{}, current.Changed...), Remote: status.Remote,
-		Worktrees: m.worktrees(status.Worktrees), Resources: m.resources(status.Resources), Missing: m.resources(status.Missing),
+		Worktrees: m.worktrees(status.Worktrees), Branches: m.branches(status.Branches), Resources: m.resources(status.Resources), Missing: m.resources(status.Missing),
 	}
+}
+
+func (WorkspaceMapper) branches(branches []entities.BranchTracking) []WorkspaceLocalBranchResponse {
+	mapped := make([]WorkspaceLocalBranchResponse, 0, len(branches))
+	for _, branch := range branches {
+		mapped = append(mapped, WorkspaceLocalBranchResponse{Name: branch.Name, Head: branch.Head, Upstream: branch.Upstream, Ahead: branch.Ahead, Behind: branch.Behind, UpstreamGone: branch.UpstreamGone, Worktree: branch.CheckedOutAt})
+	}
+	return mapped
 }
 
 // ToSynchronization maps a synchronization report.

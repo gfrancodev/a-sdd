@@ -65,6 +65,10 @@ func (u *InspectWorkspaceUseCase) observe(ctx context.Context, inspection worksp
 	inspection.status.Current = current
 	inspection.status.Remote, _, _ = u.reader.Remote(ctx)
 	inspection.status.Worktrees, err = u.worktrees.Discover(ctx, inspection.governance)
+	if err != nil {
+		return inspection, err
+	}
+	inspection.status.Branches, err = u.reader.Branches(ctx)
 	return inspection, err
 }
 

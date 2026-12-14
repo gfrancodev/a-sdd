@@ -23,6 +23,7 @@ const (
 	checkPluginSources     = "plugin.sources"
 	checkMachineFindings   = "machine.findings"
 	checkHarnessFindings   = "harness.findings"
+	checkHarnessAdapters   = "harness.adapters"
 	checkProjectRecord     = "project.record"
 	checkProjectState      = "project.state"
 	checkProjectStore      = "project.state-store"
@@ -68,6 +69,7 @@ type DiagnoseUseCase struct {
 	fingerprints *FingerprintReader
 	tools        *ToolChecker
 	probes       map[string]interfaces.Probe
+	adapters     interfaces.AdapterRepository
 }
 
 // DiagnoseDependencies are the ports and collaborators the diagnosis builds on.
@@ -81,17 +83,19 @@ type DiagnoseDependencies struct {
 	Fingerprints *FingerprintReader
 	Tools        *ToolChecker
 	Probes       map[string]interfaces.Probe
+	Adapters     interfaces.AdapterRepository
 }
 
 // NewDiagnoseUseCase creates the use case.
 func NewDiagnoseUseCase(dependencies DiagnoseDependencies) *DiagnoseUseCase {
-	return &DiagnoseUseCase{plugin: dependencies.Plugin, project: dependencies.Project, records: dependencies.Records, resolver: dependencies.Resolver, governance: dependencies.Governance, lifecycle: dependencies.Lifecycle, fingerprints: dependencies.Fingerprints, tools: dependencies.Tools, probes: dependencies.Probes}
+	return &DiagnoseUseCase{plugin: dependencies.Plugin, project: dependencies.Project, records: dependencies.Records, resolver: dependencies.Resolver, governance: dependencies.Governance, lifecycle: dependencies.Lifecycle, fingerprints: dependencies.Fingerprints, tools: dependencies.Tools, probes: dependencies.Probes, adapters: dependencies.Adapters}
 }
 
 // Execute runs every check.
 func (u *DiagnoseUseCase) Execute(ctx context.Context) (entities.DiscoveryDiagnosis, error) {
 	diagnosis := u.inspectPlugin(ctx, entities.DiscoveryDiagnosis{Checks: []entities.DiscoveryDiagnosisCheck{}})
 	diagnosis = u.inspectEnvironment(ctx, diagnosis)
+	diagnosis = u.inspectHarnesses(ctx, diagnosis)
 	diagnosis = u.inspectProject(ctx, diagnosis)
 	diagnosis = u.inspectGovernance(ctx, diagnosis)
 	return u.inspectTools(ctx, diagnosis)
@@ -121,6 +125,23 @@ func (u *DiagnoseUseCase) inspectEnvironment(ctx context.Context, diagnosis enti
 	for _, item := range recorded {
 		record, found, err := u.records.Record(ctx, item.scope, string(item.scope))
 		diagnosis = u.add(diagnosis, u.recordCheck(item.check, item.group, string(item.scope), record, found, err))
+	}
+	return diagnosis
+}
+
+// inspectHarnesses lists the harnesses the plugin has an adapter for and marks the ones the
+// recorded harness discovery found. It probes nothing: without a record nothing is detected.
+func (u *DiagnoseUseCase) inspectHarnesses(ctx context.Context, diagnosis entities.DiscoveryDiagnosis) entities.DiscoveryDiagnosis {
+	adapters, err := u.adapters.List(ctx)
+	if err != nil {
+		return u.add(diagnosis, u.failed(checkHarnessAdapters, groupHarness, false, domainerrors.From(err).Detail(), remedyReinstall))
+	}
+	record, _, err := u.records.Record(ctx, entities.DiscoveryScopeHarness, string(entities.DiscoveryScopeHarness))
+	if err != nil {
+		record = entities.DiscoveryRecord{}
+	}
+	for _, adapter := range adapters {
+		diagnosis.Harnesses = append(diagnosis.Harnesses, policies.HarnessSupportOf(adapter, record))
 	}
 	return diagnosis
 }

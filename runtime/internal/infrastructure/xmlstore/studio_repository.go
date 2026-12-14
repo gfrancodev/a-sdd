@@ -3,6 +3,7 @@ package xmlstore
 import (
 	"context"
 	"encoding/xml"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -14,6 +15,8 @@ const (
 	studioProjectPattern   = "**/*.xml"
 	studioGlossaryPattern  = "glossary/*.xml"
 	studioRenderersPath    = "registries/renderers.xml"
+	studioArtifactsPath    = "registries/artifacts.xml"
+	studioStateDirectory   = ".sdd/"
 	studioFallbackRenderer = "generic-xml-tree"
 	studioStatePrefix      = "state/"
 	studioDemandsPrefix    = "demands/"
@@ -35,6 +38,24 @@ type studioHeaderModel struct {
 	Title   string `xml:"title"`
 	Name    string `xml:"name"`
 }
+
+type studioArtifactsModel struct {
+	modelMarker
+	Artifacts []struct {
+		ID       string `xml:"id,attr"`
+		Root     string `xml:"root,attr"`
+		Location string `xml:"location,attr"`
+	} `xml:"artifact"`
+}
+
+// studioArtifact recognizes the documents of one kind of record by their root and location.
+type studioArtifact struct {
+	id       string
+	root     string
+	location *regexp.Regexp
+}
+
+var studioLocationPlaceholder = regexp.MustCompile(`\\\{[a-z-]+\\\}`)
 
 type studioGlossaryEntryModel struct {
 	Name       string `xml:"name,attr"`
@@ -87,6 +108,10 @@ func (r *StudioRepository) Documents(ctx context.Context, scope string) ([]entit
 	if err != nil {
 		return nil, err
 	}
+	artifacts, err := r.artifacts(ctx, scope)
+	if err != nil {
+		return nil, err
+	}
 	documents := make([]entities.StudioDocument, 0, len(paths))
 	for _, path := range paths {
 		document := entities.StudioDocument{Scope: scope, Path: path, Demand: studioDemand(scope, path)}
@@ -99,9 +124,44 @@ func (r *StudioRepository) Documents(ctx context.Context, scope string) ([]entit
 			continue
 		}
 		document.Root, document.ID, document.Title = header.XMLName.Local, header.ID, clean(header.Title+header.Name)
+		document.Artifact = studioArtifactOf(artifacts, document)
 		documents = append(documents, document)
 	}
 	return documents, nil
+}
+
+// artifacts reads the artifact registry, whose locations are relative to the project root. The
+// documents of the plugin are not records of a project and have none.
+func (r *StudioRepository) artifacts(ctx context.Context, scope string) ([]studioArtifact, error) {
+	if scope != entities.StudioScopeProject || !r.resources.Exists(ctx, studioArtifactsPath) {
+		return nil, nil
+	}
+	model := &studioArtifactsModel{}
+	if err := decodeResource(ctx, r.resources, studioArtifactsPath, model); err != nil {
+		return nil, err
+	}
+	return studioArtifactsFrom(model), nil
+}
+
+// studioArtifactsFrom turns each location of the registry into a pattern: a placeholder such as
+// {demand} stands for one path segment and everything else is literal.
+func studioArtifactsFrom(model *studioArtifactsModel) []studioArtifact {
+	artifacts := make([]studioArtifact, 0, len(model.Artifacts))
+	for _, artifact := range model.Artifacts {
+		pattern := studioLocationPlaceholder.ReplaceAllString(regexp.QuoteMeta(artifact.Location), "[^/]+")
+		artifacts = append(artifacts, studioArtifact{id: artifact.ID, root: artifact.Root, location: regexp.MustCompile("^" + pattern + "$")})
+	}
+	return artifacts
+}
+
+func studioArtifactOf(artifacts []studioArtifact, document entities.StudioDocument) string {
+	located := studioStateDirectory + document.Path
+	for _, artifact := range artifacts {
+		if artifact.root == document.Root && artifact.location.MatchString(located) {
+			return artifact.id
+		}
+	}
+	return ""
 }
 
 // Content returns the XML of one document. For a skill or an agent it is the XML body.

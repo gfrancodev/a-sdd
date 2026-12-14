@@ -1349,8 +1349,27 @@ tr[data-tone="hold"] > td:first-child {
   padding-top: var(--space-1);
 }
 
+/* The track never grows past the panel; a long path or artifact name moves the tag to its own line. */
+.doc-index {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.doc-index .nav-link {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 0;
+}
+
+.doc-index .nav-link .truncate {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
 .doc-index .nav-link .tag {
   flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .doc-index .field {

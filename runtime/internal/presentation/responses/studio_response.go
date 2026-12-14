@@ -15,6 +15,8 @@ type StudioDocumentResponse struct {
 	ID     string `json:"id,omitempty"`
 	Title  string `json:"title,omitempty"`
 	Demand string `json:"demand,omitempty"`
+	// Artifact is the kind of record of the artifact registry, for a document of the project.
+	Artifact string `json:"artifact,omitempty"`
 }
 
 // StudioDocumentsResponse lists the documents of a scope.
@@ -131,7 +133,7 @@ type StudioMapper struct{}
 func (StudioMapper) ToDocuments(scope string, documents []entities.StudioDocument) StudioDocumentsResponse {
 	response := StudioDocumentsResponse{Scope: scope, Documents: make([]StudioDocumentResponse, 0, len(documents))}
 	for _, document := range documents {
-		response.Documents = append(response.Documents, StudioDocumentResponse{Path: document.Path, Root: document.Root, ID: document.ID, Title: document.Title, Demand: document.Demand})
+		response.Documents = append(response.Documents, StudioDocumentResponse{Path: document.Path, Root: document.Root, ID: document.ID, Title: document.Title, Demand: document.Demand, Artifact: document.Artifact})
 	}
 	return response
 }

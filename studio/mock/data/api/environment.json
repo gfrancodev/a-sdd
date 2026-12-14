@@ -90,5 +90,225 @@
    "observed": "nothing was recorded yet",
    "remedy": "Run asdd discover --scope harness."
   }
+ ],
+ "harnesses": [
+  {
+   "id": "claude-code",
+   "name": "Claude Code",
+   "detected": false,
+   "integration": "L5",
+   "verification": "validated-locally",
+   "enforces": [
+    "skills",
+    "central-agent",
+    "commands",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "stop-blocking",
+    "context-injection",
+    "mcp",
+    "subagents",
+    "marketplace"
+   ],
+   "missing": [],
+   "limitations": [
+    "Missing binary: the hook script prints a message and ends with exit code 1. Claude Code reads any exit code other than 0 and 2 as a non blocking error, shows the message and lets the action proceed. The adapter does not set onFailure block, so a machine without the binary is not locked out.",
+    "The hook entries run the bash script. On Windows this needs Git Bash, which Claude Code uses for shell form hooks. The PowerShell and batch scripts ship in the package and are not wired for this harness.",
+    "The skills key of the manifest only adds directories. A plugin loaded from the repository root therefore shows every skill directory, and the package built by asdd package shows only the public skill.",
+    "Whether the bin directory of a plugin is on the PATH of hook processes is not documented, so the script looks in the plugin bin directory itself."
+   ]
+  },
+  {
+   "id": "codex",
+   "name": "Codex",
+   "detected": false,
+   "integration": "L4",
+   "verification": "documentation-only",
+   "enforces": [
+    "skills",
+    "commands",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "stop-blocking",
+    "context-injection",
+    "mcp",
+    "subagents",
+    "marketplace"
+   ],
+   "missing": [
+    "central-agent"
+   ],
+   "limitations": [
+    "Missing binary: the hook script prints a message and ends with exit code 1. The Codex documentation states the meaning of exit code 0 and 2 only, so how Codex treats exit code 1 is unverified. The script never prints an allow.",
+    "Unverified: whether a marketplace entry may point at its own root with the path ./, as the generated .agents/plugins/marketplace.json does.",
+    "Unverified: hooks on Windows. The entries run the bash script and set no commandWindows, because the shell Codex uses there is not documented.",
+    "A package with lifecycle hooks cannot be submitted to the public plugin directory of Codex. It is installed from a marketplace the user adds.",
+    "No documented mechanism puts the bin directory of a plugin on the PATH, so the MCP server needs asdd on the PATH."
+   ]
+  },
+  {
+   "id": "copilot",
+   "name": "GitHub Copilot",
+   "detected": false,
+   "integration": "L5",
+   "verification": "documentation-only",
+   "enforces": [
+    "skills",
+    "central-agent",
+    "commands",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "stop-blocking",
+    "context-injection",
+    "mcp",
+    "subagents",
+    "marketplace"
+   ],
+   "missing": [],
+   "limitations": [
+    "Missing binary: the hook script prints a message and ends with exit code 1. Copilot logs and skips a hook that ends with a code other than 0 and 2, except for a command hook of preToolUse, which fails closed: the tool call is denied with the text \"Denied by preToolUse hook (hook errored)\". So a machine without the binary cannot run tools until the binary is in place.",
+    "Unverified: the PLUGIN_ROOT token and variable in hook commands. The VS Code reference documents them for the shared harness, and the hooks reference of the command line does not restate them.",
+    "Unverified: whether a marketplace entry may point at its own root with the source ./, as the generated .github/plugin/marketplace.json does.",
+    "The cloud agent reads only the hook files under .github/hooks of the repository. The plugin hooks do not run there, and this adapter does not generate repository hook files.",
+    "The PowerShell entry was written from the documentation and was not run."
+   ]
+  },
+  {
+   "id": "cursor",
+   "name": "Cursor",
+   "detected": false,
+   "integration": "L5",
+   "verification": "validated-locally",
+   "enforces": [
+    "skills",
+    "central-agent",
+    "commands",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "stop-blocking",
+    "context-injection",
+    "mcp",
+    "subagents",
+    "marketplace"
+   ],
+   "missing": [],
+   "limitations": [
+    "Missing binary: the hook script prints a message and ends with exit code 1. Cursor lets the action proceed on an exit code other than 0 and 2, on a crash and on a timeout, unless the entry sets failClosed. The adapter does not set failClosed, so a machine without the binary is not locked out.",
+    "The unified command line build on this machine does not run hook entries in the Cursor format unless its cursor_hook_entries feature is on. The Terminal UI is served by the grok-build adapter.",
+    "Unverified: how CURSOR_PLUGIN_ROOT inside a hook command is resolved and how the commands behave on Windows. The entries run the bash script.",
+    "Unverified: the names of the fields of tool_input for the Read, Write and Delete tools. The adapter reads file_path, path and target_file.",
+    "Unverified: whether a marketplace entry may point at its own root, as the generated .cursor-plugin/marketplace.json does.",
+    "Cloud agents run only the hooks of .cursor/hooks.json of the repository. The plugin hooks do not run there."
+   ]
+  },
+  {
+   "id": "grok-build",
+   "name": "Grok Build",
+   "detected": false,
+   "integration": "L4",
+   "verification": "validated-locally",
+   "enforces": [
+    "skills",
+    "central-agent",
+    "commands",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "stop-blocking",
+    "mcp",
+    "subagents",
+    "marketplace"
+   ],
+   "missing": [
+    "context-injection"
+   ],
+   "limitations": [
+    "Missing binary: the hook script prints a message and ends with exit code 1. Grok Build reads exit code 0 as allow, 2 as deny, and lets the action proceed on any other code unless the entry sets failClosed. The adapter does not set failClosed, so a machine without the binary is not locked out.",
+    "Unverified: the full field list of the plugin.json manifest. The generated manifest uses the Agent Plugins fields that grok plugin validate accepted in the research.",
+    "Unverified: the type key of a stdio server in the .mcp.json of a plugin, and whether a marketplace entry may point at its own root.",
+    "The Agents Window of the same product loads the Cursor format. It is served by the cursor adapter.",
+    "The hook entries run the bash script directly, so the script must keep its executable bit. Windows is unverified."
+   ]
+  },
+  {
+   "id": "openclaw",
+   "name": "OpenClaw",
+   "detected": false,
+   "integration": "L3",
+   "verification": "documentation-only",
+   "enforces": [
+    "skills",
+    "commands",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "mcp",
+    "subagents"
+   ],
+   "missing": [
+    "central-agent",
+    "stop-blocking",
+    "context-injection",
+    "marketplace"
+   ],
+   "limitations": [
+    "Missing binary: there is no exit code to choose, because the bridge runs inside the Gateway. When the binary cannot be started the bridge prints one message on the standard error of the Gateway and lets the call proceed, which is the same non blocking behavior the shell harnesses get from exit code 1.",
+    "Nothing in this package was run by OpenClaw. The manifest, the package.json and the entry follow the documentation, and no openclaw plugins validate was possible.",
+    "Unverified: the compatibility fields of package.json, how a bare command of an MCP server is resolved, and the directory a hook runs in. The bridge reads OPENCLAW_WORKSPACE_DIR and then the working directory.",
+    "The hook entry scripts are not part of this package: the bridge starts the binary itself."
+   ]
+  },
+  {
+   "id": "opencode",
+   "name": "OpenCode",
+   "detected": false,
+   "integration": "L3",
+   "verification": "documentation-only",
+   "enforces": [
+    "skills",
+    "central-agent",
+    "commands",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "context-injection",
+    "mcp",
+    "subagents"
+   ],
+   "missing": [
+    "stop-blocking",
+    "marketplace"
+   ],
+   "limitations": [
+    "Missing binary: there is no exit code to choose, because the bridge runs inside OpenCode. When the binary cannot be started the bridge prints one message on the standard error of the server and lets the call proceed, which is the same non blocking behavior the shell harnesses get from exit code 1.",
+    "Unverified: how a local plugin directory resolves the import of the plugin package of OpenCode, and the fields of the tool event beyond tool and input.",
+    "Unverified: the payload of the session events. The bridge sends only the directory of the workspace.",
+    "The hook entry scripts are not part of this package: the bridge starts the binary itself."
+   ]
+  },
+  {
+   "id": "zeroclaw",
+   "name": "ZeroClaw",
+   "detected": false,
+   "integration": "L2",
+   "verification": "documentation-only",
+   "enforces": [
+    "skills",
+    "commands",
+    "context-injection",
+    "mcp",
+    "subagents"
+   ],
+   "missing": [
+    "central-agent",
+    "lifecycle-hooks",
+    "tool-blocking",
+    "stop-blocking",
+    "marketplace"
+   ],
+   "limitations": [
+    "There are no hook scripts in this package, so the question of a missing binary does not arise: asdd hook dispatch is never called by ZeroClaw.",
+    "Nothing in this package was run by ZeroClaw. The manifest and the configuration fragment follow the documentation of version 0.9.1.",
+    "Unverified: whether a skill only plugin may hold files other than manifest.toml and the skills directory. The package also holds the library, the integration files and the place of the binary.",
+    "The skill directory holds the XML files of the skill next to SKILL.md. ZeroClaw requires SKILL.md in every directory under skills, which holds."
+   ]
+  }
  ]
 }
