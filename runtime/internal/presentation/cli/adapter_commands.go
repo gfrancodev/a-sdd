@@ -30,7 +30,7 @@ func init() {
 
 func registerAdapterCommands(root *cobra.Command, current *session) {
 	adapterDispatchCommand(root, current)
-	root.AddCommand(adapterPackageCommand(current), adapterInstallCommand(current), adapterUninstallCommand(current))
+	root.AddCommand(adapterPackageCommand(current), adapterInstallCommand(current), adapterUninstallCommand(current), adapterUpdateCommand(current))
 }
 
 // adapterDispatchCommand attaches hook dispatch, the entry the hook scripts of every
@@ -117,6 +117,29 @@ func adapterInstallCommand(current *session) *cobra.Command {
 	command.Flags().StringVar(&input.Directory, flagAdapterDir, "", "directory to install into: the project root, or the directory that stands for the home of the user. Never guessed")
 	command.Flags().BoolVar(&input.DryRun, flagAdapterDryRun, false, "say what would be written and write nothing")
 	_ = command.MarkFlagRequired(flagAdapterTarget)
+	return command
+}
+
+func adapterUpdateCommand(current *session) *cobra.Command {
+	input := adapter.UpdatePackagesInput{}
+	command := &cobra.Command{
+		Use: "update", Short: "Write again, with this binary, every package installed in a directory, with backups", Args: cobra.NoArgs,
+		Long: "Update the binary with the installer, which checks the download, then run asdd update for each directory that holds packages.",
+		RunE: func(command *cobra.Command, _ []string) error {
+			directory, err := adapterAbsolute(input.Directory)
+			if err != nil {
+				return err
+			}
+			input.Directory = directory
+			deployments, err := current.container.Adapter(current.options).Update.Execute(command.Context(), input)
+			if err != nil {
+				return err
+			}
+			return current.printer.Print(responses.AdapterDeploymentMapper{}.ToListResponse(deployments))
+		},
+	}
+	command.Flags().StringVar(&input.Directory, flagAdapterDir, "", "directory the packages were installed into")
+	command.Flags().BoolVar(&input.DryRun, flagAdapterDryRun, false, "say what would be written and write nothing")
 	return command
 }
 

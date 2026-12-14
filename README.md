@@ -44,6 +44,17 @@ The installer downloads the binary of your platform, checks it against `SHA256SU
 harnesses you have and installs the package of each one after showing what it will write. Every
 replaced file is backed up; `installers/uninstall.sh` reads the manifest and restores them.
 
+## Update
+
+Run the installer again: it replaces the binary after checking the download and keeps the old one
+as a backup. Then write the installed packages again with the new binary, for each directory that
+holds them:
+
+```bash
+asdd update --dir ~ --dry-run   # what would change
+asdd update --dir ~
+```
+
 ## Use
 
 Ask your agent for the work as you always do. The central skill `a-sdd` takes over and drives the

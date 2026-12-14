@@ -17,6 +17,7 @@ type AdapterUseCases struct {
 	Package   *adapterusecases.BuildPackageUseCase
 	Install   *adapterusecases.InstallPackageUseCase
 	Uninstall *adapterusecases.UninstallPackageUseCase
+	Update    *adapterusecases.UpdatePackagesUseCase
 }
 
 // Adapter wires the compatibility layer. The options are the locations chosen on the
@@ -28,11 +29,13 @@ func (c *Container) Adapter(options Options) AdapterUseCases {
 	assembler := adapterusecases.NewPackageAssembler(repository, c.Resources, renderer, c.Frontmatter, c.Collections)
 	deployer := adapterusecases.NewPackageDeployer(adapterinfrastructure.NewDirectoryDeploymentStore())
 	provider := adapterControlProvider{current: c, pinned: options.ProjectRoot != "", locator: adapterinfrastructure.NewEnvironmentProjectLocator()}
+	install := adapterusecases.NewInstallPackageUseCase(repository, assembler, deployer)
 	return AdapterUseCases{
 		Dispatch:  adapterusecases.NewDispatchHookUseCase(repository, adapterinfrastructure.NewProtocolRegistry(), provider),
 		Package:   adapterusecases.NewBuildPackageUseCase(assembler, deployer),
-		Install:   adapterusecases.NewInstallPackageUseCase(repository, assembler, deployer),
+		Install:   install,
 		Uninstall: adapterusecases.NewUninstallPackageUseCase(repository, deployer),
+		Update:    adapterusecases.NewUpdatePackagesUseCase(repository, deployer, install),
 	}
 }
 

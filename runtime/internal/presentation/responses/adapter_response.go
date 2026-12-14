@@ -50,6 +50,9 @@ type AdapterDeploymentListResponse struct {
 
 // Lines renders every deployment.
 func (r AdapterDeploymentListResponse) Lines() []string {
+	if len(r.Deployments) == 0 {
+		return []string{"no A-SDD package is installed there"}
+	}
 	lines := []string{}
 	for _, deployment := range r.Deployments {
 		lines = append(lines, deployment.Lines()[:2]...)

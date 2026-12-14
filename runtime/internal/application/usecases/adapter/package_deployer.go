@@ -168,6 +168,11 @@ func (d *PackageDeployer) existing(ctx context.Context, base string, files []ent
 	return existing, nil
 }
 
+// Installed returns the manifest of a harness installed in a directory, when there is one.
+func (d *PackageDeployer) Installed(ctx context.Context, base string, harness string) (entities.AdapterManifest, bool, error) {
+	return d.manifest(ctx, base, harness)
+}
+
 func (d *PackageDeployer) manifest(ctx context.Context, base string, harness string) (entities.AdapterManifest, bool, error) {
 	stored, found, err := d.store.Read(ctx, base, manifestPath(harness))
 	if err != nil || !found {

@@ -13,6 +13,7 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 - Specification and traceability: `spec new|validate`, `task add`, change control, `trace build|show`, checkpoints for recovery after a restart.
 - Semantic base: registered and ad hoc XPath 3.1 queries, `resource show`, `index build|search`, skills read by section, agent routing.
 - Workspace and Git: worktrees, branches, synchronization, the resource register, safe cleanup, Git hooks that coexist with husky, lefthook and pre-commit, and the delivery state.
+- Update: `asdd update --dir DIR` writes again, with the current binary, every package installed in a directory, in the scope it was installed with and with backups.
 - Audit: `asdd audit` lists the state changes and lifecycle events of the project or of one demand, newest first, and the Studio reads it.
 - Metrics and budget: phase durations, task and evidence metrics, usage and cost per demand, and a budget that blocks the demand when governance enforces it.
 - Evaluations: behavior scenarios on disposable fixtures, a deterministic judge, a harness and model matrix for scenarios played by an agent, and a baseline that detects regressions.

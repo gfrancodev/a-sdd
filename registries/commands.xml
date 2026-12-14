@@ -97,6 +97,7 @@
   <command id="trace.build" usage="asdd trace build [flags]" mutating="true">Refresh the verification record and write the traceability matrix of a demand</command>
   <command id="trace.show" usage="asdd trace show [flags]" mutating="false">Show objective, requirement, task, criterion and evidence of every requirement, with what has no proof</command>
   <command id="uninstall" usage="asdd uninstall [flags]" mutating="true">Remove what an installation wrote and restore what it replaced</command>
+  <command id="update" usage="asdd update [flags]" mutating="true">Write again, with this binary, every package installed in a directory, with backups</command>
   <command id="validate" usage="asdd validate" mutating="false">Validate the plugin sources: schemas, assertions, references, flows, glossary coverage</command>
   <command id="workspace.branch.create" usage="asdd workspace branch create [NAME] [flags]" mutating="true">Create the branch of a demand from its base with the pattern of governance, and register it</command>
   <command id="workspace.cleanup" usage="asdd workspace cleanup [flags]" mutating="true" tool="asdd_cleanup_workspace">Remove the resources of a demand through the safe cleanup gate: clean, integrated, unlocked and owned</command>
