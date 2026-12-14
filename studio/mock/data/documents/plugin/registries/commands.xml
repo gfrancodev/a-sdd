@@ -88,6 +88,7 @@
   <command id="mcp.tools" usage="asdd mcp tools" mutating="false">List the tools the server offers, with their input schema and the command each one runs</command>
   <command id="metrics.record" usage="asdd metrics record [flags]" mutating="true">Report tokens and cost consumed; the runtime compares them with the budget</command>
   <command id="metrics.show" usage="asdd metrics show [flags]" mutating="false">Time per phase, rework, evidence, human interventions, usage and budget of a demand</command>
+  <command id="metrics.tools" usage="asdd metrics tools [flags]" mutating="false">Success, failure, latency and repeated failures of each capability, and how debugging went</command>
   <command id="package" usage="asdd package [flags]" mutating="true">Build the directory a harness loads, one for each target</command>
   <command id="project.next" usage="asdd project next" mutating="true">What to work on now across every demand, with the exact command</command>
   <command id="query.list" usage="asdd query list [flags]" mutating="false" tool="xml_index">List the registered queries with their parameters</command>

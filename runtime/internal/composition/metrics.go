@@ -6,6 +6,7 @@ import (
 	"github.com/gfrancodev/a-sdd/runtime/internal/application/usecases/metrics"
 	"github.com/gfrancodev/a-sdd/runtime/internal/domain/entities"
 	"github.com/gfrancodev/a-sdd/runtime/internal/domain/interfaces"
+	"github.com/gfrancodev/a-sdd/runtime/internal/infrastructure/xmlstore"
 )
 
 const (
@@ -35,6 +36,7 @@ func extendMetricsControls(c *Container) {
 type MetricsUseCases struct {
 	Show   *metrics.ShowMetricsUseCase
 	Record *metrics.RecordUsageUseCase
+	Tools  *metrics.ShowToolPerformanceUseCase
 }
 
 // Metrics builds the use cases of the metrics context.
@@ -44,5 +46,6 @@ func (c *Container) Metrics() MetricsUseCases {
 	return MetricsUseCases{
 		Show:   metrics.NewShowMetricsUseCase(k.Documents, k.Flow, meter),
 		Record: metrics.NewRecordUsageUseCase(k.Store, k.Governance, k.Flow, meter, k.Clock),
+		Tools:  metrics.NewShowToolPerformanceUseCase(k.Documents, k.Store, xmlstore.NewDebugSessionRepository(c.Project, c.Engine, c.SchemaCatalog)),
 	}
 }

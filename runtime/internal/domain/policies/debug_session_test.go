@@ -7,6 +7,8 @@ import (
 	domainerrors "github.com/gfrancodev/a-sdd/runtime/internal/domain/errors"
 )
 
+const testInstant = "2026-01-10T09:30:00Z"
+
 func openSession() entities.DebugSession {
 	return entities.DebugSession{ID: "DEBUG-001", Demand: "DEMAND-001", Strategy: "web-network", Status: entities.DebugStatusOpen}
 }
@@ -58,11 +60,11 @@ func TestSessionFollowsTheProtocolOrder(t *testing.T) {
 		identifier domainerrors.Identifier
 		err        error
 	}{
-		{"root cause before a confirmed hypothesis", domainerrors.DebugRootCauseUnconfirmed, second(rules.Diagnose(session, id, "cause"))},
+		{"root cause before a confirmed hypothesis", domainerrors.DebugRootCauseUnconfirmed, second(rules.Diagnose(session, id, "cause", testInstant))},
 		{"test without evidence", domainerrors.DebugEvidenceRequired, second(rules.Test(session, id, entities.HypothesisConfirmed, nil, ""))},
 		{"test of an unknown hypothesis", domainerrors.DebugHypothesisNotFound, second(rules.Test(session, "HYP-009", entities.HypothesisConfirmed, []string{"EV-1"}, ""))},
-		{"resolution before the root cause", domainerrors.DebugOutOfOrder, second(rules.Resolve(session, "fix", "TestFix"))},
-		{"verification before the resolution", domainerrors.DebugOutOfOrder, second(rules.Verify(session, []string{"EV-1"}))},
+		{"resolution before the root cause", domainerrors.DebugOutOfOrder, second(rules.Resolve(session, "fix", "TestFix", testInstant))},
+		{"verification before the resolution", domainerrors.DebugOutOfOrder, second(rules.Verify(session, []string{"EV-1"}, testInstant))},
 		{"confirmed reproduction without evidence", domainerrors.DebugEvidenceRequired, second(rules.Reproduce(session, entities.ReproductionConfirmed, nil, ""))},
 	}
 	for _, refusal := range refusals {
@@ -71,14 +73,17 @@ func TestSessionFollowsTheProtocolOrder(t *testing.T) {
 		}
 	}
 	session, _ = rules.Test(session, id, entities.HypothesisConfirmed, []string{"HAR-001"}, "")
-	session, _ = rules.Diagnose(session, id, "the gateway drops the header")
-	if second(rules.Resolve(session, "fix", "")) == nil {
+	session, _ = rules.Diagnose(session, id, "the gateway drops the header", testInstant)
+	if second(rules.Resolve(session, "fix", "", testInstant)) == nil {
 		t.Error("a resolution without a regression test was accepted")
 	}
-	session, _ = rules.Resolve(session, "forward the header", "TestGatewayForwardsAuthorization")
-	session, err := rules.Verify(session, []string{"HAR-002"})
+	session, _ = rules.Resolve(session, "forward the header", "TestGatewayForwardsAuthorization", testInstant)
+	session, err := rules.Verify(session, []string{"HAR-002"}, testInstant)
 	if err != nil || session.Status != entities.DebugStatusVerified {
 		t.Fatalf("verify = %q, %v", session.Status, err)
+	}
+	if session.RootCause.At != testInstant || session.Resolution.At != testInstant || session.VerifiedAt != testInstant {
+		t.Fatalf("the steps lost their time: %q %q %q", session.RootCause.At, session.Resolution.At, session.VerifiedAt)
 	}
 }
 

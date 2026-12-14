@@ -227,6 +227,7 @@ type changeContext struct {
 	rules  policies.DebugSessionRules
 	budget int
 	redact func(string) string
+	at     string
 }
 
 type changeOutcome struct {
@@ -253,15 +254,15 @@ var changeSteps = map[string]changeStep{
 		return changeOutcome{session: changed, event: eventHypothesisTested, payload: map[string]string{payloadHypothesis: change.Hypothesis, payloadStatus: change.Status, payloadEvidence: strings.Join(change.Evidence, " ")}}, err
 	},
 	ChangeDiagnose: func(context changeContext, session entities.DebugSession, change DebugChange) (changeOutcome, error) {
-		changed, err := context.rules.Diagnose(session, change.Hypothesis, context.redact(change.Text))
+		changed, err := context.rules.Diagnose(session, change.Hypothesis, context.redact(change.Text), context.at)
 		return changeOutcome{session: changed, event: eventRootCauseConfirmed, payload: map[string]string{payloadHypothesis: change.Hypothesis}}, err
 	},
 	ChangeResolve: func(context changeContext, session entities.DebugSession, change DebugChange) (changeOutcome, error) {
-		changed, err := context.rules.Resolve(session, context.redact(change.Text), strings.TrimSpace(change.Test))
+		changed, err := context.rules.Resolve(session, context.redact(change.Text), strings.TrimSpace(change.Test), context.at)
 		return changeOutcome{session: changed, event: eventFixApplied, payload: map[string]string{payloadRegressionTest: change.Test}}, err
 	},
 	ChangeVerify: func(context changeContext, session entities.DebugSession, change DebugChange) (changeOutcome, error) {
-		changed, err := context.rules.Verify(session, change.Evidence)
+		changed, err := context.rules.Verify(session, change.Evidence, context.at)
 		return changeOutcome{session: changed, event: eventRegressionVerified, payload: map[string]string{payloadEvidence: strings.Join(change.Evidence, " ")}}, err
 	},
 	ChangeBlock: func(context changeContext, session entities.DebugSession, change DebugChange) (changeOutcome, error) {
@@ -276,12 +277,13 @@ var changeSteps = map[string]changeStep{
 type ChangeDebugSessionUseCase struct {
 	keeper     SessionKeeper
 	governance *services.GovernanceService
+	clock      interfaces.Clock
 	rules      policies.DebugSessionRules
 }
 
 // NewChangeDebugSessionUseCase creates the use case.
-func NewChangeDebugSessionUseCase(keeper SessionKeeper, governance *services.GovernanceService) *ChangeDebugSessionUseCase {
-	return &ChangeDebugSessionUseCase{keeper: keeper, governance: governance}
+func NewChangeDebugSessionUseCase(keeper SessionKeeper, governance *services.GovernanceService, clock interfaces.Clock) *ChangeDebugSessionUseCase {
+	return &ChangeDebugSessionUseCase{keeper: keeper, governance: governance, clock: clock}
 }
 
 // Execute records the step.
@@ -331,7 +333,7 @@ func (u *ChangeDebugSessionUseCase) context(ctx context.Context, demand string) 
 	if parseError != nil || budget <= 0 {
 		budget = defaultHypothesesMax
 	}
-	return changeContext{rules: u.rules, budget: budget, redact: redact}, nil
+	return changeContext{rules: u.rules, budget: budget, redact: redact, at: u.clock.Now().UTC().Format(time.RFC3339)}, nil
 }
 
 // record writes the session when the step succeeded, and also when the hypothesis budget

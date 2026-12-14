@@ -64,12 +64,14 @@ type DebugHypothesis struct {
 type DebugRootCause struct {
 	Hypothesis string
 	Text       string
+	At         string
 }
 
 // DebugResolution is the correction and the test that keeps the failure from coming back.
 type DebugResolution struct {
 	Text           string
 	RegressionTest string
+	At             string
 }
 
 // DebugSession is one hypothesis-driven investigation of a failure.
@@ -88,6 +90,7 @@ type DebugSession struct {
 	RootCause    *DebugRootCause
 	Resolution   *DebugResolution
 	Verification []string
+	VerifiedAt   string
 	Blocked      string
 }
 

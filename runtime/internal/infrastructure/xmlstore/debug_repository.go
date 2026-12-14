@@ -106,15 +106,18 @@ type debugHypothesesModel struct {
 
 type debugRootCauseModel struct {
 	Hypothesis string `xml:"hypothesis,attr"`
+	At         string `xml:"at,attr,omitempty"`
 	Text       string `xml:",chardata"`
 }
 
 type debugResolutionModel struct {
 	RegressionTest string `xml:"regression-test,attr"`
+	At             string `xml:"at,attr,omitempty"`
 	Text           string `xml:",chardata"`
 }
 
 type debugVerificationModel struct {
+	At       string               `xml:"at,attr,omitempty"`
 	Evidence []debugEvidenceModel `xml:"evidence-ref"`
 }
 
@@ -224,13 +227,13 @@ func debugModelOf(session entities.DebugSession) debugSessionModel {
 		model.Hypotheses.Hypotheses = append(model.Hypotheses.Hypotheses, debugHypothesisModel{ID: hypothesis.ID, Status: hypothesis.Status, Description: hypothesis.Description, Evidence: evidenceModels(hypothesis.Evidence), Note: hypothesis.Note})
 	}
 	if session.RootCause != nil {
-		model.RootCause = &debugRootCauseModel{Hypothesis: session.RootCause.Hypothesis, Text: session.RootCause.Text}
+		model.RootCause = &debugRootCauseModel{Hypothesis: session.RootCause.Hypothesis, At: session.RootCause.At, Text: session.RootCause.Text}
 	}
 	if session.Resolution != nil {
-		model.Resolution = &debugResolutionModel{RegressionTest: session.Resolution.RegressionTest, Text: session.Resolution.Text}
+		model.Resolution = &debugResolutionModel{RegressionTest: session.Resolution.RegressionTest, At: session.Resolution.At, Text: session.Resolution.Text}
 	}
 	if len(session.Verification) > 0 {
-		model.Verification = &debugVerificationModel{Evidence: evidenceModels(session.Verification)}
+		model.Verification = &debugVerificationModel{At: session.VerifiedAt, Evidence: evidenceModels(session.Verification)}
 	}
 	return model
 }
@@ -249,13 +252,14 @@ func debugSessionOf(model debugSessionModel) entities.DebugSession {
 		}
 	}
 	if model.RootCause != nil {
-		session.RootCause = &entities.DebugRootCause{Hypothesis: model.RootCause.Hypothesis, Text: clean(model.RootCause.Text)}
+		session.RootCause = &entities.DebugRootCause{Hypothesis: model.RootCause.Hypothesis, At: model.RootCause.At, Text: clean(model.RootCause.Text)}
 	}
 	if model.Resolution != nil {
-		session.Resolution = &entities.DebugResolution{RegressionTest: model.Resolution.RegressionTest, Text: clean(model.Resolution.Text)}
+		session.Resolution = &entities.DebugResolution{RegressionTest: model.Resolution.RegressionTest, At: model.Resolution.At, Text: clean(model.Resolution.Text)}
 	}
 	if model.Verification != nil {
 		session.Verification = evidenceIdentifiers(model.Verification.Evidence)
+		session.VerifiedAt = model.Verification.At
 	}
 	return session
 }

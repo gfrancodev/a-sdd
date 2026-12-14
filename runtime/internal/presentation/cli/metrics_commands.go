@@ -15,7 +15,7 @@ func init() { commandRegistrations = append(commandRegistrations, registerMetric
 
 func registerMetricsCommands(root *cobra.Command, current *session) {
 	commands := current.group(root, "metrics", "Measure demands and keep their budget")
-	commands.AddCommand(metricsShowCommand(current), metricsRecordCommand(current))
+	commands.AddCommand(metricsShowCommand(current), metricsRecordCommand(current), metricsToolsCommand(current))
 }
 
 func metricsShowCommand(current *session) *cobra.Command {
@@ -58,5 +58,21 @@ func metricsRecordCommand(current *session) *cobra.Command {
 	command.Flags().Int64Var(&input.InputTokens, "input-tokens", 0, "input tokens consumed")
 	command.Flags().Int64Var(&input.OutputTokens, "output-tokens", 0, "output tokens produced")
 	command.Flags().Float64Var(&cost, "cost-usd", 0, "cost in dollars")
+	return command
+}
+
+func metricsToolsCommand(current *session) *cobra.Command {
+	input := metrics.ShowToolPerformanceInput{}
+	command := &cobra.Command{
+		Use: "tools", Short: "Success, failure, latency and repeated failures of each capability, and how debugging went", Args: cobra.NoArgs,
+		RunE: func(command *cobra.Command, _ []string) error {
+			measured, err := current.container.Metrics().Tools.Execute(command.Context(), input)
+			if err != nil {
+				return err
+			}
+			return current.printer.Print(responses.ToolPerformanceMapper{}.ToResponse(measured))
+		},
+	}
+	command.Flags().StringVar(&input.Demand, flagDemand, "", "demand to measure; the whole project when empty")
 	return command
 }

@@ -53,7 +53,7 @@ func (c *Container) Debugging() DebuggingUseCases {
 	keeper := debugging.NewSessionKeeper(c.Kernel.Documents, c.Kernel.Flow, sessions, c.Kernel.Store, captures, c.Kernel.Evidence, c.Kernel.Hooks)
 	return DebuggingUseCases{
 		Start:      debugging.NewStartDebugSessionUseCase(keeper, catalog, c.Kernel.Clock),
-		Change:     debugging.NewChangeDebugSessionUseCase(keeper, c.Kernel.Governance),
+		Change:     debugging.NewChangeDebugSessionUseCase(keeper, c.Kernel.Governance, c.Kernel.Clock),
 		List:       debugging.NewListDebugSessionsUseCase(keeper),
 		Show:       debugging.NewShowDebugSessionUseCase(keeper, catalog),
 		Strategies: debugging.NewListDebugStrategiesUseCase(catalog),

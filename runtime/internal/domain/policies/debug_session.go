@@ -87,7 +87,7 @@ func (DebugSessionRules) Test(session entities.DebugSession, hypothesis string, 
 }
 
 // Diagnose records the root cause, which only a confirmed hypothesis establishes.
-func (DebugSessionRules) Diagnose(session entities.DebugSession, hypothesis string, text string) (entities.DebugSession, error) {
+func (DebugSessionRules) Diagnose(session entities.DebugSession, hypothesis string, text string, at string) (entities.DebugSession, error) {
 	position := hypothesisPosition(session, hypothesis)
 	if position < 0 {
 		return session, domainerrors.New(domainerrors.DebugHypothesisNotFound, hypothesis)
@@ -95,26 +95,26 @@ func (DebugSessionRules) Diagnose(session entities.DebugSession, hypothesis stri
 	if session.Hypotheses[position].Status != entities.HypothesisConfirmed {
 		return session, domainerrors.New(domainerrors.DebugRootCauseUnconfirmed, hypothesis+" is "+session.Hypotheses[position].Status)
 	}
-	session.RootCause = &entities.DebugRootCause{Hypothesis: hypothesis, Text: text}
+	session.RootCause = &entities.DebugRootCause{Hypothesis: hypothesis, Text: text, At: at}
 	session.Status = entities.DebugStatusDiagnosed
 	return session, nil
 }
 
 // Resolve records the correction of a diagnosed session with its regression test.
-func (DebugSessionRules) Resolve(session entities.DebugSession, text string, regressionTest string) (entities.DebugSession, error) {
+func (DebugSessionRules) Resolve(session entities.DebugSession, text string, regressionTest string, at string) (entities.DebugSession, error) {
 	if session.RootCause == nil {
 		return session, domainerrors.New(domainerrors.DebugOutOfOrder, "record the root cause before the resolution")
 	}
 	if regressionTest == "" {
 		return session, domainerrors.New(domainerrors.DebugOutOfOrder, "a resolution names the regression test that would have caught the failure")
 	}
-	session.Resolution = &entities.DebugResolution{Text: text, RegressionTest: regressionTest}
+	session.Resolution = &entities.DebugResolution{Text: text, RegressionTest: regressionTest, At: at}
 	session.Status = entities.DebugStatusResolved
 	return session, nil
 }
 
 // Verify closes a resolved session with the evidence that the failure is gone.
-func (DebugSessionRules) Verify(session entities.DebugSession, evidence []string) (entities.DebugSession, error) {
+func (DebugSessionRules) Verify(session entities.DebugSession, evidence []string, at string) (entities.DebugSession, error) {
 	if session.Resolution == nil {
 		return session, domainerrors.New(domainerrors.DebugOutOfOrder, "resolve the session before verifying it")
 	}
@@ -122,6 +122,7 @@ func (DebugSessionRules) Verify(session entities.DebugSession, evidence []string
 		return session, domainerrors.New(domainerrors.DebugEvidenceRequired, "a verification cites the evidence that the failure is gone")
 	}
 	session.Verification = evidence
+	session.VerifiedAt = at
 	session.Status = entities.DebugStatusVerified
 	return session, nil
 }

@@ -160,6 +160,7 @@
             <xs:simpleContent>
               <xs:extension base="xs:string">
                 <xs:attribute name="hypothesis" type="RecordIdentifier" use="required"/>
+                <xs:attribute name="at" type="xs:string" use="optional"/>
               </xs:extension>
             </xs:simpleContent>
           </xs:complexType>
@@ -169,6 +170,7 @@
             <xs:simpleContent>
               <xs:extension base="xs:string">
                 <xs:attribute name="regression-test" type="xs:string" use="required"/>
+                <xs:attribute name="at" type="xs:string" use="optional"/>
               </xs:extension>
             </xs:simpleContent>
           </xs:complexType>
@@ -178,6 +180,7 @@
             <xs:sequence>
               <xs:element name="evidence-ref" type="EvidenceReference" maxOccurs="unbounded"/>
             </xs:sequence>
+            <xs:attribute name="at" type="xs:string" use="optional"/>
           </xs:complexType>
         </xs:element>
         <xs:element name="blocked" type="xs:string" minOccurs="0"/>

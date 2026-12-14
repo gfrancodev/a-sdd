@@ -41,6 +41,7 @@ description: "Choose the tool for a need in the order of the routing registry: k
     <require id="follow-the-order">Use the first preferred capability that resolves. Skipping it for a familiar tool needs a reason.</require>
     <require id="fallback-is-explicit">When the route returns its fallback, say so in the evidence. A fallback answer is weaker and is treated as such.</require>
     <require id="routing-is-not-permission">A resolved tool still passes guards and governance; routing never authorizes a production write, a transfer or an installation.</require>
+    <require id="no-unproductive-loops">Before running a capability again after it failed, read asdd metrics tools. A repeated failure on the same revision is investigated, not retried; the measures never reorder the route.</require>
   </rules>
 
   <prohibitions>

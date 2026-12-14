@@ -91,6 +91,23 @@ answer it in order of preference and the fallback when none is available.
   (a native tool of the harness does not). `tools.recommendations.enabled` turns it off. It emits
   `tool.recommended`.
 
+## Measures
+
+`asdd metrics tools [--demand D]` measures, from what the runtime recorded, the project or one
+demand:
+
+- each capability that ran: runs, passed, failed, success and failure rate, average latency, and
+  repeated failures (a failure that follows a failure of the same capability on the same revision,
+  the same thing run again without a change);
+- debugging: sessions verified, blocked and open, hypotheses, the resolution rate (verified of the
+  closed sessions) and the average time from the opening of a session to its root cause and to its
+  resolution. Each session keeps the time of those steps (`at` on `root-cause`, `resolution` and
+  `verification`); a session written before has no time and is not a sample.
+
+The measures are reported and never reorder routing: the route stays deterministic and auditable.
+The `tool-routing` skill reads them before running a failed capability again. Tokens and context
+spent per tool are not measured, because the harness, not the runtime, sees them.
+
 ## Skills
 
 The `debugging` skill orchestrates an investigation and hands each signal to a specialist:
