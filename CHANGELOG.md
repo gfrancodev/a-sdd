@@ -11,8 +11,10 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
   from the second failure of the same task, or never. Sessions are also limited by
   `debugging.session.max-minutes` and `debugging.session.max-cost-usd`, besides the hypothesis
   budget.
+- Witness as an optional browser provider: discovery reports `tools.browser.witness` in a project
+  with `witness.config.json`, and the network-debugging skill imports the HAR its runs write.
 - Protocol: constitution, conditions, state machines for project, demand, task, decision, delivery and resource, and the workflows fast path, lightweight, standard, advanced, milestone and delivery.
-- Content: the central skill `a-sdd`, the orchestrator agent, 81 specialized skills, gates, lifecycle events, the hook registry, the capability registry, 193 governance policies in 22 domains, 5 profiles, 23 questionnaires, 561 discovery detectors and the XML glossary.
+- Content: the central skill `a-sdd`, the orchestrator agent, 81 specialized skills, gates, lifecycle events, the hook registry, the capability registry, 193 governance policies in 22 domains, 5 profiles, 23 questionnaires, 562 discovery detectors and the XML glossary.
 - Runtime `asdd`: plugin validation, governance compilation, demand and task flow with gates and evidence bound to the revision, hooks, capabilities, guards for tool use and completion, leases with write scopes.
 - Discovery, questionnaires and decisions: `asdd init`, `discover`, `doctor`, `governance questions|answer|delegate` and the decision register.
 - Specification and traceability: `spec new|validate`, `task add`, change control, `trace build|show`, checkpoints for recovery after a restart.

@@ -159,6 +159,16 @@
     </yields>
   </detector>
 
+  <detector id="witness">
+    <description>A project configured for Witness, the QA agent whose runs drive a browser through recorded flows and write their network as HTTP Archive.</description>
+    <match mode="all">
+      <file path="witness.config.json"/>
+    </match>
+    <yields>
+      <finding id="tools.browser.witness" confidence="medium" strategy="adopt">The project is configured for Witness. Its runs write the network of a flow to .witness/runs/RUN/network.har and the first divergence to failure.json; asdd har import brings that capture into the investigation. Witness is optional: any provider that writes HAR serves.</finding>
+    </yields>
+  </detector>
+
   <detector id="postgres-client">
     <description>The PostgreSQL client.</description>
     <match mode="all">

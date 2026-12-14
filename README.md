@@ -14,7 +14,7 @@ lives in a deterministic Go binary, `asdd`, that every harness calls the same wa
 
 ## What it does
 
-- **Recognizes** the machine, the harness and the project with 561 declared detectors, and asks
+- **Recognizes** the machine, the harness and the project with 562 declared detectors, and asks
   the owner only the governance questions that matter, in small batches.
 - **Classifies** each demand by type, complexity and risk, and picks a workflow: a fast path for
   a typo, a specification and a task graph for a feature, milestones for a large change.

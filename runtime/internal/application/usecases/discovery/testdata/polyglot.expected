@@ -7,4 +7,4 @@
 +git-provider-azure-devops +git-provider-azure-devops-files -git-provider-github -git-provider-gitlab +branching-gitflow +branching-develop +commit-signing +git-hooks-custom-path
 +framework-laravel -framework-symfony +stack-php +framework-rails +stack-ruby +framework-flutter +stack-dart
 +git-hooks-lefthook +commit-message-hook-lefthook +commitlint-configuration +commit-convention-gitmoji -commit-convention-conventional
-+release-release-please -release-semantic-release +tooling-task -tooling-make -stack-python
++release-release-please -release-semantic-release +tooling-task -tooling-make -stack-python +witness

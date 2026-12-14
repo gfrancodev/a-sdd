@@ -34,6 +34,7 @@ description: "Investigate a failing or slow HTTP exchange from a sanitized captu
 
   <rules>
     <require id="provided-capture-first">A capture the person gave is imported before anything is reproduced.</require>
+    <require id="witness-run-when-configured">When discovery reported tools.browser.witness, record the failing flow with a Witness run whose HAR report is on, import its .witness/runs/RUN/network.har with asdd har import and read its failure.json for the first divergence. Without Witness, use any other provider of browser.network.capture.</require>
     <require id="capture-the-scenario-only">A new capture records only the failing scenario, from a fresh page, so the anomalies belong to it.</require>
     <require id="anomalies-then-requests">Read the summary and the anomalies, then query only the requests they point to. Reading every request costs context and hides the signal.</require>
     <require id="preflight-before-request">For a CORS failure, the preflight is the evidence. The real request may never have been sent.</require>

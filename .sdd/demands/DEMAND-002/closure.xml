@@ -15,5 +15,5 @@
   <gap id="GAP-004" severity="informational">The two views were checked with axe and in screenshots, not with a real screen reader.</gap>
   <gap id="GAP-006" severity="informational">Tokens and context spent per tool are not measured: the harness sees them, not the runtime. The measures of asdd metrics tools are reported and do not reorder routing, as the specification decided.</gap>
   <gap id="GAP-005" severity="informational">The docs-worker discarded its documentation jobs for these commits because its local model wrote dashes its own quality gate refuses. The documentation of the delivery is the one committed here: docs/debugging.md, docs/studio-api.md, docs/mcp-server.md and the CHANGELOG.</gap>
-  <gap id="GAP-007" severity="informational">An integration with Witness was not built: the source document describes it as a future and optional provider, and any provider that writes HAR is accepted.</gap>
+  <gap id="GAP-007" severity="informational">Witness is integrated as the source document asks, optional: the witness detector reports it in a project with witness.config.json (TestDetectorEngineAgreesWithTheReferenceProjects, which fails when the detector looks for another file) and the network-debugging skill imports the HAR of its runs. No Witness run was played here, because that needs a harness driving a browser.</gap>
 </closure>

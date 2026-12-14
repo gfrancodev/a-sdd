@@ -50,8 +50,8 @@ func TestDetectorEngineAgreesWithTheReferenceProjects(t *testing.T) {
 			}
 		})
 	}
-	if checked != 243 {
-		t.Fatalf("checked %d expectations, the reference holds 243", checked)
+	if checked != 245 {
+		t.Fatalf("checked %d expectations, the reference holds 245", checked)
 	}
 }
 

@@ -97,3 +97,5 @@ max_width = 100
 	url = https://org@dev.azure.com/org/project/_git/repo
 -- .git/refs/heads/develop --
 abc
+-- witness.config.json --
+{"surfaces": ["web"], "reports": {"har": "on-fail"}}

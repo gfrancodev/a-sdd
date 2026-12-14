@@ -100,6 +100,15 @@ blocked and escalated when it has been open longer than `debugging.session.max-m
 120) or when the usage its demand recorded with `asdd metrics record` since it opened costs more
 than `debugging.session.max-cost-usd` (default 5). Blocking a session by hand is always allowed.
 
+### Witness
+
+Witness is an optional provider of browser scenarios. In a project with `witness.config.json`,
+discovery reports `tools.browser.witness`; a Witness run writes the network of a flow to
+`.witness/runs/RUN/network.har` and its first divergence to `failure.json`. The network-debugging
+skill records the failing flow with Witness when it is configured and imports that capture with
+`asdd har import`, which sanitizes it like any other. Without Witness, Playwright, Chrome DevTools
+or any provider that writes HAR serves.
+
 ## Tool routing and recommendations
 
 `registries/tool-routing.xml` names, for each need of an investigation, the capabilities that

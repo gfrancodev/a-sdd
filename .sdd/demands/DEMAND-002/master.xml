@@ -46,7 +46,7 @@
     <item>Validating traffic against OpenAPI contracts and correlating with backend logs or traces. The analysis extracts the correlation identifiers those steps need.</item>
     <item>Reordering providers by the measured statistics. Routing stays deterministic and auditable; the measures are reported, not applied.</item>
     <item>Token consumption and context efficiency per tool. The runtime does not see the tokens a tool call costs the harness.</item>
-    <item>An integration with Witness, which the source document itself describes as a future and optional provider. Any browser provider that writes HAR is accepted.</item>
+    <item>Driving Witness from the runtime. Witness stays an optional provider the agent uses through its own skills; the runtime recognizes it and imports its captures.</item>
     <item>Installing any tool or MCP server. Recommendations stop at the approval.</item>
   </out-of-scope>
 

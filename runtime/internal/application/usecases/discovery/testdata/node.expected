@@ -16,4 +16,4 @@
 +project-agents-claude-code -project-agents-codex +project-skills-claude-code -project-skills-shared-agents-directory +project-mcp-shared-file -project-mcp-cursor
 +container-dockerfile +container-compose +trivy-infrastructure +editorconfig +git-ignore-rules +documentation-readme
 +make-test-target +make-lint-target +make-build-target +make-fmt-check-target +make-test-unit-target -make-coverage-target -make-typecheck-target +tooling-make -tooling-just
-+pnpm-audit -npm-audit +bootstrap-pnpm -bootstrap-npm -bootstrap-yarn -go-test -cargo-test -pytest +trivy-dependencies +osv-scanner-dependencies
++pnpm-audit -npm-audit +bootstrap-pnpm -bootstrap-npm -bootstrap-yarn -go-test -cargo-test -pytest +trivy-dependencies +osv-scanner-dependencies -witness
