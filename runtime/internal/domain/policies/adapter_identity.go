@@ -1,15 +1,14 @@
 package policies
 
-// Values of the plugin that are not decided yet. They live here and nowhere else, and
-// reach every generated file as the template variables plugin.module, plugin.license and
-// plugin.repository. Replace the placeholders in this file once the decision is made.
+// Values the owner decided (DEC-009). They live here and nowhere else, and reach every generated
+// file as the template variables plugin.module, plugin.license and plugin.repository.
 const (
-	// AdapterModulePath is the Go module of the runtime. UNDECIDED: it mirrors go.mod.
+	// AdapterModulePath is the Go module of the runtime; it mirrors go.mod.
 	AdapterModulePath = "github.com/gfrancodev/a-sdd"
-	// AdapterLicense is the license of the plugin. UNDECIDED: placeholder, not a real license.
-	AdapterLicense = "LicenseRef-UNDECIDED"
-	// AdapterRepositoryURL is the public repository. UNDECIDED: placeholder on a reserved domain.
-	AdapterRepositoryURL = "https://example.invalid/UNDECIDED/a-sdd"
+	// AdapterLicense is the SPDX identifier of the license in LICENSE.
+	AdapterLicense = "MIT"
+	// AdapterRepositoryURL is the public repository, the one the installers download from.
+	AdapterRepositoryURL = "https://github.com/gfrancodev/a-sdd"
 )
 
 // Identity of the plugin inside every harness.

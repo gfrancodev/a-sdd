@@ -191,57 +191,14 @@ func (e *Exporter) fetch(ctx context.Context, endpoint string) (int, []byte) {
 	return recorder.Code, recorder.Body.Bytes()
 }
 
-// bundle joins the modules in dependency order. Each module becomes a function scope that
-// returns its exports, and an import becomes a read of the module it names.
+// bundle joins the modules in dependency order, after the line that hands the snapshot to the
+// interface.
 func (e *Exporter) bundle() (string, error) {
-	ordered, err := e.orderModules()
-	if err != nil {
-		return "", err
-	}
-	parts := []string{
+	return joinModules(e.assets, []string{
 		"'use strict';",
 		"globalThis.__ASDD_SNAPSHOT__ = JSON.parse(document.getElementById('asdd-snapshot').textContent);",
 		"const __modules = {};",
-	}
-	for _, module := range ordered {
-		text, err := fs.ReadFile(e.assets, module)
-		if err != nil {
-			return "", domainerrors.Wrap(domainerrors.StudioExportFailed, err, module)
-		}
-		transformed, err := transformModule(module, string(text))
-		if err != nil {
-			return "", err
-		}
-		parts = append(parts, transformed)
-	}
-	return strings.Join(parts, "\n"), nil
-}
-
-func (e *Exporter) orderModules() ([]string, error) {
-	ordered, state := []string{}, map[string]string{}
-	var visit func(module string, trail []string) error
-	visit = func(module string, trail []string) error {
-		if state[module] == exportModuleDone {
-			return nil
-		}
-		if state[module] == exportModuleState {
-			return domainerrors.New(domainerrors.StudioExportFailed, "import cycle: "+strings.Join(append(trail, module), " -> "))
-		}
-		state[module] = exportModuleState
-		text, err := fs.ReadFile(e.assets, module)
-		if err != nil {
-			return domainerrors.Wrap(domainerrors.StudioExportFailed, err, module)
-		}
-		for _, dependency := range moduleDependencies(module, string(text)) {
-			if err := visit(dependency, append(trail, module)); err != nil {
-				return err
-			}
-		}
-		state[module] = exportModuleDone
-		ordered = append(ordered, module)
-		return nil
-	}
-	return ordered, visit(exportEntry, nil)
+	})
 }
 
 func (e *Exporter) styles() (string, string, error) {

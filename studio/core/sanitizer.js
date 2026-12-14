@@ -4,6 +4,21 @@
 
 const SECRET_NAMES = /(^|[-_.])(secret|secrets|password|passphrase|token|api-key|apikey|private-key|credential|credentials|client-secret)$/i;
 const extraSecrets = new Set();
+let secretsLearned;
+const secretsReady = new Promise((resolve) => { secretsLearned = resolve; });
+
+let askForSecrets = () => {};
+
+/** The app names how the glossary is asked for; it is asked for once, by whoever needs it first. */
+export function secretsSource(ask) {
+  askForSecrets = ask;
+}
+
+/** Resolves once the glossary was read, or could not be: a document waits for it before it shows. */
+export function secretsKnown() {
+  askForSecrets();
+  return secretsReady;
+}
 
 /** Mark names the glossary declares as secret. Attribute types or flags containing "secret". */
 export function learnSecrets(glossary) {
@@ -13,6 +28,7 @@ export function learnSecrets(glossary) {
       if (/secret/i.test(attribute.type ?? '') || attribute.secret === true) extraSecrets.add(`${element.name}@${attribute.name}`);
     }
   }
+  secretsLearned();
 }
 
 export function isSecretElement(name) {

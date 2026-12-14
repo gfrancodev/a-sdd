@@ -8,7 +8,7 @@ import { connect, connectionState, onEvents } from './events.js';
 import { current, href, navigate, update, onRoute } from './router.js';
 import { loadSession, canWrite, token, writeRefusal } from './permissions.js';
 import { loadRegistry } from './renderer-registry.js';
-import { learnSecrets } from './sanitizer.js';
+import { learnSecrets, secretsSource } from './sanitizer.js';
 import { number, shortHash, sentence } from './format.js';
 import { mark, errorNotice } from '../components/ui.js';
 import { GROUPS, VIEWS } from '../views/index.js';
@@ -190,10 +190,20 @@ async function boot() {
   // registry, so the first view waits for one round of requests, not three.
   for (const path of [paths.status, paths.demands]) load(path).catch(() => null);
   await Promise.all([loadSession(), loadRegistry()]);
-  show(current());
-  attempt(paths.glossary).then((answer) => { if (answer.ok) learnSecrets(answer.value); });
+  // The glossary is large and the first view rarely needs it, so it is asked for once that view is
+  // drawn, or earlier by a document, which waits for it before it shows, whether it arrives or fails.
+  secretsSource(askForGlossary);
+  show(current()).finally(askForGlossary);
   refreshCounts();
   connect();
+}
+
+let glossaryAsked = false;
+
+function askForGlossary() {
+  if (glossaryAsked) return;
+  glossaryAsked = true;
+  attempt(paths.glossary).then((answer) => learnSecrets(answer.ok ? answer.value : null));
 }
 
 boot();

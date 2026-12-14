@@ -34,10 +34,15 @@ bash install.sh --dry-run  # see what it would change
 bash install.sh
 ```
 
-On Windows, `installers/install.ps1` does the same. From a clone, with Go 1.26:
+On Windows, `installers/install.ps1` does the same, and `install.bat` starts it from a console
+without PowerShell open. From a clone, with Go 1.26:
 
 ```bash
 installers/install.sh --from-source . --dry-run
+```
+
+```powershell
+.\installers\install.ps1 -FromSource . -Harness claude-code,codex -DryRun
 ```
 
 The installer downloads the binary of your platform, checks it against `SHA256SUMS`, finds the
@@ -93,5 +98,4 @@ asdd studio                       # the same, in a local web view
 
 ## Status
 
-Version 0.1.0, not yet released. The license has not been chosen; until it is, all rights are
-reserved.
+Version 0.1.0, not yet released. Released under the [MIT License](LICENSE).

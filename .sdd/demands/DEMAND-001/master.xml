@@ -97,7 +97,7 @@
   </constraints>
 
   <assumptions>
-    <assumption id="ASM-001">The Go module path github.com/gfrancodev/a-sdd is a placeholder the owner can rename.</assumption>
+    <assumption id="ASM-001">The Go module path github.com/gfrancodev/a-sdd is the public repository, confirmed by the owner in DEC-009.</assumption>
     <assumption id="ASM-002">The repository is written in English as a distributable plugin.</assumption>
   </assumptions>
 

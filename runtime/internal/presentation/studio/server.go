@@ -112,7 +112,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/v1/session", s.session)
 	mux.HandleFunc("GET /api/v1/events", s.events)
 	for _, current := range routes {
-		mux.HandleFunc(current.method+" "+current.pattern, s.command(current))
+		mux.HandleFunc(current.method+" "+current.pattern, compressed(s.command(current)))
 	}
 	mux.HandleFunc("/api/", s.unknown)
 	mux.Handle("/", s.assets())
@@ -335,10 +335,24 @@ func (s *Server) poll(ctx context.Context, writer io.Writer, cursor int64, emit 
 // gets the entry document. Development files never leave the machine through the server.
 func (s *Server) assets() http.Handler {
 	files := http.FileServerFS(s.options.Assets)
+	served := &delivery{assets: s.options.Assets}
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		name := strings.TrimPrefix(path.Clean(request.URL.Path), "/")
 		if name == developmentDirectory || strings.HasPrefix(name, developmentDirectory+"/") {
 			s.fail(writer, domainerrors.StudioRouteUnknown, request.URL.Path)
+			return
+		}
+		page, script := served.entry()
+		if page != nil && (name == "" || path.Ext(name) == "") {
+			page.send(writer, request)
+			return
+		}
+		if script != nil && name == bundleDocument {
+			script.send(writer, request)
+			return
+		}
+		if file, found := served.text(name); found {
+			file.send(writer, request)
 			return
 		}
 		if name != "" && path.Ext(name) == "" {

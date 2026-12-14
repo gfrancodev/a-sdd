@@ -47,6 +47,7 @@
     <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
     <copy source="skills/a-sdd" target="skills/a-sdd"/>
     <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <copy source="LICENSE" target="LICENSE"/>
     <library target="library"/>
   </distribution>
   <installation>

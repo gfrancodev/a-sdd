@@ -1,6 +1,8 @@
 // The only module that talks to the server. Every path is same origin; in snapshot mode
 // nothing leaves the page at all.
 
+import { secretsKnown } from './sanitizer.js';
+
 const snapshot = globalThis.__ASDD_SNAPSHOT__ ?? null;
 
 export const isSnapshot = snapshot !== null;
@@ -46,7 +48,12 @@ async function request(path, kind) {
 }
 
 export const getJson = (path) => request(path, 'json');
-export const getText = (path) => request(path, 'text');
+// A document is handed over only after the names the glossary marks as secret are known.
+export async function getText(path) {
+  const text = await request(path, 'text');
+  await secretsKnown();
+  return text;
+}
 
 export async function postJson(path, body, token) {
   if (isSnapshot) throw new ApiError({ identifier: 'STUDIO_READ_ONLY', message: 'A report cannot write.' }, 403);

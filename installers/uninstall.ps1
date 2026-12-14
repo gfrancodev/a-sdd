@@ -9,7 +9,7 @@ specifications and evidence belong to the project, not to the plugin.
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet("claude-code", "codex", "copilot", "cursor", "grok-build", "opencode", "openclaw", "zeroclaw")]
+    # One or more harnesses; commas separate names too, as in install.ps1.
     [string[]]$Harness = @(),
     [string]$Dir = $HOME,
     [string]$BinDir = (Join-Path $env:LOCALAPPDATA "Programs\asdd"),
@@ -28,20 +28,36 @@ function Stop-Removal([string]$Message, [int]$Code = 1) {
     exit $Code
 }
 
+# Test-CanAsk reports whether a person can answer: not in -NonInteractive, not with the input
+# redirected, and not in a session without a user.
+function Test-CanAsk {
+    if (-not [Environment]::UserInteractive) { return $false }
+    if ([Console]::IsInputRedirected) { return $false }
+    return -not ([Environment]::GetCommandLineArgs() | Where-Object { $_ -like '-NonI*' })
+}
+
 function Confirm-Step([string]$Question) {
     if ($Yes) { return $true }
-    if (-not [Environment]::UserInteractive) { Stop-Removal "confirmation needed; pass -Yes" 77 }
+    if (-not (Test-CanAsk)) { Stop-Removal "confirmation needed; pass -Yes" 77 }
     $answer = Read-Host "$Question [y/N]"
     return ($answer -eq "y" -or $answer -eq "Y")
 }
 
+function Get-RequestedHarnesses {
+    $requested = @($Harness | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $unknown = @($requested | Where-Object { $Targets -notcontains $_ })
+    if ($unknown.Count -gt 0) { Stop-Removal "unknown harness $($unknown -join ', '); known: $($Targets -join ', ')" 64 }
+    return $requested
+}
+
 function Get-InstalledTargets {
-    if ($Harness.Count -gt 0) { return $Harness }
+    $requested = @(Get-RequestedHarnesses)
+    if ($requested.Count -gt 0) { return $requested }
     return @($Targets | Where-Object { Test-Path -LiteralPath (Join-Path $Dir ".asdd-install\$_\manifest.json") })
 }
 
 function Remove-Packages([string]$Binary) {
-    $installed = Get-InstalledTargets
+    $installed = @(Get-InstalledTargets)
     if ($installed.Count -eq 0) { Write-Output "no A-SDD package is installed in $Dir"; return }
     foreach ($target in $installed) {
         Write-Output "== $target"
@@ -61,6 +77,7 @@ function Remove-Binary([string]$Binary) {
 }
 
 function Invoke-Main {
+    Get-RequestedHarnesses | Out-Null
     if (-not (Test-Path -LiteralPath $Dir -PathType Container)) { Stop-Removal "the directory $Dir does not exist" 66 }
     $binary = Join-Path $BinDir "asdd.exe"
     if (-not (Test-Path -LiteralPath $binary)) { Stop-Removal "asdd.exe is not in $BinDir; pass -BinDir" 66 }

@@ -71,3 +71,23 @@ jobs:
           if (-not (Test-Path (Join-Path $project ".asdd-install\claude-code\manifest.json"))) { throw "no manifest after the install" }
           ./installers/uninstall.ps1 -Dir $project -BinDir $bin -RemoveBinary -Yes
           if (Test-Path (Join-Path $bin "asdd.exe")) { throw "the binary was not removed" }
+      - name: A list of harnesses separated by commas
+        shell: pwsh
+        run: |
+          $project = Join-Path $env:RUNNER_TEMP "project-list"
+          $bin = Join-Path $env:RUNNER_TEMP "bin-list"
+          New-Item -ItemType Directory -Force -Path $project | Out-Null
+          pwsh -NoProfile -File ./installers/install.ps1 -FromSource . -BinDir $bin -Harness "claude-code,codex" -Scope project -Project $project -Yes
+          if ($LASTEXITCODE -ne 0) { throw "the install of two harnesses failed" }
+          foreach ($harness in "claude-code", "codex") {
+            if (-not (Test-Path (Join-Path $project ".asdd-install\$harness\manifest.json"))) { throw "no manifest for $harness" }
+          }
+          pwsh -NoProfile -File ./installers/uninstall.ps1 -Dir $project -BinDir $bin -Harness "claude-code,codex" -RemoveBinary -Yes
+          if ($LASTEXITCODE -ne 0) { throw "the uninstall of two harnesses failed" }
+      - name: install.bat passes the arguments and the exit code through
+        shell: cmd
+        run: |
+          call installers\install.bat -FromSource . -BinDir "%RUNNER_TEMP%\bin-bat" -Harness unknown-harness -DryRun
+          if %ERRORLEVEL% NEQ 64 exit /b 1
+          call installers\install.bat -FromSource . -BinDir "%RUNNER_TEMP%\bin-bat" -Harness claude-code -Scope project -Project "%RUNNER_TEMP%" -DryRun
+          if %ERRORLEVEL% NEQ 0 exit /b 1

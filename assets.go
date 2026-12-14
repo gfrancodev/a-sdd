@@ -9,6 +9,7 @@ import "embed"
 // which only serves the development of the interface.
 //
 //go:embed VERSION
+//go:embed LICENSE
 //go:embed adapters
 //go:embed agents
 //go:embed discovery

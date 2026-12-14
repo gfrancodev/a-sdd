@@ -30,6 +30,13 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 
 - The safe cleanup gate judges the resource being removed: a clean worktree is no longer kept because another resource of the same demand is not clean.
 
+- `install.ps1` and `uninstall.ps1` accept a list of harnesses separated by commas, as the README shows, handle a single harness in strict mode and exit with 77 instead of failing when a confirmation is needed and nothing can answer it; `install.bat` passes the exit code of the installer through.
+- The Studio server sends the interface as one joined script and compresses text and large answers, and the glossary no longer delays the first view: Lighthouse performance on the simulated mobile network went from 68 to 70 to 93 to 96.
+
+### Changed
+
+- The project is released under the MIT License; every package carries the `LICENSE` file and its manifest names the license and the repository `github.com/gfrancodev/a-sdd`.
+
 ### Security
 
 - Guards deny `git push` with a `+` refspec, `git commit -n` and interactive Git commands, which skipped the hooks or waited for input.

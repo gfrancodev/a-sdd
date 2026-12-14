@@ -6,7 +6,7 @@
     <documentation>https://opencode.ai/docs/</documentation>
     <documentation>https://opencode.ai/docs/build/api/</documentation>
   </identity>
-  <compatibility level="L3" verification="documentation-only" verified-version="2.4.3">OpenCode has no manifest, no shell hooks and no plugin validate command. A plugin is code inside the server, so the package carries a generated bridge that forwards each hook to the runtime. The bridge blocks a tool call and injects the orientation before each model call. OpenCode has no hook that blocks a stop, so the completion guard cannot keep the agent working. The bridge was checked for syntax only and was not loaded by OpenCode.</compatibility>
+  <compatibility level="L3" verification="validated-locally" verified-version="2.4.3">OpenCode has no manifest, no shell hooks and no plugin validate command. A plugin is code inside the server, so the package carries a generated bridge that forwards each hook to the runtime. The bridge blocks a tool call and injects the orientation before each model call. OpenCode has no hook that blocks a stop, so the completion guard cannot keep the agent working. Checked in a real OpenCode 2.4.3 session on a local model: the plugin loads from .opencode/plugins/a-sdd, the MCP server of integration/opencode.json connects with its 25 tools, the bridge dispatches session.context, tool.execute.before and tool.execute.after, and a command the guard denies does not run.</compatibility>
   <discovery>
     <detect-installation>
       <executable name="opencode" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
@@ -47,6 +47,7 @@
     <render template="adapters/shared/templates/readme.md.jinja" target="plugins/a-sdd/README.md"/>
     <render template="adapters/shared/templates/binary.md.jinja" target="plugins/a-sdd/bin/README.md"/>
     <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="LICENSE" target="LICENSE"/>
     <library target="plugins/a-sdd/library"/>
   </distribution>
   <installation>
@@ -85,7 +86,7 @@
   </fallback>
   <limitations>
     <limitation>Missing binary: there is no exit code to choose, because the bridge runs inside OpenCode. When the binary cannot be started the bridge prints one message on the standard error of the server and lets the call proceed, which is the same non blocking behavior the shell harnesses get from exit code 1.</limitation>
-    <limitation>Unverified: how a local plugin directory resolves the import of the plugin package of OpenCode, and the fields of the tool event beyond tool and input.</limitation>
+    <limitation>Unverified: the fields of the tool event beyond tool and input, which the bridge does not read.</limitation>
     <limitation>Unverified: the payload of the session events. The bridge sends only the directory of the workspace.</limitation>
     <limitation>The hook entry scripts are not part of this package: the bridge starts the binary itself.</limitation>
   </limitations>

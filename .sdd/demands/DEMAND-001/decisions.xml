@@ -159,7 +159,7 @@
     <justification>The plan defines a-sdd as the only public skill.</justification>
   </decision>
 
-  <decision id="DEC-009" domain="scope" severity="high" status="unresolved" authority="owner">
+  <decision id="DEC-009" domain="scope" severity="high" status="confirmed" authority="owner">
     <title>License of the repository</title>
     <context>The plan lists a LICENSE file and does not choose one. Publishing under an open license cannot be undone.</context>
     <alternatives>
@@ -174,8 +174,8 @@
         <trade-off>Irreversible for the published versions.</trade-off>
       </alternative>
     </alternatives>
-    <selected ref="A" provisional="true"/>
-    <justification>Business decision that belongs to the owner. The conservative alternative is applied until the owner decides.</justification>
+    <selected ref="B"/>
+    <justification>The owner chose the MIT License and the repository github.com/gfrancodev/a-sdd on 2026-12-14. MIT keeps adoption free of friction for marketplaces and companies; the repository keeps the Go module path, so no import changes.</justification>
   </decision>
 
   <decision id="DEC-010" domain="security" severity="high" status="confirmed" authority="agent">

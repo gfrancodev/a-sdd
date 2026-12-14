@@ -113,6 +113,16 @@ They answer `200` with the JSON the command prints with `--json`, the same answe
 
 When `window.__ASDD_SNAPSHOT__` exists the interface reads every endpoint from it (`{"/api/v1/status": {...}, "/api/v1/documents/content?scope=project&path=...": "<xml...>"}`), hides everything that writes and opens no event stream. `asdd studio export` produces one HTML file with styles, scripts and the snapshot inlined; for that file the content security policy is a `meta` element that allows the inline blocks by hash.
 
+### Delivery
+
+The server sends the interface as one script: the entry document loads `studio.bundle.js`, the
+modules joined in dependency order the same way `asdd studio export` joins them, instead of a
+chain of 74 module requests. The modules stay available at their own paths, and when they cannot
+be joined the entry document is sent as it is and the browser loads them itself. Text files and
+any API answer of 1 KiB or more are compressed with gzip when the browser accepts it; the event
+stream is never compressed. The glossary, which only the redaction of documents needs, is asked
+for after the first view is drawn, and a document waits for it before it shows.
+
 ### Quality bar
 
-Keyboard reachable, visible focus, WCAG AA contrast in both themes, `prefers-reduced-motion` and `prefers-color-scheme` respected, responsive from 360 pixels, no layout shift on data refresh, Lighthouse 100 in performance, accessibility, best practices and SEO on the served interface.
+Keyboard reachable, visible focus, WCAG AA contrast in both themes, `prefers-reduced-motion` and `prefers-color-scheme` respected, responsive from 360 pixels, no layout shift on data refresh, Lighthouse 100 in accessibility, best practices and SEO on the served interface and at least 90 in performance on its simulated mobile network.

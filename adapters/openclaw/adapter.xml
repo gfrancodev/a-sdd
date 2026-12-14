@@ -43,6 +43,7 @@
     <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
     <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
     <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="LICENSE" target="LICENSE"/>
     <library target="library"/>
   </distribution>
   <installation>

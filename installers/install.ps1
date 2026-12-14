@@ -15,7 +15,8 @@ param(
     [string]$Repository = "gfrancodev/a-sdd",
     [string]$FromSource = "",
     [string]$BinDir = (Join-Path $env:LOCALAPPDATA "Programs\asdd"),
-    [ValidateSet("claude-code", "codex", "copilot", "cursor", "grok-build", "opencode", "openclaw", "zeroclaw")]
+    # One or more harnesses. Through -File or install.bat a list arrives as one text, so commas
+    # separate names too; every name is checked against the known harnesses.
     [string[]]$Harness = @(),
     [ValidateSet("user", "project")]
     [string]$Scope = "user",
@@ -37,6 +38,13 @@ function Stop-Installation([string]$Message, [int]$Code = 1) {
     exit $Code
 }
 
+function Get-RequestedHarnesses {
+    $requested = @($Harness | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $unknown = @($requested | Where-Object { -not $HarnessExecutables.Contains($_) })
+    if ($unknown.Count -gt 0) { Stop-Installation "unknown harness $($unknown -join ', '); known: $($HarnessExecutables.Keys -join ', ')" 64 }
+    return $requested
+}
+
 function Get-InstallDirectory {
     if ($Scope -eq "user") { return $HOME }
     if (-not $Project) { Stop-Installation "-Scope project needs -Project DIR" 64 }
@@ -44,9 +52,17 @@ function Get-InstallDirectory {
     return (Resolve-Path -LiteralPath $Project).Path
 }
 
+# Test-CanAsk reports whether a person can answer: not in -NonInteractive, not with the input
+# redirected, and not in a session without a user.
+function Test-CanAsk {
+    if (-not [Environment]::UserInteractive) { return $false }
+    if ([Console]::IsInputRedirected) { return $false }
+    return -not ([Environment]::GetCommandLineArgs() | Where-Object { $_ -like '-NonI*' })
+}
+
 function Confirm-Step([string]$Question) {
     if ($Yes) { return $true }
-    if (-not [Environment]::UserInteractive) { Stop-Installation "confirmation needed; pass -Yes" 77 }
+    if (-not (Test-CanAsk)) { Stop-Installation "confirmation needed; pass -Yes" 77 }
     $answer = Read-Host "$Question [y/N]"
     return ($answer -eq "y" -or $answer -eq "Y")
 }
@@ -113,7 +129,7 @@ function Install-Binary([string]$Directory) {
     if ($LASTEXITCODE -ne 0) { Stop-Installation "the binary does not run on this machine" 70 }
     Write-Host "binary: $destination ($version)"
     if ($DryRun) { return $source }
-    if (-not (Confirm-Step "Write $destination?")) { Stop-Installation "stopped before writing the binary" 1 }
+    if (-not (Confirm-Step "Write ${destination}?")) { Stop-Installation "stopped before writing the binary" 1 }
     New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
     if (Test-Path -LiteralPath $destination) { Copy-Item -LiteralPath $destination -Destination "$destination.backup-$(Get-Date -Format yyyyMMddHHmmss)" }
     Copy-Item -LiteralPath $source -Destination $destination -Force
@@ -126,24 +142,26 @@ function Install-Binary([string]$Directory) {
 }
 
 function Get-Targets {
-    if ($Harness.Count -gt 0) { return $Harness }
+    $requested = @(Get-RequestedHarnesses)
+    if ($requested.Count -gt 0) { return $requested }
     return @($HarnessExecutables.Keys | Where-Object { Get-Command $HarnessExecutables[$_] -ErrorAction SilentlyContinue })
 }
 
 function Install-Packages([string]$Binary, [string]$InstallDirectory) {
-    $targets = Get-Targets
+    $targets = @(Get-Targets)
     if ($targets.Count -eq 0) { Write-Output "no harness found; install one and run this again with -Harness"; return }
     Write-Output "harnesses: $($targets -join ' ')"
     foreach ($target in $targets) {
         Write-Output "== $target"
         & $Binary install --target $target --scope $Scope --dir $InstallDirectory --dry-run
         if ($DryRun) { continue }
-        if (-not (Confirm-Step "Write the $target package into $InstallDirectory?")) { Write-Output "skipped $target"; continue }
+        if (-not (Confirm-Step "Write the $target package into ${InstallDirectory}?")) { Write-Output "skipped $target"; continue }
         & $Binary install --target $target --scope $Scope --dir $InstallDirectory
     }
 }
 
 function Invoke-Main {
+    Get-RequestedHarnesses | Out-Null
     $installDirectory = Get-InstallDirectory
     $work = Join-Path ([System.IO.Path]::GetTempPath()) ("asdd-install-" + [guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $work | Out-Null

@@ -6,7 +6,7 @@
     <documentation>https://cursor.com/docs/reference/plugins</documentation>
     <documentation>https://cursor.com/docs/hooks</documentation>
   </identity>
-  <compatibility level="L5" verification="validated-locally" verified-version="2.0.13">The package passes cursor-agent plugin validate, which on this machine is the unified build that also answers as grok. The validator checks the manifest and counts the components. The Cursor format carries the public skill, the central agent, an always applied rule, the lifecycle hooks and the MCP server. Hooks deny or ask on a shell command, deny a file tool call and continue the agent after a stop. Hook behavior comes from the documentation and was not exercised in the app.</compatibility>
+  <compatibility level="L5" verification="validated-locally" verified-version="2.0.13">The package passes cursor-agent plugin validate, which on this machine is the unified build that also answers as grok. The validator checks the manifest and counts the components. The Cursor format carries the public skill, the central agent, an always applied rule, the lifecycle hooks and the MCP server. Hooks deny or ask on a shell command, deny a file tool call and continue the agent after a stop. In an isolated home the unified build installs the package with --trust and lists one skill, one agent, the hooks and the MCP servers. Hook behavior comes from the documentation and was not exercised in a session, which needs an account of the vendor.</compatibility>
   <discovery>
     <detect-installation>
       <executable name="cursor-agent" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
@@ -51,6 +51,7 @@
     <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
     <copy source="skills/a-sdd" target="skills/a-sdd"/>
     <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <copy source="LICENSE" target="LICENSE"/>
     <library target="library"/>
   </distribution>
   <installation>

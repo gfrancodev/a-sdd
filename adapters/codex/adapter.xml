@@ -6,7 +6,7 @@
     <documentation>https://developers.openai.com/plugins/</documentation>
     <documentation>https://github.com/openai/codex/blob/rust-v0.167.1/codex-rs/</documentation>
   </identity>
-  <compatibility level="L4" verification="documentation-only" verified-version="0.167.1">Codex has no plugin validate command, so the package is built from the documentation and from the source of the release. The plugin carries the public skill, the MCP server and the lifecycle hooks. The central agent cannot travel in a plugin and is installed as a separate file. Hooks deny a tool call and keep the agent working, and they cannot ask the user.</compatibility>
+  <compatibility level="L4" verification="documentation-only" verified-version="0.167.1">Codex has no plugin validate command, so the package is built from the documentation and from the source of the release. The plugin carries the public skill, the MCP server and the lifecycle hooks. The central agent cannot travel in a plugin and is installed as a separate file. Hooks deny a tool call and keep the agent working, and they cannot ask the user. Checked with Codex 0.167.1 in an isolated CODEX_HOME: the marketplace is added from the package root, the plugin installs enabled, its MCP server is listed and the public skill reaches the prompt of the model. The hooks were not run, because Codex runs them only after the person trusts them in a session.</compatibility>
   <discovery>
     <detect-installation>
       <executable name="codex" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
@@ -52,6 +52,7 @@
     <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
     <copy source="skills/a-sdd" target="skills/a-sdd"/>
     <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <copy source="LICENSE" target="LICENSE"/>
     <library target="library"/>
   </distribution>
   <installation>
@@ -91,7 +92,6 @@
   </fallback>
   <limitations>
     <limitation>Missing binary: the hook script prints a message and ends with exit code 1. The Codex documentation states the meaning of exit code 0 and 2 only, so how Codex treats exit code 1 is unverified. The script never prints an allow.</limitation>
-    <limitation>Unverified: whether a marketplace entry may point at its own root with the path ./, as the generated .agents/plugins/marketplace.json does.</limitation>
     <limitation>Unverified: hooks on Windows. The entries run the bash script and set no commandWindows, because the shell Codex uses there is not documented.</limitation>
     <limitation>A package with lifecycle hooks cannot be submitted to the public plugin directory of Codex. It is installed from a marketplace the user adds.</limitation>
     <limitation>No documented mechanism puts the bin directory of a plugin on the PATH, so the MCP server needs asdd on the PATH.</limitation>
