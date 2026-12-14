@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="ci-cd" version="1.0">
+  <title>Continuous integration and delivery</title>
+  <description>How the agent treats the pipeline of the project: as a contract it satisfies, not as an obstacle it edits.</description>
+
+  <policy-definition id="ci-cd.pipelines.changes" type="enum" default="ask" protected="true">
+    <description>Whether the agent may create or change pipeline definitions. A change that removes or weakens a check stays forbidden under every value.</description>
+    <option value="deny">The agent never edits pipeline files. A task that needs it is blocked.</option>
+    <option value="ask">The agent proposes the change and waits for the owner.</option>
+    <option value="specified">The agent applies the change when the approved master specification names it.</option>
+  </policy-definition>
+  <policy-definition id="ci-cd.settings.agent-editable" type="boolean" default="false" protected="true">
+    <description>The agent may change settings of the pipeline provider: secrets, variables, environments, runner permissions and branch protection.</description>
+  </policy-definition>
+  <policy-definition id="ci-cd.trigger.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may start a pipeline by hand, such as a release or a deployment workflow. Two kinds of run do not depend on this policy: runs caused by a push the agent is allowed to make, and the repetition of a failed check, which follows ci-cd.rerun.max-attempts.</description>
+  </policy-definition>
+  <policy-definition id="ci-cd.checks.local-first" type="boolean" default="true">
+    <description>When discovery maps a remote check to a capability of the project, demand verification runs it locally, so the failure appears before the push.</description>
+  </policy-definition>
+  <policy-definition id="ci-cd.checks.timeout-minutes" type="integer" default="60" minimum="1" maximum="1440">
+    <description>How long the runtime waits for remote checks. After that it writes a checkpoint and reports the delivery as waiting.</description>
+  </policy-definition>
+  <policy-definition id="ci-cd.failures.handling" type="enum" default="fix-and-resubmit">
+    <description>What the agent does when a remote check fails.</description>
+    <option value="fix-and-resubmit">The agent reads the logs, fixes the cause inside the approved scope, verifies locally and pushes again when it may push.</option>
+    <option value="report">The agent records the failure with its logs and waits for the owner.</option>
+  </policy-definition>
+  <policy-definition id="ci-cd.rerun.max-attempts" type="integer" default="1" minimum="0" maximum="5">
+    <description>How many times a failed remote check is run again without a code change before it counts as a real failure. Every rerun is recorded as a possible flaky check.</description>
+  </policy-definition>
+</policy-catalog>

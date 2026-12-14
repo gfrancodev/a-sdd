@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contract id="contract.delegation" version="1.0" subject="delegation">
+  <purpose>What the agent that delegates hands over with a task, and what it gets back. The contract is the whole context of the delegated agent: what is not in it does not exist for that agent.</purpose>
+
+  <section name="scope" required="true">One task, by its record identifier, with its objective and its write scope exactly as the task graph declares it. Read only work states that it writes nothing.</section>
+  <section name="inputs" required="true">The references the delegated agent reads: the task specification, the decisions that bind the task, the conventions with their files and the results of the tasks it depends on.</section>
+  <section name="expected-outputs" required="true">What returns: the changed files, the commands run with their results, the acceptance criteria the delegated agent believes proven and every open point.</section>
+  <section name="isolation" required="true">The context, which is separate from the conversation, the workspace, which is a worktree of its own when another task writes at the same time, and the write scope.</section>
+
+  <require id="one-task">A contract covers one task, or one read only investigation.</require>
+  <require id="acceptance-criteria-stated">The contract lists the acceptance criteria of the task and how each one is verified.</require>
+  <require id="specification-valid" gate="task-spec.valid">The task specification the contract points to is valid before the delegation. On the fast path the contract points to the demand record instead.</require>
+  <require id="stop-and-return-stated">The contract states when the delegated agent stops and returns instead of deciding: it needs a file outside the write scope, the specification contradicts itself or the code, the next action is irreversible or reserved, or a permission or a secret is missing.</require>
+  <require id="forbidden-stated">The contract states what is forbidden: delegating again, asking the user, changing governance or the plugin, and starting, verifying or completing the task in the runtime.</require>
+  <require id="self-sufficient">An agent that never saw the conversation can execute the contract. It points to files instead of retelling them, and every reference resolves.</require>
+  <require id="guard-passes">The hooks of task.before-delegate pass before the delegated agent starts. The runtime refuses a contract without a task, a write scope or acceptance criteria.</require>
+  <require id="task-leased" gate="task.ready">The task is leased through the runtime before the delegated agent starts, and nobody else writes in its write scope while the delegation lasts.</require>
+  <require id="lifecycle-stays-with-the-delegator">The agent that delegates starts, verifies and completes the task through the runtime. The delegated agent changes files and reports.</require>
+  <require id="same-governance">The delegated agent works under the same constitution, authority model and effective governance. The contract narrows what it may do and never widens it.</require>
+  <require id="return-is-reviewed">What returns is compared with the write scope and the specification before it is integrated. A change outside the write scope is not integrated.</require>
+  <require id="return-is-verified" gate="task.verification">The task is verified through the runtime on the integrated revision. The report of the delegated agent proves nothing.</require>
+  <require id="secrets-by-reference">The contract names a secret by reference and where it lives. It never holds the value.</require>
+  <require id="reviewer-gets-the-change">A delegated review receives the specification, the change and the criteria, and returns findings with file and line.</require>
+
+  <prohibit id="nested-delegation">The delegated agent delegating the task, or a part of it, again.</prohibit>
+  <prohibit id="vague-brief">A contract that only names the task.</prohibit>
+  <prohibit id="conversation-as-contract">Passing the conversation in place of the contract.</prohibit>
+  <prohibit id="wider-access">Giving the delegated agent access that its write scope and its inputs do not need.</prohibit>
+  <prohibit id="delegated-authority">Delegating a critical decision, an approval, the integration or the completion of the task.</prohibit>
+  <prohibit id="overlapping-scopes">Two contracts in force at the same time whose write scopes intersect.</prohibit>
+  <prohibit id="leading-review">Giving a reviewer the conclusion it is expected to reach.</prohibit>
+  <prohibit id="accepted-on-report">Marking a criterion as proven because the delegated agent said so.</prohibit>
+
+</contract>

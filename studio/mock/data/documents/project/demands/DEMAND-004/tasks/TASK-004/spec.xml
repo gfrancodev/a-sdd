@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<specification type="task" id="SPEC-001-T004" task="TASK-004" demand="DEMAND-004" version="1.0" status="approved">
+
+  <parent-specification ref="SPEC-001"/>
+
+  <context>Write the protocol. The work stays inside the deliverables listed below and keeps every document that already validates valid.</context>
+
+  <objective>Constitution, authority, lifecycle, conditions, workflows, state machines, contracts, gates, registries and index.</objective>
+
+  <dependencies>
+    <task-ref id="TASK-002"/>
+  </dependencies>
+
+  <requirement-references>
+    <requirement-ref id="REQ-003"/>
+  </requirement-references>
+
+  <implementation>
+    <technical-approach>Produce protocol, gates, registries, hooks/lifecycle.xml from the canonical structure of the plan, validating each document as it is written.</technical-approach>
+    <implementation-steps>
+      <step>Read the sections of the plan that define the deliverables.</step>
+      <step>Write protocol.</step>
+      <step>Write gates.</step>
+      <step>Write registries.</step>
+      <step>Write hooks/lifecycle.xml.</step>
+      <step>Run the validation and the tests of the repository.</step>
+    </implementation-steps>
+  </implementation>
+
+  <edge-cases>
+    <case>A document that validates against its schema but references an identifier that does not exist.</case>
+  </edge-cases>
+
+  <deliverables>
+    <deliverable>protocol</deliverable>
+    <deliverable>gates</deliverable>
+    <deliverable>registries</deliverable>
+    <deliverable>hooks/lifecycle.xml</deliverable>
+  </deliverables>
+
+  <acceptance-criteria>
+    <criterion id="AC-001" requirement="REQ-003">protocol exists and is complete for the objective of the task.</criterion>
+    <criterion id="AC-002" capability="test.unit">The unit test suite passes.</criterion>
+  </acceptance-criteria>
+
+  <definition-of-done>
+    <require>Every acceptance criterion of the task is proven with evidence on the current revision.</require>
+    <require>No file outside the write scope of the task changed.</require>
+  </definition-of-done>
+
+</specification>

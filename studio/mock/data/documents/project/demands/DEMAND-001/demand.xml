@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<demand id="DEMAND-001" version="1.0" state="delivery" delivery="verified" delivery-target="ready-for-review" created-at="2026-12-14T12:45:54Z" updated-at="2026-12-14T12:46:27Z">
+  <title>Add Subtract to the arithmetic package</title>
+  <request>We need subtraction next to Sum, with a test.</request>
+  <classification type="feature-development" complexity="XS" risk="low" workflow="fast-path">
+    <rationale>One function and one test in an existing package</rationale>
+  </classification>
+  <objective>Subtract(a, b) returns a minus b and is covered by a unit test</objective>
+  <acceptance-criteria>
+    <criterion id="AC-001">Subtract(5, 3) returns 2</criterion>
+    <criterion id="AC-002" capability="test.unit">The unit test suite passes</criterion>
+  </acceptance-criteria>
+</demand>

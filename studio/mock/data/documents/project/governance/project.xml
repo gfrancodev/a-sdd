@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<governance id="governance.repository" layer="repository" version="1.0">
+  <domain id="agents">
+    <policy id="agents.specification-approval" value="owner" status="confirmed" origin="user"></policy>
+  </domain>
+  <domain id="cost">
+    <policy id="cost.budget.per-demand-usd" value="25" status="confirmed" origin="user"></policy>
+  </domain>
+  <domain id="git">
+    <policy id="git.commits.convention" value="conventional" status="detected" origin="agent"></policy>
+    <policy id="git.commits.language" value="en" status="detected" origin="agent"></policy>
+  </domain>
+  <domain id="pull-request">
+    <policy id="pull-request.size.warning-lines" value="300" status="delegated" origin="agent"></policy>
+  </domain>
+  <domain id="quality">
+    <policy id="quality.max-rework-attempts" value="2" status="delegated" origin="agent"></policy>
+  </domain>
+  <domain id="testing">
+    <policy id="testing.coverage.minimum" value="70" status="inferred" origin="agent"></policy>
+    <policy id="testing.unit.required" value="true" status="confirmed" origin="user"></policy>
+  </domain>
+</governance>

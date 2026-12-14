@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Types shared by the two specification kinds: master and task.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:simpleType name="SpecificationStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="draft"/>
+      <xs:enumeration value="approved"/>
+      <xs:enumeration value="superseded"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Record" mixed="true">
+    <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="RecordReference">
+    <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ItemList">
+    <xs:sequence>
+      <xs:element name="item" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="RequireList">
+    <xs:sequence>
+      <xs:element name="require" type="Rule" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Criterion" mixed="true">
+    <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+    <xs:attribute name="requirement" type="RecordIdentifierList"/>
+    <xs:attribute name="capability" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="AcceptanceCriteria">
+    <xs:sequence>
+      <xs:element name="criterion" type="Criterion" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ExternalDocument">
+    <xs:attribute name="ref" type="RelativePath" use="required"/>
+  </xs:complexType>
+
+</xs:schema>

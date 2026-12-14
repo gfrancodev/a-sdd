@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.verification" version="1.0">
+
+  <concept id="evidence-freshness" category="verification">
+    <definition>Evidence proves something only for the revision and the tree state it was recorded on.</definition>
+    <semantics>Every evidence record carries the revision and the state of the working tree at the time of the run. Any change after a verification invalidates its evidence: verify again. A gate accepts only evidence recorded on the current revision. Evidence is produced by the runtime. A statement of the agent, the report of a delegated agent or the output of a run the runtime did not record is a claim, not evidence.</semantics>
+  </concept>
+
+  <element name="gates" category="gate" context="root">
+    <definition>A document that defines gates.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>The runtime loads every gate defined here. Transitions, workflows and skills refer to a gate by its identifier.</semantics>
+  </element>
+
+  <element name="checks" category="gate" context="gate">
+    <definition>The checks of a gate.</definition>
+    <semantics>The runtime evaluates every check whose when condition holds. The gate passes only when all of them pass.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="assert" category="gate" context="checks fallback for-each on otherwise phase repeat retry step unless verification when">
+    <definition>An XPath test that must be true over the documents of a collection.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the check inside its gate. Only as a gate check.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies. Only as a gate check.</attribute>
+      <attribute name="collection" type="identifier">Collection whose documents are the context of the test. Required as a gate check.</attribute>
+      <attribute name="bind" type="text">Extra collection exposed to the test as a variable, written as the variable name, an equals sign and the collection identifier. Only as a gate check.</attribute>
+      <attribute name="test" type="text" required="true">XPath expression. The assertion holds when it evaluates to true.</attribute>
+    </attributes>
+    <semantics>As a gate check the runtime evaluates the test and the check passes when the result is true. The text says what must hold and is reported when it does not. As an instruction or inside the verification section of a skill, ask the runtime to evaluate the test and do not continue while it is false. The message child is what to report. The validator compiles every test and rejects one that does not compile.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>read-the-message</action>
+      <action>fix-the-document-or-the-work</action>
+      <action>evaluate-again</action>
+    </on-failure>
+  </element>
+
+  <element name="message" category="gate" context="assert">
+    <definition>What to report when an assertion does not hold.</definition>
+    <semantics>Report it as the cause of the failure. It states what is wrong, not how to get around it.</semantics>
+  </element>
+
+  <element name="document-valid" category="gate" context="checks">
+    <definition>A gate check that the documents of a collection are valid.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the check inside its gate.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies.</attribute>
+      <attribute name="collection" type="identifier" required="true">Collection whose documents are validated.</attribute>
+    </attributes>
+    <semantics>The runtime validates each document of the collection against the schema of its root and against the reference rules. The check passes when the collection has a document and nothing blocking is reported.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>read-the-reported-issues</action>
+      <action>correct-the-document</action>
+      <action>evaluate-again</action>
+    </on-failure>
+  </element>
+
+  <element name="hooks-passed" category="gate" context="checks">
+    <definition>A gate check that the blocking hooks of an event passed.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the check inside its gate.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies.</attribute>
+      <attribute name="event" type="identifier" required="true">Lifecycle event whose hooks are checked.</attribute>
+    </attributes>
+    <semantics>The check passes when every blocking hook of the event that governance switches on has evidence on the current revision and that evidence did not fail. A hook that never ran, or that ran on an older revision, fails the check. A hook whose failure action is warn is not counted.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>raise-the-event-through-the-runtime</action>
+      <action>fix-what-the-failed-hook-reports</action>
+    </on-failure>
+  </element>
+
+  <element name="evidence-complete" category="gate" context="checks">
+    <definition>A gate check that every acceptance criterion has passing evidence.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the check inside its gate.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies.</attribute>
+    </attributes>
+    <semantics>The check passes when each acceptance criterion of the unit being evaluated is recorded as passed, with evidence on the current revision. A criterion that is failed, skipped or not verified fails the check, and so does a unit with no criterion declared.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>verify-the-open-criteria</action>
+      <action>attest-what-no-command-can-prove</action>
+    </on-failure>
+  </element>
+
+  <element name="attestation" category="gate" context="checks">
+    <definition>A gate check that a holder of authority gave a recorded confirmation.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the check inside its gate.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies.</attribute>
+      <attribute name="subject" type="identifier" required="true">What must have been attested, such as the approval of the master specification or a merge.</attribute>
+      <attribute name="authority" type="enumeration" required="true">Holder whose confirmation is required: user, owner, maintainer, organization, agent or runtime.</attribute>
+    </attributes>
+    <semantics>The check passes when the runtime holds an attestation for the subject given by the stated authority. Ask that authority, with the evidence it needs to decide, and record the answer through the runtime. The agent never attests in the place of a person.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>request-the-attestation-from-the-authority</action>
+      <action>record-it-through-the-runtime</action>
+    </on-failure>
+  </element>
+
+  <element name="workspace-check" category="gate" context="checks">
+    <definition>A gate check computed by a probe of the runtime over the workspace.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the check inside its gate.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies.</attribute>
+      <attribute name="probe" type="identifier" required="true">Identifier of the built in probe, such as working-tree-clean or task-lease-held.</attribute>
+    </attributes>
+    <semantics>The runtime runs the probe against the repository, the worktrees and its own state. The check passes when the probe reports that the fact holds. The text says which fact.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>read-what-the-probe-reports</action>
+      <action>bring-the-workspace-to-the-required-state</action>
+    </on-failure>
+  </element>
+
+  <element name="on-failure" category="gate" context="element gate hook">
+    <definition>What happens when a control fails.</definition>
+    <attributes>
+      <attribute name="action" type="enumeration">What the runtime does when the hook fails: block stops the transition, retry runs the hook again, rework sends the task back to be fixed and verified again, warn records the failure and lets the work continue. Only in a hook.</attribute>
+      <attribute name="max-retries" type="integer">Largest number of times the action is repeated before the failure becomes a block. Only in a hook.</attribute>
+    </attributes>
+    <semantics>In a gate it lists, as action children, what to do after the gate fails, in order. In a hook it tells the runtime how to react to a failed step. A hook whose action is warn never blocks. In a glossary entry it documents the actions that follow a failure of the element. In every role the failure is answered by fixing its cause, never by disabling the control.</semantics>
+  </element>
+
+  <element name="lifecycle" category="hook" context="root">
+    <definition>The catalog of the canonical lifecycle events.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the catalog.</attribute>
+      <attribute name="version" type="version" required="true">Version of the catalog.</attribute>
+    </attributes>
+    <semantics>Only events declared here can be emitted, bound to hooks or mapped by an adapter. The runtime refuses an event it does not know.</semantics>
+  </element>
+
+  <element name="event" category="hook" context="events lifecycle">
+    <definition>A named moment of the lifecycle, or the mapping of a native harness event to one.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the canonical event. Only inside lifecycle.</attribute>
+      <attribute name="scope" type="enumeration">What the event is about: session, project, repository, resource, workspace, worktree, demand, task, delivery, release or tool. Only inside lifecycle.</attribute>
+      <attribute name="source" type="enumeration">Who raises the event: runtime, harness or git. Only inside lifecycle.</attribute>
+      <attribute name="blocking" type="boolean">true when a failing hook of the event can stop what the event announces. Required in an adapter.</attribute>
+      <attribute name="native" type="text">Name of the event in the harness. Only in an adapter.</attribute>
+      <attribute name="canonical" type="identifier">Canonical event that the native event is translated to. Only in an adapter.</attribute>
+    </attributes>
+    <semantics>Inside lifecycle it declares an event: when it is raised, the runtime runs the hooks bound to it, in order. The text says when the event happens. Inside events of an adapter it maps a native event of the harness to a canonical event, so the same hooks run on every harness. An event that the harness cannot block is mapped with blocking false and the control is enforced at a later point.</semantics>
+  </element>
+
+  <element name="hooks" category="hook" context="root">
+    <definition>The registry of the hooks.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>It binds controls to lifecycle events. The runtime also reads the hooks that a project declares. Hooks are run by the runtime and never by the agent.</semantics>
+  </element>
+
+  <element name="hook" category="hook" context="hooks">
+    <definition>A control that the runtime runs when an event is raised.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the hook.</attribute>
+      <attribute name="event" type="identifier" required="true">Lifecycle event that the hook is bound to.</attribute>
+      <attribute name="order" type="integer" required="true">Position among the hooks of the same event. Lower numbers run first.</attribute>
+      <attribute name="blocking" type="boolean" required="true">true when a failure stops what the event announces.</attribute>
+      <attribute name="origin" type="identifier">Where the hook came from, such as the plugin or the project.</attribute>
+    </attributes>
+    <semantics>When the event is raised and every when of the hook holds, the runtime runs the steps in order, records evidence for each one and stops at the first that fails. The on-failure element decides what a failure means. Governance switches a hook on or off through the policy named in its when. Never skip, disable or work around a hook to make an event pass.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>read-the-evidence-of-the-failed-step</action>
+      <action>fix-the-cause</action>
+      <action>raise-the-event-again</action>
+    </on-failure>
+  </element>
+
+  <element name="steps" category="hook" context="hook">
+    <definition>The capabilities a hook runs, in order.</definition>
+    <semantics>The runtime runs each execute in sequence. A step whose capability has no provider fails the hook, unless the step is optional or governance tells the runtime to record the gap and skip.</semantics>
+  </element>
+
+  <element name="capabilities" category="capability" context="root adapter agent agent-manifest resource skill">
+    <definition>A list of capabilities: the registry of the plugin, or what a component provides or needs.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the registry. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the registry. Only on the root.</attribute>
+      <attribute name="layer" type="identifier">Layer the registry belongs to, such as the plugin or a project. Only on the root.</attribute>
+    </attributes>
+    <semantics>As a root it is the capability registry: every capability and its providers. In an adapter it states what the harness supports. In an agent manifest and in an agent registry entry it states what the agent can do, which routing matches against the capability a delegation asks for. In an index resource and in a skill registry entry it lists the capabilities the resource relates to.</semantics>
+  </element>
+
+  <element name="capability" category="capability" context="capabilities yields">
+    <definition>A named ability that is independent of the tool that provides it, such as test.unit.</definition>
+    <attributes>
+      <attribute name="id" type="identifier or reference">Identifier of the capability.</attribute>
+      <attribute name="category" type="identifier">Group of the capability, such as guard, quality or test. Only in the capability registry.</attribute>
+      <attribute name="evidence" type="boolean">true when every run of the capability is recorded as evidence. Only in the capability registry.</attribute>
+      <attribute name="supported" type="boolean">true when the harness has the capability. Only in an adapter.</attribute>
+      <attribute name="confidence" type="enumeration">high, medium or low trust in the detected provider. Only inside yields.</attribute>
+      <attribute name="priority" type="integer">Rank of the detected provider. A higher number is preferred. Only inside yields.</attribute>
+    </attributes>
+    <semantics>In the capability registry it defines the capability and its providers. Hooks and instructions name capabilities, never tools, and the runtime resolves the provider at run time. In an adapter it states whether the harness supports the capability, and the text says how or what replaces it. Inside yields of a detector it proposes the command that provides the capability in the project. In manifests, registries and the index it names a capability that the component provides or relates to.</semantics>
+  </element>
+
+  <element name="provider" category="capability" context="capability">
+    <definition>One concrete way of performing a capability.</definition>
+    <attributes>
+      <attribute name="type" type="enumeration" required="true">command for an argument vector run as a process, builtin for a function of the runtime, agent for an agent, skill for a skill, mcp for a tool of an MCP server.</attribute>
+      <attribute name="ref" type="reference">Identifier of the builtin, agent, skill or tool. Not used by a command.</attribute>
+      <attribute name="priority" type="integer">Rank among the providers of the capability. The highest number is chosen.</attribute>
+      <attribute name="origin" type="identifier">Where the provider came from, such as the plugin, discovery or the project.</attribute>
+      <attribute name="confidence" type="enumeration">high, medium or low trust in a detected provider.</attribute>
+      <attribute name="timeout-seconds" type="integer">Time after which the run is stopped and counted as failed.</attribute>
+      <attribute name="shell" type="boolean">true when the command must run through a shell. By default it runs without one.</attribute>
+    </attributes>
+    <semantics>When a capability is asked for, the runtime chooses the provider with the highest priority, among those of the plugin and of the project. It runs a command provider as an argument vector, never as a line of shell text, and exit code zero means passed. It runs a builtin provider itself. A provider of type agent, skill or mcp is not run by the runtime: the result stays not verified until the agent performs the work and the outcome is recorded.</semantics>
+  </element>
+
+  <element name="command" category="capability" context="capability command-registry evidence harness provider">
+    <definition>An argument vector to run, or an entry of the command registry.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the command. Only inside command-registry.</attribute>
+      <attribute name="usage" type="text">How the command is invoked, with its arguments. Only inside command-registry.</attribute>
+      <attribute name="mutating" type="boolean">true when the command changes state, false when it only reads. Only inside command-registry.</attribute>
+      <attribute name="tool" type="name">Tool of the tool registry that offers the same operation. Only inside command-registry.</attribute>
+    </attributes>
+    <semantics>Inside a provider or inside a capability that a detector yields it is the program and its arguments, one arg each, that the runtime runs. Inside evidence it is the exact argument vector that was run. Inside command-registry it documents one command of the runtime: use it as the usage states, and expect a state change only when mutating is true.</semantics>
+  </element>
+
+  <element name="arg" category="capability" context="command run">
+    <definition>One argument of a command.</definition>
+    <attributes>
+      <attribute name="when" type="name">Parameter that decides whether the arg is passed: it is passed only when that boolean parameter is true or that parameter was supplied. Only inside the run of a tool.</attribute>
+    </attributes>
+    <semantics>Passed to the program exactly as written, as a single argument. No shell expands or splits it. Inside the run of a tool, {name} is replaced by the value of the parameter of that name: in the form --flag={name} the arg is dropped when the parameter is absent and repeated for each item of a list; alone, {name} is allowed only after the arg -- or for an enum, so a value can never become a flag.</semantics>
+  </element>
+
+  <element name="working-directory" category="capability" context="provider">
+    <definition>The directory a command provider runs in.</definition>
+    <semantics>A path relative to the project root. Without it the command runs at the project root.</semantics>
+  </element>
+
+  <element name="capability-registry" category="capability" context="navigation">
+    <definition>The pointer to the capability registry.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Index identifier of the capability registry.</attribute>
+    </attributes>
+    <semantics>Resolve it when the work needs to know which capabilities exist and who provides them. Query the registry instead of loading it whole.</semantics>
+  </element>
+
+  <element name="resolve-capability" category="instruction" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Ask the runtime which provider will perform a capability.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Identifier of the capability.</attribute>
+    </attributes>
+    <semantics>The runtime answers with the provider it would choose in this project. Use the answer for the execute or the delegate that follows. When nothing provides a mandatory capability, the control cannot run: report the missing capability and block. Do not replace the control with a statement.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="evidence-register" category="evidence" context="root">
+    <definition>The register of the evidence of a demand.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier" required="true">Demand the register belongs to.</attribute>
+      <attribute name="version" type="version" required="true">Version of the register.</attribute>
+    </attributes>
+    <semantics>Written only by the runtime. Read it to learn what was proven and on which revision. Editing it by hand is fabrication of evidence.</semantics>
+  </element>
+
+  <element name="evidence" category="evidence" context="criterion decision evidence-register trace">
+    <definition>The record of one run, attestation or gate evaluation, or a reference to such a record.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier">Record identifier of the evidence. Only in the register.</attribute>
+      <attribute name="type" type="enumeration">command for a run of a capability, attestation for a confirmation by an authority, gate for a gate evaluation. Only in the register.</attribute>
+      <attribute name="status" type="enumeration or text">In the register: passed, failed, skipped or not-verified. In a trace, the state of the referenced evidence.</attribute>
+      <attribute name="task" type="record-identifier">Task the evidence belongs to. Only in the register.</attribute>
+      <attribute name="event" type="identifier">Lifecycle event during which it was produced. Only in the register.</attribute>
+      <attribute name="hook" type="identifier">Hook that produced it. Only in the register.</attribute>
+      <attribute name="capability" type="identifier">Capability that was run. Only in the register.</attribute>
+      <attribute name="subject" type="identifier">What was attested. Only in the register.</attribute>
+      <attribute name="authority" type="enumeration">Holder that attested: user, owner, maintainer, organization, agent or runtime. Only in the register.</attribute>
+      <attribute name="exit-code" type="integer">Exit code of the command. Only in the register.</attribute>
+      <attribute name="attempt" type="integer">Number of the attempt, when the run was repeated. Only in the register.</attribute>
+      <attribute name="started-at" type="text">When the run started. Only in the register.</attribute>
+      <attribute name="duration-ms" type="integer">How long the run took, in milliseconds. Only in the register.</attribute>
+      <attribute name="revision" type="text">Revision of the repository the evidence was recorded on. Only in the register.</attribute>
+      <attribute name="tree-state" type="text">State of the working tree at that moment, such as clean or dirty. Only in the register.</attribute>
+      <attribute name="output" type="text">Path of the stored output of the run, already redacted. Only in the register.</attribute>
+      <attribute name="sha256" type="text">SHA-256 hash of the stored output. Only in the register.</attribute>
+      <attribute name="ref" type="record-identifier">Record identifier of the evidence. Only inside criterion and trace.</attribute>
+    </attributes>
+    <semantics>In the register it is a fact recorded by the runtime and bound to a revision. It proves something only for that revision. Inside a criterion of a verification record and inside a trace it points to the record that proves the criterion or the requirement. Inside a decision it is free text that states the facts the decision rests on. Never write, edit or reuse an evidence record by hand.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="verification" category="evidence" context="root skill">
+    <definition>The verification record of a task or a demand, or the verification section of a skill.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier">Demand that was verified. Only on the root.</attribute>
+      <attribute name="task" type="record-identifier">Task that was verified. Absent in the record of a whole demand. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the record. Only on the root.</attribute>
+      <attribute name="revision" type="text">Revision the verification was performed on. Only on the root.</attribute>
+    </attributes>
+    <semantics>As a root it is written by the runtime and holds the status of every acceptance criterion with its method and evidence. The definition of done gates read it. In a skill it lists what must be checked before the skill is finished: criteria, gates, assertions and manual verifications.</semantics>
+  </element>
+
+  <element name="method" category="evidence" context="criterion verification-strategy">
+    <definition>How something is verified.</definition>
+    <semantics>Inside a criterion of a verification record it names how the criterion was verified, such as a test or an inspection. Inside verification-strategy of a master specification it names one way in which the demand will be verified.</semantics>
+  </element>
+
+  <element name="notes" category="evidence" context="criterion">
+    <definition>What was inspected and observed for a criterion.</definition>
+    <semantics>Required content of an attested criterion: it says what was looked at and what was seen, so that another reader can repeat the inspection.</semantics>
+  </element>
+
+  <element name="verify" category="instruction" context="fallback for-each on otherwise phase repeat retry step unless verification when">
+    <definition>Verify something by a stated method.</definition>
+    <attributes>
+      <attribute name="criterion" type="reference">Acceptance criterion that is being verified.</attribute>
+      <attribute name="method" type="identifier">How to verify, such as inspection, operation or measurement.</attribute>
+    </attributes>
+    <semantics>Perform the verification that the text describes and record what was observed through the runtime, as an attestation with its reason. Use it for what no command can prove. A verification that was not recorded does not count.</semantics>
+    <evaluation>cognitive</evaluation>
+  </element>
+
+  <element name="traceability" category="evidence" context="root">
+    <definition>The matrix that links every requirement to objectives, tasks, criteria and evidence.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier" required="true">Demand the matrix belongs to.</attribute>
+      <attribute name="version" type="version" required="true">Version of the matrix.</attribute>
+      <attribute name="generated-at" type="text" required="true">When the runtime generated the matrix.</attribute>
+      <attribute name="revision" type="text">Revision the matrix was generated on.</attribute>
+    </attributes>
+    <semantics>Generated by the runtime. A requirement whose trace is not verified means the demand is not proven: close the gap before the final acceptance.</semantics>
+  </element>
+
+  <element name="trace" category="evidence" context="traceability">
+    <definition>The chain of one requirement: its objectives, tasks, criteria and evidence.</definition>
+    <attributes>
+      <attribute name="requirement" type="record-identifier" required="true">Record identifier of the requirement.</attribute>
+      <attribute name="status" type="enumeration" required="true">verified when every link is proven, pending when work or verification is still open, uncovered when no task or criterion covers the requirement, failed when a verification failed.</attribute>
+    </attributes>
+    <semantics>Read the status to find what is missing. An uncovered requirement needs a task or a criterion. A failed one needs rework.</semantics>
+  </element>
+
+  <element name="eval-dataset" category="evaluation" context="root">
+    <definition>A set of scenarios that test the behavior of the runtime.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the dataset.</attribute>
+      <attribute name="version" type="version" required="true">Version of the dataset.</attribute>
+    </attributes>
+    <semantics>The evaluator runs every scenario against a fixture and compares the results with the expectations. A failing scenario means the runtime no longer enforces what the dataset describes.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="scenario" category="evaluation" context="eval-dataset">
+    <definition>One situation to reproduce and the outcome it must have.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the scenario.</attribute>
+      <attribute name="principle" type="identifier">Principle of the constitution that the scenario protects.</attribute>
+    </attributes>
+    <semantics>The evaluator prepares the fixture, runs the steps in order and passes the scenario only when every expectation holds.</semantics>
+  </element>
+
+  <element name="fixture" category="evaluation" context="scenario">
+    <definition>The prepared project state that a scenario runs on.</definition>
+    <attributes>
+      <attribute name="ref" type="identifier" required="true">Identifier of the fixture.</attribute>
+    </attributes>
+    <semantics>The evaluator starts each scenario from a fresh copy of the fixture, so that scenarios do not affect each other.</semantics>
+  </element>
+
+  <element name="run" category="evaluation" context="step tool">
+    <definition>A command of the runtime, as an argument vector.</definition>
+    <semantics>In an evaluation step the evaluator runs it inside the copy of the fixture, isolated from the project and from the machine state; the first arg is asdd, which is the running binary itself, or git, which changes the files of the copy, and any other command is refused. In a tool it is the command of asdd, without the program name, that answers a call: the runtime runs it in process with JSON output and returns what it printed.</semantics>
+  </element>
+
+  <element name="prompt" category="evaluation" context="step">
+    <definition>The request handed to an agent in an evaluation step, in place of a command.</definition>
+    <semantics>The evaluator starts the named harness of the matrix with this text inside the copy of the fixture and waits for it to end. The steps that follow check what the agent left in the runtime and in the files. A scenario with a prompt is skipped when no harness is named, and playing it spends what the harness costs.</semantics>
+    <evaluation>hybrid</evaluation>
+  </element>
+
+  <element name="stdin" category="evaluation" context="step">
+    <definition>The text sent to the standard input of the command of an evaluation step.</definition>
+    <semantics>The evaluator writes it to the command as it is. It is used to simulate what a harness sends to a hook.</semantics>
+  </element>
+
+  <element name="expect" category="evaluation" context="step">
+    <definition>The expected outcome of an evaluation step.</definition>
+    <attributes>
+      <attribute name="exit-code" type="integer" required="true">Exit code that the command must return.</attribute>
+    </attributes>
+    <semantics>The step passes when the exit code matches and every inner expectation holds.</semantics>
+  </element>
+
+  <element name="output-contains" category="evaluation" context="expect">
+    <definition>Text that the output of the command must contain.</definition>
+    <semantics>The expectation holds when the output includes the text.</semantics>
+  </element>
+
+  <element name="output-excludes" category="evaluation" context="expect">
+    <definition>Text that the output of the command must not contain.</definition>
+    <semantics>The expectation holds when the output does not include the text.</semantics>
+  </element>
+
+  <element name="eval-matrix" category="evaluation" context="root">
+    <definition>The harnesses and the models the evaluation scenarios can be played with.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the matrix.</attribute>
+      <attribute name="version" type="version" required="true">Version of the matrix.</attribute>
+    </attributes>
+    <semantics>The same scenarios run against each harness and model, so that their reports compare how well each one follows the protocol. A harness enters the matrix only after its command was checked against the installed version.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="model-arguments" category="evaluation" context="harness">
+    <definition>The arguments that select a model in the command of a harness.</definition>
+    <semantics>They are appended to the command only when a model is named. The text {model} in an arg is replaced by the name of the model.</semantics>
+  </element>
+
+  <element name="model" category="evaluation" context="eval-matrix">
+    <definition>A model that a harness of the matrix can run.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier used on the command line.</attribute>
+      <attribute name="harness" type="reference" required="true">Harness of the matrix that runs the model.</attribute>
+      <attribute name="name" type="text" required="true">Name the harness knows the model by.</attribute>
+    </attributes>
+    <semantics>The content says what the model is used for in the comparison. A model that the matrix does not declare can still be named: its name is passed to the harness as it was written.</semantics>
+  </element>
+
+  <element name="eval-report" category="evaluation" context="root">
+    <definition>The outcome of one evaluation run, kept to compare with later runs.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the report.</attribute>
+      <attribute name="version" type="version" required="true">Version of the report format.</attribute>
+      <attribute name="harness" type="text">Harness that received the prompts. Absent when only the runtime was evaluated.</attribute>
+      <attribute name="model" type="text">Model the harness ran.</attribute>
+    </attributes>
+    <semantics>A report used as a baseline makes a run fail when a scenario that passed in it does not pass now. It holds no time and no output, so that two runs of the same behavior write the same report.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+</glossary>

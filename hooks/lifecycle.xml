@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lifecycle id="lifecycle" version="1.0">
+  <event id="session.started" scope="session" source="harness" blocking="false">A harness session started or resumed. The runtime injects the summary and the state of the active demand.</event>
+  <event id="session.ended" scope="session" source="harness" blocking="false">A harness session ended. The runtime records a checkpoint.</event>
+  <event id="session.stopping" scope="session" source="harness" blocking="true">The agent wants to stop. The runtime blocks the stop while an authorized demand has work that can continue.</event>
+  <event id="prompt.submitted" scope="session" source="harness" blocking="false">The user sent a prompt. The runtime reminds the agent of the active demand.</event>
+  <event id="context.compacting" scope="session" source="harness" blocking="false">The harness is about to compact the conversation. The runtime records a checkpoint first.</event>
+  <event id="context.inject" scope="session" source="runtime" blocking="false">The runtime assembles the context of the next action.</event>
+  <event id="subagent.started" scope="session" source="harness" blocking="false">A delegated agent started.</event>
+  <event id="subagent.stopped" scope="session" source="harness" blocking="true">A delegated agent wants to stop. The runtime checks the contract of the delegation.</event>
+  <event id="tool.before" scope="tool" source="harness" blocking="true">A tool is about to run. Guards deny forbidden commands, protected paths and secret exposure.</event>
+  <event id="tool.after" scope="tool" source="harness" blocking="false">A tool finished. The runtime records what changed.</event>
+  <event id="project.bootstrap-started" scope="project" source="runtime" blocking="false">The first recognition of a project started.</event>
+  <event id="project.discovered" scope="project" source="runtime" blocking="false">Machine, harness and project were recognized.</event>
+  <event id="project.ready" scope="project" source="runtime" blocking="false">The effective governance is valid and the project accepts demands.</event>
+  <event id="project.changed" scope="project" source="runtime" blocking="false">Files that governance was derived from changed.</event>
+  <event id="project.drift-detected" scope="project" source="runtime" blocking="false">What was discovered no longer matches the project.</event>
+  <event id="project.governance.updated" scope="project" source="runtime" blocking="false">A governance layer of the project changed.</event>
+  <event id="project.capability.missing" scope="project" source="runtime" blocking="false">A hook needs a capability that no provider resolves.</event>
+  <event id="governance.missing" scope="project" source="runtime" blocking="false">A critical governance policy has no value.</event>
+  <event id="governance.conflicting" scope="project" source="runtime" blocking="false">Governance layers or sources disagree about a policy.</event>
+  <event id="demand.received" scope="demand" source="runtime" blocking="false">A demand was recorded.</event>
+  <event id="demand.classified" scope="demand" source="runtime" blocking="false">Type, complexity, risk and workflow of the demand are known.</event>
+  <event id="demand.analyzed" scope="demand" source="runtime" blocking="false">The affected area was understood.</event>
+  <event id="demand.planned" scope="demand" source="runtime" blocking="false">The task graph is complete.</event>
+  <event id="demand.specified" scope="demand" source="runtime" blocking="false">The master specification is approved.</event>
+  <event id="demand.before-start" scope="demand" source="runtime" blocking="true">The demand is about to enter execution.</event>
+  <event id="demand.started" scope="demand" source="runtime" blocking="false">The demand entered execution.</event>
+  <event id="demand.milestone-reached" scope="demand" source="runtime" blocking="false">Every task of a milestone is verified.</event>
+  <event id="demand.implemented" scope="demand" source="runtime" blocking="false">Every required task is verified.</event>
+  <event id="demand.verify" scope="demand" source="runtime" blocking="true">The demand as a whole is being validated.</event>
+  <event id="demand.verified" scope="demand" source="runtime" blocking="false">The demand passed its final validation.</event>
+  <event id="demand.verification.failed" scope="demand" source="runtime" blocking="false">The final validation failed and the demand returns to execution.</event>
+  <event id="demand.delivered" scope="demand" source="runtime" blocking="false">The demand reached the delivery state its project requires.</event>
+  <event id="demand.before-complete" scope="demand" source="runtime" blocking="true">The demand is about to close.</event>
+  <event id="demand.completed" scope="demand" source="runtime" blocking="false">The definition of done of the demand is satisfied.</event>
+  <event id="demand.blocked" scope="demand" source="runtime" blocking="false">A condition outside the authority of the agent stopped the demand.</event>
+  <event id="demand.failed" scope="demand" source="runtime" blocking="false">The demand failed beyond the recovery policy.</event>
+  <event id="demand.cancelled" scope="demand" source="runtime" blocking="false">The owner cancelled the demand.</event>
+  <event id="task.selected" scope="task" source="runtime" blocking="false">A task became the next one to execute.</event>
+  <event id="task.specified" scope="task" source="runtime" blocking="false">The task specification is valid.</event>
+  <event id="task.before-delegate" scope="task" source="runtime" blocking="true">A task is about to be delegated to another agent.</event>
+  <event id="task.before-implementation" scope="task" source="runtime" blocking="true">A task is about to be implemented.</event>
+  <event id="task.after-implementation" scope="task" source="runtime" blocking="false">The implementation of a task finished and verification follows.</event>
+  <event id="task.verify" scope="task" source="runtime" blocking="true">A task is being verified.</event>
+  <event id="task.verified" scope="task" source="runtime" blocking="false">Every acceptance criterion of the task has evidence.</event>
+  <event id="task.verification.failed" scope="task" source="runtime" blocking="false">Verification failed and the task needs rework.</event>
+  <event id="task.completed" scope="task" source="runtime" blocking="false">The definition of done of the task is satisfied.</event>
+  <event id="task.blocked" scope="task" source="runtime" blocking="false">Something outside the task stopped it.</event>
+  <event id="task.failed" scope="task" source="runtime" blocking="false">The task failed beyond the retry policy.</event>
+  <event id="git.pre-commit" scope="repository" source="git" blocking="true">A commit is about to be created.</event>
+  <event id="git.commit-message" scope="repository" source="git" blocking="true">A commit message is about to be accepted.</event>
+  <event id="git.pre-push" scope="repository" source="git" blocking="true">Commits are about to be pushed.</event>
+  <event id="delivery.started" scope="delivery" source="runtime" blocking="false">The delivery of a verified demand started.</event>
+  <event id="delivery.before-push" scope="delivery" source="runtime" blocking="true">The branch of the demand is about to be pushed.</event>
+  <event id="delivery.after-push" scope="delivery" source="runtime" blocking="false">The branch of the demand was pushed.</event>
+  <event id="delivery.completed" scope="delivery" source="runtime" blocking="false">The delivery target of the project was reached.</event>
+  <event id="pr.before-create" scope="delivery" source="runtime" blocking="true">A pull request is about to be created.</event>
+  <event id="pr.created" scope="delivery" source="runtime" blocking="false">A pull request was created.</event>
+  <event id="pr.checks.failed" scope="delivery" source="runtime" blocking="false">Remote checks of the pull request failed.</event>
+  <event id="pr.conflict.detected" scope="delivery" source="runtime" blocking="false">The pull request conflicts with its target branch.</event>
+  <event id="pr.approval.pending" scope="delivery" source="runtime" blocking="false">The pull request waits for human approval.</event>
+  <event id="pr.rejected" scope="delivery" source="runtime" blocking="false">Review or checks rejected the pull request.</event>
+  <event id="pr.before-merge" scope="delivery" source="runtime" blocking="true">A pull request is about to be merged.</event>
+  <event id="pr.merged" scope="delivery" source="runtime" blocking="false">The pull request was merged.</event>
+  <event id="pr.after-merge" scope="delivery" source="runtime" blocking="false">Local branches are synchronized after a merge.</event>
+  <event id="release.before-create" scope="release" source="runtime" blocking="true">A release is about to be created.</event>
+  <event id="release.completed" scope="release" source="runtime" blocking="false">A release was published or deployed.</event>
+  <event id="worktree.before-create" scope="worktree" source="runtime" blocking="true">A worktree is about to be created.</event>
+  <event id="worktree.created" scope="worktree" source="runtime" blocking="false">A worktree was created and registered.</event>
+  <event id="worktree.removed" scope="worktree" source="runtime" blocking="false">A worktree was removed after the safe cleanup gate.</event>
+  <event id="workspace.health-check" scope="workspace" source="runtime" blocking="false">The workspace is being inspected for stale or orphan resources.</event>
+  <event id="workspace.stale.detected" scope="workspace" source="runtime" blocking="false">A resource without an active demand was found.</event>
+  <event id="workspace.cleanup" scope="workspace" source="runtime" blocking="true">Temporary resources of a demand are about to be removed.</event>
+  <event id="workspace.cleanup.completed" scope="workspace" source="runtime" blocking="false">Temporary resources were removed or preserved with a reason.</event>
+  <event id="resource.created" scope="resource" source="runtime" blocking="false">A temporary resource was created and registered.</event>
+  <event id="resource.preserved" scope="resource" source="runtime" blocking="false">A resource was kept because removing it would lose work.</event>
+  <event id="resource.removed" scope="resource" source="runtime" blocking="false">A temporary resource was removed.</event>
+  <event id="usage.recorded" scope="demand" source="runtime" blocking="false">Usage of tokens, model and cost was reported for a demand and compared with its budget.</event>
+</lifecycle>

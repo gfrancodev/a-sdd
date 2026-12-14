@@ -1,0 +1,73 @@
+name: Installers
+
+on:
+  push:
+    branches: [main]
+    paths: [installers/**, runtime/**, adapters/**, .github/workflows/installers.yml]
+  pull_request:
+    paths: [installers/**, runtime/**, adapters/**, .github/workflows/installers.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unix:
+    name: install.sh on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Everything happens under a temporary home, so the runner keeps its own configuration.
+      - name: Dry run writes nothing
+        run: |
+          home="$RUNNER_TEMP/home" && mkdir -p "$home"
+          HOME="$home" installers/install.sh --from-source . --harness claude-code --harness codex --dry-run
+          test ! -e "$home/.local/bin/asdd"
+          test ! -e "$home/.asdd-install"
+      - name: Install, reinstall and uninstall
+        run: |
+          home="$RUNNER_TEMP/home" && mkdir -p "$home"
+          HOME="$home" installers/install.sh --from-source . --harness claude-code --harness grok-build --yes
+          test -x "$home/.local/bin/asdd"
+          test -f "$home/.asdd-install/grok-build/manifest.json"
+          HOME="$home" installers/install.sh --from-source . --harness grok-build --yes
+          HOME="$home" installers/uninstall.sh --yes --remove-binary
+          test ! -e "$home/.asdd-install/grok-build/manifest.json"
+          test ! -e "$home/.local/bin/asdd"
+
+  windows:
+    name: install.ps1 on windows-latest
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install into a project and uninstall
+        shell: pwsh
+        run: |
+          $project = Join-Path $env:RUNNER_TEMP "project"
+          $bin = Join-Path $env:RUNNER_TEMP "bin"
+          New-Item -ItemType Directory -Force -Path $project | Out-Null
+          ./installers/install.ps1 -FromSource . -BinDir $bin -Harness claude-code -Scope project -Project $project -DryRun
+          if (Test-Path (Join-Path $bin "asdd.exe")) { throw "the dry run wrote the binary" }
+          ./installers/install.ps1 -FromSource . -BinDir $bin -Harness claude-code -Scope project -Project $project -Yes
+          if (-not (Test-Path (Join-Path $project ".asdd-install\claude-code\manifest.json"))) { throw "no manifest after the install" }
+          ./installers/uninstall.ps1 -Dir $project -BinDir $bin -RemoveBinary -Yes
+          if (Test-Path (Join-Path $bin "asdd.exe")) { throw "the binary was not removed" }

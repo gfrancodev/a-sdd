@@ -1,0 +1,243 @@
+{
+ "capabilities": [
+  {
+   "id": "build.compile",
+   "category": "build",
+   "resolved": true,
+   "provider": "command",
+   "origin": "project",
+   "command": [
+    "go",
+    "build",
+    "./..."
+   ]
+  },
+  {
+   "id": "git.branch.synchronize",
+   "category": "git",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "git.commit-message-check",
+   "category": "git",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "git.pr.create",
+   "category": "git",
+   "resolved": false
+  },
+  {
+   "id": "git.pr.status",
+   "category": "git",
+   "resolved": false
+  },
+  {
+   "id": "git.worktree.cleanup",
+   "category": "git",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "git.worktree.create",
+   "category": "git",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "git.worktree.discover",
+   "category": "git",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "guard.completion",
+   "category": "guard",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "guard.delegation",
+   "category": "guard",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "guard.delivery-verified",
+   "category": "guard",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "guard.merge-authorized",
+   "category": "guard",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "guard.protected-branch",
+   "category": "guard",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "guard.safe-cleanup",
+   "category": "guard",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "guard.tool-use",
+   "category": "guard",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "quality.format",
+   "category": "quality",
+   "resolved": false
+  },
+  {
+   "id": "quality.lint",
+   "category": "quality",
+   "resolved": true,
+   "provider": "command",
+   "origin": "project",
+   "command": [
+    "go",
+    "vet",
+    "./..."
+   ]
+  },
+  {
+   "id": "quality.mutation",
+   "category": "quality",
+   "resolved": false
+  },
+  {
+   "id": "quality.review",
+   "category": "quality",
+   "resolved": true,
+   "provider": "skill",
+   "origin": "plugin"
+  },
+  {
+   "id": "quality.typecheck",
+   "category": "quality",
+   "resolved": false
+  },
+  {
+   "id": "security.container",
+   "category": "security",
+   "resolved": false
+  },
+  {
+   "id": "security.dependencies",
+   "category": "security",
+   "resolved": false
+  },
+  {
+   "id": "security.review",
+   "category": "security",
+   "resolved": true,
+   "provider": "skill",
+   "origin": "plugin"
+  },
+  {
+   "id": "security.secrets",
+   "category": "security",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "security.static-analysis",
+   "category": "security",
+   "resolved": false
+  },
+  {
+   "id": "task.commit",
+   "category": "git",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  },
+  {
+   "id": "task.execution",
+   "category": "execution",
+   "resolved": true,
+   "provider": "agent",
+   "origin": "plugin"
+  },
+  {
+   "id": "test.all",
+   "category": "testing",
+   "resolved": true,
+   "provider": "command",
+   "origin": "project",
+   "command": [
+    "go",
+    "test",
+    "./..."
+   ]
+  },
+  {
+   "id": "test.coverage",
+   "category": "testing",
+   "resolved": false
+  },
+  {
+   "id": "test.e2e",
+   "category": "testing",
+   "resolved": false
+  },
+  {
+   "id": "test.integration",
+   "category": "testing",
+   "resolved": false
+  },
+  {
+   "id": "test.unit",
+   "category": "testing",
+   "resolved": true,
+   "provider": "command",
+   "origin": "project",
+   "command": [
+    "go",
+    "test",
+    "./..."
+   ]
+  },
+  {
+   "id": "workspace.bootstrap",
+   "category": "workspace",
+   "resolved": false
+  },
+  {
+   "id": "workspace.provision",
+   "category": "workspace",
+   "resolved": false
+  },
+  {
+   "id": "workspace.scope-check",
+   "category": "workspace",
+   "resolved": true,
+   "provider": "builtin",
+   "origin": "plugin"
+  }
+ ]
+}

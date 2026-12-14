@@ -1,0 +1,77 @@
+-- .gitlab-ci.yml --
+test:
+  script:
+    - uv run pytest
+    - ruff check .
+    - semgrep scan --error
+-- .pre-commit-config.yaml --
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    hooks:
+      - id: conventional-pre-commit
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    hooks:
+      - id: ruff-format
+-- .python-version --
+3.12
+-- .semgrep.yml --
+rules: []
+-- justfile --
+set shell := ['bash', '-c']
+variable := 'x'
+
+test:
+    uv run pytest
+
+lint *args:
+    ruff check {{args}}
+
+@build target='x':
+    echo {{target}}
+-- manage_helpers.py --
+-- osv-scanner.toml --
+[[IgnoredVulns]]
+-- pyproject.toml --
+[project]
+name = "fixture"
+dependencies = [
+  "fastapi>=0.110",
+  "django-environ",
+  "flask_login",
+]
+
+[dependency-groups]
+dev = ["pytest-cov", "ruff", "mypy"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+addopts = "-q"
+
+[tool.coverage.report]
+fail_under = 80
+
+[tool.mutmut]
+paths_to_mutate = "src/"
+-- uv.lock --
+version = 1
+-- .git/config --
+[remote "upstream"]
+	url = https://github.com/other/fork.git
+[remote "origin"]
+	url = https://gitlab.example.com/group/project.git
+	pushurl = https://gitlab.example.com/group/project.git
+-- .git/refs/remotes/origin/HEAD --
+ref: refs/remotes/origin/master
+-- .gitlab/merge_request_templates/Default.md --
+## What

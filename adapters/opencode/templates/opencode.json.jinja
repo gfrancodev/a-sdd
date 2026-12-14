@@ -1,0 +1,8 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      {{ runtime.server|quoted }}: { "type": "local", "command": [{{ runtime.command|quoted }}, "mcp", "serve"] }
+    }
+  }
+}

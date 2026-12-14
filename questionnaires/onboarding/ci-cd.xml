@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.ci-cd" version="1.0" scope="onboarding" domain="ci-cd">
+  <title>Continuous integration and delivery</title>
+  <description>What the agent may do with the pipeline and how it reacts when the pipeline disagrees with a local result.</description>
+
+  <question id="GOV-CI-001" policy="ci-cd.pipelines.changes" severity="high" persistence="repository" authority="owner">
+    <title>May the agent create or change pipeline definitions?</title>
+    <context>The pipeline holds the checks every change must pass, and often has access to deployment credentials. A demand may need a new job or a changed step. An edited pipeline can also skip a check or expose a secret, so removing or weakening a check is forbidden under every answer.</context>
+    <discovery>
+      <inspect>ci.pipelines</inspect>
+      <inspect>ci.provider</inspect>
+      <inspect>project.code-owners</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="ask" value="ask">
+        <label>Propose and wait</label>
+        <benefit>Every change to the pipeline is read by a person before it exists.</benefit>
+        <trade-off>A demand that needs a pipeline change stops for an answer.</trade-off>
+      </option>
+      <option id="specified" value="specified">
+        <label>When the approved specification names the change</label>
+        <benefit>Planned pipeline work runs without a pause.</benefit>
+        <trade-off>The owner has to notice the pipeline change inside the specification.</trade-off>
+      </option>
+      <option id="deny" value="deny">
+        <label>Never</label>
+        <benefit>The pipeline is changed only by people.</benefit>
+        <trade-off>A demand that needs a new job is blocked until someone writes it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="ask">Propose and wait. Pipeline files change rarely, and a mistake in them affects every later delivery.</recommendation>
+    <impact>
+      <policy-ref>ci-cd.pipelines.changes</policy-ref>
+      <policy-ref>ci-cd.settings.agent-editable</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-CI-002" policy="ci-cd.failures.handling" severity="medium" persistence="repository" authority="owner">
+    <title>What should the agent do when a remote check fails?</title>
+    <context>The pipeline runs in an environment the local machine does not reproduce exactly, so a verified change can still fail there. The agent can read the logs, fix the cause and push again, or stop and report. Fixing is faster. It also means new commits appear on the pull request without anyone asking for them.</context>
+    <discovery>
+      <inspect>ci.pipelines</inspect>
+      <inspect>ci.checks</inspect>
+      <inspect>ci.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="fix-and-resubmit" value="fix-and-resubmit">
+        <label>Fix the cause and push again</label>
+        <benefit>Most pipeline failures are resolved without the owner.</benefit>
+        <trade-off>Each attempt spends pipeline time, and the branch gains correction commits.</trade-off>
+      </option>
+      <option id="report" value="report">
+        <label>Record the failure and wait</label>
+        <benefit>The owner sees every pipeline failure before anything changes.</benefit>
+        <trade-off>Deliveries stall on failures the agent could have fixed in minutes.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="fix-and-resubmit">Let the agent fix and resubmit. The fix stays inside the approved scope, is verified locally first and stops at the rework limit of the project.</recommendation>
+    <impact>
+      <policy-ref>ci-cd.failures.handling</policy-ref>
+      <policy-ref>git.push.agent-allowed</policy-ref>
+      <policy-ref>quality.max-rework-attempts</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-CI-003" when-option="fix-and-resubmit"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-CI-003" policy="ci-cd.rerun.max-attempts" severity="low" persistence="repository" authority="owner">
+    <title>How many times may a failed check run again without a code change?</title>
+    <context>Some checks fail for reasons unrelated to the change: a network error, a test that depends on timing. Running the check again may pass. Running it again many times hides a real defect behind luck and spends pipeline minutes.</context>
+    <discovery>
+      <inspect>ci.history</inspect>
+      <inspect>ci.flaky-checks</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="true">
+      <option id="once" value="1">
+        <label>Once</label>
+        <benefit>A passing second run separates an unstable check from a real failure.</benefit>
+        <trade-off>A check that fails randomly twice in a row is treated as a real failure.</trade-off>
+      </option>
+      <option id="never" value="0">
+        <label>Never</label>
+        <benefit>Every failure is investigated.</benefit>
+        <trade-off>Time is spent diagnosing failures that a second run would have cleared.</trade-off>
+      </option>
+      <option id="twice" value="2">
+        <label>Twice</label>
+        <benefit>Very unstable pipelines still let deliveries through.</benefit>
+        <trade-off>Instability is tolerated instead of fixed, and each failure costs three runs.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="once">Run it again once. Every rerun is recorded, so a check that needs them often shows up as debt.</recommendation>
+    <impact>
+      <policy-ref>ci-cd.rerun.max-attempts</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-CI-004" policy="ci-cd.trigger.agent-allowed" severity="medium" persistence="repository" authority="owner">
+    <title>May the agent start pipelines by hand?</title>
+    <context>Some pipelines run only when someone starts them: a release, a deployment, a nightly job. Starting one has the effect of whatever the pipeline does, with the credentials of the pipeline and not those of the agent.</context>
+    <discovery>
+      <inspect>ci.pipelines</inspect>
+      <inspect>ci.manual-workflows</inspect>
+      <inspect>deployment.environments</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-starts" value="false">
+        <label>No, a person starts them</label>
+        <benefit>Releases and deployments behind a manual pipeline stay manual.</benefit>
+        <trade-off>A delivery that ends in such a pipeline waits for the owner.</trade-off>
+      </option>
+      <option id="agent-starts" value="true">
+        <label>Yes</label>
+        <benefit>The agent can finish deliveries that end in a manual pipeline.</benefit>
+        <trade-off>The agent reaches, through the pipeline, what its own permissions do not allow.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="owner-starts">Keep manual pipelines manual. They are usually manual because someone wanted a person to choose the moment.</recommendation>
+    <impact>
+      <policy-ref>ci-cd.trigger.agent-allowed</policy-ref>
+      <policy-ref>deployment.agent-allowed</policy-ref>
+      <policy-ref>release.publish.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

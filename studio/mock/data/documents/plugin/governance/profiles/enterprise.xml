@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile id="enterprise" version="1.0">
+  <title>Enterprise</title>
+  <description>Several teams on shared code. Every change is reviewed in a pull request, static analysis and dependency scanning run on every demand, coverage is enforced and more branches are protected. A demand is complete when people merged it.</description>
+  <policy id="engineering.delivery-target" value="merged"/>
+  <policy id="engineering.scope-expansion" value="ask"/>
+  <policy id="architecture.decision-records.required" value="significant"/>
+  <policy id="testing.coverage.enforced" value="true"/>
+  <policy id="testing.coverage.minimum" value="80"/>
+  <policy id="testing.coverage.scope" value="changed-code"/>
+  <policy id="security.static-analysis.required" value="true"/>
+  <policy id="security.vulnerabilities.blocking-severity" value="high"/>
+  <policy id="security.review.required" value="security-sensitive"/>
+  <policy id="dependencies.vulnerability-scan.required" value="true"/>
+  <policy id="dependencies.add.development" value="specified"/>
+  <policy id="dependencies.license.policy" value="no-strong-copyleft"/>
+  <policy id="dependencies.minimum-release-age-days" value="7"/>
+  <policy id="git.branch.per-demand" value="true"/>
+  <policy id="git.protected-branches" value="main master develop release/* hotfix/*"/>
+  <policy id="git.commits.convention-enforced" value="true"/>
+  <policy id="pull-request.required" value="true"/>
+  <policy id="pull-request.required-approvals" value="2"/>
+  <policy id="pull-request.checks.wait" value="all"/>
+  <policy id="agents.questions.ask-threshold" value="high"/>
+</profile>

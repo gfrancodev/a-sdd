@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": {{ plugin.name|quoted }},
+  "version": {{ plugin.version|quoted }},
+  "description": {{ plugin.description|quoted }},
+  "author": { "name": {{ plugin.author|quoted }} },
+  "homepage": {{ plugin.repository|quoted }},
+  "repository": {{ plugin.repository|quoted }},
+  "license": {{ plugin.license|quoted }},
+  "keywords": [{% for keyword in plugin.keywords|split:"," %}{{ keyword|quoted }}{% if not forloop.Last %}, {% endif %}{% endfor %}],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": {{ plugin.display_name|quoted }},
+        "shortDescription": "Governed engineering work from the request to verified delivery",
+        "developerName": {{ plugin.author|quoted }},
+        "category": "Productivity"
+      }
+    }
+  }
+}

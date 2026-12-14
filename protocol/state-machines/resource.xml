@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<state-machine id="resource" version="1.0" entity="resource">
+  <description>Lifecycle of temporary resources created for a demand: branches, worktrees, temporary files and processes.</description>
+  <states>
+    <state id="planned" initial="true">The resource is needed and not created yet.</state>
+    <state id="active">The resource exists and is in use.</state>
+    <state id="idle">The work that used the resource finished.</state>
+    <state id="preserved" exceptional="true">The resource holds work that cleanup must not destroy.</state>
+    <state id="removed" terminal="true">The resource no longer exists.</state>
+  </states>
+  <transitions>
+    <transition id="create" from="planned" to="active">
+      <emit event="resource.created"/>
+    </transition>
+    <transition id="release" from="active" to="idle"/>
+    <transition id="reuse" from="idle preserved" to="active"/>
+    <transition id="preserve" from="active idle" to="preserved">
+      <emit event="resource.preserved"/>
+    </transition>
+    <transition id="remove" from="idle" to="removed">
+      <gate ref="workspace.safe"/>
+      <emit event="resource.removed"/>
+    </transition>
+    <transition id="abandon" from="planned" to="removed"/>
+  </transitions>
+</state-machine>

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.agents" version="1.0" scope="onboarding" domain="agents">
+  <title>Agents</title>
+  <description>How autonomous the agent is: who approves the contract of a demand, when the agent stops to ask and how it uses other agents.</description>
+
+  <question id="GOV-AG-001" policy="agents.specification-approval" severity="critical" persistence="repository" authority="owner">
+    <title>Who approves the master specification before implementation starts?</title>
+    <context>The master specification is the contract of a demand. After approval, the agent executes without interruption inside it. When the owner approves, there is one pause per demand, at the point where a wrong direction is cheapest to correct. When the agent approves, there is none, and a misunderstanding is found only at delivery.</context>
+    <discovery>
+      <inspect>demands.history</inspect>
+      <inspect>project.compliance-markers</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner" value="owner">
+        <label>The owner</label>
+        <benefit>What will be built is confirmed before any code is written.</benefit>
+        <trade-off>Every demand with a specification waits once for the owner.</trade-off>
+      </option>
+      <option id="agent" value="agent">
+        <label>The agent, when the specification passes its gate</label>
+        <benefit>A request turns into a delivery without any pause.</benefit>
+        <trade-off>A misread request is discovered after the work is done.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="owner">Keep the approval with the owner. Small, low risk demands run the fast path and have no master specification to approve.</recommendation>
+    <impact>
+      <policy-ref>agents.specification-approval</policy-ref>
+      <policy-ref>engineering.full-specification-required</policy-ref>
+      <policy-ref>agents.continue-until-done</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-AG-002" policy="agents.questions.ask-threshold" severity="medium" persistence="global" authority="user">
+    <title>Which open questions should stop the agent and wait for an answer?</title>
+    <context>Every question has a severity and a recommendation. Below the level chosen here, the agent does not ask: it applies the recommendation, records the decision as delegated and lists it at the end. At or above it, the agent asks and waits. Policies that give the agent authority are never decided this way. They keep their restrictive default until their authority answers.</context>
+    <discovery>
+      <inspect>governance.unresolved-questions</inspect>
+      <inspect>demands.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="critical" value="critical">
+        <label>Critical only</label>
+        <benefit>The fewest interruptions. Work starts after a handful of answers.</benefit>
+        <trade-off>Choices such as the commit strategy follow the recommendation unless discovery found them.</trade-off>
+      </option>
+      <option id="high" value="high">
+        <label>High and critical</label>
+        <benefit>The owner decides what shapes the project, and routine choices follow the recommendation.</benefit>
+        <trade-off>The bootstrap of a project takes several batches of questions.</trade-off>
+      </option>
+      <option id="medium" value="medium">
+        <label>Medium and above</label>
+        <benefit>Few decisions are taken without the owner.</benefit>
+        <trade-off>A long bootstrap, mostly about conventions.</trade-off>
+      </option>
+      <option id="low" value="low">
+        <label>Every question</label>
+        <benefit>Nothing is decided by recommendation.</benefit>
+        <trade-off>The first demand of a project starts after the whole questionnaire.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="critical">Recommended for one owner or a small team. Every delegated decision is listed with its reason and can be reopened later. A team that wants to choose its conventions itself should choose high.</recommendation>
+    <impact>
+      <policy-ref>agents.questions.ask-threshold</policy-ref>
+      <policy-ref>agents.questions.max-per-round</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-AG-003" policy="agents.delegation.enabled" severity="medium" persistence="repository" authority="owner">
+    <title>May the agent delegate tasks to other agents?</title>
+    <context>Independent tasks can run in separate contexts, each with only what it needs. That keeps the main context small and allows parallel work. It also costs coordination, and not every harness supports it.</context>
+    <discovery>
+      <inspect>harness.delegation</inspect>
+      <inspect>harness.capabilities</inspect>
+      <inspect>agents.available</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="enabled" value="true">
+        <label>Yes, when a task is independent and has a contract</label>
+        <benefit>Large demands finish sooner and reviews run in a context that did not write the code.</benefit>
+        <trade-off>More model usage, and the main agent must integrate what comes back.</trade-off>
+      </option>
+      <option id="disabled" value="false">
+        <label>No, everything runs in the main context</label>
+        <benefit>One context, one bill, nothing to integrate.</benefit>
+        <trade-off>Long demands fill the context, and no review is independent.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="enabled">Recommended when the harness supports delegation. Trivial and strongly dependent tasks stay in the main context either way.</recommendation>
+    <impact>
+      <policy-ref>agents.delegation.enabled</policy-ref>
+      <policy-ref>agents.delegation.max-depth</policy-ref>
+      <policy-ref>context.task.isolation</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-AG-004" when-option="enabled"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-AG-004" policy="agents.max-parallel-tasks" severity="medium" persistence="repository" authority="owner">
+    <title>How many tasks may run at the same time?</title>
+    <context>Parallel tasks finish a large demand sooner and multiply the spend per minute. Tasks that look independent in the plan can still collide on files, ports or a database. The runtime only starts together tasks whose write scopes and resources do not overlap.</context>
+    <discovery>
+      <inspect>harness.delegation</inspect>
+      <inspect>git.worktrees</inspect>
+      <inspect>machine.resources</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="true">
+      <option id="sequential" value="1">
+        <label>One at a time</label>
+        <benefit>No collisions, and the simplest history to follow.</benefit>
+        <trade-off>Independent tasks wait for each other.</trade-off>
+      </option>
+      <option id="two" value="2">
+        <label>Two</label>
+        <benefit>Typical splits, such as interface and service, progress together.</benefit>
+        <trade-off>Twice the spend per minute, and an integration step.</trade-off>
+      </option>
+      <option id="four" value="4">
+        <label>Four</label>
+        <benefit>Large demands with many independent tasks finish much sooner.</benefit>
+        <trade-off>Needs isolated worktrees and a machine that can run four tool chains at once.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="sequential">Start with one. Raise it when demands are large and worktrees isolate the tasks.</recommendation>
+    <impact>
+      <policy-ref>agents.max-parallel-tasks</policy-ref>
+      <policy-ref>worktrees.strategy</policy-ref>
+      <policy-ref>cost.budget.enforced</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-AG-005" policy="agents.continue-until-done" severity="medium" persistence="repository" authority="owner">
+    <title>Should the agent keep working until the demand is complete?</title>
+    <context>After approval, a demand can take hours. With this control, the agent does not stop while there is work that needs no decision of the owner, and reports at the end or when blocked. Without it, the agent may stop after any task and wait to be told to continue.</context>
+    <discovery>
+      <inspect>harness.stop-hooks</inspect>
+      <inspect>harness.capabilities</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="continue" value="true">
+        <label>Yes, until complete or blocked</label>
+        <benefit>The owner approves once and comes back to a delivery.</benefit>
+        <trade-off>Spend accumulates without a checkpoint by the owner, unless a budget is enforced.</trade-off>
+      </option>
+      <option id="pause" value="false">
+        <label>No, the agent may stop between tasks</label>
+        <benefit>The owner can look at every step.</benefit>
+        <trade-off>Demands advance only while someone is there to say continue.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="continue">Let it continue. That is what the approved specification is for, and every step is recorded for later reading.</recommendation>
+    <impact>
+      <policy-ref>agents.continue-until-done</policy-ref>
+      <policy-ref>cost.budget.enforced</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-AG-006" policy="agents.external-messages.agent-allowed" severity="high" persistence="repository" authority="owner">
+    <title>May the agent write where other people read, outside the pull request of the demand?</title>
+    <context>Through the tools of the harness, the agent can comment on issues, update tickets and post in channels. Those messages are read as if the owner wrote them and cannot always be deleted. Inside the pull request of its own demand the agent already writes.</context>
+    <discovery>
+      <inspect>harness.tool-servers</inspect>
+      <inspect>harness.capabilities</inspect>
+      <inspect>project.issue-tracker</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-sends" value="false">
+        <label>No, the agent drafts and the owner sends</label>
+        <benefit>Nothing is said in the name of the owner without the owner reading it.</benefit>
+        <trade-off>Tickets and issues are updated by hand.</trade-off>
+      </option>
+      <option id="agent-sends" value="true">
+        <label>Yes</label>
+        <benefit>Issues and tickets follow the state of the demand without manual work.</benefit>
+        <trade-off>A wrong or badly worded message is public before anyone can stop it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="owner-sends">Let the owner send. The agent prepares the text, so the cost is one paste.</recommendation>
+    <impact>
+      <policy-ref>agents.external-messages.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

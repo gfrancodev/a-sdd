@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.codex" version="1.0">
+  <identity>
+    <harness>codex</harness>
+    <name>Codex</name>
+    <documentation>https://developers.openai.com/plugins/</documentation>
+    <documentation>https://github.com/openai/codex/blob/rust-v0.167.1/codex-rs/</documentation>
+  </identity>
+  <compatibility level="L4" verification="documentation-only" verified-version="0.167.1">Codex has no plugin validate command, so the package is built from the documentation and from the source of the release. The plugin carries the public skill, the MCP server and the lifecycle hooks. The central agent cannot travel in a plugin and is installed as a separate file. Hooks deny a tool call and keep the agent working, and they cannot ask the user.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="codex" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".codex">The configuration directory of the user. CODEX_HOME overrides it.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".codex/agents" pattern="**/*.toml"/>
+      <location scope="project" path=".codex/agents" pattern="**/*.toml"/>
+    </discover-agents>
+    <discover-skills>
+      <location scope="project" path=".agents/skills" pattern="*/SKILL.md"/>
+      <location scope="user" path=".agents/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="user" path=".codex" pattern="hooks.json"/>
+      <location scope="project" path=".codex" pattern="hooks.json"/>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="user" path=".codex" pattern="config.toml">The mcp_servers tables.</location>
+      <location scope="project" path=".codex" pattern="config.toml"/>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="project" path=".agents/plugins" pattern="marketplace.json"/>
+      <location scope="user" path=".codex/plugins/cache" pattern="*/*/*/plugin.json"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md in the plugin directory, the fixed location of the Agent Plugins format.</register-central-skill>
+    <register-central-agent>integration/agents/a-sdd-orchestrator.toml. The user copies it to .codex/agents, because neither manifest format of Codex has an agents field.</register-central-agent>
+    <register-lifecycle-hooks>hooks/hooks.json, named by extensions com.openai hooks in plugin.json. The hooks stay inactive until the user trusts them with the hooks command of Codex.</register-lifecycle-hooks>
+    <register-mcp-server>mcp.json in the plugin directory, with the transport type the portable format requires. integration/config.toml holds the same server for a setup without the plugin.</register-mcp-server>
+    <register-instructions>integration/AGENTS.md is the instruction fragment for the AGENTS.md of the project. Inside a session the orientation arrives as additional context of SessionStart.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/codex/templates/plugin.json.jinja" target="plugin.json"/>
+    <render template="adapters/codex/templates/marketplace.json.jinja" target=".agents/plugins/marketplace.json"/>
+    <render template="adapters/codex/templates/mcp.json.jinja" target="mcp.json"/>
+    <render template="adapters/codex/templates/hooks.json.jinja" target="hooks/hooks.json"/>
+    <render template="adapters/codex/templates/agent.toml.jinja" target="integration/agents/a-sdd-orchestrator.toml"/>
+    <render template="adapters/codex/templates/config.toml.jinja" target="integration/config.toml"/>
+    <render template="adapters/shared/templates/instructions.md.jinja" target="integration/AGENTS.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="project" path=".a-sdd/codex">A neutral directory. Codex runs a plugin from its own cache, so the user registers the directory as a marketplace.</target>
+    <target scope="user" path=".a-sdd/codex">The same neutral directory under the directory that stands for the home of the user.</target>
+    <instruction>Register the package: codex plugin marketplace add {location} and then codex plugin add a-sdd@a-sdd</instruction>
+    <instruction>Trust the hooks inside Codex with the hooks command. They do not run before that.</instruction>
+    <instruction>Copy {location}/integration/agents/a-sdd-orchestrator.toml to .codex/agents of the project.</instruction>
+    <instruction>Place the asdd binary on the PATH, or in {location}/bin for the hooks.</instruction>
+  </installation>
+  <events protocol="codex">
+    <event native="SessionStart" canonical="session.started" blocking="false">The orientation is returned as hookSpecificOutput.additionalContext, which Codex adds as developer context.</event>
+    <event native="UserPromptSubmit" canonical="prompt.submitted" blocking="false">Codex can block a prompt, and the adapter never does.</event>
+    <event native="PreToolUse" canonical="tool.before" blocking="true">Deny is answered as hookSpecificOutput.permissionDecision. Codex does not support ask, so a guard that asks is answered as a deny that says so. For Bash and apply_patch the payload is in tool_input.command, and the paths of a patch are judged as writes.</event>
+    <event native="PostToolUse" canonical="tool.after" blocking="false">The tool already ran.</event>
+    <event native="Stop" canonical="session.stopping" blocking="true">A denied stop is answered as decision block, and the reason becomes the next prompt of the agent.</event>
+    <event native="SubagentStart" canonical="subagent.started" blocking="false">Context only.</event>
+    <event native="SubagentStop" canonical="subagent.stopped" blocking="true">Same contract as Stop.</event>
+    <event native="PreCompact" canonical="context.compacting" blocking="false">The adapter never stops a compaction.</event>
+    <event native="SessionEnd" canonical="session.ended" blocking="false">Advisory, with a timeout of one second.</event>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">The skills directory of the plugin.</capability>
+    <capability id="central-agent" supported="false">A plugin cannot carry agents. The agent is a TOML file the user installs.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="true">Command hooks, after the user trusts them.</capability>
+    <capability id="tool-blocking" supported="true">PreToolUse deny. Ask is not supported.</capability>
+    <capability id="stop-blocking" supported="true">Stop and SubagentStop with decision block.</capability>
+    <capability id="context-injection" supported="true">additionalContext on SessionStart.</capability>
+    <capability id="mcp" supported="true">stdio server in the portable mcp.json.</capability>
+    <capability id="subagents" supported="true">Custom agents spawned by the model, one level deep by default.</capability>
+    <capability id="marketplace" supported="true">.agents/plugins/marketplace.json.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>Until the hooks are trusted, the skill tells the agent to call asdd guard tool-use and asdd guard completion itself.</use-runtime-cli>
+    <use-portable-skills>The public skill also loads from .agents/skills without the plugin.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: the hook script prints a message and ends with exit code 1. The Codex documentation states the meaning of exit code 0 and 2 only, so how Codex treats exit code 1 is unverified. The script never prints an allow.</limitation>
+    <limitation>Unverified: whether a marketplace entry may point at its own root with the path ./, as the generated .agents/plugins/marketplace.json does.</limitation>
+    <limitation>Unverified: hooks on Windows. The entries run the bash script and set no commandWindows, because the shell Codex uses there is not documented.</limitation>
+    <limitation>A package with lifecycle hooks cannot be submitted to the public plugin directory of Codex. It is installed from a marketplace the user adds.</limitation>
+    <limitation>No documented mechanism puts the bin directory of a plugin on the PATH, so the MCP server needs asdd on the PATH.</limitation>
+  </limitations>
+</adapter>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<question-dependencies id="question-dependencies" version="1.0">
+  <dependency question="GOV-TOOL-002" requires="GOV-TOOL-001">The scope of an installation is chosen after it is known whether the agent provisions on its own or asks first.</dependency>
+
+  <dependency question="GOV-GIT-002" requires="GOV-ENG-001" when-option="ready-for-review">A demand that ends in review needs its branch on the remote. Someone has to push it.</dependency>
+  <dependency question="GOV-GIT-002" requires="GOV-ENG-001" when-option="merged">A demand that ends merged passes through a push.</dependency>
+  <dependency question="GOV-GIT-002" requires="GOV-ENG-001" when-option="deployed">A demand that ends deployed passes through a push.</dependency>
+  <dependency question="GOV-GIT-003" requires="GOV-ENG-001" when-option="merged">A demand that ends merged needs someone to merge. With an earlier target the agent never reaches a merge.</dependency>
+  <dependency question="GOV-GIT-003" requires="GOV-ENG-001" when-option="deployed">A demand that ends deployed passes through a merge.</dependency>
+  <dependency question="GOV-DEP-001" requires="GOV-ENG-001" when-option="deployed">Deployment authority matters only when a demand ends deployed. With an earlier target the agent never reaches a deployment.</dependency>
+  <dependency question="GOV-GIT-004" requires="GOV-GIT-002" when-option="agent-pushes">An agent that never pushes never needs to force push.</dependency>
+  <dependency question="GOV-PR-005" requires="GOV-GIT-003" when-option="agent-merges">The agent needs the merge method only when it performs the merge. Otherwise the person who merges chooses it.</dependency>
+
+  <dependency question="GOV-COM-003" requires="GOV-COM-002" when-option="conventional">Enforcement needs a convention to check.</dependency>
+  <dependency question="GOV-COM-003" requires="GOV-COM-002" when-option="gitmoji-conventional">Enforcement needs a convention to check.</dependency>
+
+  <dependency question="GOV-WT-002" requires="GOV-WT-001" when-option="per-demand">The location matters only when worktrees are created.</dependency>
+  <dependency question="GOV-WT-002" requires="GOV-WT-001" when-option="always">The location matters only when worktrees are created.</dependency>
+  <dependency question="GOV-WT-003" requires="GOV-WT-001" when-option="per-demand">Cleanup matters only when worktrees are created.</dependency>
+  <dependency question="GOV-WT-003" requires="GOV-WT-001" when-option="always">Cleanup matters only when worktrees are created.</dependency>
+  <dependency question="GOV-WT-004" requires="GOV-WT-001" when-option="per-demand">Environment files are missing only in a worktree that was created.</dependency>
+  <dependency question="GOV-WT-004" requires="GOV-WT-001" when-option="always">Environment files are missing only in a worktree that was created.</dependency>
+  <dependency question="GOV-WT-005" requires="GOV-WT-001" when-option="per-demand">A worktree becomes stale only if worktrees are created.</dependency>
+  <dependency question="GOV-WT-005" requires="GOV-WT-001" when-option="always">A worktree becomes stale only if worktrees are created.</dependency>
+
+  <dependency question="GOV-PR-002" requires="GOV-PR-001" when-option="required">Drafts exist only where the agent opens pull requests.</dependency>
+  <dependency question="GOV-PR-003" requires="GOV-PR-001" when-option="required">Remote checks are waited for on a pull request.</dependency>
+  <dependency question="GOV-PR-004" requires="GOV-PR-001" when-option="required">Review comments exist only on a pull request.</dependency>
+  <dependency question="GOV-PR-006" requires="GOV-PR-001" when-option="required">Labels are applied to a pull request.</dependency>
+
+  <dependency question="GOV-CI-003" requires="GOV-CI-002" when-option="fix-and-resubmit">An agent that only reports a failed check never runs it again.</dependency>
+
+  <dependency question="GOV-DEP-002" requires="GOV-DEP-001" when-option="agent-deploys">The highest environment is chosen only for an agent that deploys.</dependency>
+  <dependency question="GOV-DEP-003" requires="GOV-DEP-001" when-option="agent-deploys">Only an agent that deploys can roll its deployment back.</dependency>
+
+  <dependency question="GOV-SEC-003" requires="GOV-SEC-001" when-option="block">A blocking severity is needed once static analysis blocks.</dependency>
+  <dependency question="GOV-SEC-003" requires="GOV-SEC-002" when-option="block">A blocking severity is needed once the dependency scan blocks.</dependency>
+  <dependency question="GOV-SEC-004" requires="GOV-SEC-001" when-option="block">Old findings appear the first time static analysis runs as a control.</dependency>
+  <dependency question="GOV-SEC-004" requires="GOV-SEC-002" when-option="block">Old advisories appear the first time the dependency scan runs as a control.</dependency>
+
+  <dependency question="GOV-QA-002" requires="GOV-QA-001" when-option="block">Warnings can fail the control only when lint is a control.</dependency>
+  <dependency question="GOV-QA-005" requires="GOV-QA-004" when-option="enforce">The minimum is needed only when coverage blocks.</dependency>
+  <dependency question="GOV-MUT-002" requires="GOV-MUT-001" when-option="enable">The scope is chosen only when mutation testing runs.</dependency>
+  <dependency question="GOV-MUT-003" requires="GOV-MUT-001" when-option="enable">The minimum score is needed only when mutation testing runs.</dependency>
+
+  <dependency question="GOV-AG-004" requires="GOV-AG-003" when-option="enabled">Tasks run in parallel only when the agent may delegate.</dependency>
+
+  <dependency question="DEM-COMP-002" requires="DEM-COMP-001" when-option="versioned">The old version of the contract needs an end date.</dependency>
+  <dependency question="DEM-COMP-002" requires="DEM-COMP-001" when-option="break-with-notice">The notice names the date from which the old contract no longer works.</dependency>
+  <dependency question="DEM-COMP-002" requires="DEM-BUS-001" when-option="coexist">A behaviour that coexists with its replacement needs an end date.</dependency>
+  <dependency question="DEM-COMP-004" requires="DEM-COMP-003" when-option="migrate-now">A migration during the rollout meets code of both versions.</dependency>
+  <dependency question="DEM-COMP-004" requires="DEM-COMP-003" when-option="migrate-on-read">Records are converted while code of both versions runs.</dependency>
+  <dependency question="DEM-SEC-004" requires="DEM-SEC-002" when-option="personal">Access to personal data is what an audit entry attributes.</dependency>
+  <dependency question="DEM-SEC-004" requires="DEM-SEC-002" when-option="sensitive">Access to sensitive data is what an audit entry attributes.</dependency>
+  <dependency question="DEM-PERF-002" requires="DEM-PERF-001" when-option="no-regression">A target relative to today needs a measurement before and after.</dependency>
+  <dependency question="DEM-PERF-002" requires="DEM-PERF-001" when-option="explicit-budget">A stated number needs a way to prove it.</dependency>
+</question-dependencies>

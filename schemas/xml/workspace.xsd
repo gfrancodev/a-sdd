@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Register of the temporary resources the runtime created or adopted for the demands of a project.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:simpleType name="ResourceKind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="branch"/>
+      <xs:enumeration value="worktree"/>
+      <xs:enumeration value="temporary-directory"/>
+      <xs:enumeration value="temporary-file"/>
+      <xs:enumeration value="process"/>
+      <xs:enumeration value="container"/>
+      <xs:enumeration value="port"/>
+      <xs:enumeration value="database"/>
+      <xs:enumeration value="credential"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ResourceState">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="planned"/>
+      <xs:enumeration value="active"/>
+      <xs:enumeration value="idle"/>
+      <xs:enumeration value="preserved"/>
+      <xs:enumeration value="removed"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ResourceOrigin">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="runtime"/>
+      <xs:enumeration value="adopted"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="resource-register">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="tracked-resource" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="kind" type="ResourceKind" use="required"/>
+            <xs:attribute name="state" type="ResourceState" use="required"/>
+            <xs:attribute name="origin" type="ResourceOrigin" use="required"/>
+            <xs:attribute name="demand" type="RecordIdentifier"/>
+            <xs:attribute name="task" type="RecordIdentifier"/>
+            <xs:attribute name="location" type="xs:string" use="required"/>
+            <xs:attribute name="branch" type="xs:string"/>
+            <xs:attribute name="base-branch" type="xs:string"/>
+            <xs:attribute name="process-id" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="reason" type="xs:string"/>
+            <xs:attribute name="created-at" type="xs:string" use="required"/>
+            <xs:attribute name="updated-at" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="updated-at" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="cost" version="1.0">
+  <title>Cost</title>
+  <description>How much a demand may spend and what happens at the limit. The aim is the lowest total cost of a correct delivery, not the cheapest model.</description>
+
+  <policy-definition id="cost.budget.enforced" type="boolean" default="false" protected="true">
+    <description>The runtime tracks the estimated spend of a demand against its budget and acts when the budget is reached. When false, spend is only recorded.</description>
+  </policy-definition>
+  <policy-definition id="cost.budget.per-demand-usd" type="integer" default="10" minimum="1" maximum="100000" protected="true">
+    <description>Budget of one demand, in whole United States dollars, when the budget is enforced.</description>
+  </policy-definition>
+  <policy-definition id="cost.budget.warning-percent" type="integer" default="80" minimum="1" maximum="100">
+    <description>Share of the budget at which the runtime warns and the agent drops optional work such as extra review rounds.</description>
+  </policy-definition>
+  <policy-definition id="cost.budget.on-exhausted" type="enum" default="checkpoint-and-block" protected="true">
+    <description>What happens when the budget of a demand is reached.</description>
+    <option value="checkpoint-and-block">The runtime writes a checkpoint and blocks the demand until the owner raises the budget.</option>
+    <option value="warn-and-continue">The runtime records the overrun and the demand continues.</option>
+  </policy-definition>
+  <policy-definition id="cost.model-routing" type="enum" default="harness-default">
+    <description>Who chooses the model for each kind of work.</description>
+    <option value="harness-default">The model the user selected in the harness does everything.</option>
+    <option value="adaptive">Where the harness allows it, mechanical tasks are delegated to a cheaper model, and planning and review stay with the strongest one.</option>
+  </policy-definition>
+  <policy-definition id="cost.paid-services.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may trigger actions that are billed outside the model usage: paid interfaces, cloud resources, pipeline minutes beyond the plan. When false, it names the cost and waits.</description>
+  </policy-definition>
+</policy-catalog>

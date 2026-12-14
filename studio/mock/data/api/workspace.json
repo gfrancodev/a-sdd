@@ -1,0 +1,59 @@
+{
+ "repository": true,
+ "root": "/work/fixture",
+ "branch": "main",
+ "head": "866768d",
+ "upstream": "",
+ "ahead": 0,
+ "behind": 0,
+ "dirty": true,
+ "changed": [
+  "docs/notes.md",
+  "runtime/internal/state/store.go",
+  "runtime/internal/state/store_test.go"
+ ],
+ "remote": "",
+ "worktrees": [
+  {
+   "path": "/work/fixture",
+   "branch": "main",
+   "head": "866768d",
+   "main": true,
+   "registered": false,
+   "owner": "project",
+   "dirty": true,
+   "changed_files": 3,
+   "locked": false,
+   "prunable": false,
+   "stale": false
+  },
+  {
+   "path": "/work/fixture-worktrees/DEMAND-004-TASK-013",
+   "branch": "feat/DEMAND-004-task-013-state",
+   "head": "866768d",
+   "main": false,
+   "registered": true,
+   "owner": "implementer-1",
+   "dirty": false,
+   "changed_files": 0,
+   "locked": false,
+   "prunable": false,
+   "stale": false
+  },
+  {
+   "path": "/work/fixture-worktrees/DEMAND-004-TASK-014",
+   "branch": "feat/DEMAND-004-task-014-governance-compiler",
+   "head": "866768d",
+   "main": false,
+   "registered": true,
+   "owner": "implementer-2",
+   "dirty": false,
+   "changed_files": 0,
+   "locked": false,
+   "prunable": false,
+   "stale": false
+  }
+ ],
+ "open_resources": [],
+ "missing_resources": []
+}

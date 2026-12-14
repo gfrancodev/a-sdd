@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="demand.delivery" version="1.0" scope="demand" domain="delivery">
+  <title>Delivery decisions of a demand</title>
+  <description>How this demand reaches the people who use it: where it ends, in how many pieces, behind which protection and with which way back.</description>
+
+  <question id="DEM-DEL-001" policy="engineering.delivery-target" severity="high" persistence="demand" authority="owner">
+    <title>Where does this demand end?</title>
+    <context>The project has a usual end point. Some demands differ: an experiment the owner wants to read before anyone else sees it, or a fix that must reach production today. The answer applies to this demand only. It never gives the agent an authority the project withholds: where the agent may not push, merge or deploy, it stops there and hands over.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>demand.urgency</inspect>
+      <inspect>governance.delivery-target</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="verified" value="verified">
+        <label>Verified on this machine</label>
+        <benefit>The owner reads the result before anything is published.</benefit>
+        <trade-off>Publishing, review and integration are left to the owner.</trade-off>
+      </option>
+      <option id="ready-for-review" value="ready-for-review">
+        <label>Published and ready for review</label>
+        <benefit>Reviewers and the pipeline see the change without further steps.</benefit>
+        <trade-off>The demand is complete while the change is not yet integrated.</trade-off>
+      </option>
+      <option id="merged" value="merged">
+        <label>Integrated in the base branch</label>
+        <benefit>The demand ends when the change is part of the product.</benefit>
+        <trade-off>The demand stays open while reviews and checks take their time.</trade-off>
+      </option>
+      <option id="deployed" value="deployed">
+        <label>Running in the target environment</label>
+        <benefit>Complete means that users have it.</benefit>
+        <trade-off>The demand includes the deployment, its checks and the observation after it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="verified">Keep the delivery target that governance shows for the project. Without a confirmed target, stop at verified. Go further only when the request says the change must be live.</recommendation>
+    <impact>
+      <policy-ref>engineering.delivery-target</policy-ref>
+      <policy-ref>git.push.agent-allowed</policy-ref>
+      <policy-ref>git.merge.agent-allowed</policy-ref>
+      <policy-ref>deployment.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-DEL-002" severity="medium" persistence="demand" authority="owner">
+    <title>Is this demand delivered in one piece or in several?</title>
+    <context>One large change is delivered once and is hard to review and to revert. Several small deliveries are each easy to review, and the product passes through intermediate states that must all work.</context>
+    <discovery>
+      <inspect>demand.estimated-size</inspect>
+      <inspect>demand.affected-modules</inspect>
+      <inspect>pull-request.history</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="single">
+        <label>One delivery</label>
+        <benefit>Nothing half done ever reaches the base branch.</benefit>
+        <trade-off>A large change is reviewed with less attention, and reverting it reverts everything.</trade-off>
+      </option>
+      <option id="incremental">
+        <label>Several deliveries, each one complete and safe to release</label>
+        <benefit>Small reviews, early integration and a problem that is easy to locate.</benefit>
+        <trade-off>Each step must work on its own, which sometimes needs temporary code.</trade-off>
+      </option>
+      <option id="preparation-first">
+        <label>The preparatory refactoring first, the behaviour after</label>
+        <benefit>Reviewers see a change without new behaviour, then a small change with it.</benefit>
+        <trade-off>Two deliveries, and the first one shows no visible result.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="single">Recommended while the change stays under the size the project considers reviewable. Above it, deliver in increments.</recommendation>
+    <impact>
+      <policy-ref>pull-request.size.warning-lines</policy-ref>
+      <policy-ref>engineering.scope-expansion</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-DEL-003" severity="medium" persistence="demand" authority="owner">
+    <title>Is the change released behind a switch?</title>
+    <context>A switch separates the moment the code is delivered from the moment users get the behaviour. It allows turning the behaviour off without a deployment. It is also code that has to be tested in both positions and removed one day.</context>
+    <discovery>
+      <inspect>release.feature-flags</inspect>
+      <inspect>product.user-segments</inspect>
+      <inspect>demand.request</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="no-switch">
+        <label>No, the behaviour is live when the code is</label>
+        <benefit>Nothing extra to build, test or remove.</benefit>
+        <trade-off>Turning the behaviour off means reverting and deploying again.</trade-off>
+      </option>
+      <option id="switch-off">
+        <label>Yes, delivered off, the owner turns it on</label>
+        <benefit>The code integrates early, and the release is a decision of the business.</benefit>
+        <trade-off>Both positions are tested, and the switch must be removed later.</trade-off>
+      </option>
+      <option id="switch-by-group">
+        <label>Yes, turned on for a group or a share of users</label>
+        <benefit>The behaviour is tried on few users before everyone gets it.</benefit>
+        <trade-off>Needs a mechanism that tells users apart, and monitoring per group.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="no-switch">Recommended for small changes with a simple revert. Use a switch when the project already has the mechanism and the change is risky or released by a business date.</recommendation>
+    <impact>
+      <policy-ref>architecture.patterns.introduction</policy-ref>
+      <policy-ref>engineering.technical-debt.handling</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-DEL-004" severity="high" persistence="demand" authority="owner">
+    <title>What is the way back if the change misbehaves in production?</title>
+    <context>Every delivery can go wrong. Reverting the code is simple until the change has written data in a new shape. Then the old code may not read it, and the way back has to be designed before the way forward is taken.</context>
+    <discovery>
+      <inspect>deployment.rollback-procedure</inspect>
+      <inspect>data.migrations</inspect>
+      <inspect>release.feature-flags</inspect>
+      <inspect>demand.schema-changes</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="revert">
+        <label>Revert the change and deploy the previous version</label>
+        <benefit>The product returns to a state that is known to work.</benefit>
+        <trade-off>Migrations must be reversible, and data written meanwhile must survive the return.</trade-off>
+      </option>
+      <option id="switch-off">
+        <label>Turn the behaviour off with its switch</label>
+        <benefit>Immediate, without a deployment.</benefit>
+        <trade-off>Only possible when the change was built behind a switch.</trade-off>
+      </option>
+      <option id="roll-forward">
+        <label>There is none, problems are fixed by a new delivery</label>
+        <benefit>No reverse migration to write and test.</benefit>
+        <trade-off>A serious defect stays live for as long as the fix takes.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="revert">Recommended whenever the change can be reverted without losing data. A change that cannot be reverted needs a switch, or the explicit acceptance that problems are fixed forward.</recommendation>
+    <impact>
+      <policy-ref>deployment.rollback.automatic</policy-ref>
+      <policy-ref>data.migrations.reversible-required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-DEL-005" policy="quality.independent-review.enabled" severity="medium" persistence="demand" authority="owner">
+    <title>Does this demand get an independent review before delivery?</title>
+    <context>The agent that wrote the code believes in it. A review in a separate context, which sees only the specification and the change, finds what the author cannot see. It takes time and model usage for every demand that has one.</context>
+    <discovery>
+      <inspect>demand.risk</inspect>
+      <inspect>demand.estimated-size</inspect>
+      <inspect>harness.delegation</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="review" value="true">
+        <label>Yes</label>
+        <benefit>Defects and deviations from the specification are found before people review.</benefit>
+        <trade-off>The demand takes longer and costs more.</trade-off>
+      </option>
+      <option id="no-review" value="false">
+        <label>No</label>
+        <benefit>The delivery arrives sooner.</benefit>
+        <trade-off>The first independent look at the change is that of the human reviewer, if there is one.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="review">Recommended for demands that touch security, data or many modules. A small change with full test coverage can go without.</recommendation>
+    <impact>
+      <policy-ref>quality.independent-review.enabled</policy-ref>
+      <policy-ref>agents.delegation.enabled</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.worktrees" version="1.0" scope="onboarding" domain="worktrees">
+  <title>Worktrees</title>
+  <description>Whether demands run isolated from the working directory of the owner, and what happens to that isolation afterwards. When worktrees are not used, only the first question is asked.</description>
+
+  <question id="GOV-WT-001" policy="worktrees.strategy" severity="medium" persistence="repository" authority="owner">
+    <title>Should demands run in isolated worktrees?</title>
+    <context>A worktree is a second working directory of the same repository, on its own branch. It lets a demand run while the owner keeps working in the main directory, and lets demands run in parallel. Each one needs its own dependencies installed and uses disk.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.worktrees</inspect>
+      <inspect>workspace.configuration</inspect>
+      <inspect>harness.delegation</inspect>
+      <inspect>project.install-duration</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="never" value="never">
+        <label>No, work in the directory that is checked out</label>
+        <benefit>No extra disk, no second installation of dependencies.</benefit>
+        <trade-off>The owner cannot use the directory while a demand runs, and demands cannot run in parallel.</trade-off>
+      </option>
+      <option id="per-demand" value="per-demand">
+        <label>One worktree for each demand</label>
+        <benefit>The owner keeps working, and several demands can run at once.</benefit>
+        <trade-off>Each demand pays for creating the worktree and installing dependencies.</trade-off>
+      </option>
+      <option id="always" value="always">
+        <label>One for each demand and for each parallel task</label>
+        <benefit>Parallel tasks cannot overwrite each other.</benefit>
+        <trade-off>The most disk and setup time, and an integration step between tasks.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="per-demand">Recommended when the owner keeps working in the repository while demands run, or when demands run in parallel. For one demand at a time, choose never.</recommendation>
+    <impact>
+      <policy-ref>worktrees.strategy</policy-ref>
+      <policy-ref>worktrees.root</policy-ref>
+      <policy-ref>worktrees.max-concurrent</policy-ref>
+      <policy-ref>agents.max-parallel-tasks</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-WT-002" when-option="per-demand"/>
+      <question-ref id="GOV-WT-002" when-option="always"/>
+      <question-ref id="GOV-WT-003" when-option="per-demand"/>
+      <question-ref id="GOV-WT-003" when-option="always"/>
+      <question-ref id="GOV-WT-004" when-option="per-demand"/>
+      <question-ref id="GOV-WT-004" when-option="always"/>
+      <question-ref id="GOV-WT-005" when-option="per-demand"/>
+      <question-ref id="GOV-WT-005" when-option="always"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-WT-002" policy="worktrees.root" severity="low" persistence="repository" authority="owner">
+    <title>Where should worktrees be created?</title>
+    <context>Inside the repository they are easy to find, and must stay out of version control and out of the search of editors and tools. Outside it they never interfere with the project and are easy to forget.</context>
+    <applicability>
+      <require when="worktree-isolation-enabled">Governance asks for isolated worktrees.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.worktrees</inspect>
+      <inspect>git.ignore-rules</inspect>
+      <inspect>workspace.configuration</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="true">
+      <option id="inside" value=".worktrees">
+        <label>A hidden directory inside the repository</label>
+        <benefit>Everything of the project stays in one place and moves with it.</benefit>
+        <trade-off>Search and indexing tools must be told to ignore the directory.</trade-off>
+      </option>
+      <option id="sibling" value="../worktrees">
+        <label>A directory next to the repository</label>
+        <benefit>Tools that scan the repository never see a second copy of the code.</benefit>
+        <trade-off>The worktrees are out of sight and survive when the repository is moved or removed.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="inside">Keep the directory the project already uses for worktrees. Without one, use the hidden directory inside the repository.</recommendation>
+    <impact>
+      <policy-ref>worktrees.root</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-WT-003" policy="worktrees.cleanup.automatic" severity="medium" persistence="repository" authority="owner">
+    <title>Should worktrees be removed automatically after delivery?</title>
+    <context>A finished demand leaves a directory and a branch behind. Automatic removal happens only after the safe cleanup gate: nothing uncommitted, every commit integrated, evidence preserved, and never by force. Manual removal leaves old directories until someone remembers them.</context>
+    <applicability>
+      <require when="worktree-isolation-enabled">Governance asks for isolated worktrees.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.worktrees</inspect>
+      <inspect>git.branches</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="automatic" value="true">
+        <label>Yes, when the cleanup gate passes</label>
+        <benefit>The machine does not fill with finished work.</benefit>
+        <trade-off>The directory of a delivered demand is gone when the owner wants to look at it.</trade-off>
+      </option>
+      <option id="manual" value="false">
+        <label>No, the owner removes them</label>
+        <benefit>Nothing disappears without the owner doing it.</benefit>
+        <trade-off>Directories, branches and installed dependencies accumulate.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="automatic">Remove automatically. The gate keeps anything that holds work, and reports what it kept and why.</recommendation>
+    <impact>
+      <policy-ref>worktrees.cleanup.automatic</policy-ref>
+      <policy-ref>worktrees.cleanup.delete-merged-branches</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-WT-004" policy="worktrees.environment-files.copy" severity="medium" persistence="repository" authority="owner">
+    <title>How does a new worktree get its untracked environment files?</title>
+    <context>A new worktree holds only tracked files. Tests and local services often need an environment file that is not tracked. The runtime can copy it without showing its content to the agent, which puts a second copy of every value in it on disk.</context>
+    <applicability>
+      <require when="worktree-isolation-enabled">Governance asks for isolated worktrees.</require>
+    </applicability>
+    <discovery>
+      <inspect>secrets.example-files</inspect>
+      <inspect>secrets.references</inspect>
+      <inspect>git.ignore-rules</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="copy" value="true">
+        <label>The runtime copies them</label>
+        <benefit>Tests and services run in the worktree without any manual step.</benefit>
+        <trade-off>Every value in those files exists once more on disk until cleanup.</trade-off>
+      </option>
+      <option id="owner-provides" value="false">
+        <label>The owner provides them</label>
+        <benefit>Secret files exist only where the owner put them.</benefit>
+        <trade-off>Controls that need the environment cannot run until the owner acts.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="copy">Recommended when the files hold values for local development only. With real credentials in them, let the owner provide them.</recommendation>
+    <impact>
+      <policy-ref>worktrees.environment-files.copy</policy-ref>
+      <policy-ref>secrets.provider</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-WT-005" policy="worktrees.stale.action" severity="low" persistence="repository" authority="owner">
+    <title>What happens to a worktree that nobody used for a while?</title>
+    <context>A blocked or abandoned demand leaves its worktree behind. After some days without activity the runtime reports it as stale. Removing it frees disk. It may also hold work that somebody meant to resume.</context>
+    <applicability>
+      <require when="worktree-isolation-enabled">Governance asks for isolated worktrees.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.worktrees</inspect>
+      <inspect>demands.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="report" value="report">
+        <label>List it and keep it</label>
+        <benefit>Nothing is removed without a decision.</benefit>
+        <trade-off>Stale worktrees stay until the owner acts on the report.</trade-off>
+      </option>
+      <option id="ask" value="ask">
+        <label>Ask the owner</label>
+        <benefit>Each stale worktree gets an explicit decision.</benefit>
+        <trade-off>One more question at the start of some sessions.</trade-off>
+      </option>
+      <option id="remove-when-safe" value="remove-when-safe">
+        <label>Remove it when the cleanup gate passes</label>
+        <benefit>The machine cleans itself.</benefit>
+        <trade-off>A worktree kept on purpose, with everything committed and integrated, disappears.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="report">Report and keep. A stale worktree usually belongs to a blocked demand that still needs a decision.</recommendation>
+    <impact>
+      <policy-ref>worktrees.stale.action</policy-ref>
+      <policy-ref>worktrees.stale.after-days</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

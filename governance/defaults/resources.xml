@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="resources" version="1.0">
+  <title>Resources</title>
+  <description>What the agent may install, start and create to do its work, and how long what it leaves behind is kept.</description>
+
+  <policy-definition id="resources.provisioning.automatic" type="boolean" default="false" protected="true">
+    <description>The agent may install a missing tool on the machine without asking. When false, the guard asks on every installation command.</description>
+  </policy-definition>
+  <policy-definition id="resources.provisioning.scope" type="enum" default="project" protected="true">
+    <description>The widest place where a tool may be installed, asked or not.</description>
+    <option value="project">Inside the project, as a development dependency or a local binary.</option>
+    <option value="user">Also in the home directory of the user.</option>
+    <option value="system">Also system wide. Commands with elevated privileges still ask.</option>
+  </policy-definition>
+  <policy-definition id="resources.containers.usage" type="enum" default="local">
+    <description>Where the agent may start the containers that tests and local services need.</description>
+    <option value="deny">Nowhere. A control that needs a container is recorded as not executable.</option>
+    <option value="local">On this machine. Every container is tracked and removed by cleanup.</option>
+    <option value="remote">Only in the remote environment the project configures. No container is started on this machine.</option>
+  </policy-definition>
+  <policy-definition id="resources.cloud.provisioning.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may create accounts, projects, databases or other resources on external services. When false, it names what is needed and waits.</description>
+  </policy-definition>
+  <policy-definition id="resources.cleanup.automatic" type="boolean" default="true">
+    <description>When a demand closes, the runtime releases the temporary resources it created for it: containers, test databases, processes, ports and temporary files. Resources it did not create are never touched.</description>
+  </policy-definition>
+  <policy-definition id="resources.evidence.retention-days" type="integer" default="90" minimum="1" maximum="3650">
+    <description>Days that the evidence and the logs of a closed demand are kept before cleanup may remove them.</description>
+  </policy-definition>
+  <policy-definition id="resources.timeouts.command-seconds" type="integer" default="900" minimum="10" maximum="14400">
+    <description>Time limit of a capability command that declares none. At the limit the runtime stops the command and records a timeout.</description>
+  </policy-definition>
+</policy-catalog>

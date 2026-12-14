@@ -1,0 +1,1583 @@
+{
+ "profile": "startup",
+ "hash": "5a0bfbd332e05c968870820c62014e09ece40ff298f50ea78dd92cc4a6182c01",
+ "valid": true,
+ "policies": [
+  {
+   "id": "agents.audit-trail",
+   "value": "evidence",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "agents.continue-until-done",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "agents.delegation.enabled",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "agents.delegation.max-depth",
+   "value": "1",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "agents.external-messages.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "agents.harness-configuration.agent-editable",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "agents.max-parallel-tasks",
+   "value": "2",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "agents.questions.ask-threshold",
+   "value": "critical",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "agents.questions.max-per-round",
+   "value": "5",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "agents.specification-approval",
+   "value": "owner",
+   "layer": "repository",
+   "status": "confirmed",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "architecture.circular-dependencies",
+   "value": "block-new",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "architecture.contracts.breaking-change",
+   "value": "owner-approval",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "architecture.decision-records.required",
+   "value": "significant",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "architecture.fitness-tests.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "architecture.limits.cyclomatic-complexity",
+   "value": "15",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "architecture.limits.enforced",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "architecture.new-modules.approval",
+   "value": "specification",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "architecture.patterns.introduction",
+   "value": "decision-required",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "architecture.reuse.search-required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "ci-cd.checks.local-first",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "ci-cd.checks.timeout-minutes",
+   "value": "60",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "ci-cd.failures.handling",
+   "value": "fix-and-resubmit",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "ci-cd.pipelines.changes",
+   "value": "ask",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "ci-cd.rerun.max-attempts",
+   "value": "1",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "ci-cd.settings.agent-editable",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "ci-cd.trigger.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "context.checkpoint.before-compaction",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "context.cross-project.read-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "context.discovery.refresh",
+   "value": "on-drift",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "context.knowledge.capture",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "context.stale-documentation",
+   "value": "trust-code-and-record",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "context.task.isolation",
+   "value": "task-only",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "context.web-research.allowed",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "cost.budget.enforced",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "cost.budget.on-exhausted",
+   "value": "checkpoint-and-block",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "cost.budget.per-demand-usd",
+   "value": "25",
+   "layer": "repository",
+   "status": "confirmed",
+   "protected": true,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "cost.budget.warning-percent",
+   "value": "80",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "cost.model-routing",
+   "value": "harness-default",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "cost.paid-services.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "data.destructive-changes.approval",
+   "value": "owner",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "data.migrations.backward-compatible-required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "data.migrations.creation",
+   "value": "specified",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "data.migrations.execution",
+   "value": "local",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "data.migrations.reversible-required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "data.personal-data.review-required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "data.production.agent-access",
+   "value": "none",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "data.test-data.source",
+   "value": "synthetic",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "dependencies.add.development",
+   "value": "allow",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "dependencies.add.production",
+   "value": "specified",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "dependencies.evaluation.required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "dependencies.license.policy",
+   "value": "record-only",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "dependencies.lockfile.changes",
+   "value": "package-manager",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "dependencies.minimum-release-age-days",
+   "value": "0",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "dependencies.update.automatic",
+   "value": "minor",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "dependencies.vulnerability-scan.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "deployment.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "deployment.agent-scope",
+   "value": "development",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "deployment.infrastructure.changes",
+   "value": "ask",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "deployment.observation-minutes",
+   "value": "10",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "deployment.rollback.automatic",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "deployment.smoke-tests.required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "deployment.target-environment",
+   "value": "production",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "string"
+  },
+  {
+   "id": "documentation.agent-instructions.update",
+   "value": "propose",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "documentation.api.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "documentation.language",
+   "value": "en",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "string"
+  },
+  {
+   "id": "documentation.new-files",
+   "value": "specified",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "documentation.runbook.required",
+   "value": "never",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "documentation.update.required",
+   "value": "affected",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "documentation.verification.required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "engineering.change-control.owner-approval",
+   "value": "scope-changes",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "engineering.control-configuration.changes",
+   "value": "ask",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "engineering.delivery-target",
+   "value": "ready-for-review",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "engineering.enforce-write-scope",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "engineering.full-specification-required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "engineering.incomplete-code.allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "engineering.scope-expansion",
+   "value": "record",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "engineering.technical-debt.handling",
+   "value": "record",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "git.branch.base",
+   "value": "main",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "string"
+  },
+  {
+   "id": "git.branch.pattern",
+   "value": "{type}/{demand}-{slug}",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "string"
+  },
+  {
+   "id": "git.branch.per-demand",
+   "value": "true",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.branch.update-strategy",
+   "value": "merge",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "git.commits.convention",
+   "value": "conventional",
+   "layer": "repository",
+   "status": "detected",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "git.commits.convention-enforced",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.commits.harness-co-author",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.commits.language",
+   "value": "en",
+   "layer": "repository",
+   "status": "detected",
+   "protected": false,
+   "locked": false,
+   "type": "string"
+  },
+  {
+   "id": "git.commits.protected-branch-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.commits.signing-required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.commits.strategy",
+   "value": "per-task",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "git.conflicts.resolution",
+   "value": "agent-within-scope",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "git.force-push.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.merge.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.protected-branches",
+   "value": "main master develop release/*",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "list"
+  },
+  {
+   "id": "git.push.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "git.sync.strategy",
+   "value": "fast-forward-only",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "git.workflow",
+   "value": "github-flow",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "observability.acceptance-criteria.required",
+   "value": "by-risk",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "observability.alerts.agent-editable",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "observability.audit-log.required-for",
+   "value": "none",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "observability.logging.structured-required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "observability.logs.sensitive-data-blocked",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "observability.metrics.required-for",
+   "value": "none",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "observability.tracing.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "pull-request.checks.wait",
+   "value": "required",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "pull-request.delete-branch-after-merge",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "pull-request.draft",
+   "value": "never",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "pull-request.head",
+   "value": "same-repository",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "pull-request.labels.strategy",
+   "value": "by-demand-type",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "pull-request.merge.strategy",
+   "value": "squash",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "pull-request.required",
+   "value": "true",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "pull-request.required-approvals",
+   "value": "1",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "pull-request.review-comments.resolution",
+   "value": "agent-within-scope",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "pull-request.size.warning-lines",
+   "value": "300",
+   "layer": "repository",
+   "status": "delegated",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "quality.build.enabled",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "quality.conventions.source",
+   "value": "project",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "quality.format.enabled",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "quality.independent-review.enabled",
+   "value": "false",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "quality.lint.enabled",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "quality.max-rework-attempts",
+   "value": "2",
+   "layer": "repository",
+   "status": "delegated",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "quality.missing-tool",
+   "value": "skip-with-record",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "quality.typecheck.enabled",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "quality.warnings-as-errors",
+   "value": "false",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "release.artifacts.signing-required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "release.changelog.update",
+   "value": "never",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "release.publish.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "release.sbom.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "release.tags.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "release.version.bump",
+   "value": "manual",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "release.versioning.scheme",
+   "value": "semver",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "resources.cleanup.automatic",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "resources.cloud.provisioning.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "resources.containers.usage",
+   "value": "local",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "resources.evidence.retention-days",
+   "value": "90",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "resources.provisioning.automatic",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "resources.provisioning.scope",
+   "value": "project",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "resources.timeouts.command-seconds",
+   "value": "900",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "secrets.local-values.agent-generates",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "secrets.production.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "secrets.protected-paths",
+   "value": "**/secrets/** **/*.tfvars **/*.tfstate",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "list"
+  },
+  {
+   "id": "secrets.provider",
+   "value": "environment-file",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "secrets.rotation.agent-allowed",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "secrets.scan.before-push",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "secrets.scan.enabled",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "secrets.scan.fallback",
+   "value": "builtin-patterns",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "secrets.subagents.inherit",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "security.container-scan.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "security.false-positives.handling",
+   "value": "ask",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "security.review.required",
+   "value": "security-sensitive",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "security.risk-acceptance.authority",
+   "value": "owner",
+   "layer": "plugin",
+   "status": "default",
+   "protected": true,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "security.risk-acceptance.expiration-required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "security.static-analysis.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "security.threat-model.required",
+   "value": "security-sensitive",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "security.vulnerabilities.blocking-severity",
+   "value": "high",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "security.vulnerabilities.pre-existing",
+   "value": "record",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "testing.coverage.enforced",
+   "value": "false",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "testing.coverage.minimum",
+   "value": "70",
+   "layer": "repository",
+   "status": "inferred",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "testing.coverage.scope",
+   "value": "changed-code",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "testing.e2e.strategy",
+   "value": "by-impact",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "testing.existing-tests.modification",
+   "value": "justified",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "testing.integration.required",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "testing.mutation.enabled",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "testing.mutation.minimum-score",
+   "value": "60",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "testing.mutation.scope",
+   "value": "changed-code",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "testing.pre-existing-failures",
+   "value": "baseline",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "testing.suite.required",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "testing.task-scope",
+   "value": "affected",
+   "layer": "profile",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "testing.unit.required",
+   "value": "true",
+   "layer": "repository",
+   "status": "confirmed",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "worktrees.bootstrap.automatic",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "worktrees.cleanup.automatic",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "worktrees.cleanup.delete-merged-branches",
+   "value": "true",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "worktrees.environment-files.copy",
+   "value": "false",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "boolean"
+  },
+  {
+   "id": "worktrees.max-concurrent",
+   "value": "4",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "worktrees.root",
+   "value": ".worktrees",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "string"
+  },
+  {
+   "id": "worktrees.stale.action",
+   "value": "report",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  },
+  {
+   "id": "worktrees.stale.after-days",
+   "value": "7",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "integer"
+  },
+  {
+   "id": "worktrees.strategy",
+   "value": "never",
+   "layer": "plugin",
+   "status": "default",
+   "protected": false,
+   "locked": false,
+   "type": "enum"
+  }
+ ],
+ "conflicts": []
+}

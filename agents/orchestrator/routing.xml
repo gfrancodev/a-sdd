@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routing id="orchestrator.routing" version="1.0">
+  <preference order="1" executor="self">The current agent, when the task is small, sequential or depends on the context already loaded.</preference>
+  <preference order="2" executor="project-agent">An agent the project declares for this kind of work.</preference>
+  <preference order="3" executor="native-agent">A native agent of the harness with the matching capability.</preference>
+  <preference order="4" executor="temporary-agent">A general agent with a contract written for this task, when nothing else fits.</preference>
+  <criteria>
+    <case when="the task is independent and has a disjoint write scope" then="delegate">Delegation keeps the main context small and allows parallel work.</case>
+    <case when="the task needs a review that is not anchored on the implementation" then="delegate">A separate context reviews better than the author.</case>
+    <case when="the contract cannot be written clearly" then="self">A task that cannot be briefed is not understood well enough to hand off.</case>
+    <case when="tasks share files" then="sequence">Shared write scopes run in sequence.</case>
+    <default>Execute in the current agent.</default>
+  </criteria>
+  <rules>
+    <require id="contract">Every delegation carries the task, its specification, its write scope, its acceptance criteria and the evidence to return.</require>
+    <require id="lease">A task is leased to exactly one executor at a time.</require>
+    <prohibit id="nested-delegation">A delegated agent does not delegate the same task again.</prohibit>
+  </rules>
+</routing>

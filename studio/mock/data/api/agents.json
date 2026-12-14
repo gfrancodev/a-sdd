@@ -1,0 +1,92 @@
+{
+ "agents": [
+  {
+   "id": "a-sdd-orchestrator",
+   "type": "central",
+   "path": "agents/orchestrator/AGENT.md",
+   "origin": "plugin",
+   "description": "Central agent. Holds the demand, drives its lifecycle through the runtime, delegates under contract and integrates and verifies what returns.",
+   "capabilities": [
+    "task.execution"
+   ],
+   "registry": "plugin"
+  },
+  {
+   "id": "worker.implementer",
+   "type": "temporary",
+   "path": "",
+   "origin": "plugin",
+   "description": "General worker started for one task with a delegation contract: the task specification, its write scope and its acceptance criteria. It changes files inside the write scope and reports.",
+   "capabilities": [
+    "task.execution"
+   ],
+   "registry": "plugin"
+  },
+  {
+   "id": "worker.researcher",
+   "type": "temporary",
+   "path": "",
+   "origin": "plugin",
+   "description": "Read only worker for a broad investigation. It receives a question and a read scope and returns conclusions with their sources, not file contents.",
+   "capabilities": [
+    "research.investigation"
+   ],
+   "registry": "plugin"
+  },
+  {
+   "id": "worker.reviewer",
+   "type": "temporary",
+   "path": "",
+   "origin": "plugin",
+   "description": "Independent reviewer. It receives the specification and the change, not the reasoning of the implementer, and returns findings with file and line.",
+   "capabilities": [
+    "quality.review"
+   ],
+   "registry": "plugin"
+  },
+  {
+   "id": "worker.security-reviewer",
+   "type": "temporary",
+   "path": "",
+   "origin": "plugin",
+   "description": "Independent security reviewer for changes that touch authentication, authorization, secrets, cryptography, input handling or dependencies.",
+   "capabilities": [
+    "security.review"
+   ],
+   "registry": "plugin"
+  },
+  {
+   "id": "worker.architect",
+   "type": "temporary",
+   "path": "",
+   "origin": "plugin",
+   "description": "Read only analyst for an architectural change. It returns the options, their trade-offs and the contracts each one affects.",
+   "capabilities": [
+    "architecture.analysis"
+   ],
+   "registry": "plugin"
+  },
+  {
+   "id": "worker.auditor",
+   "type": "temporary",
+   "path": "",
+   "origin": "plugin",
+   "description": "Independent auditor for the final validation of a large demand. It compares the result with the master specification and the evidence.",
+   "capabilities": [
+    "audit.independent"
+   ],
+   "registry": "plugin"
+  },
+  {
+   "id": "worker.documenter",
+   "type": "temporary",
+   "path": "",
+   "origin": "plugin",
+   "description": "Worker for extensive documentation, with a write scope restricted to the documents it is asked to produce.",
+   "capabilities": [
+    "documentation.authoring"
+   ],
+   "registry": "plugin"
+  }
+ ]
+}

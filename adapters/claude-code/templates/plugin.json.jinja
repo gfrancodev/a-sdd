@@ -1,0 +1,14 @@
+{
+  "name": {{ plugin.name|quoted }},
+  "displayName": {{ plugin.display_name|quoted }},
+  "version": {{ plugin.version|quoted }},
+  "description": {{ plugin.description|quoted }},
+  "author": { "name": {{ plugin.author|quoted }} },
+  "homepage": {{ plugin.repository|quoted }},
+  "repository": {{ plugin.repository|quoted }},
+  "license": {{ plugin.license|quoted }},
+  "keywords": [{% for keyword in plugin.keywords|split:"," %}{{ keyword|quoted }}{% if not forloop.Last %}, {% endif %}{% endfor %}],
+  "mcpServers": {
+    {{ runtime.server|quoted }}: { "command": {{ runtime.command|quoted }}, "args": ["mcp", "serve"] }
+  }
+}

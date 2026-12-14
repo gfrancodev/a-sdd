@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<specification type="master" id="SPEC-001" demand="DEMAND-001" version="1.0" status="approved">
+
+  <metadata>
+    <title>Build the A-SDD universal plugin</title>
+    <source>docs/PLAN-ASDD.md</source>
+    <created-at>2026-12-14</created-at>
+    <complexity>XL</complexity>
+    <risk>medium</risk>
+    <workflow>milestone</workflow>
+    <approval authority="owner" basis="explicit-request">Owner requested execution of docs/PLAN-ASDD.md in full.</approval>
+  </metadata>
+
+  <context>
+    The repository holds only the planning conversation exported to docs/PLAN-ASDD.md.
+    The plan describes A-SDD (Autonomous Spec-Driven Development): a methodology delivered as a
+    harness independent plugin with one public skill, one orchestrator agent, specialized skills,
+    an XML semantic core, a deterministic runtime, adapters, hooks and a visual Studio.
+  </context>
+
+  <problem>
+    Agentic development depends on the spontaneous discipline of the model. Decisions surface in
+    the middle of the execution, completion is claimed without evidence and each harness needs its
+    own set of prompts.
+  </problem>
+
+  <objectives>
+    <objective id="OBJ-001">Ship the A-SDD semantic core: constitution, glossary, schemas, workflows, state machines, gates, lifecycle, registries and governance model, all in XML.</objective>
+    <objective id="OBJ-002">Ship the central skill, the orchestrator agent and the specialized skill library with native frontmatter and XML bodies.</objective>
+    <objective id="OBJ-003">Ship a deterministic runtime (single binary `asdd`) that validates, queries, compiles governance, drives state machines, runs hooks, checks gates and records evidence.</objective>
+    <objective id="OBJ-004">Recognize what already exists in the machine, harness and project, and question only the gaps.</objective>
+    <objective id="OBJ-005">Package the plugin natively for Claude Code, Codex, Copilot, Cursor, Grok Build, OpenCode, OpenClaw and ZeroClaw from one canonical source.</objective>
+    <objective id="OBJ-006">Ship the A-SDD Studio: a local HTML, CSS and JS view of every XML document, fed by the runtime.</objective>
+    <objective id="OBJ-007">Prove the plugin with its own tests, fixtures, evaluations and CI pipelines.</objective>
+  </objectives>
+
+  <current-state>Empty repository with the plan document.</current-state>
+  <target-state>Installable plugin repository following the canonical structure of the plan, with a tested runtime and generated distributions per harness.</target-state>
+
+  <scope>
+    <item>Roadmap versions 0.1 to 1.0 of the plan, section 22 of the repository structure answer.</item>
+    <item>Dogfooding: this demand is tracked in .sdd/ with the artifacts the plugin itself defines.</item>
+  </scope>
+
+  <out-of-scope>
+    <item>Publishing to marketplaces, pushing to a remote and creating releases.</item>
+    <item>Installing the plugin into the owner's real harness configuration.</item>
+    <item>Certifying compatibility on harnesses or operating systems that are not available on this machine.</item>
+    <item>Vector search. The plan keeps it optional.</item>
+  </out-of-scope>
+
+  <requirements>
+    <functional>
+      <requirement id="REQ-001" objective="OBJ-001">Every XML document of the plugin validates against a schema selected by its root element.</requirement>
+      <requirement id="REQ-002" objective="OBJ-001">Every element used in the plugin is defined in the glossary with semantics, evaluation and enforcement.</requirement>
+      <requirement id="REQ-003" objective="OBJ-001">Behavior, workflows, conditions, state machines, gates and hooks are declarative and interpreted by the runtime.</requirement>
+      <requirement id="REQ-004" objective="OBJ-002">Only the a-sdd skill is public. Specialized skills are loaded on demand through the skill registry and the index.</requirement>
+      <requirement id="REQ-005" objective="OBJ-002">Skills and agents keep native YAML frontmatter and an XML only body.</requirement>
+      <requirement id="REQ-006" objective="OBJ-003">The runtime exposes the CLI commands and MCP tools listed in the plan over the same use cases.</requirement>
+      <requirement id="REQ-007" objective="OBJ-003">A task never moves from implementing to completed without verification, and gates block transitions deterministically.</requirement>
+      <requirement id="REQ-008" objective="OBJ-003">Hook executions record command, time, duration, exit code, attempts and the validated code revision as evidence.</requirement>
+      <requirement id="REQ-009" objective="OBJ-003">Governance is compiled from layered policies with locks, origins, conflicts and a reproducible hash.</requirement>
+      <requirement id="REQ-010" objective="OBJ-003">The semantic query engine answers by identifier, registered query and XPath 3.1 with bound parameters and enforced limits.</requirement>
+      <requirement id="REQ-011" objective="OBJ-003">Execution is resumable from persisted state without the conversation history.</requirement>
+      <requirement id="REQ-012" objective="OBJ-004">Discovery records findings with source, confidence and status, and derives capabilities from real project commands.</requirement>
+      <requirement id="REQ-013" objective="OBJ-004">The questionnaire engine classifies every catalog decision and returns only unresolved ones in dependency order.</requirement>
+      <requirement id="REQ-014" objective="OBJ-004">Doctor reports the compatibility level actually available and verifies tools by running them.</requirement>
+      <requirement id="REQ-015" objective="OBJ-003">Workspace commands synchronize main branches fast forward only and clean worktrees only after the safe cleanup gate.</requirement>
+      <requirement id="REQ-016" objective="OBJ-003">Secrets never reach logs, evidence, reports or tool responses produced by the runtime.</requirement>
+      <requirement id="REQ-017" objective="OBJ-005">Each adapter is integration and translation only and declares its capabilities and limitations.</requirement>
+      <requirement id="REQ-018" objective="OBJ-005">Install shows the planned changes, preserves user configuration and supports dry run.</requirement>
+      <requirement id="REQ-019" objective="OBJ-006">The Studio renders known tags with semantic components, unknown tags with a generic tree, and never renders secret values.</requirement>
+      <requirement id="REQ-020" objective="OBJ-006">The Studio server binds to loopback and protects write operations.</requirement>
+      <requirement id="REQ-021" objective="OBJ-007">The repository validates its own semantic base: schemas, glossary coverage, references, workflow reachability and capability resolution.</requirement>
+      <requirement id="REQ-022" objective="OBJ-007">Behavior scenarios of section 15 of the plugin answer exist as evaluation datasets with deterministic evaluators.</requirement>
+    </functional>
+    <non-functional>
+      <requirement id="NFR-001">The runtime is one static binary without Python, Node or a JVM at run time.</requirement>
+      <requirement id="NFR-002">XML parsing blocks external entities, external documents and network access.</requirement>
+      <requirement id="NFR-003">Code follows the owner conventions: layered architecture, horizontal use cases, no switch and no else, catalogued errors.</requirement>
+      <requirement id="NFR-004">No text in the repository uses em-dash, en-dash or the ellipsis character.</requirement>
+      <requirement id="NFR-005">Dependencies are few, pinned, licensed permissively and free of known vulnerabilities.</requirement>
+    </non-functional>
+  </requirements>
+
+  <business-rules>
+    <rule id="BR-001">Discover before asking, creating or installing.</rule>
+    <rule id="BR-002">Only two specification types exist: master and task. Everything else is policy, register, state or evidence.</rule>
+    <rule id="BR-003">The shortest compliant path wins. Fast path reduces planning, never mandatory controls.</rule>
+    <rule id="BR-004">Implementation is not delivery. The project defines which delivery state completes a demand.</rule>
+  </business-rules>
+
+  <constraints>
+    <constraint id="CON-001">No push, publication, deployment or change to the owner's harness configuration.</constraint>
+    <constraint id="CON-002">No local infrastructure containers. Tests use temporary directories and temporary Git repositories.</constraint>
+    <constraint id="CON-003">Tools missing on the machine are not installed system wide.</constraint>
+  </constraints>
+
+  <assumptions>
+    <assumption id="ASM-001">The Go module path github.com/gfrancodev/a-sdd is a placeholder the owner can rename.</assumption>
+    <assumption id="ASM-002">The repository is written in English as a distributable plugin.</assumption>
+  </assumptions>
+
+  <architecture>
+    <component id="semantic-core">XML sources at the repository root, embedded in the binary.</component>
+    <component id="runtime">Go module at the repository root, code under runtime/ in domain, application, infrastructure and presentation layers.</component>
+    <component id="presentation">Cobra CLI, MCP server over stdio and a loopback HTTP server with SSE for the Studio.</component>
+    <component id="adapters">Declarative adapter per harness plus templates compiled by the runtime into dist/.</component>
+    <component id="studio">Static web application embedded in the binary.</component>
+    <component id="project-state">.sdd/ inside each project for governance and demands, with operational state in .sdd/local/state.db.</component>
+    <component id="machine-state">~/.a-sdd/ for environment, harness and installation records.</component>
+  </architecture>
+
+  <decisions ref="decisions.xml"/>
+
+  <risks>
+    <risk id="RISK-001" severity="high">Harness plugin formats drift from what the plan assumed. Mitigation: research against current documentation and local installations before writing each adapter.</risk>
+    <risk id="RISK-002" severity="medium">The XML toolkit is young. Mitigation: it is hidden behind domain interfaces and pinned by version.</risk>
+    <risk id="RISK-003" severity="medium">The vocabulary grows without control. Mitigation: glossary coverage is a build validation.</risk>
+    <risk id="RISK-004" severity="medium">PowerShell and batch scripts cannot be executed on this Linux machine. Mitigation: CI matrix and explicit report of the gap.</risk>
+  </risks>
+
+  <execution-policy>
+    <autonomy level="full-within-approved-scope"/>
+    <require-approval>
+      <condition>scope-change</condition>
+      <condition>irreversible-unapproved-action</condition>
+      <condition>unapproved-external-cost</condition>
+    </require-approval>
+    <prohibit>
+      <action>skip-required-verification</action>
+      <action>fabricate-evidence</action>
+      <action>complete-unverified-task</action>
+    </prohibit>
+  </execution-policy>
+
+  <task-graph ref="tasks.xml"/>
+
+  <acceptance-criteria>
+    <criterion id="AC-001" requirement="REQ-001 REQ-002 REQ-003 REQ-004 REQ-005 REQ-021">`asdd validate plugin` exits zero on the repository.</criterion>
+    <criterion id="AC-002" requirement="REQ-006 REQ-007 REQ-008 REQ-009 REQ-010 REQ-011 REQ-015">`go test ./...` passes, including the end to end scenario from demand creation to closure.</criterion>
+    <criterion id="AC-003" requirement="NFR-003 NFR-005">`go vet`, the linters available and the vulnerability scan report no finding.</criterion>
+    <criterion id="AC-004" requirement="REQ-017 REQ-018">`asdd package` generates every distribution and the Claude Code distribution passes `claude plugin validate`.</criterion>
+    <criterion id="AC-005" requirement="REQ-012 REQ-013 REQ-014">Discovery, questionnaire and doctor run against the fixtures and against this repository.</criterion>
+    <criterion id="AC-006" requirement="REQ-019 REQ-020">The Studio loads this demand from the runtime and its tests pass.</criterion>
+    <criterion id="AC-007" requirement="REQ-016">The secret exposure fixture produces no secret value in any output.</criterion>
+    <criterion id="AC-008" requirement="NFR-004">The typography check finds no forbidden character.</criterion>
+    <criterion id="AC-009" requirement="REQ-022">The evaluation datasets run through the deterministic evaluators.</criterion>
+  </acceptance-criteria>
+
+  <verification-strategy>
+    <method>unit and integration tests in Go next to the code</method>
+    <method>self validation of the semantic base by the runtime</method>
+    <method>end to end scenarios over temporary Git repositories</method>
+    <method>security scan with the local scanners</method>
+    <method>native validation commands of the harnesses installed on this machine</method>
+  </verification-strategy>
+
+  <definition-of-done>
+    <require>All acceptance criteria proven with evidence produced in this session.</require>
+    <require>Gaps that could not be verified on this machine are listed in the closure.</require>
+  </definition-of-done>
+
+</specification>

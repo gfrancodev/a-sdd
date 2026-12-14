@@ -1,0 +1,16 @@
+{
+ "demand": "DEMAND-001",
+ "open_tasks": 0,
+ "workable_tasks": [],
+ "tasks": [
+  {
+   "id": "TASK-001",
+   "title": "Add Subtract to the arithmetic package",
+   "state": "completed",
+   "priority": "medium",
+   "required": true,
+   "dependencies": [],
+   "write_scope": []
+  }
+ ]
+}

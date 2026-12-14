@@ -1,0 +1,14 @@
+{
+ "id": "EV-000089",
+ "type": "command",
+ "status": "skipped",
+ "task": "TASK-005",
+ "event": "task.verify",
+ "hook": "task-typecheck",
+ "capability": "quality.typecheck",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:50:37Z",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "tree_state": "dirty",
+ "summary": "skipped: the project has no tool for this control"
+}

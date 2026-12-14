@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contract id="contract.evidence" version="1.0" subject="evidence">
+  <purpose>What makes a record count as evidence. A gate accepts a record only when the runtime produced it, it is bound to the current revision, it was never changed and it holds no secret.</purpose>
+
+  <section name="command" required="false">The argument vector that ran. Present in every record of type command.</section>
+  <section name="summary" required="false">What the record proves or why it failed. Present in every attestation, where it states what was inspected, how and what was observed.</section>
+
+  <require id="produced-by-the-runtime">A record is written by the runtime, as the result of a run it performed or of an attestation it received through asdd evidence attest.</require>
+  <require id="bound-to-revision">Every record carries the revision and the tree state it was produced on. It proves a criterion only while both equal the current ones.</require>
+  <require id="command-record-complete">A record of type command carries its identifier, the task or the demand, the event, the hook, the capability, the command, the exit code, the attempt, the start time, the duration, the output and the hash of the output.</require>
+  <require id="status-follows-the-run">The status is passed only when the exit code is zero, failed for any other exit code or a timeout, skipped only when governance disables the control or allows the skip, and not-verified when nothing ran.</require>
+  <require id="immutable">A record is never edited and never deleted. A new run writes a new record with the next attempt number.</require>
+  <require id="failures-are-kept">The record of a failed run stays in the register after the control passes.</require>
+  <require id="integrity">The record carries the SHA-256 hash of the output that is stored. A record whose output does not match its hash is rejected with everything that depends on it.</require>
+  <require id="redacted">The output passes the redaction of the secret protection policy before it is stored. No record holds a secret value.</require>
+  <require id="bounded-output">The output is kept up to the limit of the verification policy and marked when it was cut. The hash covers what is kept.</require>
+  <require id="attestation-content">An attestation carries its subject, the authority that states it, what was inspected, how, and what was observed.</require>
+  <require id="attestation-authority">An attestation of the agent proves only a criterion that no capability of the project can prove. An approval is attested only by the person who holds the authority, and the runtime records it with that authority.</require>
+  <require id="gate-record">A record of type gate names the gate as its subject and states in its summary which check failed when the status is failed.</require>
+  <require id="linked-to-criteria">The verification record links every acceptance criterion to the identifiers of the records that prove it and to the method used.</require>
+  <require id="stored-outside-resources">Evidence is stored with the registers of the project, outside every worktree and temporary resource, and survives the cleanup of the demand.</require>
+  <require id="cited-by-identifier">A report, a closure or a completion claim cites evidence by its record identifier.</require>
+
+  <prohibit id="written-by-hand">A record written or edited by an agent or a person.</prohibit>
+  <prohibit id="borrowed">A record of another revision, tree state, task or demand presented for the current one.</prohibit>
+  <prohibit id="pasted-output">Output pasted into a conversation or a document offered as evidence.</prohibit>
+  <prohibit id="passed-without-a-run">A record with status passed for a control that did not run.</prohibit>
+  <prohibit id="attestation-over-a-control">An attestation in place of a control that a capability of the project can run.</prohibit>
+  <prohibit id="removed-failure">Deleting or hiding the record of a failed attempt.</prohibit>
+  <prohibit id="secret-in-record">A secret value in the command, the output or the summary of a record.</prohibit>
+
+</contract>

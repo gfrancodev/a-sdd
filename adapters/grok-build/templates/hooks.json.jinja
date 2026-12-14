@@ -1,0 +1,16 @@
+{
+  "hooks": {
+{% for event in events %}    {{ event.native|quoted }}: [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "scripts/asdd-hook.sh",
+            "args": ["--harness", {{ harness.id|quoted }}, "--event", {{ event.native|quoted }}],
+            "timeout": 30
+          }
+        ]
+      }
+    ]{% if not forloop.Last %},{% endif %}
+{% endfor %}  }
+}

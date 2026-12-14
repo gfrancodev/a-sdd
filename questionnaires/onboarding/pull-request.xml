@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.pull-request" version="1.0" scope="onboarding" domain="pull-request">
+  <title>Pull request</title>
+  <description>How a change is proposed and followed until it is integrated. Templates, labels and merge settings are read from the repository and its provider. The questions cover what the agent does on its own.</description>
+
+  <question id="GOV-PR-001" policy="pull-request.required" severity="high" persistence="repository" authority="owner">
+    <title>Do changes reach the base branch only through a pull request?</title>
+    <context>A pull request is where checks run and people review. When it is required, delivering a demand includes opening one. When it is not, a verified branch is integrated directly by whoever has the authority to do it.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.provider.branch-protection</inspect>
+      <inspect>git.remotes</inspect>
+      <inspect>pull-request.history</inspect>
+      <inspect>pull-request.template</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="required" value="true">
+        <label>Yes, always through a pull request</label>
+        <benefit>Every change is checked remotely and can be reviewed before it is integrated.</benefit>
+        <trade-off>Even trivial changes wait for checks and for a reviewer.</trade-off>
+      </option>
+      <option id="optional" value="false">
+        <label>No, a verified branch may be integrated directly</label>
+        <benefit>The shortest path from verified to integrated.</benefit>
+        <trade-off>Nobody but the owner sees the change before it lands.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="required">Recommended when the repository has a remote with more than one contributor or a protected main branch. A personal repository can stay without it.</recommendation>
+    <impact>
+      <policy-ref>pull-request.required</policy-ref>
+      <policy-ref>pull-request.required-approvals</policy-ref>
+      <policy-ref>engineering.delivery-target</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-PR-002" when-option="required"/>
+      <question-ref id="GOV-PR-003" when-option="required"/>
+      <question-ref id="GOV-PR-004" when-option="required"/>
+      <question-ref id="GOV-PR-006" when-option="required"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-PR-002" policy="pull-request.draft" severity="low" persistence="repository" authority="owner">
+    <title>Should the agent open pull requests as drafts?</title>
+    <context>A draft tells reviewers not to look yet. The agent opens a pull request only after local verification, so the change is already complete. A draft still helps when remote checks often fail for reasons a local run cannot see.</context>
+    <applicability>
+      <require when="pull-request-required">Governance delivers through pull requests.</require>
+    </applicability>
+    <discovery>
+      <inspect>pull-request.history</inspect>
+      <inspect>ci.pipelines</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="never" value="never">
+        <label>No, open ready for review</label>
+        <benefit>Reviewers are notified once, for a change that is complete.</benefit>
+        <trade-off>They may open it while a remote check is still failing.</trade-off>
+      </option>
+      <option id="until-checks-pass" value="until-checks-pass">
+        <label>Draft until the remote checks pass</label>
+        <benefit>Reviewers only see changes that are green.</benefit>
+        <trade-off>The agent has to come back and mark the pull request ready.</trade-off>
+      </option>
+      <option id="always" value="always">
+        <label>Always a draft, the owner marks it ready</label>
+        <benefit>The owner decides when the team is asked to review.</benefit>
+        <trade-off>Every delivery waits for one more manual step.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="never">Recommended when the local controls cover what the pipeline checks. When the pipeline often fails after a green local run, use a draft until the checks pass.</recommendation>
+    <impact>
+      <policy-ref>pull-request.draft</policy-ref>
+      <policy-ref>ci-cd.checks.local-first</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-PR-003" policy="pull-request.checks.wait" severity="medium" persistence="repository" authority="owner">
+    <title>Which remote checks must pass before the delivery continues?</title>
+    <context>The provider marks some checks as required for merging. Other checks run and only inform. Waiting for all of them is safer, and lets one unstable optional check hold every delivery.</context>
+    <applicability>
+      <require when="pull-request-required">Governance delivers through pull requests.</require>
+    </applicability>
+    <discovery>
+      <inspect>ci.checks</inspect>
+      <inspect>ci.pipelines</inspect>
+      <inspect>git.provider.branch-protection</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="required" value="required">
+        <label>The checks the provider marks as required</label>
+        <benefit>The delivery follows the same rule the team set for merging.</benefit>
+        <trade-off>A failing optional check is recorded and does not stop the delivery.</trade-off>
+      </option>
+      <option id="all" value="all">
+        <label>Every check that runs</label>
+        <benefit>Nothing red is ever handed to reviewers.</benefit>
+        <trade-off>Slow or unstable optional checks delay every delivery.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="required">Follow the required checks. When the provider marks none, every check is waited for anyway.</recommendation>
+    <impact>
+      <policy-ref>pull-request.checks.wait</policy-ref>
+      <policy-ref>ci-cd.checks.timeout-minutes</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-PR-004" policy="pull-request.review-comments.resolution" severity="medium" persistence="repository" authority="owner">
+    <title>What should the agent do with review comments?</title>
+    <context>Reviewers ask for changes. Most stay inside what the demand approved: a rename, a missing test, a clearer error. Some ask for more than the demand. The agent can answer the first kind on its own, and always brings the second kind to the owner.</context>
+    <applicability>
+      <require when="pull-request-required">Governance delivers through pull requests.</require>
+    </applicability>
+    <discovery>
+      <inspect>pull-request.history</inspect>
+      <inspect>project.code-owners</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="agent-within-scope" value="agent-within-scope">
+        <label>Address what stays inside the approved scope</label>
+        <benefit>Review rounds close without the owner relaying every comment.</benefit>
+        <trade-off>New commits appear on the pull request without the owner reading them first.</trade-off>
+      </option>
+      <option id="ask" value="ask">
+        <label>Summarize and wait for the owner</label>
+        <benefit>The owner decides how to answer each reviewer.</benefit>
+        <trade-off>Every review round needs the owner before anything moves.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="agent-within-scope">Let the agent address what is in scope. Every change is verified again before it is pushed, and requests beyond the scope become a question.</recommendation>
+    <impact>
+      <policy-ref>pull-request.review-comments.resolution</policy-ref>
+      <policy-ref>engineering.scope-expansion</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-PR-005" policy="pull-request.merge.strategy" severity="medium" persistence="repository" authority="owner">
+    <title>How are pull requests integrated?</title>
+    <context>A squash leaves one commit per pull request and hides the steps. A merge commit keeps every commit. A rebase keeps them in a linear history. The repository may allow only some of these, and the cleanup of branches depends on which one was used.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.provider.merge-settings</inspect>
+      <inspect>git.history</inspect>
+      <inspect>pull-request.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="squash" value="squash">
+        <label>Squash into one commit</label>
+        <benefit>One commit per demand on the base branch, easy to revert.</benefit>
+        <trade-off>The steps of the work are no longer in the history of the base branch.</trade-off>
+      </option>
+      <option id="merge-commit" value="merge-commit">
+        <label>Merge commit</label>
+        <benefit>Every commit and its context are kept.</benefit>
+        <trade-off>The history of the base branch is harder to read.</trade-off>
+      </option>
+      <option id="rebase" value="rebase">
+        <label>Rebase and merge</label>
+        <benefit>Linear history that keeps each commit.</benefit>
+        <trade-off>Every commit of the branch has to stand on its own.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="squash">Use the method of the last merged pull requests. Squash when the history shows no clear habit.</recommendation>
+    <impact>
+      <policy-ref>pull-request.merge.strategy</policy-ref>
+      <policy-ref>worktrees.cleanup.delete-merged-branches</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-PR-006" policy="pull-request.labels.strategy" severity="low" persistence="repository" authority="owner">
+    <title>Should the agent label pull requests?</title>
+    <context>Labels drive boards, release notes and automation in some projects and are noise in others. The agent only uses labels that already exist in the repository.</context>
+    <applicability>
+      <require when="pull-request-required">Governance delivers through pull requests.</require>
+    </applicability>
+    <discovery>
+      <inspect>pull-request.labels</inspect>
+      <inspect>pull-request.history</inspect>
+      <inspect>release.notes-configuration</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="by-demand-type" value="by-demand-type">
+        <label>Yes, by the type of the demand</label>
+        <benefit>Boards and release notes that depend on labels keep working.</benefit>
+        <trade-off>A wrong mapping puts the change in the wrong section of the release notes.</trade-off>
+      </option>
+      <option id="none" value="none">
+        <label>No labels</label>
+        <benefit>Nothing to map or maintain.</benefit>
+        <trade-off>Automation that reads labels ignores the pull requests of the agent.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="by-demand-type">Recommended when recent pull requests carry type labels. Otherwise use none.</recommendation>
+    <impact>
+      <policy-ref>pull-request.labels.strategy</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

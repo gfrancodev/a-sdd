@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<inheritance id="inheritance" version="1.0">
+  <layer id="plugin" order="1" source="governance/defaults">Defaults of every policy, shipped with the plugin.</layer>
+  <layer id="profile" order="2" source="governance/profiles">One profile, chosen for the machine or for the project.</layer>
+  <layer id="global" order="3" source="machine:governance/global.xml">Preferences of the user for every project on this machine.</layer>
+  <layer id="organization" order="4" source="machine:governance/organization.xml">Rules of the organization, usually locked.</layer>
+  <layer id="workspace" order="5" source="project:governance/workspace.xml">Rules shared by the repositories of one workspace.</layer>
+  <layer id="repository" order="6" source="project:governance/project.xml">Rules of this repository, detected, confirmed or delegated.</layer>
+  <layer id="demand" order="7" source="demand:governance.xml">Exceptions approved for a single demand.</layer>
+  <rules>
+    <rule id="later-layer-wins">A later layer overrides an earlier one, policy by policy.</rule>
+    <rule id="locked-stays">A policy locked by a layer cannot be overridden by a later layer. The attempt is a conflict that blocks compilation.</rule>
+    <rule id="protected-needs-owner">A protected policy is changed only by a confirmed decision of its authority, never by detection or inference.</rule>
+    <rule id="origin-is-recorded">The effective governance records, for every policy, the layer and the status the value came from.</rule>
+  </rules>
+</inheritance>

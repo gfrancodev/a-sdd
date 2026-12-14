@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.git" version="1.0" scope="onboarding" domain="git">
+  <title>Git</title>
+  <description>The branching model and the authority of the agent over what leaves the machine. Discovery reads branches, remotes and history. Authority is never detected: it is granted.</description>
+
+  <question id="GOV-GIT-001" policy="git.workflow" severity="high" persistence="repository" authority="owner">
+    <title>Which branching model does the project follow?</title>
+    <context>The model decides where a demand starts and where it is delivered. A branch cut from the wrong base carries commits that are not ready or misses commits it needs, and its pull request targets the wrong branch.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.branching</inspect>
+      <inspect>git.branches</inspect>
+      <inspect>git.history</inspect>
+      <inspect>git.provider.default-branch</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="github-flow" value="github-flow">
+        <label>Short branches from the main branch</label>
+        <benefit>One base, one target, nothing to synchronize between long lived branches.</benefit>
+        <trade-off>The main branch must always be releasable.</trade-off>
+      </option>
+      <option id="gitflow" value="gitflow">
+        <label>Feature branches from a development branch, with release branches</label>
+        <benefit>Releases are prepared apart from daily work.</benefit>
+        <trade-off>More branches to keep in sync, and fixes are merged in two directions.</trade-off>
+      </option>
+      <option id="trunk-based" value="trunk-based">
+        <label>Very short branches, integrated at least daily</label>
+        <benefit>Integration problems appear within hours.</benefit>
+        <trade-off>Unfinished work must be hidden behind switches.</trade-off>
+      </option>
+      <option id="custom" value="custom">
+        <label>A model of its own</label>
+        <benefit>The project keeps exactly what it does today.</benefit>
+        <trade-off>The base branch and the branch pattern have to be stated by hand.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="github-flow">Recommended when the history shows short branches merged into one main branch. A long lived development branch points to gitflow.</recommendation>
+    <impact>
+      <policy-ref>git.workflow</policy-ref>
+      <policy-ref>git.branch.base</policy-ref>
+      <policy-ref>git.branch.pattern</policy-ref>
+      <policy-ref>git.protected-branches</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-GIT-002" policy="git.push.agent-allowed" severity="critical" persistence="repository" authority="owner">
+    <title>May the agent push the branch of a demand to the remote?</title>
+    <context>A push makes the work visible to the team and starts the pipeline. It is also the first step that leaves the machine. Without it the agent stops at a verified local revision, and the owner pushes and opens the pull request.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.remotes</inspect>
+      <inspect>git.provider.permissions</inspect>
+      <inspect>git.provider.branch-protection</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="agent-pushes" value="true">
+        <label>Yes, the branch of the demand</label>
+        <benefit>The delivery reaches review without manual steps.</benefit>
+        <trade-off>Work leaves the machine before the owner read it.</trade-off>
+      </option>
+      <option id="owner-pushes" value="false">
+        <label>No, the owner pushes</label>
+        <benefit>The owner inspects every revision before anyone else sees it.</benefit>
+        <trade-off>Every delivery waits for the owner, and remote checks start later.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="agent-pushes">Recommended when a demand is complete only after review or later. Protected branches stay closed to the agent, and every commit is scanned for secrets before the push. Choose the owner to inspect each revision first.</recommendation>
+    <impact>
+      <policy-ref>git.push.agent-allowed</policy-ref>
+      <policy-ref>git.protected-branches</policy-ref>
+      <policy-ref>secrets.scan.before-push</policy-ref>
+      <policy-ref>engineering.delivery-target</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-GIT-004" when-option="agent-pushes"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-GIT-003" policy="git.merge.agent-allowed" severity="critical" persistence="repository" authority="owner">
+    <title>May the agent merge a change into its target branch?</title>
+    <context>A merge puts the change in front of everyone and may trigger a deployment. The agent would merge only with passing checks and the required approvals. The question is whether a person presses the button.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.provider.branch-protection</inspect>
+      <inspect>git.provider.permissions</inspect>
+      <inspect>pull-request.history</inspect>
+      <inspect>project.code-owners</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-merges" value="false">
+        <label>No, a person merges</label>
+        <benefit>Integration is always a human decision.</benefit>
+        <trade-off>Approved changes wait until someone merges them.</trade-off>
+      </option>
+      <option id="agent-merges" value="true">
+        <label>Yes, when checks and approvals are satisfied</label>
+        <benefit>Approved changes are integrated at once.</benefit>
+        <trade-off>What the merge triggers, such as a deployment, starts without a person choosing the moment.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="owner-merges">Keep the merge with a person until the team trusts the checks. The agent leaves the change ready and says so.</recommendation>
+    <impact>
+      <policy-ref>git.merge.agent-allowed</policy-ref>
+      <policy-ref>pull-request.required-approvals</policy-ref>
+      <policy-ref>pull-request.merge.strategy</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-PR-005" when-option="agent-merges"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-GIT-004" policy="git.force-push.agent-allowed" severity="high" persistence="repository" authority="owner">
+    <title>May the agent force push the branch of a demand?</title>
+    <context>Rebasing or amending commits that were already pushed needs a force push. It rewrites the history of the branch for everyone who fetched it. Protected branches are never force pushed, whatever the answer.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.provider.branch-protection</inspect>
+      <inspect>git.history</inspect>
+      <inspect>pull-request.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="never" value="false">
+        <label>Never</label>
+        <benefit>Pushed history is never rewritten, so reviewers never lose their place.</benefit>
+        <trade-off>Corrections appear as extra commits, and pushed commits cannot be rebased.</trade-off>
+      </option>
+      <option id="own-branch" value="true">
+        <label>Only its own demand branch, with lease</label>
+        <benefit>The branch can be rebased and kept tidy before the merge.</benefit>
+        <trade-off>Review comments can lose their anchor, and a colleague on the same branch has to reset.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="never">Do not force push. A squash at merge time gives the clean history without rewriting what reviewers saw.</recommendation>
+    <impact>
+      <policy-ref>git.force-push.agent-allowed</policy-ref>
+      <policy-ref>git.branch.update-strategy</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-GIT-005" policy="git.branch.update-strategy" severity="medium" persistence="repository" authority="owner">
+    <title>How should the branch of a demand receive new commits of its base?</title>
+    <context>While a demand runs, the base branch moves. A merge keeps the history of the branch and adds a merge commit. A rebase gives a linear history and rewrites commits, which needs a force push once they are pushed. Never updating leaves every conflict for the end.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.history</inspect>
+      <inspect>git.provider.merge-settings</inspect>
+      <inspect>pull-request.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="merge" value="merge">
+        <label>Merge the base into the branch</label>
+        <benefit>Nothing is rewritten, so it is always safe on pushed branches.</benefit>
+        <trade-off>Merge commits appear in the history of the branch.</trade-off>
+      </option>
+      <option id="rebase" value="rebase">
+        <label>Rebase on the base</label>
+        <benefit>Linear history that is easy to read.</benefit>
+        <trade-off>Only possible for commits that were never pushed, unless force push is allowed.</trade-off>
+      </option>
+      <option id="manual" value="manual">
+        <label>The agent never updates the branch</label>
+        <benefit>The owner controls every integration of the base.</benefit>
+        <trade-off>Conflicts grow unseen until someone updates.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="merge">Recommended unless the history of the project is linear, which points to rebase.</recommendation>
+    <impact>
+      <policy-ref>git.branch.update-strategy</policy-ref>
+      <policy-ref>git.sync.strategy</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-GIT-006" policy="git.conflicts.resolution" severity="medium" persistence="repository" authority="owner">
+    <title>Who resolves a merge conflict?</title>
+    <context>A conflict is best resolved by someone who knows both changes. The agent knows its own change and reads the other one. A wrong resolution discards the work of another person without any error message.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.history</inspect>
+      <inspect>project.code-owners</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="agent-within-scope" value="agent-within-scope">
+        <label>The agent, in files of its own demand</label>
+        <benefit>Most conflicts are resolved and verified without a pause.</benefit>
+        <trade-off>The agent may misread the intent of the other change.</trade-off>
+      </option>
+      <option id="ask" value="ask">
+        <label>The owner, always</label>
+        <benefit>No resolution happens without a person who can ask the other author.</benefit>
+        <trade-off>Every conflict blocks the delivery.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="agent-within-scope">Let the agent resolve inside its scope. It verifies the whole demand again after every resolution, and conflicts in other files still wait for the owner.</recommendation>
+    <impact>
+      <policy-ref>git.conflicts.resolution</policy-ref>
+      <policy-ref>engineering.enforce-write-scope</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

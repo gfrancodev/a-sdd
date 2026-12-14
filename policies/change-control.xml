@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.change-control" version="1.0">
+  <description>What happens when something learned after approval does not fit the plan or the specification. Every such discovery is classified, assessed and recorded. The agent approves what serves the approved requirements. Everything else returns to the authority that approved the specification.</description>
+
+  <principles>
+    <principle id="specify-before-implement">A change of the contract is approved before it is implemented, exactly like the contract was.</principle>
+    <principle id="traceable-end-to-end">Every change keeps the chain from objective to evidence intact.</principle>
+    <principle id="autonomous-within-authority">Changes that serve approved requirements do not interrupt the execution.</principle>
+  </principles>
+
+  <rules>
+    <require id="classify-the-discovery">Classify every discovery made during execution with the cases of this policy before acting on it.</require>
+    <require id="record-the-change">Record every change beyond a technical detail in the change control register through the runtime, with type, description, impact, authority and status.</require>
+    <require id="assess-impact-first">Before proposing a change list what it affects: objectives, requirements, decisions, acceptance criteria, tasks in each state, evidence that becomes stale, the classification fields and the cost.</require>
+    <require id="agent-approves-plan-changes">The agent approves, with authority agent, a change that serves a requirement already approved: a corrective task, a split task, a discovered dependency, a corrected task specification or a write scope adjusted inside the approved scope.</require>
+    <require id="authority-approves-contract-changes">A change of objectives, requirements, scope, exclusions, acceptance criteria, an approved decision or a business rule needs the authority that approved the master specification.</require>
+    <require id="stop-affected-tasks">Stop the tasks a proposed change affects until it is approved or rejected. Continue the others.</require>
+    <require id="reopen-through-the-gate" gate="change.approved">Reopen an approved master specification only through an approved change request. The new version is validated and authorized again before execution continues.</require>
+    <require id="reconcile-after-approval">After approval update, in this order: the master specification, the decision register, the task graph and the traceability matrix. Then write again the task specifications the change touches.</require>
+    <require id="invalidate-affected-evidence">Treat the evidence of every affected task as stale and verify those tasks again.</require>
+    <require id="corrective-task-for-completed-work">A completed task is not reopened. Work that a change requires on it becomes a corrective task.</require>
+    <require id="reclassify">Classify the demand again when the change alters a classification field. A stricter workflow applies from that point on.</require>
+    <require id="apply-rejection">When a change is rejected, continue under the approved specification. When the specification cannot be met without the change, block the affected tasks and escalate.</require>
+    <prohibit id="silent-rewrite">Rewriting the master specification, a decision or an acceptance criterion so that what was implemented looks correct.</prohibit>
+    <prohibit id="implement-then-record">Implementing a change and recording it afterwards.</prohibit>
+    <prohibit id="scope-through-task-specification">Widening the scope of the demand inside a task specification.</prohibit>
+    <prohibit id="weaken-criterion">Removing or loosening an acceptance criterion that the implementation cannot satisfy.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="a critical risk appears that the specification did not consider" then="risk-change">Stop the affected actions at once, then escalate.</case>
+    <case when="the implementation cannot respect an approved decision" then="decision-change">Block the affected tasks and escalate to the authority of the decision.</case>
+    <case when="a business rule is missing or two rules conflict" then="scope-change">Request the decision from the user.</case>
+    <case when="the result would include something the specification does not contain or excludes" then="scope-change">Needs the authority that approved the specification.</case>
+    <case when="the user asks for something new while the demand runs" then="scope-change">A change request when it serves the same objective. A new demand otherwise.</case>
+    <case when="the task specification is wrong and the master specification is right" then="specification-correction">Correct it and raise its version. Authority agent.</case>
+    <case when="a dependency between tasks was not identified" then="plan-change">Update the task graph. Authority agent.</case>
+    <case when="a new task is needed to satisfy an approved requirement" then="plan-change">Add it. Authority agent.</case>
+    <case when="a technical detail the specification left open" then="resolve">Decide it. No change request.</case>
+    <default>When the class is unclear, treat the discovery as a scope change.</default>
+  </decision-criteria>
+
+</protocol-policy>

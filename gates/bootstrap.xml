@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="bootstrap" version="1.0">
+  <gate id="environment.ready" scope="project" evaluation="deterministic" enforcement="blocking">
+    <title>Environment ready</title>
+    <description>The machine has what the runtime needs and the project was recognized.</description>
+    <checks>
+      <workspace-check id="required-tools" probe="required-tools-available">Every required tool of the environment requirements runs.</workspace-check>
+      <workspace-check id="state-writable" probe="runtime-state-writable">The runtime can persist its state for this project.</workspace-check>
+      <document-valid id="discovery-recorded" collection="project.discovery">Discovery findings are recorded and valid.</document-valid>
+    </checks>
+    <on-failure>
+      <action>run-doctor</action>
+      <action>apply-provisioning-policy</action>
+    </on-failure>
+  </gate>
+</gates>

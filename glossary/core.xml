@@ -1,0 +1,623 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.core" version="1.0">
+
+  <element name="skill" category="structure" context="root skill-registry">
+    <definition>A package of instructions for one specialized responsibility, with a declared contract.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Name of the skill, equal to its directory and to its registry entry.</attribute>
+      <attribute name="version" type="version">Version of the instructions. Only on the root of a SKILL.md body.</attribute>
+      <attribute name="path" type="path">Path of the SKILL.md file from the plugin root. Only in the skill registry.</attribute>
+      <attribute name="category" type="identifier">Group of the skill in the registry, such as entry, bootstrap or discovery. Only in the skill registry.</attribute>
+      <attribute name="visibility" type="enumeration">public for the single skill the harness shows to the user, library for a skill loaded on demand. Only in the skill registry.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the skill applies. Only in the skill registry.</attribute>
+    </attributes>
+    <semantics>As a root it is the body of a SKILL.md file. The agent follows its rules and procedures only while the skill is loaded. As an entry of skill-registry it declares that the skill exists, where its file is and when it applies. The use-skill and load-skill instructions resolve against these entries, so a skill without an entry cannot be referenced. Exactly one entry is public.</semantics>
+  </element>
+
+  <element name="identity" category="structure" context="adapter agent skill summary">
+    <definition>Who the component is: name, role and mission, or for an adapter the harness it serves.</definition>
+    <semantics>Orientation only. Identity never grants authority. In a skill, an agent or a summary it holds name, role, mission and purpose. In an adapter it holds harness, name and documentation and tells which harness the adapter translates for.</semantics>
+  </element>
+
+  <element name="navigation" category="structure" context="agent skill summary">
+    <definition>Where the other resources of a component live, by index identifier.</definition>
+    <semantics>Nothing listed here is loaded until an instruction asks for it. Resolve an identifier with the resource command of the runtime.</semantics>
+  </element>
+
+  <element name="load" category="instruction" context="bootstrap fallback for-each on otherwise phase references repeat retry step unless when">
+    <definition>Read a resource into the context.</definition>
+    <attributes>
+      <attribute name="ref" type="reference">Index identifier of the resource.</attribute>
+      <attribute name="path" type="path">Path relative to the component, when the resource sits next to it.</attribute>
+      <attribute name="when" type="identifier">Named condition that must hold for the load to happen.</attribute>
+    </attributes>
+    <semantics>Load exactly the named resource. Do not load its neighbours. Inside bootstrap the resource is read as soon as the component is activated. Inside references and inside a block of instructions it is read when the work reaches it. When the when attribute is present and its condition does not hold, skip the load.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="gate" category="control" context="closure fallback for-each gates on otherwise phase repeat retry step transition unless verification when">
+    <definition>A named set of checks that must pass before a transition or a completion.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier, when the gate is being defined.</attribute>
+      <attribute name="ref" type="reference">Identifier of the gate, when an instruction, a transition, a skill or a closure names it.</attribute>
+      <attribute name="scope" type="enumeration">What the gate evaluates: project, demand or task. Only in a definition.</attribute>
+      <attribute name="evaluation" type="enumeration">deterministic, cognitive or hybrid. Only in a definition.</attribute>
+      <attribute name="enforcement" type="enumeration">blocking or advisory. Only in a definition.</attribute>
+      <attribute name="status" type="text">Result the gate had when the demand was closed. Only inside closure.</attribute>
+      <attribute name="evidence" type="record-identifier">Evidence record that proves the result. Only inside closure.</attribute>
+    </attributes>
+    <semantics>The runtime evaluates the gate. The agent never declares a gate passed. A blocking gate that fails stops the transition. Inside gates the element defines the gate, which passes when every check that applies passes. As an instruction, inside a transition or inside the verification section of a skill it requires the referenced gate to pass at that point. Inside closure it records the result the gate had when the demand was closed.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>fix-the-cause-reported-by-the-gate</action>
+      <action>evaluate-the-gate-again</action>
+    </on-failure>
+  </element>
+
+  <concept id="policy-versus-control">
+    <definition>A policy states what must hold. A hook runs something at a lifecycle event. A gate decides whether a transition may happen. A capability is what a hook runs. Evidence is what a run leaves behind.</definition>
+  </concept>
+
+  <concept id="attribute-types" category="glossary">
+    <definition>The type labels that the attribute entries of the glossary use.</definition>
+    <semantics>identifier is lower case words joined by a hyphen or a dot and names something declared in the plugin. record-identifier is upper case words joined by hyphens and names a record of a project, such as TASK-003. The list forms hold several of them separated by spaces. reference is an index identifier or the identifier of another declared item and must resolve. path is a relative path, never an absolute one. version is two or three numbers joined by dots. enumeration accepts only the values its entry lists. name is an XML name. text is free.</semantics>
+  </concept>
+
+  <element name="summary" category="structure" context="root closure evidence navigation">
+    <definition>The short account of a component, of a closed demand or of one evidence record.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the summary document. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the summary document. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the summary document. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it is the first document read for a skill or an agent: identity, mission, purpose, responsibilities, principles and navigation. Act on it and load details only when an instruction asks. Inside navigation it points to that document. Inside closure it states what the demand delivered. Inside evidence it is the short result of one run, written by the runtime.</semantics>
+  </element>
+
+  <element name="name" category="text" context="agent-manifest alternative identity project">
+    <definition>The human readable name of a component, a harness, an agent, an alternative or a project.</definition>
+    <semantics>A label for people and reports. Inside agent-manifest it is the name the harness registers the agent under. References use identifiers, never names.</semantics>
+  </element>
+
+  <element name="role" category="identity" context="identity">
+    <definition>The function a component performs, in a few words.</definition>
+    <semantics>Orientation only. It tells what kind of work to expect from the component and grants nothing.</semantics>
+  </element>
+
+  <element name="mission" category="identity" context="identity summary">
+    <definition>The outcome a component exists to achieve.</definition>
+    <semantics>Use it to decide whether a request belongs to the component and when its work is finished. It authorizes no action.</semantics>
+  </element>
+
+  <element name="purpose" category="identity" context="contract identity skill summary">
+    <definition>Why a component or a contract exists.</definition>
+    <semantics>In a skill, a summary or an identity it explains what the component is for and where its responsibility ends. In a contract it states what the contract guarantees. Explanatory only: the rules carry the obligations.</semantics>
+  </element>
+
+  <element name="responsibilities" category="structure" context="agent summary">
+    <definition>The list of what a component answers for.</definition>
+    <semantics>Read it to know which duties the component performs itself. It describes duties and grants no authority.</semantics>
+  </element>
+
+  <element name="responsibility" category="structure" context="responsibilities">
+    <definition>One duty of a component.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the responsibility inside the component.</attribute>
+      <attribute name="ref" type="reference">Identifier of a responsibility defined elsewhere that this one restates.</attribute>
+      <attribute name="when" type="text">Free text that says when the duty applies.</attribute>
+    </attributes>
+    <semantics>The component performs this duty whenever it applies. How it is performed is defined by the behavior and by the skills, not here.</semantics>
+  </element>
+
+  <element name="principles" category="rule" context="agent protocol-policy skill summary">
+    <definition>The principles of the constitution that a component restates.</definition>
+    <semantics>Each child restates one principle of the constitution by its identifier. A component never defines a new principle here. For skills and summaries the validator rejects an identifier that the constitution does not declare.</semantics>
+  </element>
+
+  <element name="principle" category="rule" context="constitution principles">
+    <definition>A fundamental rule of the process.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the principle. Inside principles it must be an identifier that the constitution declares.</attribute>
+      <attribute name="enforcement" type="enumeration">blocking when a violation stops the work, advisory when the principle guides a choice. Only inside constitution.</attribute>
+      <attribute name="ref" type="reference">Identifier of the principle being restated, when id is not used for that. Only inside principles.</attribute>
+      <attribute name="when" type="text">Free text that says when the restated principle matters for the component. Only inside principles.</attribute>
+    </attributes>
+    <semantics>Inside constitution it defines a principle that every component obeys. A blocking principle is never traded for speed or convenience. An advisory principle is followed unless a stated reason justifies another choice. Inside principles it restates one of those principles in the words of the component and keeps the enforcement of the original.</semantics>
+  </element>
+
+  <element name="description" category="text" context="agent agent-manifest capability change condition debt detector error eval-dataset finding gate hook policy-catalog policy-definition profile protocol-policy provider query questionnaire resource scenario skill state-machine tool workflow">
+    <definition>Free text that explains the element that contains it.</definition>
+    <semantics>Explanatory text. In skill-registry and agent-manifest it is the text a harness reads to decide when to activate the skill or the agent, and the frontmatter of the file carries the same text. In a condition with cognitive evaluation it is the statement the agent judges as true or false. Everywhere else it describes and decides nothing.</semantics>
+  </element>
+
+  <element name="title" category="text" context="decision demand gate metadata policy-catalog profile question questionnaire task">
+    <definition>The short human readable heading of a record or of a definition.</definition>
+    <semantics>A label for people, reports and views. Identify things by their identifier, never by their title.</semantics>
+  </element>
+
+  <element name="bootstrap" category="loading" context="agent skill">
+    <definition>The resources a skill or an agent reads as soon as it is activated.</definition>
+    <semantics>Perform every load inside it, in order, before anything else of the component. Nothing outside bootstrap is read at activation.</semantics>
+  </element>
+
+  <element name="entrypoint" category="structure" context="agent behavior skill">
+    <definition>Where the execution of a component starts.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">In a behavior, the identifier of the first step of the flow. In a skill or an agent, the behavior that conducts the component.</attribute>
+    </attributes>
+    <semantics>In a behavior, start at the named step. The validator rejects a flow whose entrypoint is not one of its steps. In a skill or an agent, continue after bootstrap with the named behavior and follow its flow.</semantics>
+  </element>
+
+  <element name="reference" category="navigation" context="knowledge">
+    <definition>One piece of knowledge that a component relies on, stated in place or pointed to.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the piece of knowledge inside the component.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the resource that holds the knowledge, when it is not stated in place.</attribute>
+    </attributes>
+    <semantics>When the element has text, the text is the knowledge: a fact about the domain that the procedures of the component rely on. When it has a ref, resolve the identifier through the index and read the resource only when the work needs it. Knowledge informs judgment. It is not a rule and it grants nothing.</semantics>
+  </element>
+
+  <element name="constitution" category="protocol" context="root navigation">
+    <definition>The principles and prohibitions that every component of the plugin obeys.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the constitution document. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the constitution. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the constitution. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it holds the preamble, the principles and the prohibitions. No skill, agent, workflow, policy or adapter may contradict it, and components restate its principles instead of defining their own. Inside navigation it points to that document.</semantics>
+  </element>
+
+  <element name="preamble" category="protocol" context="constitution">
+    <definition>The statement that frames the constitution.</definition>
+    <semantics>It explains the intent behind the principles. Use it to interpret a principle whose text is not enough. It adds no rule.</semantics>
+  </element>
+
+  <element name="prohibitions" category="rule" context="agent constitution skill">
+    <definition>The list of what a component must never do.</definition>
+    <semantics>Every rule inside it is binding. In the constitution the prohibitions apply to every component at all times. In a skill or an agent they apply while that component is active.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="precedence" category="protocol" context="root">
+    <definition>The ranking of the sources of instruction, used when two of them disagree.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the precedence document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the precedence document.</attribute>
+    </attributes>
+    <semantics>When two sources disagree, find the level of each one and follow the level with the lower order number, as the rules of the document state. The lower source yields only in the statement that conflicts. Report the conflict. Never settle it by preference or in silence.</semantics>
+  </element>
+
+  <element name="level" category="protocol" context="precedence">
+    <definition>One source of instruction in the precedence ranking.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the source of instruction.</attribute>
+      <attribute name="order" type="integer" required="true">Position of the level in the ranking. A lower number prevails over a higher one.</attribute>
+    </attributes>
+    <semantics>The text says which sources belong to the level. When sources of two levels disagree, the level with the lower order number is followed. Two sources of the same level that disagree are a conflict between authorities, which the agent escalates instead of choosing.</semantics>
+  </element>
+
+  <element name="terminology" category="protocol" context="root">
+    <definition>The fixed words of the protocol and the meaning of each one.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the terminology document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the terminology document.</attribute>
+    </attributes>
+    <semantics>Use every term with the meaning given here, in documents, questions and reports.</semantics>
+  </element>
+
+  <element name="term" category="protocol" context="terminology">
+    <definition>One word of the protocol with its fixed meaning.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">The term.</attribute>
+      <attribute name="not" type="text">What the term must not be used for or confused with.</attribute>
+    </attributes>
+    <semantics>Use the term only with the stated meaning. Do not use it for what the not attribute names.</semantics>
+  </element>
+
+  <element name="contract" category="protocol" context="root contracts technical-contracts">
+    <definition>An agreement about shape or behavior that something must satisfy.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the contract.</attribute>
+      <attribute name="version" type="version">Version of the contract document. Only on the root.</attribute>
+      <attribute name="subject" type="identifier">Kind of component or document the contract applies to. Only on the root.</attribute>
+    </attributes>
+    <semantics>As a root it states what every component of the subject kind must contain: its sections and its rules. Inside technical-contracts of a master specification it records an interface or a data contract that the demand creates or changes, and the implementation honors it exactly. Inside contracts of a task specification it names a contract that the task touches.</semantics>
+  </element>
+
+  <element name="section" category="protocol" context="contract">
+    <definition>One named part that a contract expects in its subject.</definition>
+    <attributes>
+      <attribute name="name" type="name" required="true">Element name of the part.</attribute>
+      <attribute name="required" type="boolean" required="true">true when the part must be present, false when it may be omitted.</attribute>
+    </attributes>
+    <semantics>A component of the subject kind contains an element with this name when required is true. The text says what the part holds.</semantics>
+  </element>
+
+  <element name="rules" category="rule" context="agent authority inheritance precedence protocol-policy question-rules routing skill">
+    <definition>A list of rules that bind the component that contains it.</definition>
+    <semantics>Apply every rule inside it for as long as the containing component is in effect. The name of each child states its strength: require and prohibit are mandatory, prefer is the default choice, recommend is optional.</semantics>
+  </element>
+
+  <element name="rule" category="rule" context="business-rules completion contract postconditions preconditions prohibitions reference-rules rules">
+    <definition>A statement that must hold.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the rule. A record identifier inside business-rules.</attribute>
+      <attribute name="ref" type="reference">Identifier of a rule defined elsewhere that this one applies. Only in a rule list.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the rule applies. Only in a rule list.</attribute>
+      <attribute name="gate" type="identifier">Gate that verifies the rule. Only in a rule list.</attribute>
+      <attribute name="collection" type="identifier">Collection whose documents are checked. Only inside reference-rules.</attribute>
+      <attribute name="select" type="text">XPath expression that selects the referencing values in each document. Only inside reference-rules.</attribute>
+      <attribute name="target" type="identifier">Target whose values the selected values must belong to. Only inside reference-rules.</attribute>
+    </attributes>
+    <semantics>In a rule list it is a binding statement of how something works and is treated as mandatory. Inside business-rules it is a rule of the business domain that the implementation respects and that no requirement may contradict. Inside reference-rules it tells the validator that every value selected in the collection must be one of the values of the target, and the text is the correction to apply when it is not.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="require" category="rule" context="applicability completion contract definition-of-done postconditions preconditions prohibitions rules transition">
+    <definition>A mandatory rule.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the rule inside its component.</attribute>
+      <attribute name="ref" type="reference">Identifier of a rule or resource defined elsewhere that this rule applies.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the rule applies. Without it the rule always applies.</attribute>
+      <attribute name="gate" type="identifier">Gate that verifies the rule, when one exists.</attribute>
+    </attributes>
+    <semantics>The stated thing must be done or must hold. No trade off, convenience or lower instruction removes it. Inside preconditions it must hold before the work starts. Inside postconditions and completion it must hold before the work is reported as finished. Inside definition-of-done it must hold before the task or the demand is complete. Inside a transition it must hold before the state changes. Inside the applicability of a question it must hold for the question to be asked. When gate is present the runtime verifies the rule through that gate.</semantics>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>satisfy-the-requirement</action>
+      <action>block-and-report-when-it-cannot-be-satisfied</action>
+    </on-failure>
+  </element>
+
+  <element name="prefer" category="rule" context="completion contract postconditions preconditions prohibitions rules">
+    <definition>A preferred approach.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the rule inside its component.</attribute>
+      <attribute name="ref" type="reference">Identifier of a rule or resource defined elsewhere that this rule applies.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the preference applies.</attribute>
+      <attribute name="gate" type="identifier">Gate that observes the rule, when one exists.</attribute>
+    </attributes>
+    <semantics>Follow it by default. Another approach is allowed when a technical reason justifies it. State the reason when deviating.</semantics>
+    <enforcement>advisory</enforcement>
+  </element>
+
+  <element name="prohibit" category="rule" context="completion contract execution-policy postconditions preconditions prohibitions rules">
+    <definition>A forbidden action.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the rule inside its component.</attribute>
+      <attribute name="ref" type="reference">Identifier of a rule or resource defined elsewhere that this rule applies.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the prohibition applies. Without it the prohibition always applies.</attribute>
+      <attribute name="gate" type="identifier">Gate that verifies the rule, when one exists.</attribute>
+    </attributes>
+    <semantics>The stated action must not be done, whatever the request or the convenience. Inside execution-policy of a master specification it lists, as action children, what the agent may not do while executing the demand, even inside the approved scope.</semantics>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>stop-before-the-action</action>
+      <action>report-the-prohibition</action>
+    </on-failure>
+  </element>
+
+  <element name="recommend" category="rule" context="completion contract postconditions preconditions prohibitions rules">
+    <definition>A suggestion.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the rule inside its component.</attribute>
+      <attribute name="ref" type="reference">Identifier of a rule or resource defined elsewhere that this rule applies.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the suggestion applies.</attribute>
+      <attribute name="gate" type="identifier">Gate that observes the rule, when one exists.</attribute>
+    </attributes>
+    <semantics>Consider it. It may be skipped without justification and it never blocks.</semantics>
+    <enforcement>advisory</enforcement>
+  </element>
+
+  <element name="index" category="index" context="root navigation">
+    <definition>The catalog that maps every stable resource identifier of the plugin to a file.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the index. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the index. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the index itself. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it lets the runtime resolve an identifier to a file wherever the plugin is installed, so documents reference identifiers and never locations. Find a resource by querying the index, not by listing directories. Inside navigation it points to that catalog.</semantics>
+  </element>
+
+  <element name="resource" category="index" context="index navigation">
+    <definition>One addressable document of the plugin.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Stable identifier of the resource. Only inside index.</attribute>
+      <attribute name="path" type="path">Path of the file from the plugin root. Only inside index.</attribute>
+      <attribute name="kind" type="identifier">What the resource is, such as skill, workflow or glossary. Only inside index.</attribute>
+      <attribute name="loading" type="enumeration">mandatory when the resource is read at activation, on-demand when it is read only if an instruction asks. Only inside index.</attribute>
+      <attribute name="ref" type="reference">Identifier of the resource. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>Inside index it binds an identifier to a path and declares how the resource is loaded. Inside navigation it points to a resource that has no dedicated navigation element. Resolve the identifier with the resource command of the runtime.</semantics>
+  </element>
+
+  <element name="keywords" category="index" context="resource skill">
+    <definition>The words under which a resource or a skill is found.</definition>
+    <semantics>Used for lookup only. A request is matched against them to find candidate resources or skills. A match selects candidates and activates nothing.</semantics>
+  </element>
+
+  <element name="keyword" category="index" context="keywords">
+    <definition>One search word or phrase.</definition>
+    <semantics>Compare it with the terms of the request when searching the index or the skill registry.</semantics>
+  </element>
+
+  <element name="schema-catalog" category="catalog" context="root">
+    <definition>The table that selects the schema of a document from its root element.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the catalog.</attribute>
+      <attribute name="version" type="version" required="true">Version of the catalog.</attribute>
+    </attributes>
+    <semantics>The validator reads the root element of a document, takes the first matching schema entry and validates the document against that schema. A document whose root element has no entry is rejected.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="schema" category="catalog" context="schema-catalog">
+    <definition>One binding from a root element to a schema file.</definition>
+    <attributes>
+      <attribute name="root" type="name" required="true">Name of the root element.</attribute>
+      <attribute name="path" type="path" required="true">Path of the schema file from the plugin root.</attribute>
+      <attribute name="attribute" type="name">Attribute of the root element that discriminates between schemas, when one root name has several.</attribute>
+      <attribute name="value" type="text">Value the discriminating attribute must have for the entry to apply.</attribute>
+    </attributes>
+    <semantics>The entry applies when the root name matches and, if attribute is present, the root carries that attribute with that value. This is how a master specification and a task specification share the root name specification.</semantics>
+  </element>
+
+  <element name="collections" category="query" context="root">
+    <definition>The registry of the named document sets that queries, gates and reference rules address.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>A collection is named, never located by path. Queries, gate checks and reference rules name a collection, and the runtime finds its documents for the current scope.</semantics>
+  </element>
+
+  <element name="collection" category="query" context="collections">
+    <definition>A named set of documents selected by a path pattern.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the collection.</attribute>
+      <attribute name="scope" type="enumeration" required="true">Where the pattern is resolved: plugin for the sources of the plugin, machine for the records about the machine, project for the records of the project, demand for the records of one demand, task for the records of one task.</attribute>
+      <attribute name="pattern" type="path" required="true">Glob pattern of the files, relative to the root of the scope.</attribute>
+      <attribute name="format" type="enumeration">xml for plain XML files, markdown-xml for files with a frontmatter followed by an XML body.</attribute>
+    </attributes>
+    <semantics>The runtime expands the pattern under the root of the scope and parses each file in the stated format. The demand and task scopes need the identifier of the current demand or task. The text says what the collection holds.</semantics>
+  </element>
+
+  <element name="query-registry" category="query" context="root">
+    <definition>The catalog of reusable queries over the semantic base.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>Run a registered query by its identifier instead of writing an expression or reading whole documents. The runtime binds the parameters, evaluates the expression and returns a query-result.</semantics>
+  </element>
+
+  <element name="query" category="query" context="fallback for-each on otherwise phase query-registry repeat retry step unless when">
+    <definition>A registered query, or the instruction that runs one.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the query. Only inside query-registry.</attribute>
+      <attribute name="collection" type="identifier">Collection whose documents are the context of the expression. Only inside query-registry.</attribute>
+      <attribute name="scope" type="enumeration">Scope of the collection: plugin, machine, project, demand or task. A demand or task query is read for the demand and the task the caller names, or for the active demand. Only inside query-registry.</attribute>
+      <attribute name="limit" type="integer">Most items the query returns. The runtime never returns more than the limit of its query policy and says when a result was cut. Only inside query-registry.</attribute>
+      <attribute name="tags" type="identifier-list">Words that group the query in listings. The tag reference marks a query that resolves a typed reference such as gate:ID, where the type is the first segment of the query identifier. Only inside query-registry.</attribute>
+      <attribute name="ref" type="identifier">Identifier of the registered query to run. Only as an instruction.</attribute>
+      <attribute name="bind" type="identifier">Name under which the result is kept for the instructions that follow. Only as an instruction.</attribute>
+    </attributes>
+    <semantics>Inside query-registry it defines a query: its parameters, the extra collections it binds and its expression. As an instruction it tells the agent to ask the runtime to run the referenced query and to use the returned result, kept under the bind name, instead of loading the documents.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="parameter" category="query" context="parameters query tool">
+    <definition>A named value passed to a query, to a tool or to a protocol policy.</definition>
+    <attributes>
+      <attribute name="name" type="name">Name of the parameter. In a query it is the variable that the expression reads. Only in a query or a tool.</attribute>
+      <attribute name="required" type="boolean">true when the caller must supply the value. Only in a query or a tool.</attribute>
+      <attribute name="default" type="text">Value used when the caller supplies none. Only in a query.</attribute>
+      <attribute name="pattern" type="text">Regular expression that the supplied value must match. Only in a query.</attribute>
+      <attribute name="type" type="name">Type of the value. In a query it is string, identifier, record, name, integer or boolean, and the runtime rejects a value of another shape before it binds it. In a tool it is string, integer, boolean, list or enum, and the runtime refuses a call whose value has another shape before it builds the command. Only in a query or a tool.</attribute>
+      <attribute name="options" type="text">Values an enum parameter accepts, separated by spaces. Only in a tool.</attribute>
+      <attribute name="id" type="identifier">Identifier of the parameter. Only inside parameters of a protocol policy.</attribute>
+      <attribute name="value" type="text">Value of the parameter. Only inside parameters of a protocol policy.</attribute>
+    </attributes>
+    <semantics>In a query it declares a variable: the runtime binds the supplied value to it, never pastes the value into the expression, and rejects a value that does not match the pattern. In a tool it declares one argument of the tool. Inside parameters of a protocol policy it is a named setting that the runtime reads when it applies the policy.</semantics>
+  </element>
+
+  <element name="bind" category="query" context="query">
+    <definition>The binding of one more collection to a variable of a query.</definition>
+    <attributes>
+      <attribute name="variable" type="name" required="true">Name of the variable that the expression reads.</attribute>
+      <attribute name="collection" type="identifier" required="true">Collection whose documents the variable holds.</attribute>
+    </attributes>
+    <semantics>The runtime loads the documents of the collection and exposes them to the expression under the variable, so one query can join several documents.</semantics>
+  </element>
+
+  <element name="expression" category="query" context="query">
+    <definition>The XPath expression of a registered query.</definition>
+    <semantics>The runtime evaluates it against the documents of the collection of the query, with the declared parameters and bindings as variables. The validator compiles every expression and rejects one that does not compile.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="query-result" category="query" context="root">
+    <definition>The answer of the runtime to a query.</definition>
+    <attributes>
+      <attribute name="query" type="text">Identifier or text of the query that produced the result.</attribute>
+      <attribute name="count" type="integer" required="true">Number of items that the query matched.</attribute>
+      <attribute name="truncated" type="boolean" required="true">true when the limits of the runtime cut the result.</attribute>
+    </attributes>
+    <semantics>Read the result element for the answer and the source elements for where it came from. When truncated is true the answer is incomplete: narrow the query instead of assuming the rest.</semantics>
+  </element>
+
+  <element name="source" category="query" context="finding metadata query-result">
+    <definition>Where a piece of information came from.</definition>
+    <attributes>
+      <attribute name="collection" type="identifier">Collection of the document that contributed to a query result. Only inside query-result.</attribute>
+      <attribute name="path" type="text">Path of the document or file the information came from. Only inside query-result and finding.</attribute>
+      <attribute name="executable" type="text">Executable whose presence or output produced a finding. Only inside finding.</attribute>
+    </attributes>
+    <semantics>Inside query-result it names each document that contributed to the answer. Inside a finding it is the file or the executable that proves what discovery found. Inside metadata of a master specification it is the document or the request that the specification was derived from. Cite the source when reporting the information.</semantics>
+  </element>
+
+  <element name="result" category="query" context="eval-report query-result">
+    <definition>The content that a query returned. In an evaluation report, the outcome of one scenario.</definition>
+    <attributes>
+      <attribute name="dataset" type="reference">Dataset of the scenario. Only in an evaluation report.</attribute>
+      <attribute name="scenario" type="identifier">Scenario that was played. Only in an evaluation report.</attribute>
+      <attribute name="status" type="enumeration">passed, failed or skipped. Only in an evaluation report.</attribute>
+      <attribute name="step" type="identifier">Step that missed its expectation. Only in an evaluation report.</attribute>
+    </attributes>
+    <semantics>In a query result it holds the matched nodes or values as they are in the source documents. An empty result means nothing matched, not that the query failed. In an evaluation report the content is the first reason of a failure.</semantics>
+  </element>
+
+  <element name="reference-rules" category="query" context="root">
+    <definition>The declaration of which values are valid reference targets and which attributes must point to them.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>The validator collects the values of every target and then checks every rule. A reference that does not resolve is a blocking issue. Declare what is referenced, or report what is missing, instead of weakening a rule.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>declare-the-missing-target-in-its-own-document</action>
+      <action>report-it-when-the-document-is-out-of-scope</action>
+    </on-failure>
+  </element>
+
+  <element name="target" category="query" context="installation reference-rules">
+    <definition>A set of valid reference values, or a place where an adapter installs the plugin.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the target set. Only inside reference-rules.</attribute>
+      <attribute name="collection" type="identifier">Collection searched for the valid values. Only inside reference-rules.</attribute>
+      <attribute name="select" type="text">XPath expression that selects the valid values. Only inside reference-rules.</attribute>
+      <attribute name="scope" type="enumeration">user for the configuration of the user on the machine, project for the repository. Only inside installation.</attribute>
+      <attribute name="path" type="text">Directory or file that the plugin is installed into. Only inside installation.</attribute>
+    </attributes>
+    <semantics>Inside reference-rules it defines the set of values that rules compare references against, such as every declared gate or condition. Inside installation of an adapter it names one location that the installer may write the plugin to for the given scope.</semantics>
+  </element>
+
+  <element name="artifact-registry" category="registry" context="root">
+    <definition>The catalog of the documents that the process produces.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>The produce and persist instructions and the outputs of a skill name an artifact of this registry. The entry tells which document to write, where and from which template.</semantics>
+  </element>
+
+  <element name="artifact" category="registry" context="artifact-registry">
+    <definition>One kind of document that the process produces.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier that produce, persist and output refer to.</attribute>
+      <attribute name="root" type="name" required="true">Root element of the document.</attribute>
+      <attribute name="location" type="text" required="true">Where the document is written.</attribute>
+      <attribute name="template" type="path">Path of the template that the document starts from.</attribute>
+      <attribute name="versioned" type="boolean">true when the document is kept under version control with the project.</attribute>
+    </attributes>
+    <semantics>When an instruction names the artifact, write a document with the stated root at the stated location, starting from the template when one exists. The document must be valid against the schema of its root.</semantics>
+  </element>
+
+  <element name="namespace-registry" category="registry" context="root">
+    <definition>The catalog of the extension namespaces accepted in documents.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>The core vocabulary has no namespace. An element in another namespace is accepted only where a schema allows extensions, and it is understood through the glossary of its registered namespace.</semantics>
+  </element>
+
+  <element name="namespace" category="registry" context="namespace-registry">
+    <definition>One registered extension namespace.</definition>
+    <attributes>
+      <attribute name="prefix" type="name" required="true">Conventional prefix of the namespace.</attribute>
+      <attribute name="uri" type="uri" required="true">URI that identifies the namespace.</attribute>
+      <attribute name="glossary" type="path" required="true">Path of the glossary that defines the elements of the namespace.</attribute>
+      <attribute name="mandatory" type="boolean" required="true">true when the elements of the namespace are controls that must be understood before the work continues.</attribute>
+    </attributes>
+    <semantics>When an element of this namespace is met, look it up in the stated glossary. When the namespace is mandatory and an element cannot be interpreted, the transition is blocked and reported. It is never ignored.</semantics>
+  </element>
+
+  <element name="glossary" category="glossary" context="root navigation">
+    <definition>The operational definition of the elements of the vocabulary.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the glossary document. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the glossary document. Only on the root.</attribute>
+      <attribute name="namespace" type="uri">URI of the extension namespace whose elements the document defines. Absent for the core vocabulary. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of a glossary or of a glossary index. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it defines elements and concepts. When an element is not understood, look it up here by name before acting on it. The validator rejects the plugin when a document uses an element that no glossary defines. Inside navigation it points to the glossary of the component.</semantics>
+  </element>
+
+  <element name="glossary-index" category="glossary" context="root">
+    <definition>The list of the glossary documents of the plugin.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the glossary index.</attribute>
+      <attribute name="version" type="version" required="true">Version of the glossary index.</attribute>
+    </attributes>
+    <semantics>Load only the glossary document that defines the element in question. Each entry says what its document covers.</semantics>
+  </element>
+
+  <element name="glossary-ref" category="glossary" context="glossary-index">
+    <definition>One glossary document listed in the glossary index.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the glossary document.</attribute>
+      <attribute name="path" type="path" required="true">Path of the document from the plugin root.</attribute>
+      <attribute name="loading" type="enumeration" required="true">mandatory when the document is read at activation, on-demand when it is read only to look something up.</attribute>
+    </attributes>
+    <semantics>The text names the subjects that the document covers. Use it to pick the document, then query the element by name.</semantics>
+  </element>
+
+  <element name="element" category="glossary" context="glossary">
+    <definition>The definition of one element of the vocabulary.</definition>
+    <attributes>
+      <attribute name="name" type="name" required="true">Name of the element being defined.</attribute>
+      <attribute name="category" type="identifier" required="true">Kind of element, used to group definitions.</attribute>
+      <attribute name="context" type="text">Names of the elements that may contain it, separated by spaces. The word root marks an element that can be the root of a document.</attribute>
+    </attributes>
+    <semantics>One entry exists for each element name. When a name has several roles, the semantics state each role and the context lists every parent. Follow the semantics entry whenever the element is met in a document.</semantics>
+  </element>
+
+  <element name="concept" category="glossary" context="glossary">
+    <definition>The definition of an idea that documents rely on and that is not an element.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the concept.</attribute>
+      <attribute name="category" type="identifier">Subject the concept belongs to.</attribute>
+    </attributes>
+    <semantics>Read it to understand a word that the element definitions use. A concept carries no instruction by itself.</semantics>
+  </element>
+
+  <element name="definition" category="glossary" context="concept element">
+    <definition>What an element or a concept is, in one sentence.</definition>
+    <semantics>It identifies the thing. What to do about it is stated in semantics.</semantics>
+  </element>
+
+  <element name="attributes" category="glossary" context="element">
+    <definition>The attributes that an element accepts.</definition>
+    <semantics>It lists every attribute that the schemas allow on the element, across all its roles.</semantics>
+  </element>
+
+  <element name="attribute" category="glossary" context="attributes">
+    <definition>One attribute of an element and its meaning.</definition>
+    <attributes>
+      <attribute name="name" type="name" required="true">Name of the attribute.</attribute>
+      <attribute name="type" type="text">Kind of value, as the attribute-types concept defines it.</attribute>
+      <attribute name="required" type="boolean">true when every role of the element requires the attribute.</attribute>
+    </attributes>
+    <semantics>The text states what the value means and, for an enumeration, each accepted value. When the text limits the attribute to one role, the attribute has no meaning in the other roles.</semantics>
+  </element>
+
+  <element name="semantics" category="glossary" context="concept element">
+    <definition>What the agent or the runtime must do when it meets the element.</definition>
+    <semantics>The operative part of a definition. Act on it. When it disagrees with a guess based on the name of the element, the semantics win.</semantics>
+  </element>
+
+  <element name="evaluation" category="glossary" context="element">
+    <definition>How an element is evaluated: deterministic, cognitive or hybrid.</definition>
+    <semantics>The value tells who reaches the outcome. See the evaluation-kinds concept.</semantics>
+  </element>
+
+  <element name="enforcement" category="glossary" context="element">
+    <definition>Whether an element can stop the work: blocking or advisory.</definition>
+    <semantics>blocking means that a failure stops the transition or the action until its cause is fixed. advisory means that a failure is reported and the work may continue.</semantics>
+  </element>
+
+</glossary>

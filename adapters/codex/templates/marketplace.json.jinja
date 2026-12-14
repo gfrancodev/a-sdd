@@ -1,0 +1,12 @@
+{
+  "name": {{ plugin.name|quoted }},
+  "interface": { "displayName": {{ plugin.display_name|quoted }} },
+  "plugins": [
+    {
+      "name": {{ plugin.name|quoted }},
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

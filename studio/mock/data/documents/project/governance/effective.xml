@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<governance id="governance.effective" layer="effective" version="1.0" profile="startup" hash="5a0bfbd332e05c968870820c62014e09ece40ff298f50ea78dd92cc4a6182c01" compiled-at="2026-12-14T12:52:06Z">
+  <domain id="agents">
+    <policy id="agents.audit-trail" value="evidence" status="default" origin="plugin"></policy>
+    <policy id="agents.continue-until-done" value="true" status="default" origin="plugin"></policy>
+    <policy id="agents.delegation.enabled" value="true" status="default" origin="plugin"></policy>
+    <policy id="agents.delegation.max-depth" value="1" status="default" origin="plugin"></policy>
+    <policy id="agents.external-messages.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="agents.harness-configuration.agent-editable" value="false" status="default" origin="plugin"></policy>
+    <policy id="agents.max-parallel-tasks" value="2" status="confirmed" origin="profile"></policy>
+    <policy id="agents.questions.ask-threshold" value="critical" status="default" origin="plugin"></policy>
+    <policy id="agents.questions.max-per-round" value="5" status="default" origin="plugin"></policy>
+    <policy id="agents.specification-approval" value="owner" status="confirmed" origin="repository"></policy>
+  </domain>
+  <domain id="architecture">
+    <policy id="architecture.circular-dependencies" value="block-new" status="default" origin="plugin"></policy>
+    <policy id="architecture.contracts.breaking-change" value="owner-approval" status="default" origin="plugin"></policy>
+    <policy id="architecture.decision-records.required" value="significant" status="confirmed" origin="profile"></policy>
+    <policy id="architecture.fitness-tests.required" value="false" status="default" origin="plugin"></policy>
+    <policy id="architecture.limits.cyclomatic-complexity" value="15" status="default" origin="plugin"></policy>
+    <policy id="architecture.limits.enforced" value="false" status="default" origin="plugin"></policy>
+    <policy id="architecture.new-modules.approval" value="specification" status="default" origin="plugin"></policy>
+    <policy id="architecture.patterns.introduction" value="decision-required" status="default" origin="plugin"></policy>
+    <policy id="architecture.reuse.search-required" value="true" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="ci-cd">
+    <policy id="ci-cd.checks.local-first" value="true" status="default" origin="plugin"></policy>
+    <policy id="ci-cd.checks.timeout-minutes" value="60" status="default" origin="plugin"></policy>
+    <policy id="ci-cd.failures.handling" value="fix-and-resubmit" status="confirmed" origin="profile"></policy>
+    <policy id="ci-cd.pipelines.changes" value="ask" status="default" origin="plugin"></policy>
+    <policy id="ci-cd.rerun.max-attempts" value="1" status="default" origin="plugin"></policy>
+    <policy id="ci-cd.settings.agent-editable" value="false" status="default" origin="plugin"></policy>
+    <policy id="ci-cd.trigger.agent-allowed" value="false" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="context">
+    <policy id="context.checkpoint.before-compaction" value="true" status="default" origin="plugin"></policy>
+    <policy id="context.cross-project.read-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="context.discovery.refresh" value="on-drift" status="default" origin="plugin"></policy>
+    <policy id="context.knowledge.capture" value="true" status="default" origin="plugin"></policy>
+    <policy id="context.stale-documentation" value="trust-code-and-record" status="default" origin="plugin"></policy>
+    <policy id="context.task.isolation" value="task-only" status="default" origin="plugin"></policy>
+    <policy id="context.web-research.allowed" value="true" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="cost">
+    <policy id="cost.budget.enforced" value="false" status="default" origin="plugin"></policy>
+    <policy id="cost.budget.on-exhausted" value="checkpoint-and-block" status="default" origin="plugin"></policy>
+    <policy id="cost.budget.per-demand-usd" value="25" status="confirmed" origin="repository"></policy>
+    <policy id="cost.budget.warning-percent" value="80" status="default" origin="plugin"></policy>
+    <policy id="cost.model-routing" value="harness-default" status="default" origin="plugin"></policy>
+    <policy id="cost.paid-services.agent-allowed" value="false" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="data">
+    <policy id="data.destructive-changes.approval" value="owner" status="default" origin="plugin"></policy>
+    <policy id="data.migrations.backward-compatible-required" value="false" status="default" origin="plugin"></policy>
+    <policy id="data.migrations.creation" value="specified" status="default" origin="plugin"></policy>
+    <policy id="data.migrations.execution" value="local" status="default" origin="plugin"></policy>
+    <policy id="data.migrations.reversible-required" value="true" status="default" origin="plugin"></policy>
+    <policy id="data.personal-data.review-required" value="true" status="default" origin="plugin"></policy>
+    <policy id="data.production.agent-access" value="none" status="default" origin="plugin"></policy>
+    <policy id="data.test-data.source" value="synthetic" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="dependencies">
+    <policy id="dependencies.add.development" value="allow" status="default" origin="plugin"></policy>
+    <policy id="dependencies.add.production" value="specified" status="confirmed" origin="profile"></policy>
+    <policy id="dependencies.evaluation.required" value="true" status="default" origin="plugin"></policy>
+    <policy id="dependencies.license.policy" value="record-only" status="default" origin="plugin"></policy>
+    <policy id="dependencies.lockfile.changes" value="package-manager" status="default" origin="plugin"></policy>
+    <policy id="dependencies.minimum-release-age-days" value="0" status="default" origin="plugin"></policy>
+    <policy id="dependencies.update.automatic" value="minor" status="confirmed" origin="profile"></policy>
+    <policy id="dependencies.vulnerability-scan.required" value="false" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="deployment">
+    <policy id="deployment.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="deployment.agent-scope" value="development" status="default" origin="plugin"></policy>
+    <policy id="deployment.infrastructure.changes" value="ask" status="default" origin="plugin"></policy>
+    <policy id="deployment.observation-minutes" value="10" status="default" origin="plugin"></policy>
+    <policy id="deployment.rollback.automatic" value="false" status="default" origin="plugin"></policy>
+    <policy id="deployment.smoke-tests.required" value="true" status="default" origin="plugin"></policy>
+    <policy id="deployment.target-environment" value="production" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="documentation">
+    <policy id="documentation.agent-instructions.update" value="propose" status="default" origin="plugin"></policy>
+    <policy id="documentation.api.required" value="false" status="default" origin="plugin"></policy>
+    <policy id="documentation.language" value="en" status="default" origin="plugin"></policy>
+    <policy id="documentation.new-files" value="specified" status="default" origin="plugin"></policy>
+    <policy id="documentation.runbook.required" value="never" status="default" origin="plugin"></policy>
+    <policy id="documentation.update.required" value="affected" status="default" origin="plugin"></policy>
+    <policy id="documentation.verification.required" value="true" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="engineering">
+    <policy id="engineering.change-control.owner-approval" value="scope-changes" status="default" origin="plugin"></policy>
+    <policy id="engineering.control-configuration.changes" value="ask" status="default" origin="plugin"></policy>
+    <policy id="engineering.delivery-target" value="ready-for-review" status="confirmed" origin="profile"></policy>
+    <policy id="engineering.enforce-write-scope" value="true" status="default" origin="plugin"></policy>
+    <policy id="engineering.full-specification-required" value="false" status="default" origin="plugin"></policy>
+    <policy id="engineering.incomplete-code.allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="engineering.scope-expansion" value="record" status="default" origin="plugin"></policy>
+    <policy id="engineering.technical-debt.handling" value="record" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="git">
+    <policy id="git.branch.base" value="main" status="default" origin="plugin"></policy>
+    <policy id="git.branch.pattern" value="{type}/{demand}-{slug}" status="default" origin="plugin"></policy>
+    <policy id="git.branch.per-demand" value="true" status="confirmed" origin="profile"></policy>
+    <policy id="git.branch.update-strategy" value="merge" status="default" origin="plugin"></policy>
+    <policy id="git.commits.convention" value="conventional" status="detected" origin="repository"></policy>
+    <policy id="git.commits.convention-enforced" value="false" status="default" origin="plugin"></policy>
+    <policy id="git.commits.harness-co-author" value="false" status="default" origin="plugin"></policy>
+    <policy id="git.commits.language" value="en" status="detected" origin="repository"></policy>
+    <policy id="git.commits.protected-branch-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="git.commits.signing-required" value="false" status="default" origin="plugin"></policy>
+    <policy id="git.commits.strategy" value="per-task" status="confirmed" origin="profile"></policy>
+    <policy id="git.conflicts.resolution" value="agent-within-scope" status="default" origin="plugin"></policy>
+    <policy id="git.force-push.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="git.merge.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="git.protected-branches" value="main master develop release/*" status="default" origin="plugin"></policy>
+    <policy id="git.push.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="git.sync.strategy" value="fast-forward-only" status="default" origin="plugin"></policy>
+    <policy id="git.workflow" value="github-flow" status="confirmed" origin="profile"></policy>
+  </domain>
+  <domain id="observability">
+    <policy id="observability.acceptance-criteria.required" value="by-risk" status="default" origin="plugin"></policy>
+    <policy id="observability.alerts.agent-editable" value="false" status="default" origin="plugin"></policy>
+    <policy id="observability.audit-log.required-for" value="none" status="default" origin="plugin"></policy>
+    <policy id="observability.logging.structured-required" value="false" status="default" origin="plugin"></policy>
+    <policy id="observability.logs.sensitive-data-blocked" value="true" status="default" origin="plugin"></policy>
+    <policy id="observability.metrics.required-for" value="none" status="default" origin="plugin"></policy>
+    <policy id="observability.tracing.required" value="false" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="pull-request">
+    <policy id="pull-request.checks.wait" value="required" status="default" origin="plugin"></policy>
+    <policy id="pull-request.delete-branch-after-merge" value="false" status="default" origin="plugin"></policy>
+    <policy id="pull-request.draft" value="never" status="confirmed" origin="profile"></policy>
+    <policy id="pull-request.head" value="same-repository" status="default" origin="plugin"></policy>
+    <policy id="pull-request.labels.strategy" value="by-demand-type" status="confirmed" origin="profile"></policy>
+    <policy id="pull-request.merge.strategy" value="squash" status="confirmed" origin="profile"></policy>
+    <policy id="pull-request.required" value="true" status="confirmed" origin="profile"></policy>
+    <policy id="pull-request.required-approvals" value="1" status="confirmed" origin="profile"></policy>
+    <policy id="pull-request.review-comments.resolution" value="agent-within-scope" status="default" origin="plugin"></policy>
+    <policy id="pull-request.size.warning-lines" value="300" status="delegated" origin="repository"></policy>
+  </domain>
+  <domain id="quality">
+    <policy id="quality.build.enabled" value="true" status="default" origin="plugin"></policy>
+    <policy id="quality.conventions.source" value="project" status="default" origin="plugin"></policy>
+    <policy id="quality.format.enabled" value="true" status="default" origin="plugin"></policy>
+    <policy id="quality.independent-review.enabled" value="false" status="confirmed" origin="profile"></policy>
+    <policy id="quality.lint.enabled" value="true" status="default" origin="plugin"></policy>
+    <policy id="quality.max-rework-attempts" value="2" status="delegated" origin="repository"></policy>
+    <policy id="quality.missing-tool" value="skip-with-record" status="default" origin="plugin"></policy>
+    <policy id="quality.typecheck.enabled" value="true" status="default" origin="plugin"></policy>
+    <policy id="quality.warnings-as-errors" value="false" status="confirmed" origin="profile"></policy>
+  </domain>
+  <domain id="release">
+    <policy id="release.artifacts.signing-required" value="false" status="default" origin="plugin"></policy>
+    <policy id="release.changelog.update" value="never" status="default" origin="plugin"></policy>
+    <policy id="release.publish.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="release.sbom.required" value="false" status="default" origin="plugin"></policy>
+    <policy id="release.tags.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="release.version.bump" value="manual" status="default" origin="plugin"></policy>
+    <policy id="release.versioning.scheme" value="semver" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="resources">
+    <policy id="resources.cleanup.automatic" value="true" status="default" origin="plugin"></policy>
+    <policy id="resources.cloud.provisioning.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="resources.containers.usage" value="local" status="default" origin="plugin"></policy>
+    <policy id="resources.evidence.retention-days" value="90" status="default" origin="plugin"></policy>
+    <policy id="resources.provisioning.automatic" value="false" status="default" origin="plugin"></policy>
+    <policy id="resources.provisioning.scope" value="project" status="default" origin="plugin"></policy>
+    <policy id="resources.timeouts.command-seconds" value="900" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="secrets">
+    <policy id="secrets.local-values.agent-generates" value="false" status="default" origin="plugin"></policy>
+    <policy id="secrets.production.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="secrets.protected-paths" value="**/secrets/** **/*.tfvars **/*.tfstate" status="default" origin="plugin"></policy>
+    <policy id="secrets.provider" value="environment-file" status="default" origin="plugin"></policy>
+    <policy id="secrets.rotation.agent-allowed" value="false" status="default" origin="plugin"></policy>
+    <policy id="secrets.scan.before-push" value="true" status="default" origin="plugin"></policy>
+    <policy id="secrets.scan.enabled" value="true" status="default" origin="plugin"></policy>
+    <policy id="secrets.scan.fallback" value="builtin-patterns" status="default" origin="plugin"></policy>
+    <policy id="secrets.subagents.inherit" value="false" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="security">
+    <policy id="security.container-scan.required" value="false" status="default" origin="plugin"></policy>
+    <policy id="security.false-positives.handling" value="ask" status="default" origin="plugin"></policy>
+    <policy id="security.review.required" value="security-sensitive" status="default" origin="plugin"></policy>
+    <policy id="security.risk-acceptance.authority" value="owner" status="default" origin="plugin"></policy>
+    <policy id="security.risk-acceptance.expiration-required" value="true" status="default" origin="plugin"></policy>
+    <policy id="security.static-analysis.required" value="false" status="default" origin="plugin"></policy>
+    <policy id="security.threat-model.required" value="security-sensitive" status="default" origin="plugin"></policy>
+    <policy id="security.vulnerabilities.blocking-severity" value="high" status="default" origin="plugin"></policy>
+    <policy id="security.vulnerabilities.pre-existing" value="record" status="default" origin="plugin"></policy>
+  </domain>
+  <domain id="testing">
+    <policy id="testing.coverage.enforced" value="false" status="confirmed" origin="profile"></policy>
+    <policy id="testing.coverage.minimum" value="70" status="inferred" origin="repository"></policy>
+    <policy id="testing.coverage.scope" value="changed-code" status="default" origin="plugin"></policy>
+    <policy id="testing.e2e.strategy" value="by-impact" status="confirmed" origin="profile"></policy>
+    <policy id="testing.existing-tests.modification" value="justified" status="default" origin="plugin"></policy>
+    <policy id="testing.integration.required" value="false" status="default" origin="plugin"></policy>
+    <policy id="testing.mutation.enabled" value="false" status="default" origin="plugin"></policy>
+    <policy id="testing.mutation.minimum-score" value="60" status="default" origin="plugin"></policy>
+    <policy id="testing.mutation.scope" value="changed-code" status="default" origin="plugin"></policy>
+    <policy id="testing.pre-existing-failures" value="baseline" status="default" origin="plugin"></policy>
+    <policy id="testing.suite.required" value="true" status="default" origin="plugin"></policy>
+    <policy id="testing.task-scope" value="affected" status="confirmed" origin="profile"></policy>
+    <policy id="testing.unit.required" value="true" status="confirmed" origin="repository"></policy>
+  </domain>
+  <domain id="worktrees">
+    <policy id="worktrees.bootstrap.automatic" value="true" status="default" origin="plugin"></policy>
+    <policy id="worktrees.cleanup.automatic" value="true" status="default" origin="plugin"></policy>
+    <policy id="worktrees.cleanup.delete-merged-branches" value="true" status="default" origin="plugin"></policy>
+    <policy id="worktrees.environment-files.copy" value="false" status="default" origin="plugin"></policy>
+    <policy id="worktrees.max-concurrent" value="4" status="default" origin="plugin"></policy>
+    <policy id="worktrees.root" value=".worktrees" status="default" origin="plugin"></policy>
+    <policy id="worktrees.stale.action" value="report" status="default" origin="plugin"></policy>
+    <policy id="worktrees.stale.after-days" value="7" status="default" origin="plugin"></policy>
+    <policy id="worktrees.strategy" value="never" status="default" origin="plugin"></policy>
+  </domain>
+</governance>

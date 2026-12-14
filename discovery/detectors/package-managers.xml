@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="package-managers" version="1.0" scope="machine" domain="package-manager">
+
+  <detector id="package-manager-npm">
+    <description>npm.</description>
+    <match mode="all">
+      <executable name="npm" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.npm" confidence="high" strategy="adopt">npm is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-pnpm">
+    <description>pnpm.</description>
+    <match mode="all">
+      <executable name="pnpm" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.pnpm" confidence="high" strategy="adopt">pnpm is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-yarn">
+    <description>Yarn, classic or modern. The version tells them apart.</description>
+    <match mode="all">
+      <executable name="yarn" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.yarn" confidence="high" strategy="adopt">Yarn is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-bun">
+    <description>Bun used as a package manager.</description>
+    <match mode="all">
+      <executable name="bun" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.bun" confidence="high" strategy="adopt">Bun can install packages.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-pip">
+    <description>pip, under either of its usual names.</description>
+    <match mode="any">
+      <executable name="pip3" version-argument="--version" version-pattern="pip (\d+\.\d+(?:\.\d+)?)"/>
+      <executable name="pip" version-argument="--version" version-pattern="pip (\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.pip" confidence="high" strategy="adopt">pip is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-uv">
+    <description>uv.</description>
+    <match mode="all">
+      <executable name="uv" version-argument="--version" version-pattern="uv (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.uv" confidence="high" strategy="adopt">uv is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-poetry">
+    <description>Poetry.</description>
+    <match mode="all">
+      <executable name="poetry" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.poetry" confidence="high" strategy="adopt">Poetry is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-cargo">
+    <description>Cargo.</description>
+    <match mode="all">
+      <executable name="cargo" version-argument="--version" version-pattern="cargo (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.cargo" confidence="high" strategy="adopt">Cargo is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-go-modules">
+    <description>Go modules, managed by the Go toolchain.</description>
+    <match mode="all">
+      <executable name="go"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.go-modules" confidence="high" strategy="adopt">Go modules are managed by the Go toolchain.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-maven">
+    <description>Apache Maven.</description>
+    <match mode="all">
+      <executable name="mvn" version-argument="--version" version-pattern="Apache Maven (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.maven" confidence="high" strategy="adopt">Maven is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-gradle">
+    <description>Gradle.</description>
+    <match mode="all">
+      <executable name="gradle" version-argument="--version" version-pattern="(?m)^Gradle (\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.gradle" confidence="high" strategy="adopt">Gradle is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-nuget">
+    <description>NuGet, through the .NET command line.</description>
+    <match mode="all">
+      <executable name="dotnet"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.nuget" confidence="high" strategy="adopt">NuGet packages are managed through the .NET command line.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-composer">
+    <description>Composer.</description>
+    <match mode="all">
+      <executable name="composer" version-argument="--version" version-pattern="Composer version (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.composer" confidence="high" strategy="adopt">Composer is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-bundler">
+    <description>Bundler.</description>
+    <match mode="all">
+      <executable name="bundle" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.bundler" confidence="high" strategy="adopt">Bundler is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-brew">
+    <description>Homebrew.</description>
+    <match mode="all">
+      <executable name="brew" version-argument="--version" version-pattern="Homebrew (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.brew" confidence="high" strategy="adopt">Homebrew is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-apt">
+    <description>APT.</description>
+    <match mode="all">
+      <executable name="apt-get" version-argument="--version" version-pattern="apt (\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.apt" confidence="high" strategy="adopt">APT is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-dnf">
+    <description>DNF.</description>
+    <match mode="all">
+      <executable name="dnf" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.dnf" confidence="high" strategy="adopt">DNF is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-pacman">
+    <description>Pacman.</description>
+    <match mode="all">
+      <executable name="pacman" version-argument="--version" version-pattern="Pacman v(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.pacman" confidence="high" strategy="adopt">Pacman is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-zypper">
+    <description>Zypper.</description>
+    <match mode="all">
+      <executable name="zypper" version-argument="--version" version-pattern="zypper (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.zypper" confidence="high" strategy="adopt">Zypper is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-apk">
+    <description>Alpine package keeper.</description>
+    <match mode="all">
+      <executable name="apk" version-argument="--version" version-pattern="apk-tools (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.apk" confidence="high" strategy="adopt">apk is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-winget">
+    <description>Windows Package Manager.</description>
+    <match mode="all">
+      <executable name="winget" version-argument="--version" version-pattern="v(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.winget" confidence="high" strategy="adopt">winget is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-scoop">
+    <description>Scoop.</description>
+    <match mode="all">
+      <executable name="scoop" version-argument="--version" version-pattern="v(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.scoop" confidence="high" strategy="adopt">Scoop is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="package-manager-choco">
+    <description>Chocolatey.</description>
+    <match mode="all">
+      <executable name="choco" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.package-managers.choco" confidence="high" strategy="adopt">Chocolatey is installed. Installing a system package changes the machine and follows the provisioning policy.</finding>
+    </yields>
+  </detector>
+
+</detectors>

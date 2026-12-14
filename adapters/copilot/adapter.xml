@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.copilot" version="1.0">
+  <identity>
+    <harness>copilot</harness>
+    <name>GitHub Copilot</name>
+    <documentation>https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-creating</documentation>
+    <documentation>https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/use-hooks</documentation>
+    <documentation>https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference</documentation>
+  </identity>
+  <compatibility level="L5" verification="documentation-only" verified-version="1.0.107">Copilot has no plugin validate command, so the package is built from the documentation. The Agent Plugins package carries the public skill and the MCP server, and the vendor directory com.github.copilot carries the central agent and the lifecycle hooks. Hooks deny or ask on a tool call and keep the agent working.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="copilot" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".copilot">The configuration directory of the user. COPILOT_HOME overrides it.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".copilot/agents" pattern="**/*.agent.md"/>
+      <location scope="project" path=".github/agents" pattern="**/*.agent.md"/>
+    </discover-agents>
+    <discover-skills>
+      <location scope="project" path=".github/skills" pattern="*/SKILL.md"/>
+      <location scope="user" path=".copilot/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="user" path=".copilot/hooks" pattern="*.json"/>
+      <location scope="project" path=".github/hooks" pattern="*.json"/>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="user" path=".copilot" pattern="mcp-config.json"/>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="user" path=".copilot/installed-plugins" pattern="*/*"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md in the plugin directory, the fixed location of the Agent Plugins format.</register-central-skill>
+    <register-central-agent>com.github.copilot/agents/a-sdd-orchestrator.agent.md, with the description the format requires.</register-central-agent>
+    <register-lifecycle-hooks>com.github.copilot/hooks/hooks.json, version 1. Each entry has a bash command and a powershell command for the same hook script.</register-lifecycle-hooks>
+    <register-mcp-server>mcp.json in the plugin directory, with the schema and the transport type of the Agent Plugins format.</register-mcp-server>
+    <register-instructions>The orientation arrives as additionalContext of sessionStart. integration/AGENTS.md is the instruction fragment for the repository. Plugin rules are not generated, because their file format is not documented.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/copilot/templates/plugin.json.jinja" target="plugin.json"/>
+    <render template="adapters/copilot/templates/marketplace.json.jinja" target=".github/plugin/marketplace.json"/>
+    <render template="adapters/copilot/templates/mcp.json.jinja" target="mcp.json"/>
+    <render template="adapters/copilot/templates/hooks.json.jinja" target="com.github.copilot/hooks/hooks.json"/>
+    <render template="adapters/copilot/templates/agent.md.jinja" target="com.github.copilot/agents/a-sdd-orchestrator.agent.md"/>
+    <render template="adapters/shared/templates/instructions.md.jinja" target="integration/AGENTS.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="project" path=".a-sdd/copilot">A neutral directory. Copilot keeps installed plugins in its own directory, so the user installs from this one.</target>
+    <target scope="user" path=".a-sdd/copilot">The same neutral directory under the directory that stands for the home of the user.</target>
+    <instruction>Load the package for one session: copilot --plugin-dir {location}</instruction>
+    <instruction>Or install it: copilot plugin install {location}</instruction>
+    <instruction>Place the asdd binary on the PATH, or in {location}/bin for the hooks.</instruction>
+  </installation>
+  <events protocol="copilot">
+    <event native="sessionStart" canonical="session.started" blocking="false">The orientation is returned as additionalContext.</event>
+    <event native="userPromptSubmitted" canonical="prompt.submitted" blocking="false">Hooks from a configuration file have no control over the prompt.</event>
+    <event native="preToolUse" canonical="tool.before" blocking="true">Deny and ask are answered as permissionDecision with permissionDecisionReason. Allow is silence. Ask is treated as deny by the cloud agent and in autopilot.</event>
+    <event native="postToolUse" canonical="tool.after" blocking="false">The tool already ran.</event>
+    <event native="agentStop" canonical="session.stopping" blocking="true">A denied stop is answered as decision block. Copilot stops honoring it after eight blocks in a row.</event>
+    <event native="subagentStart" canonical="subagent.started" blocking="false">Context only, it cannot block.</event>
+    <event native="subagentStop" canonical="subagent.stopped" blocking="true">Same contract as agentStop.</event>
+    <event native="preCompact" canonical="context.compacting" blocking="false">No output is honored.</event>
+    <event native="sessionEnd" canonical="session.ended" blocking="false">No output is honored.</event>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">The skills directory of the plugin.</capability>
+    <capability id="central-agent" supported="true">Agent files under com.github.copilot/agents.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="true">Command hooks under com.github.copilot/hooks.</capability>
+    <capability id="tool-blocking" supported="true">preToolUse with permissionDecision deny or ask.</capability>
+    <capability id="stop-blocking" supported="true">agentStop and subagentStop with decision block.</capability>
+    <capability id="context-injection" supported="true">additionalContext on sessionStart and subagentStart.</capability>
+    <capability id="mcp" supported="true">stdio server in the portable mcp.json.</capability>
+    <capability id="subagents" supported="true">Custom agents and the task tool.</capability>
+    <capability id="marketplace" supported="true">marketplace.json, looked up in .github/plugin among other places.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>When the plugin hooks do not load, the skill tells the agent to call asdd guard tool-use and asdd guard completion itself.</use-runtime-cli>
+    <use-portable-skills>The public skill also loads from .github/skills without the plugin.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: the hook script prints a message and ends with exit code 1. Copilot logs and skips a hook that ends with a code other than 0 and 2, except for a command hook of preToolUse, which fails closed: the tool call is denied with the text "Denied by preToolUse hook (hook errored)". So a machine without the binary cannot run tools until the binary is in place.</limitation>
+    <limitation>Unverified: the PLUGIN_ROOT token and variable in hook commands. The VS Code reference documents them for the shared harness, and the hooks reference of the command line does not restate them.</limitation>
+    <limitation>Unverified: whether a marketplace entry may point at its own root with the source ./, as the generated .github/plugin/marketplace.json does.</limitation>
+    <limitation>The cloud agent reads only the hook files under .github/hooks of the repository. The plugin hooks do not run there, and this adapter does not generate repository hook files.</limitation>
+    <limitation>The PowerShell entry was written from the documentation and was not run.</limitation>
+  </limitations>
+</adapter>

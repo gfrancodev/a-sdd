@@ -1,0 +1,13 @@
+{
+  "name": {{ plugin.name|quoted }},
+  "owner": { "name": {{ plugin.author|quoted }} },
+  "description": {{ plugin.description|quoted }},
+  "plugins": [
+    {
+      "name": {{ plugin.name|quoted }},
+      "source": "./",
+      "description": {{ plugin.description|quoted }},
+      "version": {{ plugin.version|quoted }}
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+ "demand": "DEMAND-002",
+ "sequence": 1,
+ "state": "execution",
+ "workflow": "fast-path",
+ "phase": "execution",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "created_at": "2026-12-14T12:47:10Z",
+ "harness": "claude-code",
+ "next_action": "resolve the failing checks, then run asdd demand advance",
+ "open_tasks": 1,
+ "open_decisions": 0,
+ "open_questions": 0,
+ "tasks": [
+  {
+   "id": "TASK-001",
+   "state": "in-progress"
+  }
+ ],
+ "leases": [
+  {
+   "task": "TASK-001",
+   "owner": "implementer-2",
+   "expires_at": ""
+  }
+ ],
+ "notes": [
+  "all-required-tasks-verified: task TASK-001 is rework-required"
+ ]
+}

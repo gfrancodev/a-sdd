@@ -1,0 +1,7 @@
+{
+ "demand": "DEMAND-002",
+ "register": ".sdd/demands/DEMAND-002/decisions.xml",
+ "total": 0,
+ "open_critical_decisions": 0,
+ "decisions": []
+}

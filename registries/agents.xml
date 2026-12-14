@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<agent-registry id="agents" version="1.0">
+
+  <agent id="a-sdd-orchestrator" type="central" path="agents/orchestrator/AGENT.md" origin="plugin">
+    <description>Central agent. Holds the demand, drives its lifecycle through the runtime, delegates under contract and integrates and verifies what returns.</description>
+    <capabilities>
+      <capability>task.execution</capability>
+    </capabilities>
+  </agent>
+
+  <agent id="worker.implementer" type="temporary" origin="plugin">
+    <description>General worker started for one task with a delegation contract: the task specification, its write scope and its acceptance criteria. It changes files inside the write scope and reports.</description>
+    <capabilities>
+      <capability>task.execution</capability>
+    </capabilities>
+  </agent>
+
+  <agent id="worker.researcher" type="temporary" origin="plugin">
+    <description>Read only worker for a broad investigation. It receives a question and a read scope and returns conclusions with their sources, not file contents.</description>
+    <capabilities>
+      <capability>research.investigation</capability>
+    </capabilities>
+  </agent>
+
+  <agent id="worker.reviewer" type="temporary" origin="plugin">
+    <description>Independent reviewer. It receives the specification and the change, not the reasoning of the implementer, and returns findings with file and line.</description>
+    <capabilities>
+      <capability>quality.review</capability>
+    </capabilities>
+  </agent>
+
+  <agent id="worker.security-reviewer" type="temporary" origin="plugin">
+    <description>Independent security reviewer for changes that touch authentication, authorization, secrets, cryptography, input handling or dependencies.</description>
+    <capabilities>
+      <capability>security.review</capability>
+    </capabilities>
+  </agent>
+
+  <agent id="worker.architect" type="temporary" origin="plugin">
+    <description>Read only analyst for an architectural change. It returns the options, their trade-offs and the contracts each one affects.</description>
+    <capabilities>
+      <capability>architecture.analysis</capability>
+    </capabilities>
+  </agent>
+
+  <agent id="worker.auditor" type="temporary" origin="plugin">
+    <description>Independent auditor for the final validation of a large demand. It compares the result with the master specification and the evidence.</description>
+    <capabilities>
+      <capability>audit.independent</capability>
+    </capabilities>
+  </agent>
+
+  <agent id="worker.documenter" type="temporary" origin="plugin">
+    <description>Worker for extensive documentation, with a write scope restricted to the documents it is asked to produce.</description>
+    <capabilities>
+      <capability>documentation.authoring</capability>
+    </capabilities>
+  </agent>
+
+</agent-registry>

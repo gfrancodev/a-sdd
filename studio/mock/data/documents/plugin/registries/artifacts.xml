@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<artifact-registry id="artifacts" version="1.0">
+  <artifact id="project-record" root="project" location=".sdd/project.xml" versioned="true">Identity of the project in the process: name, profile, protocol version and state.</artifact>
+  <artifact id="project-governance" root="governance" location=".sdd/governance/{layer}.xml" versioned="true">Policy values of one governance layer of the project. The effective governance is compiled from the layers and is never edited.</artifact>
+  <artifact id="project-capabilities" root="capabilities" location=".sdd/capabilities.xml" versioned="true">Providers the project offers for the capabilities of the registry.</artifact>
+  <artifact id="project-hooks" root="hooks" location=".sdd/hooks.xml" versioned="true">Hooks the project adds to the lifecycle events.</artifact>
+  <artifact id="agent-registry" root="agent-registry" location=".sdd/agents.xml" versioned="true">Agents the project makes available, added to the agents of the plugin.</artifact>
+  <artifact id="discovery-findings" root="discovery" location=".sdd/discovery/{scope}.xml" versioned="false">What discovery found in one scope, with the evidence of each finding.</artifact>
+  <artifact id="knowledge" root="knowledge" location=".sdd/knowledge/{topic}.xml" versioned="true">Durable facts about the project learned during the work.</artifact>
+  <artifact id="resource-register" root="resource-register" location=".sdd/workspace/resources.xml" versioned="false">Branches, worktrees and temporary resources the runtime created or adopted, with their owner and state.</artifact>
+  <artifact id="demand-record" root="demand" location=".sdd/demands/{demand}/demand.xml" versioned="true">The request, its objective, its acceptance criteria and its classification.</artifact>
+  <artifact id="decision-register" root="decision-register" location=".sdd/demands/{demand}/decisions.xml" versioned="true">Decisions of a demand with their alternatives, the chosen one and who decided.</artifact>
+  <artifact id="master-specification" root="specification" location=".sdd/demands/{demand}/master.xml" versioned="true">The whole contract of a demand.</artifact>
+  <artifact id="task-graph" root="task-graph" location=".sdd/demands/{demand}/tasks.xml" versioned="true">Tasks of a demand with dependencies, write scopes and milestones.</artifact>
+  <artifact id="task-specification" root="specification" location=".sdd/demands/{demand}/tasks/{task}/spec.xml" versioned="true">The contract of one task, written right before its implementation.</artifact>
+  <artifact id="baseline" root="baseline" location=".sdd/demands/{demand}/baseline.xml" versioned="true">The revision and the governance a demand started from, which separate regressions from what already existed.</artifact>
+  <artifact id="evidence-register" root="evidence-register" location=".sdd/demands/{demand}/evidence/index.xml" versioned="true">Evidence of a demand, each bound to the revision it was observed on. Outputs are stored redacted next to it.</artifact>
+  <artifact id="verification-record" root="verification" location=".sdd/demands/{demand}/verification.xml" versioned="true">Result of every acceptance criterion on one revision. A task has its own record under tasks/{task}/verification.xml.</artifact>
+  <artifact id="traceability-matrix" root="traceability" location=".sdd/demands/{demand}/traceability.xml" versioned="true">Path from each objective to requirements, tasks, criteria and evidence.</artifact>
+  <artifact id="change-control-register" root="change-control-register" location=".sdd/demands/{demand}/changes.xml" versioned="true">Changes requested to an approved specification and what was decided about each.</artifact>
+  <artifact id="technical-debt-register" root="technical-debt-register" location=".sdd/demands/{demand}/debt.xml" versioned="true">Debt found or accepted during a demand, with location, risk and decision.</artifact>
+  <artifact id="checkpoint" root="checkpoint" location=".sdd/demands/{demand}/checkpoint.xml" versioned="false">Where the work stands and the exact next step, so that a new session resumes without loss.</artifact>
+  <artifact id="closure" root="closure" location=".sdd/demands/{demand}/closure.xml" versioned="true">Final record of a demand: what was delivered, the state of every gate and what stays open.</artifact>
+  <artifact id="readiness-report" root="project" location="runtime:asdd status" versioned="false">Report of what was found, adopted, left on a default and decided by the owner. The runtime computes it; it is not stored.</artifact>
+  <artifact id="doctor-report" root="discovery" location="runtime:asdd doctor" versioned="false">Result of every health check with the action that repairs each failure. The runtime computes it; it is not stored.</artifact>
+</artifact-registry>

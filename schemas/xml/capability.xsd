@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Capabilities: what must be possible, and the providers that make it possible in a given project.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+  <xs:include schemaLocation="capability-types.xsd"/>
+
+  <xs:element name="capabilities">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="capability" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string" minOccurs="0"/>
+              <xs:element name="provider" type="Provider" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="category" type="Identifier" use="required"/>
+            <xs:attribute name="evidence" type="xs:boolean"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+      <xs:attribute name="layer" type="Identifier"/>
+    </xs:complexType>
+    <xs:unique name="UniqueCapability">
+      <xs:selector xpath="capability"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="Provider">
+    <xs:sequence>
+      <xs:element name="command" type="Command" minOccurs="0"/>
+      <xs:element name="working-directory" type="RelativePath" minOccurs="0"/>
+      <xs:element name="description" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="type" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="command"/>
+          <xs:enumeration value="builtin"/>
+          <xs:enumeration value="agent"/>
+          <xs:enumeration value="skill"/>
+          <xs:enumeration value="mcp"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="ref" type="Reference"/>
+    <xs:attribute name="priority" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="origin" type="Identifier"/>
+    <xs:attribute name="confidence" type="Confidence"/>
+    <xs:attribute name="timeout-seconds" type="xs:positiveInteger"/>
+    <xs:attribute name="shell" type="xs:boolean"/>
+  </xs:complexType>
+
+</xs:schema>

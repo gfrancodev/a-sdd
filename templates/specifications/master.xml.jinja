@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<specification type="master" id="{{ specification.ID }}" demand="{{ specification.Demand }}" version="1.0" status="draft">
+
+  <!-- Skeleton written by asdd spec new master. Replace every text that starts with the marker in capitals and keep the identifiers. -->
+
+  <metadata>
+    <title>{{ specification.Title }}</title>
+    <created-at>{{ specification.CreatedAt }}</created-at>
+    <complexity>{{ specification.Complexity }}</complexity>
+    <risk>{{ specification.Risk }}</risk>
+    <workflow>{{ specification.Workflow }}</workflow>
+  </metadata>
+
+  <context>{{ specification.Marker }} describe what exists today in the part of the project this demand touches. Request as received: {{ specification.Request }}</context>
+
+  <problem>{{ specification.Marker }} state what is wrong or missing and who is affected.</problem>
+
+  <objectives>
+{% for objective in specification.Objectives %}
+    <objective id="{{ objective.ID }}">{{ objective.Text }}</objective>
+{% endfor %}
+  </objectives>
+
+  <scope>
+{% for item in specification.Scope %}
+    <item>{{ item }}</item>
+{% endfor %}
+  </scope>
+
+  <out-of-scope>
+    <item>{{ specification.Marker }} name what a reader could expect and this demand does not deliver.</item>
+  </out-of-scope>
+
+  <requirements>
+    <functional>
+{% for requirement in specification.Requirements %}
+      <requirement id="{{ requirement.ID }}" objective="{{ requirement.Objectives }}">{{ requirement.Text }}</requirement>
+{% endfor %}
+    </functional>
+  </requirements>
+
+  <!-- Optional sections, in this order: business-rules, constraints, assumptions, architecture, technical-contracts, decisions, trade-offs, risks, execution-policy. Add the ones the demand needs. -->
+{% if specification.Decisions %}
+
+  <decisions ref="decisions.xml"/>
+{% endif %}
+{% if specification.TaskGraph %}
+
+  <task-graph ref="tasks.xml"/>
+{% endif %}
+
+  <acceptance-criteria>
+    <!-- Every functional requirement needs a criterion: set the requirement attribute of each criterion to the requirement it proves and add the missing criteria. -->
+{% for criterion in specification.Criteria %}
+    <criterion id="{{ criterion.ID }}" requirement="{{ criterion.Requirements }}"{% if criterion.Capability %} capability="{{ criterion.Capability }}"{% endif %}>{{ criterion.Text }}</criterion>
+{% endfor %}
+  </acceptance-criteria>
+
+  <verification-strategy>
+    <method>{{ specification.Marker }} name how each acceptance criterion is proven: the capability that runs, or the observation that is attested.</method>
+  </verification-strategy>
+
+  <definition-of-done>
+    <require>Every acceptance criterion is proven with evidence on the delivered revision.</require>
+    <require>Every required task is verified and the traceability matrix has no uncovered requirement.</require>
+  </definition-of-done>
+
+</specification>

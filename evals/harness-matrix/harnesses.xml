@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eval-matrix id="evals.harnesses" version="1.0">
+  <description>Harnesses that can receive a prompt without a person, with the command checked against the help of the installed version on 2026-12-14. Cursor, OpenClaw and ZeroClaw are not listed: their commands were not checked on a machine that has them. Playing a scenario with a harness starts an agent with permission to edit the copy of the fixture and spends what that harness costs.</description>
+  <harness id="claude-code">
+    <description>Claude Code in print mode, accepting edits inside the copy of the fixture.</description>
+    <command><arg>claude</arg><arg>--print</arg><arg>{prompt}</arg><arg>--permission-mode</arg><arg>acceptEdits</arg></command>
+    <model-arguments><arg>--model</arg><arg>{model}</arg></model-arguments>
+  </harness>
+  <harness id="codex">
+    <description>Codex in exec mode, with writes confined to the working directory.</description>
+    <command><arg>codex</arg><arg>exec</arg><arg>--sandbox</arg><arg>workspace-write</arg><arg>{prompt}</arg></command>
+    <model-arguments><arg>--model</arg><arg>{model}</arg></model-arguments>
+  </harness>
+  <harness id="copilot">
+    <description>GitHub Copilot command line with a single prompt.</description>
+    <command><arg>copilot</arg><arg>--prompt</arg><arg>{prompt}</arg><arg>--allow-all-tools</arg></command>
+    <model-arguments><arg>--model</arg><arg>{model}</arg></model-arguments>
+  </harness>
+  <harness id="grok-build">
+    <description>Grok Build with a single turn prompt, accepting edits.</description>
+    <command><arg>grok</arg><arg>--single</arg><arg>{prompt}</arg><arg>--permission-mode</arg><arg>acceptEdits</arg></command>
+    <model-arguments><arg>--model</arg><arg>{model}</arg></model-arguments>
+  </harness>
+  <harness id="opencode">
+    <description>OpenCode run with a message.</description>
+    <command><arg>opencode</arg><arg>run</arg><arg>{prompt}</arg></command>
+    <model-arguments><arg>--model</arg><arg>{model}</arg></model-arguments>
+  </harness>
+</eval-matrix>

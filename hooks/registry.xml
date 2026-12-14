@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hooks id="hooks" version="1.0">
+
+  <hook id="tool-guard" event="tool.before" order="10" blocking="true" origin="plugin">
+    <description>Denies forbidden commands, writes to protected paths and exposure of secrets before a tool runs.</description>
+    <steps>
+      <execute capability="guard.tool-use"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="stop-guard" event="session.stopping" order="10" blocking="true" origin="plugin">
+    <description>Keeps the agent working while an authorized demand still has work that does not depend on the user.</description>
+    <when policy="agents.continue-until-done" equals="true"/>
+    <steps>
+      <execute capability="guard.completion"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="delegation-contract" event="task.before-delegate" order="10" blocking="true" origin="plugin">
+    <description>A delegation needs a task, a write scope and acceptance criteria.</description>
+    <steps>
+      <execute capability="guard.delegation"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="task-scope" event="task.verify" order="10" blocking="true" origin="plugin">
+    <description>The changes of the task stay inside its declared write scope.</description>
+    <when policy="engineering.enforce-write-scope" equals="true"/>
+    <steps>
+      <execute capability="workspace.scope-check"/>
+    </steps>
+    <on-failure action="rework"/>
+  </hook>
+
+  <hook id="task-format" event="task.verify" order="20" blocking="true" origin="plugin">
+    <description>Formatting of the project.</description>
+    <when policy="quality.format.enabled" equals="true"/>
+    <steps>
+      <execute capability="quality.format"/>
+    </steps>
+    <on-failure action="rework" max-retries="3"/>
+  </hook>
+
+  <hook id="task-lint" event="task.verify" order="30" blocking="true" origin="plugin">
+    <description>Static analysis of the project.</description>
+    <when policy="quality.lint.enabled" equals="true"/>
+    <steps>
+      <execute capability="quality.lint"/>
+    </steps>
+    <on-failure action="rework" max-retries="3"/>
+  </hook>
+
+  <hook id="task-typecheck" event="task.verify" order="40" blocking="true" origin="plugin">
+    <description>Type checking of the project.</description>
+    <when policy="quality.typecheck.enabled" equals="true"/>
+    <steps>
+      <execute capability="quality.typecheck"/>
+    </steps>
+    <on-failure action="rework" max-retries="3"/>
+  </hook>
+
+  <hook id="task-build" event="task.verify" order="50" blocking="true" origin="plugin">
+    <description>Build of the project.</description>
+    <when policy="quality.build.enabled" equals="true"/>
+    <steps>
+      <execute capability="build.compile"/>
+    </steps>
+    <on-failure action="rework" max-retries="3"/>
+  </hook>
+
+  <hook id="task-tests" event="task.verify" order="60" blocking="true" origin="plugin">
+    <description>Tests that cover the task.</description>
+    <when policy="testing.unit.required" equals="true"/>
+    <steps>
+      <execute capability="test.unit"/>
+    </steps>
+    <on-failure action="rework" max-retries="3"/>
+  </hook>
+
+  <hook id="task-secrets" event="task.verify" order="70" blocking="true" origin="plugin">
+    <description>No secret enters the working tree.</description>
+    <when policy="secrets.scan.enabled" equals="true"/>
+    <steps>
+      <execute capability="security.secrets"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="demand-tests" event="demand.verify" order="10" blocking="true" origin="plugin">
+    <description>The whole test suite of the project.</description>
+    <when policy="testing.suite.required" equals="true"/>
+    <steps>
+      <execute capability="test.all"/>
+    </steps>
+    <on-failure action="rework"/>
+  </hook>
+
+  <hook id="demand-coverage" event="demand.verify" order="20" blocking="true" origin="plugin">
+    <description>Coverage threshold of the project.</description>
+    <when policy="testing.coverage.enforced" equals="true"/>
+    <steps>
+      <execute capability="test.coverage"/>
+    </steps>
+    <on-failure action="rework"/>
+  </hook>
+
+  <hook id="demand-mutation" event="demand.verify" order="30" blocking="true" origin="plugin">
+    <description>Mutation testing of the changed code.</description>
+    <when policy="testing.mutation.enabled" equals="true"/>
+    <steps>
+      <execute capability="quality.mutation"/>
+    </steps>
+    <on-failure action="rework"/>
+  </hook>
+
+  <hook id="demand-secrets" event="demand.verify" order="40" blocking="true" origin="plugin">
+    <description>No secret in the delivered revision.</description>
+    <when policy="secrets.scan.enabled" equals="true"/>
+    <steps>
+      <execute capability="security.secrets"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="demand-static-analysis" event="demand.verify" order="50" blocking="true" origin="plugin">
+    <description>Static application security testing.</description>
+    <when policy="security.static-analysis.required" equals="true"/>
+    <steps>
+      <execute capability="security.static-analysis"/>
+    </steps>
+    <on-failure action="rework"/>
+  </hook>
+
+  <hook id="demand-dependencies" event="demand.verify" order="60" blocking="true" origin="plugin">
+    <description>Known vulnerabilities in dependencies.</description>
+    <when policy="dependencies.vulnerability-scan.required" equals="true"/>
+    <steps>
+      <execute capability="security.dependencies"/>
+    </steps>
+    <on-failure action="rework"/>
+  </hook>
+
+  <hook id="demand-review" event="demand.verify" order="70" blocking="false" origin="plugin">
+    <description>Independent review of the change by a separate context.</description>
+    <when policy="quality.independent-review.enabled" equals="true"/>
+    <steps>
+      <execute capability="quality.review" optional="true"/>
+    </steps>
+    <on-failure action="warn"/>
+  </hook>
+
+  <hook id="commit-secrets" event="git.pre-commit" order="10" blocking="true" origin="plugin">
+    <description>No secret is committed.</description>
+    <when policy="secrets.scan.enabled" equals="true"/>
+    <steps>
+      <execute capability="security.secrets"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="commit-message" event="git.commit-message" order="10" blocking="true" origin="plugin">
+    <description>The commit message follows the convention of the project.</description>
+    <when policy="git.commits.convention-enforced" equals="true"/>
+    <steps>
+      <execute capability="git.commit-message-check"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="push-protected-branch" event="delivery.before-push" order="10" blocking="true" origin="plugin">
+    <description>Protected branches never receive a direct push from the agent.</description>
+    <steps>
+      <execute capability="guard.protected-branch"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="push-secrets" event="delivery.before-push" order="20" blocking="true" origin="plugin">
+    <description>No secret leaves the machine in a push.</description>
+    <when policy="secrets.scan.before-push" equals="true"/>
+    <steps>
+      <execute capability="security.secrets"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="pull-request-ready" event="pr.before-create" order="10" blocking="true" origin="plugin">
+    <description>A pull request is opened only for a verified demand.</description>
+    <steps>
+      <execute capability="guard.delivery-verified"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="merge-ready" event="pr.before-merge" order="10" blocking="true" origin="plugin">
+    <description>A merge needs passing checks, required approvals and the authority to merge.</description>
+    <steps>
+      <execute capability="guard.merge-authorized"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+  <hook id="cleanup-safety" event="workspace.cleanup" order="10" blocking="true" origin="plugin">
+    <description>Nothing of value is removed.</description>
+    <steps>
+      <execute capability="guard.safe-cleanup"/>
+    </steps>
+    <on-failure action="block"/>
+  </hook>
+
+</hooks>

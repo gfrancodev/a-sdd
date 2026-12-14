@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<specification type="task" id="SPEC-001-T005" task="TASK-005" demand="DEMAND-004" version="1.0" status="approved">
+
+  <parent-specification ref="SPEC-001"/>
+
+  <context>Write the central skill and the orchestrator agent. The work stays inside the deliverables listed below and keeps every document that already validates valid.</context>
+
+  <objective>Summary, behavior and glossary of both entry points sharing one behavior flow.</objective>
+
+  <dependencies>
+    <task-ref id="TASK-003"/>
+    <task-ref id="TASK-004"/>
+  </dependencies>
+
+  <requirement-references>
+    <requirement-ref id="REQ-004"/>
+    <requirement-ref id="REQ-005"/>
+  </requirement-references>
+
+  <implementation>
+    <technical-approach>Produce skills/a-sdd, agents/orchestrator from the canonical structure of the plan, validating each document as it is written.</technical-approach>
+    <implementation-steps>
+      <step>Read the sections of the plan that define the deliverables.</step>
+      <step>Write skills/a-sdd.</step>
+      <step>Write agents/orchestrator.</step>
+      <step>Run the validation and the tests of the repository.</step>
+    </implementation-steps>
+  </implementation>
+
+  <edge-cases>
+    <case>A document that validates against its schema but references an identifier that does not exist.</case>
+  </edge-cases>
+
+  <deliverables>
+    <deliverable>skills/a-sdd</deliverable>
+    <deliverable>agents/orchestrator</deliverable>
+  </deliverables>
+
+  <acceptance-criteria>
+    <criterion id="AC-001" requirement="REQ-004 REQ-005">skills/a-sdd exists and is complete for the objective of the task.</criterion>
+    <criterion id="AC-002" capability="test.unit">The unit test suite passes.</criterion>
+  </acceptance-criteria>
+
+  <definition-of-done>
+    <require>Every acceptance criterion of the task is proven with evidence on the current revision.</require>
+    <require>No file outside the write scope of the task changed.</require>
+  </definition-of-done>
+
+</specification>

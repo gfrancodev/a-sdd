@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="git" version="1.0">
+  <title>Git</title>
+  <description>Branches, commits and the authority of the agent over history. Local commits on the branch of the demand are allowed. Everything that leaves the machine or rewrites history needs the owner.</description>
+
+  <policy-definition id="git.workflow" type="enum" default="github-flow">
+    <description>The branching model of the project. It decides which branch a demand starts from and where it is delivered.</description>
+    <option value="github-flow">Short branches from the main branch, delivered back to it.</option>
+    <option value="gitflow">Feature branches from the development branch, with release and hotfix branches.</option>
+    <option value="trunk-based">Very short branches from the trunk, integrated at least daily.</option>
+    <option value="custom">The project documents its own model. The agent follows the base branch and the pattern of this catalog.</option>
+  </policy-definition>
+  <policy-definition id="git.branch.base" type="string" default="main">
+    <description>The branch a demand branch is created from and delivered to.</description>
+  </policy-definition>
+  <policy-definition id="git.branch.pattern" type="string" default="{type}/{demand}-{slug}">
+    <description>Name of the branch of a demand. The runtime replaces type, demand and slug and refuses a name that does not match.</description>
+  </policy-definition>
+  <policy-definition id="git.branch.per-demand" type="boolean" default="true">
+    <description>Every demand gets its own branch, created from the base branch. When false, the agent works on the branch that is checked out.</description>
+  </policy-definition>
+  <policy-definition id="git.branch.update-strategy" type="enum" default="merge">
+    <description>How the branch of a demand receives new commits of its base branch.</description>
+    <option value="merge">Merge the base branch into the demand branch.</option>
+    <option value="rebase">Rebase commits that were never pushed. Pushed commits are merged unless force push is allowed.</option>
+    <option value="manual">The agent never updates the branch. It reports that the branch is behind.</option>
+  </policy-definition>
+  <policy-definition id="git.protected-branches" type="list" default="main master develop release/*">
+    <description>Branches that never receive a direct commit or push from the agent. The push guard and the commit guard read this list.</description>
+  </policy-definition>
+  <policy-definition id="git.sync.strategy" type="enum" default="fast-forward-only">
+    <description>How local protected branches follow their remote before a demand starts and after a merge.</description>
+    <option value="fast-forward-only">Fetch and fast forward. A branch that diverged or has local work is left alone and reported.</option>
+    <option value="manual">The runtime never updates them. It reports when one is behind.</option>
+  </policy-definition>
+  <policy-definition id="git.conflicts.resolution" type="enum" default="agent-within-scope">
+    <description>Who resolves a merge conflict.</description>
+    <option value="agent-within-scope">The agent resolves a conflict in files inside the write scope of the demand and verifies again. Other conflicts wait for the owner.</option>
+    <option value="ask">Every conflict waits for the owner.</option>
+  </policy-definition>
+  <policy-definition id="git.commits.strategy" type="enum" default="per-task">
+    <description>When the agent creates commits on the branch of the demand. A commit is created only for a verified change.</description>
+    <option value="per-task">One commit for each verified task.</option>
+    <option value="per-demand">One commit when the demand is verified.</option>
+    <option value="manual">The agent never commits. It leaves the verified change in the working tree.</option>
+  </policy-definition>
+  <policy-definition id="git.commits.convention" type="enum" default="conventional">
+    <description>The format of the commit messages the agent writes.</description>
+    <option value="conventional">Conventional Commits: type, optional scope and subject.</option>
+    <option value="gitmoji-conventional">Conventional Commits with a leading gitmoji.</option>
+    <option value="free">No fixed format. The agent follows the recent history of the project.</option>
+  </policy-definition>
+  <policy-definition id="git.commits.convention-enforced" type="boolean" default="false">
+    <description>Block a commit whose message does not follow the convention.</description>
+  </policy-definition>
+  <policy-definition id="git.commits.language" type="string" default="en">
+    <description>Language of commit messages and of pull request titles and descriptions, as a language code.</description>
+  </policy-definition>
+  <policy-definition id="git.commits.harness-co-author" type="boolean" default="false">
+    <description>Keep the co-author trailer that the harness adds to commits. When false, the runtime rejects a commit message that carries it.</description>
+  </policy-definition>
+  <policy-definition id="git.commits.signing-required" type="boolean" default="false">
+    <description>Every commit of the agent is signed with the key Git already uses. When signing fails the commit is blocked. The agent never turns signing off.</description>
+  </policy-definition>
+  <policy-definition id="git.commits.protected-branch-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may create local commits directly on a protected branch. Pushing them still follows the push policy.</description>
+  </policy-definition>
+  <policy-definition id="git.push.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may push the branch of a demand to the remote. When false, delivery stops at the local revision and the owner pushes.</description>
+  </policy-definition>
+  <policy-definition id="git.force-push.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may force push the branch of a demand, with lease, never a protected branch. When false, the guard denies every force push.</description>
+  </policy-definition>
+  <policy-definition id="git.merge.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may merge the change into its target branch when checks and approvals are satisfied. When false, the merge gate waits for the owner.</description>
+  </policy-definition>
+</policy-catalog>

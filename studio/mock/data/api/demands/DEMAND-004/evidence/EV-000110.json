@@ -1,0 +1,14 @@
+{
+ "id": "EV-000110",
+ "type": "command",
+ "status": "passed",
+ "task": "TASK-012",
+ "event": "task.verify",
+ "hook": "task-secrets",
+ "capability": "security.secrets",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:50:54Z",
+ "revision": "6ed5d0d9db688fcd17fcd81f10a95890727c69e5",
+ "tree_state": "dirty",
+ "summary": "0 changed file(s) scanned, no secret found"
+}

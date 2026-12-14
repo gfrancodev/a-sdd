@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<specification type="task" id="SPEC-003-T" task="TASK-003" demand="DEMAND-001" version="1.0" status="approved">
+  <parent-specification ref="SPEC-001"/>
+  <context>Fixture task specification of TASK-003.</context>
+  <objective>Deliver what the task graph states for TASK-003.</objective>
+  <implementation>
+    <files>
+      <file path="schemas/xml/fixture-3.xsd" change="create"/>
+      <file path="schemas/catalog.xml" change="modify"/>
+    </files>
+    <technical-approach>Write the files and bind them in the catalog.</technical-approach>
+  </implementation>
+  <deliverables><deliverable>Files of TASK-003</deliverable></deliverables>
+  <acceptance-criteria>
+    <criterion id="AC-301">The files of TASK-003 validate.</criterion>
+    <criterion id="AC-302">The catalog binds the files of TASK-003.</criterion>
+  </acceptance-criteria>
+  <definition-of-done>
+    <require id="verified">Every criterion has passing evidence.</require>
+  </definition-of-done>
+</specification>

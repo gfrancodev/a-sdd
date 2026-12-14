@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<collections id="collections" version="1.0">
+  <collection id="plugin.sources" scope="plugin" pattern="{agents,skills,protocol,governance,policies,questionnaires,discovery,registries,glossary,schemas,templates,hooks,gates,semantic,adapters,evals}/**/*" format="xml">Every source file of the plugin.</collection>
+  <collection id="plugin.schemas" scope="plugin" pattern="schemas/catalog.xml" format="xml">Catalog that maps a root element to its schema.</collection>
+  <collection id="plugin.index" scope="plugin" pattern="index.xml" format="xml">Generated index of every resource of the plugin.</collection>
+  <collection id="protocol.constitution" scope="plugin" pattern="protocol/constitution.xml" format="xml">Principles and prohibitions.</collection>
+  <collection id="protocol.conditions" scope="plugin" pattern="protocol/conditions.xml" format="xml">Named conditions.</collection>
+  <collection id="protocol.workflows" scope="plugin" pattern="protocol/{workflow.xml,workflows/*.xml}" format="xml">Workflows and their selection.</collection>
+  <collection id="protocol.state-machines" scope="plugin" pattern="protocol/state-machines/*.xml" format="xml">State machines of every governed entity.</collection>
+  <collection id="protocol.contracts" scope="plugin" pattern="protocol/contracts/*.xml" format="xml">Contracts that components must satisfy.</collection>
+  <collection id="protocol.gates" scope="plugin" pattern="gates/*.xml" format="xml">Gate definitions.</collection>
+  <collection id="protocol.lifecycle" scope="plugin" pattern="hooks/lifecycle.xml" format="xml">Lifecycle events.</collection>
+  <collection id="protocol.hooks" scope="plugin" pattern="hooks/registry.xml" format="xml">Default hooks of the plugin.</collection>
+  <collection id="protocol.policies" scope="plugin" pattern="policies/*.xml" format="xml">Behavioural policies, guards and patterns.</collection>
+  <collection id="governance.defaults" scope="plugin" pattern="governance/defaults/*.xml" format="xml">Policy definitions with their default values.</collection>
+  <collection id="governance.profiles" scope="plugin" pattern="governance/profiles/*.xml" format="xml">Governance profiles.</collection>
+  <collection id="governance.inheritance" scope="plugin" pattern="governance/inheritance.xml" format="xml">Order of the governance layers.</collection>
+  <collection id="questionnaires" scope="plugin" pattern="questionnaires/{onboarding,demand}/*.xml" format="xml">Questionnaires for governance gaps and for demand decisions.</collection>
+  <collection id="discovery.detectors" scope="plugin" pattern="discovery/detectors/*.xml" format="xml">Detectors of tools, conventions and capabilities.</collection>
+  <collection id="registry.skills" scope="plugin" pattern="registries/skills.xml" format="xml">Skill registry.</collection>
+  <collection id="registry.capabilities" scope="plugin" pattern="registries/capabilities.xml" format="xml">Capability registry.</collection>
+  <collection id="registry.agents" scope="plugin" pattern="registries/agents.xml" format="xml">Agent registry.</collection>
+  <collection id="registry.artifacts" scope="plugin" pattern="registries/artifacts.xml" format="xml">Artifact registry.</collection>
+  <collection id="skills" scope="plugin" pattern="skills/*/SKILL.md" format="markdown-xml">Instruction body of every skill.</collection>
+  <collection id="agents" scope="plugin" pattern="agents/*/AGENT.md" format="markdown-xml">Instruction body of every agent.</collection>
+  <collection id="glossary" scope="plugin" pattern="glossary/*.xml" format="xml">Definitions of the vocabulary.</collection>
+  <collection id="machine.governance" scope="machine" pattern="governance/*.xml" format="xml">Global and organization governance layers.</collection>
+  <collection id="machine.environment" scope="machine" pattern="environment/*.xml" format="xml">What was discovered about the machine and the harnesses.</collection>
+  <collection id="project.record" scope="project" pattern="project.xml" format="xml">Record of the project.</collection>
+  <collection id="project.governance" scope="project" pattern="governance/*.xml" format="xml">Governance layers and effective governance of the project.</collection>
+  <collection id="project.discovery" scope="project" pattern="discovery/*.xml" format="xml">Findings about the project.</collection>
+  <collection id="project.capabilities" scope="project" pattern="capabilities.xml" format="xml">Capabilities resolved for the project.</collection>
+  <collection id="project.hooks" scope="project" pattern="hooks.xml" format="xml">Hooks declared by the project.</collection>
+  <collection id="project.agents" scope="project" pattern="agents.xml" format="xml">Agents available to the project.</collection>
+  <collection id="project.knowledge" scope="project" pattern="knowledge/*.xml" format="xml">What was learned from closed demands.</collection>
+  <collection id="project.workspace" scope="project" pattern="workspace/resources.xml" format="xml">Register of the temporary resources of the runtime.</collection>
+  <collection id="project.demands" scope="project" pattern="demands/*/demand.xml" format="xml">Record of every demand.</collection>
+  <collection id="demand.record" scope="demand" pattern="demand.xml" format="xml">Record of the demand.</collection>
+  <collection id="demand.tasks" scope="demand" pattern="tasks.xml" format="xml">Task graph.</collection>
+  <collection id="demand.decisions" scope="demand" pattern="decisions.xml" format="xml">Decision register.</collection>
+  <collection id="demand.master" scope="demand" pattern="master.xml" format="xml">Master specification.</collection>
+  <collection id="demand.baseline" scope="demand" pattern="baseline.xml" format="xml">State of the repository when the demand started.</collection>
+  <collection id="demand.changes" scope="demand" pattern="changes.xml" format="xml">Change control register.</collection>
+  <collection id="demand.traceability" scope="demand" pattern="traceability.xml" format="xml">Traceability matrix.</collection>
+  <collection id="demand.evidence" scope="demand" pattern="evidence/index.xml" format="xml">Evidence register.</collection>
+  <collection id="demand.debt" scope="demand" pattern="debt.xml" format="xml">Technical debt register.</collection>
+  <collection id="demand.checkpoints" scope="demand" pattern="checkpoints/*.xml" format="xml">Checkpoints the execution of the demand can resume from.</collection>
+  <collection id="demand.closure" scope="demand" pattern="closure.xml" format="xml">Closure record.</collection>
+  <collection id="demand.task-specifications" scope="demand" pattern="tasks/*/spec.xml" format="xml">Specification of every task.</collection>
+  <collection id="demand.verifications" scope="demand" pattern="tasks/*/verification.xml" format="xml">Verification record of every task.</collection>
+  <collection id="task.specification" scope="task" pattern="spec.xml" format="xml">Specification of the task.</collection>
+  <collection id="task.verification" scope="task" pattern="verification.xml" format="xml">Verification record of the task.</collection>
+</collections>

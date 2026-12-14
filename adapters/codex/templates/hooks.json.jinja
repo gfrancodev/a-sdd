@@ -1,0 +1,17 @@
+{
+  "description": "{{ plugin.display_name }} lifecycle hooks. Every event goes to the {{ runtime.command }} runtime, which answers in the protocol of {{ harness.name }}.",
+  "hooks": {
+{% for event in events %}    {{ event.native|quoted }}: [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${PLUGIN_ROOT}/{{ runtime.script }}.sh\" --harness {{ harness.id }} --event {{ event.native }}",
+            "timeout": 30,
+            "statusMessage": "{{ plugin.display_name }}"
+          }
+        ]
+      }
+    ]{% if not forloop.Last %},{% endif %}
+{% endfor %}  }
+}

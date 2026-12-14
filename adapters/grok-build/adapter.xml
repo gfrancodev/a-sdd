@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.grok-build" version="1.0">
+  <identity>
+    <harness>grok-build</harness>
+    <name>Grok Build</name>
+    <documentation>https://docs.grok.com/build/</documentation>
+  </identity>
+  <compatibility level="L4" verification="validated-locally" verified-version="2.0.13">The package passes grok plugin validate, which checks the manifest and counts the components. This adapter serves the Terminal UI: skills, agents, hooks in the PascalCase schema and the MCP file load from the plugin directory by convention. Hooks deny or ask on a tool call and keep the agent working. A session start hook is passive, so the orientation is shown to the user and does not reach the model as context. Hook behavior comes from the documentation and was not exercised in a session.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="grok" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".grok">The configuration directory of the user.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".grok/agents" pattern="*.md"/>
+      <location scope="project" path=".grok/agents" pattern="*.md"/>
+    </discover-agents>
+    <discover-skills>
+      <location scope="user" path=".grok/skills" pattern="*/SKILL.md"/>
+      <location scope="project" path=".grok/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="user" path=".grok/hooks" pattern="*.json"/>
+      <location scope="project" path=".grok/hooks" pattern="*.json"/>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="user" path=".grok" pattern="config.toml">The mcp_servers tables.</location>
+      <location scope="project" path="." pattern=".mcp.json"/>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="user" path=".grok/plugins" pattern="*"/>
+      <location scope="project" path=".grok/plugins" pattern="*"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md in the plugin directory.</register-central-skill>
+    <register-central-agent>agents/a-sdd-orchestrator.md in the plugin directory. It is addressed as a-sdd:a-sdd-orchestrator.</register-central-agent>
+    <register-lifecycle-hooks>hooks/hooks.json in the terminal schema. The command is relative to the directory of the hook file, which is how Grok Build resolves it, and the harness and the event go as arguments.</register-lifecycle-hooks>
+    <register-mcp-server>.mcp.json at the plugin root. It attaches once the plugin is trusted.</register-mcp-server>
+    <register-instructions>No plugin mechanism adds always on rules in the Terminal UI. integration/AGENTS.md is the instruction fragment for the AGENTS.md of the project.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/grok-build/templates/plugin.json.jinja" target="plugin.json"/>
+    <render template="adapters/grok-build/templates/marketplace.json.jinja" target=".grok-plugin/marketplace.json"/>
+    <render template="adapters/grok-build/templates/mcp.json.jinja" target=".mcp.json"/>
+    <render template="adapters/grok-build/templates/hooks.json.jinja" target="hooks/hooks.json"/>
+    <render template="adapters/grok-build/templates/agent.md.jinja" target="agents/a-sdd-orchestrator.md"/>
+    <render template="adapters/shared/templates/instructions.md.jinja" target="integration/AGENTS.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="project" path=".grok/plugins/a-sdd">The project plugin directory that Grok Build scans.</target>
+    <target scope="user" path=".grok/plugins/a-sdd">The user plugin directory, under the directory that stands for the home of the user.</target>
+    <instruction>Trust the plugin in Grok Build. Its hooks and its MCP server stay inactive until then.</instruction>
+    <instruction>Put the asdd binary on the PATH. Grok Build plugins deliver files and no native binaries.</instruction>
+  </installation>
+  <events protocol="grok-build">
+    <event native="SessionStart" canonical="session.started" blocking="false">Passive. The orientation is returned as systemMessage, which the user sees.</event>
+    <event native="UserPromptSubmit" canonical="prompt.submitted" blocking="false">Grok Build can block a prompt, and the adapter never does. The output of an allowing hook is discarded.</event>
+    <event native="PreToolUse" canonical="tool.before" blocking="true">Deny and ask are answered as decision with a reason. Allow is silence. The payload uses camel case keys: toolName and toolInput.</event>
+    <event native="PostToolUse" canonical="tool.after" blocking="false">The tool already ran.</event>
+    <event native="Stop" canonical="session.stopping" blocking="true">A denied stop is answered as decision block, at most eight times in one turn.</event>
+    <event native="SubagentStart" canonical="subagent.started" blocking="false">Observe only.</event>
+    <event native="SubagentStop" canonical="subagent.stopped" blocking="true">Same contract as Stop.</event>
+    <event native="PreCompact" canonical="context.compacting" blocking="false">Observe only.</event>
+    <event native="SessionEnd" canonical="session.ended" blocking="false">Observe only.</event>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">The skills directory of the plugin.</capability>
+    <capability id="central-agent" supported="true">Markdown agents under agents.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="true">Command hooks in hooks/hooks.json, once the plugin is trusted.</capability>
+    <capability id="tool-blocking" supported="true">PreToolUse with decision deny or ask.</capability>
+    <capability id="stop-blocking" supported="true">Stop and SubagentStop with decision block.</capability>
+    <capability id="context-injection" supported="false">SessionStart reads only systemMessage. The instruction fragment and the skill carry the rules instead.</capability>
+    <capability id="mcp" supported="true">stdio server in .mcp.json.</capability>
+    <capability id="subagents" supported="true">Agents spawned as subagents, also in the background.</capability>
+    <capability id="marketplace" supported="true">.grok-plugin/marketplace.json.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>The instruction fragment tells the agent to run asdd status at the start, because the orientation does not reach the model through the session start hook.</use-runtime-cli>
+    <use-portable-skills>The public skill also loads from .grok/skills without the plugin.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: the hook script prints a message and ends with exit code 1. Grok Build reads exit code 0 as allow, 2 as deny, and lets the action proceed on any other code unless the entry sets failClosed. The adapter does not set failClosed, so a machine without the binary is not locked out.</limitation>
+    <limitation>Unverified: the full field list of the plugin.json manifest. The generated manifest uses the Agent Plugins fields that grok plugin validate accepted in the research.</limitation>
+    <limitation>Unverified: the type key of a stdio server in the .mcp.json of a plugin, and whether a marketplace entry may point at its own root.</limitation>
+    <limitation>The Agents Window of the same product loads the Cursor format. It is served by the cursor adapter.</limitation>
+    <limitation>The hook entries run the bash script directly, so the script must keep its executable bit. Windows is unverified.</limitation>
+  </limitations>
+</adapter>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.zeroclaw" version="1.0">
+  <identity>
+    <harness>zeroclaw</harness>
+    <name>ZeroClaw</name>
+    <documentation>https://docs.zeroclaw.com/v0.9.1/en/</documentation>
+  </identity>
+  <compatibility level="L2" verification="documentation-only" verified-version="0.9.1">ZeroClaw is not installed on the machine where this adapter was written, so nothing was validated. A plugin is a skill bundle or a WebAssembly component that cannot start a process, and no hook can be registered from outside the binary. The package is a skill only plugin, plus a configuration fragment for the MCP server and a workspace file for the agent. Every control goes through the runtime command line and the MCP server: nothing is enforced by the harness.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="zeroclaw" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".zeroclaw">The installation directory.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".zeroclaw" pattern="config.toml">The agents tables. An agent is a configuration block with a workspace.</location>
+    </discover-agents>
+    <discover-skills>
+      <location scope="user" path=".zeroclaw/plugins" pattern="*/skills/*/SKILL.md"/>
+    </discover-skills>
+    <discover-mcp-servers>
+      <location scope="user" path=".zeroclaw" pattern="config.toml">The mcp.servers tables and the mcp_bundles tables.</location>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="user" path=".zeroclaw/plugins" pattern="*/manifest.toml"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md in a plugin whose only capability is skill, so that it needs no WebAssembly component.</register-central-skill>
+    <register-central-agent>An agent is a block of config.toml. integration/config.toml holds an example block, and integration/workspace/AGENTS.md carries the contract of the central agent into its workspace.</register-central-agent>
+    <register-mcp-server>integration/config.toml declares the server and a bundle that grants it to the agent. The user merges it into config.toml.</register-mcp-server>
+    <register-instructions>integration/workspace/AGENTS.md, a workspace identity file that ZeroClaw injects into the system prompt on every start.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/zeroclaw/templates/manifest.toml.jinja" target="manifest.toml"/>
+    <render template="adapters/zeroclaw/templates/config.toml.jinja" target="integration/config.toml"/>
+    <render template="adapters/zeroclaw/templates/workspace.md.jinja" target="integration/workspace/AGENTS.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="user" path=".zeroclaw/plugins/a-sdd">The default plugin directory, under the directory that stands for the home of the user.</target>
+    <target scope="project" path=".a-sdd/zeroclaw">A neutral directory. ZeroClaw has no project plugin directory.</target>
+    <instruction>Merge {location}/integration/config.toml into the config.toml of ZeroClaw and set the alias of the agent.</instruction>
+    <instruction>Copy {location}/integration/workspace/AGENTS.md into the workspace of that agent.</instruction>
+    <instruction>Put the asdd binary on the PATH and allow it in the shell policy of the agent.</instruction>
+  </installation>
+  <events protocol="none">
+    <unsupported canonical="session.started">No hook can be registered outside the compiled binary. The workspace file tells the agent to run asdd status at the start.</unsupported>
+    <unsupported canonical="session.ended">No hook can be registered outside the compiled binary.</unsupported>
+    <unsupported canonical="session.stopping">No hook can be registered outside the compiled binary. The agent runs asdd guard completion before it declares the work finished.</unsupported>
+    <unsupported canonical="prompt.submitted">No hook can be registered outside the compiled binary.</unsupported>
+    <unsupported canonical="context.compacting">No hook can be registered outside the compiled binary.</unsupported>
+    <unsupported canonical="subagent.started">No hook can be registered outside the compiled binary.</unsupported>
+    <unsupported canonical="subagent.stopped">No hook can be registered outside the compiled binary.</unsupported>
+    <unsupported canonical="tool.before">No hook can be registered outside the compiled binary. The agent asks asdd guard tool-use before a command or a write, and the risk profile of the agent is the enforced limit.</unsupported>
+    <unsupported canonical="tool.after">No hook can be registered outside the compiled binary.</unsupported>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">A skill only plugin with manifest.toml.</capability>
+    <capability id="central-agent" supported="false">An agent is a configuration block and a workspace, not a file a plugin can ship.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="false">No hook registration outside the binary.</capability>
+    <capability id="tool-blocking" supported="false">Only the risk profile of the agent limits tools.</capability>
+    <capability id="stop-blocking" supported="false">Nothing holds the end of a turn.</capability>
+    <capability id="context-injection" supported="true">Through the workspace file AGENTS.md, not through a hook.</capability>
+    <capability id="mcp" supported="true">mcp.servers and mcp_bundles in config.toml, merged by the user.</capability>
+    <capability id="subagents" supported="true">Delegates declared in the configuration.</capability>
+    <capability id="marketplace" supported="false">The plugin registry of ZeroClaw is out of the scope of this adapter.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>Every guard is a command the agent runs: asdd guard tool-use before a command or a write, asdd guard completion before the end.</use-runtime-cli>
+    <use-direct-execution>The MCP server gives the same runtime as tools once the bundle is granted to the agent.</use-direct-execution>
+    <use-portable-skills>The public skill is the whole integration.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>There are no hook scripts in this package, so the question of a missing binary does not arise: asdd hook dispatch is never called by ZeroClaw.</limitation>
+    <limitation>Nothing in this package was run by ZeroClaw. The manifest and the configuration fragment follow the documentation of version 0.9.1.</limitation>
+    <limitation>Unverified: whether a skill only plugin may hold files other than manifest.toml and the skills directory. The package also holds the library, the integration files and the place of the binary.</limitation>
+    <limitation>The skill directory holds the XML files of the skill next to SKILL.md. ZeroClaw requires SKILL.md in every directory under skills, which holds.</limitation>
+  </limitations>
+</adapter>

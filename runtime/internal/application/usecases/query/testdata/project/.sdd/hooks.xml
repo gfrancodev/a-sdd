@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hooks id="hooks" version="1.0">
+  <hook id="project-lint" event="task.verify" order="100" blocking="true" origin="project">
+    <description>Runs the linter the project declares.</description>
+    <steps><execute capability="quality.lint"/></steps>
+  </hook>
+  <hook id="project-notify" event="demand.closed" order="100" blocking="false" origin="project">
+    <description>Tells the team a demand closed.</description>
+    <steps><execute capability="quality.format" optional="true"/></steps>
+  </hook>
+</hooks>

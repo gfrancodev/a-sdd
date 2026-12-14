@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="agents" version="1.0">
+  <title>Agents</title>
+  <description>How much autonomy the agent has, when it stops to ask and how it delegates. The main agent stays responsible for the whole delivery.</description>
+
+  <policy-definition id="agents.continue-until-done" type="boolean" default="true">
+    <description>The stop guard keeps the agent working while an authorized demand still has work that does not depend on the owner. When false, the agent may stop after any task and reports what is left.</description>
+  </policy-definition>
+  <policy-definition id="agents.specification-approval" type="enum" default="owner" protected="true">
+    <description>Who approves the master specification before implementation starts.</description>
+    <option value="owner">The owner approves. The demand waits in specification until then.</option>
+    <option value="agent">The agent approves a specification that passes its gate and has no open critical decision, and records the approval as delegated.</option>
+  </policy-definition>
+  <policy-definition id="agents.questions.ask-threshold" type="enum" default="critical">
+    <description>Lowest severity of a pending question that the agent takes to its authority. This policy is the standing delegation of the owner: below it the agent does not ask, applies the recommendation and records the decision as delegated. A protected policy is never decided this way: it keeps its default until its authority answers. A critical question is asked under every value.</description>
+    <option value="critical">Only critical questions are asked.</option>
+    <option value="high">High and critical questions are asked.</option>
+    <option value="medium">Medium, high and critical questions are asked.</option>
+    <option value="low">Every pending question is asked.</option>
+  </policy-definition>
+  <policy-definition id="agents.questions.max-per-round" type="integer" default="5" minimum="1" maximum="5">
+    <description>How many questions the agent presents in one batch. The rest wait for the next batch, most severe first. The ceiling is the batch limit of the questioning policy.</description>
+  </policy-definition>
+  <policy-definition id="agents.delegation.enabled" type="boolean" default="true">
+    <description>The agent may delegate a task to another agent when the task is independent and has a contract. When false, every task runs in the main context.</description>
+  </policy-definition>
+  <policy-definition id="agents.delegation.max-depth" type="integer" default="1" minimum="1" maximum="3">
+    <description>How many levels of delegation are allowed. At one, a delegated agent cannot delegate further.</description>
+  </policy-definition>
+  <policy-definition id="agents.max-parallel-tasks" type="integer" default="1" minimum="1" maximum="16">
+    <description>How many tasks run at the same time. Above one, the runtime only starts together tasks whose write scopes and resources do not overlap.</description>
+  </policy-definition>
+  <policy-definition id="agents.audit-trail" type="enum" default="evidence">
+    <description>How much of the work of the agent the runtime records.</description>
+    <option value="evidence">The evidence of every control, the decisions and the approvals.</option>
+    <option value="full">Also every tool call and every denied or asked guard, with actor and time, redacted.</option>
+  </policy-definition>
+  <policy-definition id="agents.harness-configuration.agent-editable" type="boolean" default="false" protected="true">
+    <description>The agent may change the configuration of the harness it runs in: settings, permissions, hooks and tool servers. When false, the tool guard denies writes to those files.</description>
+  </policy-definition>
+  <policy-definition id="agents.external-messages.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may write where other people read outside the pull request of the demand: issue comments, tickets, chat channels and mail. When false, it drafts the text for the owner.</description>
+  </policy-definition>
+</policy-catalog>

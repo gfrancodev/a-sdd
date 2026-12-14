@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.resource-cleanup" version="1.0">
+  <description>How temporary resources of a demand are tracked and removed: branches, worktrees, temporary files, processes, containers, ports, test databases and temporary credentials. Every resource is registered, removal passes the safe cleanup gate, nothing is forced and what cannot be removed safely is preserved with a reason.</description>
+
+  <principles>
+    <principle id="leave-no-residue">A demand ends with nothing temporary left behind.</principle>
+    <principle id="evidence-over-claim">A resource is safe to remove when the gate proves it, not when the agent believes it.</principle>
+  </principles>
+
+  <rules>
+    <require id="register-on-creation">Create temporary resources through the runtime, or register them at once after creating them, with the demand, the task, the kind and the location.</require>
+    <require id="reuse-before-creating">Reuse a registered resource of the demand that is idle before creating another one.</require>
+    <require id="release-when-idle">Release a resource when the work that used it ends. Stop every process the agent started when its task leaves implementation.</require>
+    <require id="only-own-resources">Remove only resources the runtime created or adopted. Report stale resources of other origin and leave them.</require>
+    <require id="cleanup-after-delivery" gate="demand.delivery-satisfied">Start the cleanup of a demand only after its delivery target is reached.</require>
+    <require id="evidence-first">Before removing anything confirm that the evidence of the demand is stored outside the resources to remove.</require>
+    <require id="synchronize-first">Fetch and fast forward the main branches before the cleanup, so that integration can be proven.</require>
+    <require id="remove-through-the-gate" gate="workspace.safe">Remove a resource only through the runtime, after the safe cleanup gate passed for it.</require>
+    <require id="squash-merge-proof">For a branch merged by squash, prove integration with the state of the pull request and the revision it merged, not with commit ancestry.</require>
+    <require id="cleanup-order">Remove in this order: processes, containers and ports, test databases, temporary credentials, temporary files, worktrees, local branches, stale remote references.</require>
+    <require id="preserve-with-reason">When a check of the gate fails for a resource, move it to preserved with the failing check as the reason and report it with the action that would release it.</require>
+    <require id="automatic-only-when-allowed">When the governance policy worktrees.cleanup.automatic is false, remove nothing: list the resources that passed every other check and the command the owner can run.</require>
+    <require id="report-stale">Report a resource that stayed idle longer than stale.after-days. It is removed through the same gate, never by age alone.</require>
+    <require id="leave-consistent">After the cleanup confirm that the main working tree is on its branch, has no change the cleanup caused and that no registered resource of the demand is left active or idle.</require>
+    <prohibit id="forced-removal">Using a force flag, or deleting the directory of a worktree, to remove a resource the gate refused.</prohibit>
+    <prohibit id="discard-to-clean">Stashing, resetting or cleaning uncommitted work so that a resource becomes removable.</prohibit>
+    <prohibit id="remove-foreign-resource">Removing a branch, worktree, process or file that a person or another tool created.</prohibit>
+    <prohibit id="cleanup-before-delivery">Removing a resource the delivery of the demand still needs.</prohibit>
+    <prohibit id="delete-evidence">Removing evidence or registers of a demand as part of a cleanup.</prohibit>
+    <prohibit id="delete-remote-branch-unasked">Deleting a remote branch that governance does not tell the agent to delete.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="the runtime neither created nor adopted the resource" then="leave">Not a resource of the demand. Report it when stale.</case>
+    <case when="a process is running that the agent did not start" then="leave">Never stop it.</case>
+    <case when="a lease of any demand is active on the resource" then="preserve">Reason: in use.</case>
+    <case when="the worktree is locked" then="preserve">Reason: locked by its owner.</case>
+    <case when="the resource has uncommitted changes or relevant untracked files" then="preserve">Reason: uncommitted work.</case>
+    <case when="the resource has commits that are neither integrated nor preserved elsewhere" then="preserve">Reason: commits would be lost.</case>
+    <case when="every other check passes and governance does not allow automatic cleanup" then="list">Give the owner the resource and the command that removes it.</case>
+    <case when="every check of the safe cleanup gate passes" then="remove">Remove through the runtime.</case>
+    <default>Preserve and report.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="stale.after-days" value="7">Days a registered resource may stay idle before it is reported as stale.</parameter>
+  </parameters>
+
+</protocol-policy>

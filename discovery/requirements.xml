@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<environment-requirements id="discovery.requirements" version="1.0">
+
+  <requirement id="git" detector="git-executable" level="required" minimum-version="2.17" enables="git.worktree.discover git.worktree.create git.worktree.cleanup git.branch.synchronize task.commit">Git isolates every demand in a worktree and records every task as a commit. Version 2.17 is the first that removes a worktree with a command. Without Git the runtime cannot isolate, commit or deliver, and it stops before the first task.</requirement>
+
+  <requirement id="hook-interpreter" detector="shell-hook-interpreter" level="required" enables="guard.tool-use guard.completion guard.delegation">A POSIX shell or PowerShell runs the hook scripts that connect the harness to the runtime. Without one the guards do not run inside the harness, and the runtime can only verify when the agent calls it.</requirement>
+
+  <requirement id="gitleaks" detector="gitleaks" level="recommended" minimum-version="8.19" enables="security.secrets">Secret scanner with a maintained rule set. Version 8.19 is the first with the directory scan the detector uses. Without it the builtin scanner of the runtime searches the working tree with a smaller set of patterns.</requirement>
+
+  <requirement id="osv-scanner" detector="osv-scanner" level="recommended" minimum-version="1.9" enables="security.dependencies">Searches the lockfiles of every ecosystem for known vulnerabilities. Without it the runtime uses the audit command of the package manager when one exists. Otherwise the dependency scan stays not verified.</requirement>
+
+  <requirement id="semgrep" detector="semgrep" level="optional" enables="security.static-analysis">Static application security testing. Without it the capability has no command provider, and the static analysis stays not verified unless the pipeline of the project runs one.</requirement>
+
+  <requirement id="trivy" detector="trivy" level="optional" enables="security.container security.dependencies security.secrets">Scans container and infrastructure files for misconfiguration, and serves as a second scanner for dependencies and secrets. Without it container and infrastructure files are not scanned.</requirement>
+
+  <requirement id="github-cli" detector="github-cli" level="optional" enables="git.pr.create git.pr.status">Creates pull requests on GitHub and reads their checks and reviews. Without it the agent pushes the branch and reports the address where a person opens the pull request. Checks and reviews are not read.</requirement>
+
+  <requirement id="gitlab-cli" detector="gitlab-cli" level="optional" enables="git.pr.create git.pr.status">Creates merge requests on GitLab and reads their pipelines and reviews. Without it the agent pushes the branch and reports the address where a person opens the merge request. Pipelines and reviews are not read.</requirement>
+
+  <requirement id="jq" detector="shell-jq" level="optional">Lets a hook script written for a POSIX shell read the JSON that a harness sends. Without it the script passes the JSON to the runtime unchanged.</requirement>
+
+</environment-requirements>

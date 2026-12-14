@@ -1,0 +1,14 @@
+{
+ "id": "EV-000056",
+ "type": "command",
+ "status": "passed",
+ "task": "TASK-003",
+ "event": "task.verify",
+ "hook": "task-scope",
+ "capability": "workspace.scope-check",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:50:02Z",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "tree_state": "dirty",
+ "summary": "the task declares no write scope"
+}

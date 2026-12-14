@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Protocol documents: constitution, precedence, terminology, error model, contracts and protocol policies.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="constitution">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="preamble" type="xs:string"/>
+        <xs:element name="principle" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="enforcement" type="Enforcement" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="prohibitions" type="Rules" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniquePrinciple">
+      <xs:selector xpath="principle"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="precedence">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="level" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="order" type="xs:positiveInteger" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="rules" type="Rules" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="terminology">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="term" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="not" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="error-model">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="error" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="recover" type="Recover"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="severity" type="Severity" use="required"/>
+            <xs:attribute name="bypass" type="xs:boolean" fixed="false"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="contract">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="purpose" type="xs:string"/>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="section">
+            <xs:complexType mixed="true">
+              <xs:attribute name="name" type="xs:NCName" use="required"/>
+              <xs:attribute name="required" type="xs:boolean" use="required"/>
+            </xs:complexType>
+          </xs:element>
+          <xs:group ref="RuleItems"/>
+        </xs:choice>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+      <xs:attribute name="subject" type="Identifier" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="protocol-policy">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="description" type="xs:string"/>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="principles" type="Principles"/>
+          <xs:element name="rules" type="Rules"/>
+          <xs:element name="decision-criteria" type="DecisionCriteria"/>
+          <xs:group ref="PermissionSections"/>
+          <xs:element name="parameters" type="Parameters"/>
+          <xs:element name="guards" type="Guards"/>
+          <xs:element name="patterns" type="Patterns"/>
+          <xs:any namespace="##other" processContents="lax"/>
+        </xs:choice>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Parameters">
+    <xs:sequence>
+      <xs:element name="parameter" maxOccurs="unbounded">
+        <xs:complexType mixed="true">
+          <xs:attribute name="id" type="Identifier" use="required"/>
+          <xs:attribute name="value" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Guards">
+    <xs:sequence>
+      <xs:element name="guard" maxOccurs="unbounded">
+        <xs:complexType mixed="true">
+          <xs:attribute name="id" type="Identifier" use="required"/>
+          <xs:attribute name="target" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="command"/>
+                <xs:enumeration value="path"/>
+                <xs:enumeration value="read-path"/>
+                <xs:enumeration value="write-path"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="pattern" type="xs:string" use="required"/>
+          <xs:attribute name="decision" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="deny"/>
+                <xs:enumeration value="ask"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="unless-policy" type="Identifier"/>
+          <xs:attribute name="equals" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Patterns">
+    <xs:sequence>
+      <xs:element name="pattern" maxOccurs="unbounded">
+        <xs:complexType mixed="true">
+          <xs:attribute name="id" type="Identifier" use="required"/>
+          <xs:attribute name="kind" type="Identifier" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

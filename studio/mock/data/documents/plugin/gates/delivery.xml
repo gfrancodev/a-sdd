@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="delivery" version="1.0">
+  <gate id="demand.delivery-satisfied" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Delivery satisfied</title>
+    <description>The demand reached the delivery state that governance defines as completion.</description>
+    <checks>
+      <workspace-check id="delivery-target" probe="delivery-target-reached">The delivery state required by governance is reached.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="delivery.reviewable" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Reviewable</title>
+    <description>The change is committed and available to reviewers.</description>
+    <checks>
+      <workspace-check id="tree-clean" probe="working-tree-clean">Nothing is left uncommitted.</workspace-check>
+      <workspace-check id="branch-published" probe="branch-published">The branch of the demand is on the remote.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="delivery.checks-passed" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Remote checks passed</title>
+    <description>The checks of the Git provider passed for the proposed revision.</description>
+    <checks>
+      <workspace-check id="remote-checks" probe="remote-checks-passed">Remote checks are green.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="delivery.approved" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Review approved</title>
+    <description>The reviews that governance requires approved the change.</description>
+    <checks>
+      <workspace-check id="review-approved" probe="review-approved">Required reviews approved the change.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="delivery.merge-authorized" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Merge authorized</title>
+    <description>The merge is performed by whom governance allows.</description>
+    <checks>
+      <policy id="merge-policy-resolved" ref="git.merge.agent-allowed" resolved="true">Governance states who merges.</policy>
+      <attestation id="owner-merge" subject="merge" authority="user" when="merge-needs-owner">The owner authorized the merge.</attestation>
+    </checks>
+  </gate>
+  <gate id="delivery.deploy-authorized" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Deployment authorized</title>
+    <description>The deployment is performed by whom governance allows.</description>
+    <checks>
+      <policy id="deploy-policy-resolved" ref="deployment.agent-allowed" resolved="true">Governance states who deploys.</policy>
+      <attestation id="owner-deploy" subject="deployment" authority="user" when="deploy-needs-owner">The owner authorized the deployment.</attestation>
+    </checks>
+  </gate>
+</gates>

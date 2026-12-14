@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<reference-rules id="references" version="1.0">
+  <target id="collections" collection="plugin.sources" select="/collections/collection/@id">Collections.</target>
+  <target id="conditions" collection="plugin.sources" select="/conditions/condition/@id">Named conditions.</target>
+  <target id="gates" collection="plugin.sources" select="/gates/gate/@id">Gates.</target>
+  <target id="events" collection="plugin.sources" select="/lifecycle/event/@id">Lifecycle events.</target>
+  <target id="skills" collection="plugin.sources" select="/skill-registry/skill/@id">Registered skills.</target>
+  <target id="capabilities" collection="plugin.sources" select="/capabilities/capability/@id">Capabilities.</target>
+  <target id="policies" collection="plugin.sources" select="/policy-catalog/policy-definition/@id">Governance policies.</target>
+  <target id="workflows" collection="plugin.sources" select="/workflow/@id">Workflows.</target>
+  <target id="questions" collection="plugin.sources" select="/questionnaire/question/@id">Questions.</target>
+  <target id="principles" collection="plugin.sources" select="/constitution/principle/@id">Principles of the constitution.</target>
+  <target id="state-entities" collection="plugin.sources" select="/state-machine/@entity">Entities that have a state machine.</target>
+  <target id="question-sources" collection="plugin.sources" select="/question-catalog/question-source/@id | /questionnaire/question/@id">Question sources and questions.</target>
+  <target id="artifacts" collection="plugin.sources" select="/artifact-registry/artifact/@id">Registered artifacts.</target>
+  <target id="protocol-policies" collection="plugin.sources" select="/protocol-policy/@id">Policies of the protocol.</target>
+  <rule id="reference-collection" collection="plugin.sources" select="/reference-rules/target/@collection | /reference-rules/rule/@collection" target="collections">Declare the collection in semantic/collections.xml.</rule>
+  <rule id="gate-check-collection" collection="plugin.sources" select="/gates/gate/checks/*/@collection" target="collections">Declare the collection in semantic/collections.xml.</rule>
+  <rule id="gate-check-binding" collection="plugin.sources" select="/gates/gate/checks/assert/@bind/(for $pair in tokenize(., '\s+') return substring-after($pair, '='))" target="collections">A binding has the form name=collection with a declared collection.</rule>
+  <rule id="query-collection" collection="plugin.sources" select="/query-registry/query/@collection | /query-registry/query/bind/@collection" target="collections">Declare the collection in semantic/collections.xml.</rule>
+  <rule id="instruction-condition" collection="plugin.sources" select="//when/@condition | //unless/@condition | //route/case/@condition | //repeat/@until | //delegate/@when | //load/@when" target="conditions">Declare the condition in protocol/conditions.xml.</rule>
+  <rule id="workflow-condition" collection="plugin.sources" select="/workflow/applicability/@condition | /workflow-index/workflow/@condition | /workflow-index/selection/case/@condition" target="conditions">Declare the condition in protocol/conditions.xml.</rule>
+  <rule id="gate-condition" collection="plugin.sources" select="/gates/gate/checks/condition-ref/@ref | /gates/gate/checks/*/@when | /gates/gate/applicability/@condition" target="conditions">Declare the condition in protocol/conditions.xml.</rule>
+  <rule id="condition-reference" collection="plugin.sources" select="/conditions//condition-ref/@ref" target="conditions">A condition references another declared condition.</rule>
+  <rule id="registry-condition" collection="plugin.sources" select="/skill-registry/skill/@when | /hooks/hook/when/@condition" target="conditions">Declare the condition in protocol/conditions.xml.</rule>
+  <rule id="question-skip-condition" collection="plugin.sources" select="/questionnaire/question/skip-when/condition/text()" target="conditions">Declare the condition in protocol/conditions.xml.</rule>
+  <rule id="gate-reference" collection="plugin.sources" select="//gate/@ref" target="gates">Declare the gate in gates/.</rule>
+  <rule id="event-reference" collection="plugin.sources" select="//emit/@event | /hooks/hook/@event | /gates/gate/checks/hooks-passed/@event | //trigger/@event" target="events">Declare the event in hooks/lifecycle.xml.</rule>
+  <rule id="skill-reference" collection="plugin.sources" select="//use-skill/@ref | //load-skill/@ref | /capabilities/capability/provider[@type = 'skill']/@ref" target="skills">Register the skill in registries/skills.xml.</rule>
+  <rule id="capability-reference" collection="plugin.sources" select="/hooks/hook/steps/execute/@capability | //resolve-capability/@ref | //delegate/@capability | /detectors/detector/yields/capability/@id | /agent-manifest/capabilities/capability/@id | /skill-registry/skill/capabilities/capability/text()" target="capabilities">Declare the capability in registries/capabilities.xml.</rule>
+  <rule id="policy-reference" collection="plugin.sources" select="/hooks/hook/when/@policy | /gates/gate/checks/policy/@ref | /profile/policy/@id | /questionnaire/question/@policy | /questionnaire/question/impact/policy-ref/text() | /detectors/detector/yields/policy/@id | /protocol-policy/guards/guard/@unless-policy" target="policies">Define the policy in governance/defaults/.</rule>
+  <rule id="condition-governance-field" collection="plugin.sources" select="/conditions//@field[starts-with(., 'governance.')]/substring-after(., 'governance.')" target="policies">A governance field of a condition names a defined policy.</rule>
+  <rule id="workflow-reference" collection="plugin.sources" select="//run-workflow/@ref | /workflow-index/workflow/@ref | /workflow-index/selection/*/@workflow | /workflow/@continues-with" target="workflows">Write the workflow in protocol/workflows/.</rule>
+  <rule id="question-reference" collection="plugin.sources" select="/questionnaire/question/follow-up/question-ref/@id | /question-dependencies/dependency/@question | /question-dependencies/dependency/@requires" target="questions">Write the question in a questionnaire.</rule>
+  <rule id="skill-principle" collection="plugin.sources" select="/skill/principles/principle/@id | /summary/principles/principle/@id" target="principles">A component restates principles of the constitution. It does not invent them.</rule>
+  <rule id="workflow-entity" collection="plugin.sources" select="/workflow/@entity | /gates/gate/checks/state/@entity" target="state-entities">Write the state machine in protocol/state-machines/.</rule>
+  <rule id="asked-question" collection="plugin.sources" select="/skill//question/@ref | /agent//question/@ref | /behavior//question/@ref | /workflow//question/@ref" target="question-sources">Declare the question source in questionnaires/catalog.xml.</rule>
+  <rule id="artifact-reference" collection="plugin.sources" select="//@artifact" target="artifacts">Register the artifact in registries/artifacts.xml.</rule>
+  <rule id="recovery-policy" collection="plugin.sources" select="//recover/@policy" target="protocol-policies">Write the policy in policies/.</rule>
+</reference-rules>

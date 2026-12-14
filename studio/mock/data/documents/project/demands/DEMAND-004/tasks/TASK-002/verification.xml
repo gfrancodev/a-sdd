@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification demand="DEMAND-004" task="TASK-002" version="1.0" revision="c5d88b877a583f15b46aee2d9ffca892f9840856">
+  <criterion id="AC-001" status="passed">
+    <method>attestation</method>
+    <evidence ref="EV-000046"></evidence>
+    <notes>asdd validate reports every schema under schemas/xml well formed and the catalog maps each root element</notes>
+  </criterion>
+  <criterion id="AC-002" status="passed">
+    <method>test.unit</method>
+    <evidence ref="EV-000052"></evidence>
+    <notes>exit code 0</notes>
+  </criterion>
+</verification>

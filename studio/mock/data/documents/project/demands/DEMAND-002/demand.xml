@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<demand id="DEMAND-002" version="1.0" state="execution" delivery="not-started" delivery-target="ready-for-review" created-at="2026-12-14T12:46:51Z" updated-at="2026-12-14T12:46:51Z">
+  <title>Add Multiply with an overflow guard</title>
+  <request>Multiply two integers and refuse to overflow silently; I want to see the guard proven.</request>
+  <classification type="feature-development" complexity="XS" risk="low" workflow="fast-path">
+    <rationale>Two functions in one package, no new dependency</rationale>
+  </classification>
+  <objective>Multiply(a, b) returns the product and reports an overflow instead of wrapping</objective>
+  <acceptance-criteria>
+    <criterion id="AC-001">Multiply(6, 7) returns 42 with no error</criterion>
+    <criterion id="AC-002">Multiply(math.MaxInt, 2) returns ErrOverflow and a zero product</criterion>
+    <criterion id="AC-003" capability="test.unit">The unit test suite passes</criterion>
+    <criterion id="AC-004" capability="quality.lint">go vet reports nothing in the package</criterion>
+  </acceptance-criteria>
+</demand>

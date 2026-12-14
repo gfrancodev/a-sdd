@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="documentation" version="1.0">
+  <title>Documentation</title>
+  <description>Which documents follow a change. A specification says what to build. Documentation says how the system works after it was built.</description>
+
+  <policy-definition id="documentation.update.required" type="enum" default="affected">
+    <description>Which documents a demand must update before delivery.</description>
+    <option value="never">Documentation is outside the demand unless the request asks for it.</option>
+    <option value="affected">Existing documents that describe behaviour, commands or configuration the demand changed.</option>
+    <option value="always">Affected documents, plus a new entry when the demand adds behaviour no document describes.</option>
+  </policy-definition>
+  <policy-definition id="documentation.verification.required" type="boolean" default="true">
+    <description>Before the final gate, every document the demand changed is checked against the delivered revision: commands run, names and paths exist.</description>
+  </policy-definition>
+  <policy-definition id="documentation.new-files" type="enum" default="specified">
+    <description>Whether the agent may create documentation files.</description>
+    <option value="specified">Only the files the request or the approved master specification asks for.</option>
+    <option value="allowed">The agent may add a document when the update policy asks for an entry and no existing file fits.</option>
+  </policy-definition>
+  <policy-definition id="documentation.language" type="string" default="en">
+    <description>Language of the documents the agent writes, as a language code.</description>
+  </policy-definition>
+  <policy-definition id="documentation.api.required" type="boolean" default="false">
+    <description>A demand that changes a public interface updates its contract document in the same delivery, and verification compares the two.</description>
+  </policy-definition>
+  <policy-definition id="documentation.runbook.required" type="enum" default="never">
+    <description>When a demand adds or updates an operational runbook.</description>
+    <option value="never">Runbooks are outside the demand.</option>
+    <option value="operational-changes">When the demand adds a service, a job, a migration or a new way to fail in production.</option>
+  </policy-definition>
+  <policy-definition id="documentation.agent-instructions.update" type="enum" default="propose">
+    <description>What happens to the instruction files that agents read in the project when a demand changes commands or conventions they describe.</description>
+    <option value="never">The files are left alone.</option>
+    <option value="propose">The closure record carries the suggested edit. The file is not changed.</option>
+    <option value="update">The agent edits the file as part of the demand, under the same review as the code.</option>
+  </policy-definition>
+</policy-catalog>

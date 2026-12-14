@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<state-machine id="demand" version="1.0" entity="demand">
+  <description>Lifecycle of a demand from the request to its closure. Workflows choose which states a demand visits.</description>
+  <states>
+    <state id="created" initial="true">The request was recorded.</state>
+    <state id="classified">Type, complexity, risk and workflow are known.</state>
+    <state id="understanding">Discovery of the affected area and brainstorming.</state>
+    <state id="planning">The task graph is being built.</state>
+    <state id="refinement">Critical decisions are being resolved.</state>
+    <state id="specification">The master specification is being written and approved.</state>
+    <state id="execution">Tasks are specified, implemented and verified one by one.</state>
+    <state id="verification">The demand as a whole is validated against its objectives.</state>
+    <state id="delivery">The verified result moves to the delivery state the project requires.</state>
+    <state id="cleanup">Branches are synchronized and temporary resources are removed.</state>
+    <state id="closed" terminal="true">The definition of done is satisfied.</state>
+    <state id="blocked" exceptional="true">A condition outside the authority of the agent stops the demand.</state>
+    <state id="cancelled" terminal="true" exceptional="true">The owner cancelled the demand.</state>
+  </states>
+  <transitions>
+    <transition id="classify" from="created" to="classified">
+      <gate ref="demand.classified"/>
+      <emit event="demand.classified"/>
+    </transition>
+    <transition id="begin-understanding" from="classified" to="understanding"/>
+    <transition id="begin-planning" from="classified understanding" to="planning"/>
+    <transition id="begin-refinement" from="planning" to="refinement">
+      <gate ref="planning.complete"/>
+    </transition>
+    <transition id="begin-specification" from="planning refinement" to="specification">
+      <gate ref="planning.complete"/>
+      <gate ref="decisions.resolved"/>
+    </transition>
+    <transition id="begin-execution" from="specification" to="execution">
+      <gate ref="master-spec.valid"/>
+      <gate ref="demand.definition-of-ready"/>
+      <gate ref="demand.authorized"/>
+      <emit event="demand.started"/>
+    </transition>
+    <transition id="begin-direct-execution" from="classified" to="execution">
+      <gate ref="demand.fast-path-ready"/>
+      <emit event="demand.started"/>
+    </transition>
+    <transition id="begin-verification" from="execution" to="verification">
+      <gate ref="all-required-tasks-verified"/>
+      <emit event="demand.verify"/>
+    </transition>
+    <transition id="rework" from="verification" to="execution">
+      <emit event="demand.verification.failed"/>
+    </transition>
+    <transition id="reopen-specification" from="execution verification" to="specification">
+      <gate ref="change.approved"/>
+    </transition>
+    <transition id="begin-delivery" from="verification" to="delivery">
+      <gate ref="all-original-objectives-validated"/>
+      <gate ref="security.clean"/>
+      <emit event="demand.verified"/>
+    </transition>
+    <transition id="begin-cleanup" from="delivery" to="cleanup">
+      <gate ref="demand.delivery-satisfied"/>
+      <emit event="demand.delivered"/>
+    </transition>
+    <transition id="close" from="cleanup" to="closed">
+      <gate ref="workspace.safe"/>
+      <gate ref="demand.definition-of-done"/>
+      <emit event="demand.completed"/>
+    </transition>
+    <transition id="block" from="created classified understanding planning refinement specification execution verification delivery cleanup" to="blocked">
+      <emit event="demand.blocked"/>
+    </transition>
+    <transition id="resume-classified" from="blocked" to="classified">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-understanding" from="blocked" to="understanding">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-planning" from="blocked" to="planning">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-refinement" from="blocked" to="refinement">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-specification" from="blocked" to="specification">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-execution" from="blocked" to="execution">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-verification" from="blocked" to="verification">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-delivery" from="blocked" to="delivery">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="resume-cleanup" from="blocked" to="cleanup">
+      <gate ref="demand.within-budget"/>
+    </transition>
+    <transition id="cancel" from="created classified understanding planning refinement specification execution verification delivery cleanup blocked" to="cancelled" authority="user">
+      <emit event="demand.cancelled"/>
+    </transition>
+  </transitions>
+</state-machine>

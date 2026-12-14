@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow id="fast-path" version="1.0" entity="demand" enters-from="classified" continues-with="delivery">
+  <description>Shortest compliant path for small, low risk demands. Planning is reduced to one task with acceptance criteria. Every mandatory control still runs.</description>
+  <applicability condition="fast-path-eligible"/>
+  <phase id="execution" state="execution">
+    <use-skill ref="project-discovery"/>
+    <action evaluation="cognitive">state-objective-and-acceptance-criteria</action>
+    <for-each source="eligible-tasks" strategy="dependency-aware">
+      <use-skill ref="implementation"/>
+      <execute/>
+      <emit event="task.verify"/>
+      <use-skill ref="verification"/>
+      <gate ref="task.verification"/>
+      <gate ref="task.definition-of-done"/>
+      <checkpoint/>
+    </for-each>
+    <gate ref="all-required-tasks-verified"/>
+  </phase>
+  <phase id="verification" state="verification">
+    <emit event="demand.verify"/>
+    <use-skill ref="verification"/>
+    <use-skill ref="evidence"/>
+    <gate ref="all-original-objectives-validated"/>
+    <gate ref="security.clean"/>
+  </phase>
+</workflow>

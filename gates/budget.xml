@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="budget" version="1.0">
+  <gate id="demand.within-budget" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Within budget</title>
+    <description>The demand did not exhaust an enforced budget. A demand the runtime blocked for cost returns to work only after the owner raises the budget.</description>
+    <checks>
+      <workspace-check id="budget-available" probe="budget-available">The reported cost is below the budget governance sets, or the budget is not enforced.</workspace-check>
+    </checks>
+    <on-failure>
+      <action>escalate-to-owner</action>
+    </on-failure>
+  </gate>
+</gates>

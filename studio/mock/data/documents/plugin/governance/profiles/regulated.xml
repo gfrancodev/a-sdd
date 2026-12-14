@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile id="regulated" version="1.0">
+  <title>Regulated</title>
+  <description>Everything of the enterprise profile, for work that is audited. Every demand has a full specification approved by the owner, an independent review, mutation testing and a full audit trail kept for years. The policies that define the profile are locked, so no later layer relaxes them.</description>
+  <policy id="engineering.full-specification-required" value="true" locked="true"/>
+  <policy id="engineering.delivery-target" value="merged"/>
+  <policy id="engineering.scope-expansion" value="ask"/>
+  <policy id="engineering.change-control.owner-approval" value="every-amendment" locked="true"/>
+  <policy id="engineering.control-configuration.changes" value="deny"/>
+  <policy id="architecture.decision-records.required" value="significant"/>
+  <policy id="architecture.new-modules.approval" value="owner"/>
+  <policy id="testing.coverage.enforced" value="true"/>
+  <policy id="testing.coverage.minimum" value="80"/>
+  <policy id="testing.coverage.scope" value="changed-code"/>
+  <policy id="testing.mutation.enabled" value="true"/>
+  <policy id="testing.mutation.minimum-score" value="60"/>
+  <policy id="testing.mutation.scope" value="changed-code"/>
+  <policy id="testing.existing-tests.modification" value="ask"/>
+  <policy id="security.static-analysis.required" value="true" locked="true"/>
+  <policy id="security.vulnerabilities.blocking-severity" value="medium"/>
+  <policy id="security.review.required" value="always"/>
+  <policy id="security.risk-acceptance.expiration-required" value="true" locked="true"/>
+  <policy id="secrets.scan.enabled" value="true" locked="true"/>
+  <policy id="secrets.scan.before-push" value="true" locked="true"/>
+  <policy id="dependencies.vulnerability-scan.required" value="true" locked="true"/>
+  <policy id="dependencies.add.production" value="ask"/>
+  <policy id="dependencies.add.development" value="specified"/>
+  <policy id="dependencies.update.automatic" value="none"/>
+  <policy id="dependencies.license.policy" value="no-strong-copyleft"/>
+  <policy id="dependencies.minimum-release-age-days" value="14"/>
+  <policy id="git.branch.per-demand" value="true"/>
+  <policy id="git.protected-branches" value="main master develop release/* hotfix/*"/>
+  <policy id="git.commits.convention-enforced" value="true"/>
+  <policy id="git.commits.signing-required" value="true"/>
+  <policy id="git.commits.harness-co-author" value="true">The history shows which commits an agent wrote.</policy>
+  <policy id="git.force-push.agent-allowed" value="false" locked="true"/>
+  <policy id="pull-request.required" value="true" locked="true"/>
+  <policy id="pull-request.required-approvals" value="2"/>
+  <policy id="pull-request.checks.wait" value="all"/>
+  <policy id="ci-cd.pipelines.changes" value="deny"/>
+  <policy id="deployment.agent-allowed" value="false" locked="true"/>
+  <policy id="deployment.infrastructure.changes" value="deny"/>
+  <policy id="observability.audit-log.required-for" value="sensitive-operations"/>
+  <policy id="agents.specification-approval" value="owner" locked="true"/>
+  <policy id="agents.questions.ask-threshold" value="medium"/>
+  <policy id="agents.audit-trail" value="full" locked="true"/>
+  <policy id="resources.evidence.retention-days" value="2555"/>
+  <policy id="quality.independent-review.enabled" value="true" locked="true"/>
+</profile>

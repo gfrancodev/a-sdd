@@ -1,0 +1,12 @@
+{
+ "id": "EV-000036",
+ "type": "attestation",
+ "status": "passed",
+ "subject": "master-specification-approval",
+ "authority": "user",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:48:44Z",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "tree_state": "dirty",
+ "summary": "Master specification SPEC-001 approved by the owner for full execution"
+}

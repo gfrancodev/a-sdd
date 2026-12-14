@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.architecture" version="1.0" scope="onboarding" domain="architecture">
+  <title>Architecture</title>
+  <description>Limits that discovery cannot read from the code: what may be broken, what may be introduced and what must be written down.</description>
+
+  <question id="GOV-ARCH-001" policy="architecture.contracts.breaking-change" severity="high" persistence="repository" authority="owner">
+    <title>What happens when a demand would break a public contract?</title>
+    <context>A changed interface, event or schema can pass every local test and break the systems that consume it. The agent detects the break while planning. The question is what it may do next.</context>
+    <discovery>
+      <inspect>api.contracts</inspect>
+      <inspect>api.consumers</inspect>
+      <inspect>release.versioning</inspect>
+      <inspect>release.public-packages</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-approval" value="owner-approval">
+        <label>Stop and bring the break to the owner</label>
+        <benefit>Every break is a decision taken with its consumers in view.</benefit>
+        <trade-off>The demand waits before specification.</trade-off>
+      </option>
+      <option id="versioned" value="versioned">
+        <label>Keep the old contract and add a new version</label>
+        <benefit>Consumers keep working and migrate when they can.</benefit>
+        <trade-off>Two versions to maintain until the old one is removed.</trade-off>
+      </option>
+      <option id="forbidden" value="forbidden">
+        <label>Never break</label>
+        <benefit>Consumers never need to change.</benefit>
+        <trade-off>Some objectives cannot be reached and old mistakes of the contract stay forever.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="owner-approval">Recommended for most projects. Choose versioned when the contract has consumers outside the team that cannot be coordinated.</recommendation>
+    <impact>
+      <policy-ref>architecture.contracts.breaking-change</policy-ref>
+      <policy-ref>release.versioning.scheme</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ARCH-002" policy="architecture.patterns.introduction" severity="medium" persistence="repository" authority="owner">
+    <title>May the agent introduce a pattern the project does not use yet?</title>
+    <context>Each task can be solved in the style of the project or with a pattern the agent considers better. One new pattern per demand leaves a code base with five ways of doing the same thing.</context>
+    <discovery>
+      <inspect>architecture.style</inspect>
+      <inspect>architecture.layers</inspect>
+      <inspect>architecture.modules</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="decision-required" value="decision-required">
+        <label>Follow the project, a new pattern is a decision</label>
+        <benefit>The code base stays consistent and every exception has a recorded reason.</benefit>
+        <trade-off>A weak pattern of the project is repeated until someone decides to change it.</trade-off>
+      </option>
+      <option id="allowed" value="allowed">
+        <label>Allowed, with the reason recorded</label>
+        <benefit>The agent uses the best fit for each task.</benefit>
+        <trade-off>Styles multiply and the next reader has more to learn.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="decision-required">Follow the project. Consistency is worth more than the local gain of a better pattern in one place.</recommendation>
+    <impact>
+      <policy-ref>architecture.patterns.introduction</policy-ref>
+      <policy-ref>quality.conventions.source</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ARCH-003" policy="architecture.new-modules.approval" severity="medium" persistence="repository" authority="owner">
+    <title>Who authorizes a new module, package or service?</title>
+    <context>A new module changes the shape of the project and stays long after the demand. The master specification lists the modules a demand creates. The question is whether approving the specification is enough or each module needs its own decision.</context>
+    <discovery>
+      <inspect>architecture.modules</inspect>
+      <inspect>architecture.workspaces</inspect>
+      <inspect>project.structure</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="specification" value="specification">
+        <label>The approved specification is enough</label>
+        <benefit>One approval covers the structure of the demand.</benefit>
+        <trade-off>A new module can pass unnoticed in a long specification.</trade-off>
+      </option>
+      <option id="owner" value="owner">
+        <label>Each new module is its own decision</label>
+        <benefit>The shape of the project only changes by explicit choice.</benefit>
+        <trade-off>One more question before specification whenever a module is needed.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="specification">Let the specification carry it. The plan lists new modules in their own section, where they are hard to miss.</recommendation>
+    <impact>
+      <policy-ref>architecture.new-modules.approval</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ARCH-004" policy="architecture.decision-records.required" severity="medium" persistence="repository" authority="owner">
+    <title>When should the agent write an architecture decision record?</title>
+    <context>The decision register of a demand stays with the demand. A decision record lives in the repository, where the next developer finds why a module, a dependency or a contract exists. A record for every demand produces documents nobody reads.</context>
+    <discovery>
+      <inspect>documentation.decision-records</inspect>
+      <inspect>documentation.structure</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="significant" value="significant">
+        <label>For significant decisions</label>
+        <benefit>The repository explains its own structure without noise.</benefit>
+        <trade-off>What counts as significant is a judgement of the agent.</trade-off>
+      </option>
+      <option id="always" value="always">
+        <label>For every demand with a master specification</label>
+        <benefit>No decision depends on a judgement of relevance.</benefit>
+        <trade-off>Many records say nothing a reader needs.</trade-off>
+      </option>
+      <option id="never" value="never">
+        <label>Never</label>
+        <benefit>No documents to maintain.</benefit>
+        <trade-off>The reasons stay in demand records that few people open.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="significant">Recommended when the project already keeps decision records. Without that habit, choose never and rely on the decision register of each demand.</recommendation>
+    <impact>
+      <policy-ref>architecture.decision-records.required</policy-ref>
+      <policy-ref>documentation.new-files</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ARCH-005" policy="architecture.fitness-tests.required" severity="medium" persistence="repository" authority="owner">
+    <title>Should architecture tests block a demand?</title>
+    <context>Architecture tests check rules such as which layer may import which. When they block, no demand erodes the structure. When the project has none, the control is skipped and recorded until the tests exist.</context>
+    <discovery>
+      <inspect>architecture.tests</inspect>
+      <inspect>architecture.dependency-rules</inspect>
+      <inspect>ci.checks</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="block" value="true">
+        <label>Block the demand on a violation</label>
+        <benefit>The dependency rules of the project hold after every delivery.</benefit>
+        <trade-off>Demand verification takes longer, and rules that are too strict stop valid changes.</trade-off>
+      </option>
+      <option id="off" value="false">
+        <label>Do not run them as a control</label>
+        <benefit>Nothing to configure.</benefit>
+        <trade-off>Violations are found in review, or not at all.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="block">Recommended when the project has architecture tests. Without them choose off, and record the debt if the structure matters.</recommendation>
+    <impact>
+      <policy-ref>architecture.fitness-tests.required</policy-ref>
+      <policy-ref>architecture.circular-dependencies</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

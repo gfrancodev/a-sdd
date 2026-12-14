@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.cursor" version="1.0">
+  <identity>
+    <harness>cursor</harness>
+    <name>Cursor</name>
+    <documentation>https://cursor.com/docs/reference/plugins</documentation>
+    <documentation>https://cursor.com/docs/hooks</documentation>
+  </identity>
+  <compatibility level="L5" verification="validated-locally" verified-version="2.0.13">The package passes cursor-agent plugin validate, which on this machine is the unified build that also answers as grok. The validator checks the manifest and counts the components. The Cursor format carries the public skill, the central agent, an always applied rule, the lifecycle hooks and the MCP server. Hooks deny or ask on a shell command, deny a file tool call and continue the agent after a stop. Hook behavior comes from the documentation and was not exercised in the app.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="cursor-agent" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".cursor">The configuration directory of the user.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".cursor/agents" pattern="*.md"/>
+      <location scope="project" path=".cursor/agents" pattern="*.md"/>
+    </discover-agents>
+    <discover-skills>
+      <location scope="project" path=".cursor/skills" pattern="*/SKILL.md"/>
+      <location scope="project" path=".agents/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="user" path=".cursor" pattern="hooks.json"/>
+      <location scope="project" path=".cursor" pattern="hooks.json"/>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="user" path=".cursor" pattern="mcp.json"/>
+      <location scope="project" path=".cursor" pattern="mcp.json"/>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="user" path=".cursor/plugins/local" pattern="*/.cursor-plugin/plugin.json"/>
+      <location scope="user" path=".cursor/plugins/cache" pattern="*/*/*/.cursor-plugin/plugin.json"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md, named by the skills field of the manifest.</register-central-skill>
+    <register-central-agent>agents/a-sdd-orchestrator.md, named by the agents field of the manifest.</register-central-agent>
+    <register-lifecycle-hooks>hooks/hooks.json in the Cursor format, version 1, named by the hooks field of the manifest. The commands reach the script through CURSOR_PLUGIN_ROOT, because plugin hooks run from the plugin directory and the stop hooks from the workspace root.</register-lifecycle-hooks>
+    <register-mcp-server>mcp.json at the plugin root, named by the mcpServers field of the manifest.</register-mcp-server>
+    <register-instructions>rules/a-sdd.mdc with alwaysApply true carries the instructions. The orientation also arrives as additional_context of sessionStart.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/cursor/templates/plugin.json.jinja" target=".cursor-plugin/plugin.json"/>
+    <render template="adapters/cursor/templates/marketplace.json.jinja" target=".cursor-plugin/marketplace.json"/>
+    <render template="adapters/cursor/templates/mcp.json.jinja" target="mcp.json"/>
+    <render template="adapters/cursor/templates/hooks.json.jinja" target="hooks/hooks.json"/>
+    <render template="adapters/cursor/templates/agent.md.jinja" target="agents/a-sdd-orchestrator.md"/>
+    <render template="adapters/cursor/templates/rule.mdc.jinja" target="rules/a-sdd.mdc"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="user" path=".cursor/plugins/local/a-sdd">The local plugin directory of Cursor, under the directory that stands for the home of the user.</target>
+    <target scope="project" path=".a-sdd/cursor">A neutral directory. Cursor has no project directory that it scans for plugins.</target>
+    <instruction>User scope: restart Cursor or run Developer: Reload Window, then check Customize.</instruction>
+    <instruction>Project scope: copy {location} to the plugins/local directory of Cursor, or install it from the app.</instruction>
+    <instruction>Place the asdd binary on the PATH, or in {location}/bin for the hooks.</instruction>
+  </installation>
+  <events protocol="cursor">
+    <event native="sessionStart" canonical="session.started" blocking="false">The orientation is returned as additional_context. The event is fire and forget.</event>
+    <event native="beforeSubmitPrompt" canonical="prompt.submitted" blocking="false">The answer is always continue true.</event>
+    <event native="beforeShellExecution" canonical="tool.before" blocking="true">The command comes at the top level of the payload. The answer is permission allow, ask or deny with a message for the user and for the agent. Cursor blocks a permission hook that prints no valid JSON, so allow is always written.</event>
+    <event native="preToolUse" canonical="tool.before" blocking="true">Registered with the matcher Read, Write and Delete, so that a shell command is judged once, by beforeShellExecution. Cursor accepts ask here and does not enforce it, so a guard that asks is answered as a deny that says so.</event>
+    <event native="postToolUse" canonical="tool.after" blocking="false">The tool already ran.</event>
+    <event native="stop" canonical="session.stopping" blocking="true">A denied stop is answered as followup_message, which continues the agent. Cursor limits the loop to five by default.</event>
+    <event native="subagentStart" canonical="subagent.started" blocking="false">A permission hook: the answer is always permission allow.</event>
+    <event native="subagentStop" canonical="subagent.stopped" blocking="true">Same contract as stop.</event>
+    <event native="preCompact" canonical="context.compacting" blocking="false">No decision is possible.</event>
+    <event native="sessionEnd" canonical="session.ended" blocking="false">No output is honored.</event>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">The skills directory of the plugin.</capability>
+    <capability id="central-agent" supported="true">Markdown agents under agents.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="true">Command hooks in hooks/hooks.json.</capability>
+    <capability id="tool-blocking" supported="true">beforeShellExecution and preToolUse with permission deny.</capability>
+    <capability id="stop-blocking" supported="true">stop and subagentStop with followup_message.</capability>
+    <capability id="context-injection" supported="true">additional_context on sessionStart, and an always applied rule.</capability>
+    <capability id="mcp" supported="true">stdio server in mcp.json.</capability>
+    <capability id="subagents" supported="true">The Task tool.</capability>
+    <capability id="marketplace" supported="true">.cursor-plugin/marketplace.json.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>When the hooks do not run, the rule tells the agent to call asdd guard tool-use and asdd guard completion itself.</use-runtime-cli>
+    <use-portable-skills>The public skill also loads from .cursor/skills without the plugin.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: the hook script prints a message and ends with exit code 1. Cursor lets the action proceed on an exit code other than 0 and 2, on a crash and on a timeout, unless the entry sets failClosed. The adapter does not set failClosed, so a machine without the binary is not locked out.</limitation>
+    <limitation>The unified command line build on this machine does not run hook entries in the Cursor format unless its cursor_hook_entries feature is on. The Terminal UI is served by the grok-build adapter.</limitation>
+    <limitation>Unverified: how CURSOR_PLUGIN_ROOT inside a hook command is resolved and how the commands behave on Windows. The entries run the bash script.</limitation>
+    <limitation>Unverified: the names of the fields of tool_input for the Read, Write and Delete tools. The adapter reads file_path, path and target_file.</limitation>
+    <limitation>Unverified: whether a marketplace entry may point at its own root, as the generated .cursor-plugin/marketplace.json does.</limitation>
+    <limitation>Cloud agents run only the hooks of .cursor/hooks.json of the repository. The plugin hooks do not run there.</limitation>
+  </limitations>
+</adapter>

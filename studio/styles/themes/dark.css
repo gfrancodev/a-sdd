@@ -1,0 +1,41 @@
+/*
+ * Dark theme. index.html links this file with media="(prefers-color-scheme: dark)";
+ * the theme switch rewrites that media attribute to force or to suppress it.
+ */
+:root {
+  color-scheme: dark;
+
+  --canvas: #081011;
+  --surface: #0f1819;
+  --surface-sunken: #040b0b;
+  --surface-raised: #192224;
+
+  --line: #263031;
+  --line-strong: #4e5b5c;
+  --line-control: #7c8b8b;
+
+  --text: #e2eae9;
+  --text-muted: #a1aead;
+  --text-faint: #8a9797;
+
+  --inverse: #e2eae9;
+  --on-inverse: #081011;
+
+  --accent: #6bb9f8;
+  --accent-wash: #142f4b;
+
+  --positive: #5fcf83;
+  --positive-wash: #112d1a;
+  --negative: #f97770;
+  --negative-wash: #421c19;
+  --attention: #eeb64f;
+  --attention-text: #f2c36a;
+  --attention-wash: #3b2b0d;
+  --hold: #ee8dbd;
+  --hold-wash: #3e202f;
+  --neutral: #7c8b8b;
+
+  --grid-dot: #162021;
+  --shadow-overlay: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(226 234 233 / 0.12);
+  --focus: #6bb9f8;
+}

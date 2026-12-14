@@ -1,0 +1,268 @@
+{
+ "hooks": [
+  {
+   "id": "push-protected-branch",
+   "event": "delivery.before-push",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "guard.protected-branch"
+   ]
+  },
+  {
+   "id": "push-secrets",
+   "event": "delivery.before-push",
+   "order": 20,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "security.secrets"
+   ]
+  },
+  {
+   "id": "demand-tests",
+   "event": "demand.verify",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "test.all"
+   ]
+  },
+  {
+   "id": "demand-coverage",
+   "event": "demand.verify",
+   "order": 20,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": false,
+   "capabilities": [
+    "test.coverage"
+   ]
+  },
+  {
+   "id": "demand-mutation",
+   "event": "demand.verify",
+   "order": 30,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": false,
+   "capabilities": [
+    "quality.mutation"
+   ]
+  },
+  {
+   "id": "demand-secrets",
+   "event": "demand.verify",
+   "order": 40,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "security.secrets"
+   ]
+  },
+  {
+   "id": "demand-static-analysis",
+   "event": "demand.verify",
+   "order": 50,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": false,
+   "capabilities": [
+    "security.static-analysis"
+   ]
+  },
+  {
+   "id": "demand-dependencies",
+   "event": "demand.verify",
+   "order": 60,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": false,
+   "capabilities": [
+    "security.dependencies"
+   ]
+  },
+  {
+   "id": "demand-review",
+   "event": "demand.verify",
+   "order": 70,
+   "blocking": false,
+   "origin": "plugin",
+   "enabled": false,
+   "capabilities": [
+    "quality.review"
+   ]
+  },
+  {
+   "id": "commit-message",
+   "event": "git.commit-message",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": false,
+   "capabilities": [
+    "git.commit-message-check"
+   ]
+  },
+  {
+   "id": "commit-secrets",
+   "event": "git.pre-commit",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "security.secrets"
+   ]
+  },
+  {
+   "id": "pull-request-ready",
+   "event": "pr.before-create",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "guard.delivery-verified"
+   ]
+  },
+  {
+   "id": "merge-ready",
+   "event": "pr.before-merge",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "guard.merge-authorized"
+   ]
+  },
+  {
+   "id": "stop-guard",
+   "event": "session.stopping",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "guard.completion"
+   ]
+  },
+  {
+   "id": "delegation-contract",
+   "event": "task.before-delegate",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "guard.delegation"
+   ]
+  },
+  {
+   "id": "task-scope",
+   "event": "task.verify",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "workspace.scope-check"
+   ]
+  },
+  {
+   "id": "task-format",
+   "event": "task.verify",
+   "order": 20,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "quality.format"
+   ]
+  },
+  {
+   "id": "task-lint",
+   "event": "task.verify",
+   "order": 30,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "quality.lint"
+   ]
+  },
+  {
+   "id": "task-typecheck",
+   "event": "task.verify",
+   "order": 40,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "quality.typecheck"
+   ]
+  },
+  {
+   "id": "task-build",
+   "event": "task.verify",
+   "order": 50,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "build.compile"
+   ]
+  },
+  {
+   "id": "task-tests",
+   "event": "task.verify",
+   "order": 60,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "test.unit"
+   ]
+  },
+  {
+   "id": "task-secrets",
+   "event": "task.verify",
+   "order": 70,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "security.secrets"
+   ]
+  },
+  {
+   "id": "tool-guard",
+   "event": "tool.before",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "guard.tool-use"
+   ]
+  },
+  {
+   "id": "cleanup-safety",
+   "event": "workspace.cleanup",
+   "order": 10,
+   "blocking": true,
+   "origin": "plugin",
+   "enabled": true,
+   "capabilities": [
+    "guard.safe-cleanup"
+   ]
+  }
+ ]
+}

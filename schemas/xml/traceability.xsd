@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Requirements traceability matrix from objective to requirement, task, criterion and evidence.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:complexType name="Link">
+    <xs:attribute name="ref" type="RecordIdentifier" use="required"/>
+    <xs:attribute name="status" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:element name="traceability">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="trace" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="objective" type="Link"/>
+              <xs:element name="task" type="Link"/>
+              <xs:element name="criterion" type="Link"/>
+              <xs:element name="evidence" type="Link"/>
+            </xs:choice>
+            <xs:attribute name="requirement" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="status" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="verified"/>
+                  <xs:enumeration value="pending"/>
+                  <xs:enumeration value="uncovered"/>
+                  <xs:enumeration value="failed"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="generated-at" type="xs:string" use="required"/>
+      <xs:attribute name="revision" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

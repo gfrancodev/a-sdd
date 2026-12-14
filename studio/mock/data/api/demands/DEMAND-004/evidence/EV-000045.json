@@ -1,0 +1,12 @@
+{
+ "id": "EV-000045",
+ "type": "command",
+ "status": "not-verified",
+ "task": "TASK-001",
+ "capability": "task.commit",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:49:50Z",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "tree_state": "dirty",
+ "summary": "the builtin task.commit is not available in this build"
+}

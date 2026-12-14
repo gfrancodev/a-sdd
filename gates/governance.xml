@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="governance" version="1.0">
+  <gate id="governance.ready" scope="project" evaluation="deterministic" enforcement="blocking">
+    <title>Governance ready</title>
+    <description>The effective governance compiles without conflicts and no critical question is open.</description>
+    <checks>
+      <workspace-check id="governance-compiles" probe="governance-compiles">Every layer holds known policies with valid values and no locked policy is overridden.</workspace-check>
+      <condition-ref id="critical-questions-resolved" ref="critical-governance-resolved">No critical governance question is unresolved.</condition-ref>
+      <document-valid id="capabilities-recorded" collection="project.capabilities">The project capabilities are recorded and valid.</document-valid>
+    </checks>
+    <on-failure>
+      <action>refine-governance</action>
+    </on-failure>
+  </gate>
+</gates>

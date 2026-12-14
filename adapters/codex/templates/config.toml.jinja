@@ -1,0 +1,5 @@
+# {{ plugin.display_name }} MCP server for {{ harness.name }} without the plugin.
+# Add this table to ~/.codex/config.toml or to the .codex/config.toml of a trusted project.
+[mcp_servers.{{ runtime.server }}]
+command = {{ runtime.command|quoted }}
+args = ["mcp", "serve"]

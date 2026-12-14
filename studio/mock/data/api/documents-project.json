@@ -1,0 +1,338 @@
+{
+ "documents": [
+  {
+   "path": "capabilities.xml",
+   "root": "capabilities",
+   "artifact": "project-capabilities",
+   "title": "project.capabilities"
+  },
+  {
+   "path": "project.xml",
+   "root": "project",
+   "artifact": "project-record",
+   "title": "fixture"
+  },
+  {
+   "path": "demands/DEMAND-001/baseline.xml",
+   "root": "baseline",
+   "artifact": "baseline",
+   "title": "demands/DEMAND-001/baseline.xml",
+   "demand": "DEMAND-001"
+  },
+  {
+   "path": "demands/DEMAND-001/demand.xml",
+   "root": "demand",
+   "artifact": "demand-record",
+   "title": "Add Subtract to the arithmetic package",
+   "demand": "DEMAND-001"
+  },
+  {
+   "path": "demands/DEMAND-001/tasks.xml",
+   "root": "task-graph",
+   "artifact": "task-graph",
+   "title": "demands/DEMAND-001/tasks.xml",
+   "demand": "DEMAND-001"
+  },
+  {
+   "path": "demands/DEMAND-001/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "title": "demands/DEMAND-001/verification.xml",
+   "demand": "DEMAND-001"
+  },
+  {
+   "path": "demands/DEMAND-001/evidence/index.xml",
+   "root": "evidence-register",
+   "artifact": "evidence-register",
+   "title": "demands/DEMAND-001/evidence/index.xml",
+   "demand": "DEMAND-001"
+  },
+  {
+   "path": "demands/DEMAND-001/tasks/TASK-001/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-001",
+   "title": "TASK-001 verification",
+   "demand": "DEMAND-001"
+  },
+  {
+   "path": "demands/DEMAND-002/baseline.xml",
+   "root": "baseline",
+   "artifact": "baseline",
+   "title": "demands/DEMAND-002/baseline.xml",
+   "demand": "DEMAND-002"
+  },
+  {
+   "path": "demands/DEMAND-002/demand.xml",
+   "root": "demand",
+   "artifact": "demand-record",
+   "title": "Add Multiply with an overflow guard",
+   "demand": "DEMAND-002"
+  },
+  {
+   "path": "demands/DEMAND-002/tasks.xml",
+   "root": "task-graph",
+   "artifact": "task-graph",
+   "title": "demands/DEMAND-002/tasks.xml",
+   "demand": "DEMAND-002"
+  },
+  {
+   "path": "demands/DEMAND-002/evidence/index.xml",
+   "root": "evidence-register",
+   "artifact": "evidence-register",
+   "title": "demands/DEMAND-002/evidence/index.xml",
+   "demand": "DEMAND-002"
+  },
+  {
+   "path": "demands/DEMAND-002/tasks/TASK-001/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-001",
+   "title": "TASK-001 verification",
+   "demand": "DEMAND-002"
+  },
+  {
+   "path": "demands/DEMAND-003/decisions.xml",
+   "root": "decision-register",
+   "artifact": "decision-register",
+   "title": "demands/DEMAND-003/decisions.xml",
+   "demand": "DEMAND-003"
+  },
+  {
+   "path": "demands/DEMAND-003/demand.xml",
+   "root": "demand",
+   "artifact": "demand-record",
+   "title": "Persist the calculation history",
+   "demand": "DEMAND-003"
+  },
+  {
+   "path": "demands/DEMAND-003/evidence/index.xml",
+   "root": "evidence-register",
+   "artifact": "evidence-register",
+   "title": "demands/DEMAND-003/evidence/index.xml",
+   "demand": "DEMAND-003"
+  },
+  {
+   "path": "demands/DEMAND-004/baseline.xml",
+   "root": "baseline",
+   "artifact": "baseline",
+   "title": "demands/DEMAND-004/baseline.xml",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/decisions.xml",
+   "root": "decision-register",
+   "artifact": "decision-register",
+   "title": "demands/DEMAND-004/decisions.xml",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/demand.xml",
+   "root": "demand",
+   "artifact": "demand-record",
+   "title": "Build the A-SDD universal plugin",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/master.xml",
+   "root": "specification",
+   "artifact": "master-specification",
+   "title": "Build the A-SDD universal plugin",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks.xml",
+   "root": "task-graph",
+   "artifact": "task-graph",
+   "title": "demands/DEMAND-004/tasks.xml",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/evidence/index.xml",
+   "root": "evidence-register",
+   "artifact": "evidence-register",
+   "title": "demands/DEMAND-004/evidence/index.xml",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-001/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-001",
+   "title": "TASK-001 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-001/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-001",
+   "title": "TASK-001 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-002/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-002",
+   "title": "TASK-002 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-002/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-002",
+   "title": "TASK-002 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-003/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-003",
+   "title": "TASK-003 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-003/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-003",
+   "title": "TASK-003 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-004/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-004",
+   "title": "TASK-004 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-004/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-004",
+   "title": "TASK-004 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-005/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-005",
+   "title": "TASK-005 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-005/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-005",
+   "title": "TASK-005 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-006/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-006",
+   "title": "TASK-006 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-006/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-006",
+   "title": "TASK-006 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-007/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-007",
+   "title": "TASK-007 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-007/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-007",
+   "title": "TASK-007 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-010/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-010",
+   "title": "TASK-010 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-011/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-011",
+   "title": "TASK-011 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-011/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-011",
+   "title": "TASK-011 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-012/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-012",
+   "title": "TASK-012 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-012/verification.xml",
+   "root": "verification",
+   "artifact": "verification-record",
+   "task": "TASK-012",
+   "title": "TASK-012 verification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-013/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-013",
+   "title": "TASK-013 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "demands/DEMAND-004/tasks/TASK-014/spec.xml",
+   "root": "specification",
+   "artifact": "task-specification",
+   "task": "TASK-014",
+   "title": "TASK-014 specification",
+   "demand": "DEMAND-004"
+  },
+  {
+   "path": "governance/effective.xml",
+   "root": "governance",
+   "artifact": "project-governance",
+   "title": "governance.effective"
+  },
+  {
+   "path": "governance/project.xml",
+   "root": "governance",
+   "artifact": "project-governance",
+   "title": "governance.repository"
+  }
+ ]
+}

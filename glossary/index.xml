@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary-index id="glossary.index" version="1.0">
+  <glossary-ref id="glossary.core" path="glossary/core.xml" loading="on-demand">Structure, identity, navigation, loading, rules, constitution and precedence, index, schema catalog, collections, queries, reference rules, artifact and namespace registries, and the glossary itself.</glossary-ref>
+  <glossary-ref id="glossary.execution" path="glossary/execution.xml" loading="on-demand">Instructions and flow control, behavior, workflows and phases, conditions and their operators, state machines, checkpoints and the error model.</glossary-ref>
+  <glossary-ref id="glossary.governance" path="glossary/governance.xml" loading="on-demand">Policy catalogs, governance layers, profiles and inheritance, questionnaires, detectors, discovery findings, fingerprints and environment requirements.</glossary-ref>
+  <glossary-ref id="glossary.specifications" path="glossary/specifications.xml" loading="on-demand">Master and task specifications, the task graph, project and demand records, baseline, change control, technical debt, knowledge and closure.</glossary-ref>
+  <glossary-ref id="glossary.decisions" path="glossary/decisions.xml" loading="on-demand">The decision register: decisions, alternatives, trade offs, selection and what a decision affects.</glossary-ref>
+  <glossary-ref id="glossary.skills" path="glossary/skills.xml" loading="on-demand">The sections of the skill contract and the skill registry.</glossary-ref>
+  <glossary-ref id="glossary.agents" path="glossary/agents.xml" loading="on-demand">Agents, agent manifests, execution settings, routing, authority, delegation and the agent registry.</glossary-ref>
+  <glossary-ref id="glossary.security" path="glossary/security.xml" loading="on-demand">Protocol policies, guards, secret patterns and the permissions allow, approval and deny.</glossary-ref>
+  <glossary-ref id="glossary.verification" path="glossary/verification.xml" loading="on-demand">Gates and gate checks, lifecycle events and hooks, capabilities and providers, evidence, verification records, traceability and evaluation datasets.</glossary-ref>
+  <glossary-ref id="glossary.delivery" path="glossary/delivery.xml" loading="on-demand">Harness adapters, distribution and installation, renderers, the workspace of a demand and the command and tool registries.</glossary-ref>
+</glossary-index>

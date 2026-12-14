@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Decision register: what was decided, by whom, among which alternatives and why.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:simpleType name="DecisionStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="detected"/>
+      <xs:enumeration value="inferred"/>
+      <xs:enumeration value="confirmed"/>
+      <xs:enumeration value="delegated"/>
+      <xs:enumeration value="unresolved"/>
+      <xs:enumeration value="conflicting"/>
+      <xs:enumeration value="not-applicable"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="decision-register">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="decision" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="title" type="xs:string"/>
+              <xs:element name="context" type="xs:string"/>
+              <xs:element name="alternatives" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="alternative" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="name" type="xs:string"/>
+                          <xs:element name="benefit" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                          <xs:element name="trade-off" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                        <xs:attribute name="id" type="xs:NCName" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="selected" minOccurs="0">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="ref" type="xs:NCName"/>
+                  <xs:attribute name="provisional" type="xs:boolean"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="justification" type="xs:string" minOccurs="0"/>
+              <xs:element name="evidence" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="affects" minOccurs="0">
+                <xs:complexType>
+                  <xs:choice maxOccurs="unbounded">
+                    <xs:element name="task-ref">
+                      <xs:complexType>
+                        <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="policy-ref" type="Identifier"/>
+                  </xs:choice>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="domain" type="Identifier" use="required"/>
+            <xs:attribute name="severity" type="Severity" use="required"/>
+            <xs:attribute name="status" type="DecisionStatus" use="required"/>
+            <xs:attribute name="authority" type="Authority" use="required"/>
+            <xs:attribute name="question" type="RecordIdentifier"/>
+            <xs:attribute name="decided-at" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+    </xs:complexType>
+    <xs:unique name="UniqueDecision">
+      <xs:selector xpath="decision"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+</xs:schema>

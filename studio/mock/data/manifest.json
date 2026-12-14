@@ -1,0 +1,311 @@
+{
+ "note": "DEVELOPMENT ONLY. Mock of the Studio API built by studio/mock/build_mock.py.",
+ "endpoints": [
+  {
+   "endpoint": "/api/v1/status",
+   "file": "api/status.json",
+   "provisional": false,
+   "source": "asdd status --json"
+  },
+  {
+   "endpoint": "/api/v1/demands",
+   "file": "api/demands.json",
+   "provisional": false,
+   "source": "asdd demand list --json"
+  },
+  {
+   "endpoint": "/api/v1/capabilities",
+   "file": "api/capabilities.json",
+   "provisional": false,
+   "source": "asdd capability list --json"
+  },
+  {
+   "endpoint": "/api/v1/governance",
+   "file": "api/governance.json",
+   "provisional": false,
+   "source": "asdd governance show --json"
+  },
+  {
+   "endpoint": "/api/v1/hooks",
+   "file": "api/hooks.json",
+   "provisional": false,
+   "source": "asdd hook list --json"
+  },
+  {
+   "endpoint": "/api/v1/gates",
+   "file": "api/gates.json",
+   "provisional": false,
+   "source": "asdd gate list --json"
+  },
+  {
+   "endpoint": "/api/v1/metrics",
+   "file": "api/metrics.json",
+   "provisional": false,
+   "source": "asdd metrics show --all --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001",
+   "file": "api/demands/DEMAND-001/view.json",
+   "provisional": false,
+   "source": "asdd demand next --demand DEMAND-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/tasks",
+   "file": "api/demands/DEMAND-001/tasks.json",
+   "provisional": false,
+   "source": "asdd task list --demand DEMAND-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/evidence",
+   "file": "api/demands/DEMAND-001/evidence.json",
+   "provisional": false,
+   "source": "asdd evidence list --demand DEMAND-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/evidence/{evidence}",
+   "file": "api/demands/DEMAND-001/evidence/*.json",
+   "provisional": false,
+   "source": "asdd evidence show <id> --demand DEMAND-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/metrics",
+   "file": "api/demands/DEMAND-001/metrics.json",
+   "provisional": false,
+   "source": "first item of asdd metrics show --demand DEMAND-001 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002",
+   "file": "api/demands/DEMAND-002/view.json",
+   "provisional": false,
+   "source": "asdd demand next --demand DEMAND-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/tasks",
+   "file": "api/demands/DEMAND-002/tasks.json",
+   "provisional": false,
+   "source": "asdd task list --demand DEMAND-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/evidence",
+   "file": "api/demands/DEMAND-002/evidence.json",
+   "provisional": false,
+   "source": "asdd evidence list --demand DEMAND-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/evidence/{evidence}",
+   "file": "api/demands/DEMAND-002/evidence/*.json",
+   "provisional": false,
+   "source": "asdd evidence show <id> --demand DEMAND-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/metrics",
+   "file": "api/demands/DEMAND-002/metrics.json",
+   "provisional": false,
+   "source": "first item of asdd metrics show --demand DEMAND-002 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003",
+   "file": "api/demands/DEMAND-003/view.json",
+   "provisional": false,
+   "source": "asdd demand next --demand DEMAND-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/tasks",
+   "file": "api/demands/DEMAND-003/tasks.json",
+   "provisional": false,
+   "source": "asdd task list --demand DEMAND-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/evidence",
+   "file": "api/demands/DEMAND-003/evidence.json",
+   "provisional": false,
+   "source": "asdd evidence list --demand DEMAND-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/evidence/{evidence}",
+   "file": "api/demands/DEMAND-003/evidence/*.json",
+   "provisional": false,
+   "source": "asdd evidence show <id> --demand DEMAND-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/metrics",
+   "file": "api/demands/DEMAND-003/metrics.json",
+   "provisional": false,
+   "source": "first item of asdd metrics show --demand DEMAND-003 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004",
+   "file": "api/demands/DEMAND-004/view.json",
+   "provisional": false,
+   "source": "asdd demand next --demand DEMAND-004 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/tasks",
+   "file": "api/demands/DEMAND-004/tasks.json",
+   "provisional": false,
+   "source": "asdd task list --demand DEMAND-004 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/evidence",
+   "file": "api/demands/DEMAND-004/evidence.json",
+   "provisional": false,
+   "source": "asdd evidence list --demand DEMAND-004 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/evidence/{evidence}",
+   "file": "api/demands/DEMAND-004/evidence/*.json",
+   "provisional": false,
+   "source": "asdd evidence show <id> --demand DEMAND-004 --json"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/metrics",
+   "file": "api/demands/DEMAND-004/metrics.json",
+   "provisional": false,
+   "source": "first item of asdd metrics show --demand DEMAND-004 --json"
+  },
+  {
+   "endpoint": "/api/v1/documents?scope=project",
+   "file": "api/documents-project.json",
+   "provisional": true,
+   "source": "fixture .sdd/ documents; listing shape from the contract"
+  },
+  {
+   "endpoint": "/api/v1/documents?scope=plugin",
+   "file": "api/documents-plugin.json",
+   "provisional": true,
+   "source": "plugin XML sources and the XML body of ten skills; listing shape from the contract"
+  },
+  {
+   "endpoint": "/api/v1/glossary",
+   "file": "api/glossary.json",
+   "provisional": true,
+   "source": "glossary/*.xml; shape from the contract, plus evaluation and enforcement when present"
+  },
+  {
+   "endpoint": "/api/v1/renderers",
+   "file": "api/renderers.json",
+   "provisional": true,
+   "source": "the mapping the interface needs; registries/renderers.xml is written by the owner of the registries"
+  },
+  {
+   "endpoint": "/api/v1/governance/questions",
+   "file": "api/questions.json",
+   "provisional": true,
+   "source": "questionnaires/onboarding/*.xml joined with the real policy status of the fixture"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/decisions",
+   "file": "api/demands/DEMAND-001/decisions.json",
+   "provisional": true,
+   "source": ".sdd/demands/DEMAND-001/decisions.xml of the fixture"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/trace",
+   "file": "api/demands/DEMAND-001/trace.json",
+   "provisional": true,
+   "source": "master.xml, tasks.xml, demand.xml and the verification records of the fixture; mirrors traceability.xsd"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-001/checkpoint",
+   "file": "api/demands/DEMAND-001/checkpoint.json",
+   "provisional": true,
+   "source": "derived from the real demand view and the checkpoint attributes of the glossary"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/decisions",
+   "file": "api/demands/DEMAND-002/decisions.json",
+   "provisional": true,
+   "source": ".sdd/demands/DEMAND-002/decisions.xml of the fixture"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/trace",
+   "file": "api/demands/DEMAND-002/trace.json",
+   "provisional": true,
+   "source": "master.xml, tasks.xml, demand.xml and the verification records of the fixture; mirrors traceability.xsd"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-002/checkpoint",
+   "file": "api/demands/DEMAND-002/checkpoint.json",
+   "provisional": true,
+   "source": "derived from the real demand view and the checkpoint attributes of the glossary"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/decisions",
+   "file": "api/demands/DEMAND-003/decisions.json",
+   "provisional": true,
+   "source": ".sdd/demands/DEMAND-003/decisions.xml of the fixture"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/trace",
+   "file": "api/demands/DEMAND-003/trace.json",
+   "provisional": true,
+   "source": "master.xml, tasks.xml, demand.xml and the verification records of the fixture; mirrors traceability.xsd"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-003/checkpoint",
+   "file": "api/demands/DEMAND-003/checkpoint.json",
+   "provisional": true,
+   "source": "derived from the real demand view and the checkpoint attributes of the glossary"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/decisions",
+   "file": "api/demands/DEMAND-004/decisions.json",
+   "provisional": true,
+   "source": ".sdd/demands/DEMAND-004/decisions.xml of the fixture"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/trace",
+   "file": "api/demands/DEMAND-004/trace.json",
+   "provisional": true,
+   "source": "master.xml, tasks.xml, demand.xml and the verification records of the fixture; mirrors traceability.xsd"
+  },
+  {
+   "endpoint": "/api/v1/demands/DEMAND-004/checkpoint",
+   "file": "api/demands/DEMAND-004/checkpoint.json",
+   "provisional": true,
+   "source": "derived from the real demand view and the checkpoint attributes of the glossary"
+  },
+  {
+   "endpoint": "/api/v1/skills",
+   "file": "api/skills.json",
+   "provisional": true,
+   "source": "registries/skills.xml"
+  },
+  {
+   "endpoint": "/api/v1/agents",
+   "file": "api/agents.json",
+   "provisional": true,
+   "source": "registries/agents.xml plus the lease owners of the real demand views"
+  },
+  {
+   "endpoint": "/api/v1/workspace",
+   "file": "api/workspace.json",
+   "provisional": false,
+   "source": "shape of asdd workspace status --json (served by the runtime); values from the fixture's git"
+  },
+  {
+   "endpoint": "/api/v1/environment",
+   "file": "api/environment.json",
+   "provisional": true,
+   "source": "real probes of this machine (tool --version); shape assumed"
+  },
+  {
+   "endpoint": "/api/v1/events",
+   "file": "api/events.json",
+   "provisional": false,
+   "source": "event_log of the fixture state store, replayed by the mock as the backlog of the stream"
+  },
+  {
+   "endpoint": "/api/v1/audit",
+   "file": "api/audit.json",
+   "provisional": false,
+   "source": "shape of asdd audit --json (served by the runtime): transition_log and event_log, newest first"
+  },
+  {
+   "endpoint": "/api/v1/session",
+   "file": "api/session.json",
+   "provisional": true,
+   "source": "shape from the contract; the token is a fixed development value"
+  }
+ ]
+}

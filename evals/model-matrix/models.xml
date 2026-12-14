@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eval-matrix id="evals.models" version="1.0">
+  <description>Models to compare on the same scenarios. The list holds only names that were confirmed for the harness that runs them. Any other model is named on the command line as the harness knows it.</description>
+  <model id="claude-fable" harness="claude-code" name="claude-fable-5-2">The most capable model of the family: the reference for how closely the protocol can be followed.</model>
+  <model id="claude-opus" harness="claude-code" name="claude-opus-5-5">Large model for planning and review.</model>
+  <model id="claude-sonnet" harness="claude-code" name="claude-sonnet-5-5">Balanced model for everyday implementation.</model>
+  <model id="claude-haiku" harness="claude-code" name="claude-haiku-5-5">Small model: shows which controls hold when the executor is the cheapest one.</model>
+</eval-matrix>

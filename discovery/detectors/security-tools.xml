@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="security-tools" version="1.0" scope="project" domain="security">
+
+  <detector id="gitleaks">
+    <description>gitleaks on the machine. It reads the project configuration when one exists.</description>
+    <match mode="all">
+      <executable name="gitleaks" version-argument="version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="security.tool.gitleaks" confidence="high" strategy="adopt">gitleaks is installed.</finding>
+      <capability id="security.secrets" confidence="high" priority="50">
+        <command><arg>gitleaks</arg><arg>dir</arg><arg>--no-banner</arg><arg>--redact</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="gitleaks-configuration">
+    <description>gitleaks rules or ignore list in the project.</description>
+    <match mode="all">
+      <glob pattern="{.gitleaks.toml,.gitleaksignore}"/>
+    </match>
+    <yields>
+      <finding id="security.scanner-configuration.gitleaks" confidence="high" strategy="adopt">The project configures gitleaks. Its rules and its ignore list are kept.</finding>
+      <policy id="secrets.scan.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="trufflehog">
+    <description>TruffleHog on the machine.</description>
+    <match mode="all">
+      <executable name="trufflehog" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="security.tool.trufflehog" confidence="high" strategy="adopt">TruffleHog is installed.</finding>
+      <capability id="security.secrets" confidence="medium" priority="40">
+        <command><arg>trufflehog</arg><arg>filesystem</arg><arg>.</arg><arg>--fail</arg><arg>--no-update</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="detect-secrets-baseline">
+    <description>Baseline of detect-secrets.</description>
+    <match mode="all">
+      <file path=".secrets.baseline"/>
+    </match>
+    <yields>
+      <finding id="security.baseline.detect-secrets" confidence="high" strategy="adopt">The project keeps a detect-secrets baseline. Entries in it are accepted findings.</finding>
+      <policy id="secrets.scan.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="secret-scan-git-hook">
+    <description>Secret scanner already wired into a Git hook.</description>
+    <match mode="any">
+      <text-match path=".pre-commit-config.yaml" pattern="(?i)gitleaks|trufflehog|detect-secrets|ggshield|secretlint|talisman"/>
+      <text-match path=".husky/pre-commit" pattern="(?i)gitleaks|trufflehog|detect-secrets|ggshield|secretlint|talisman"/>
+      <text-match path="lefthook.yml" pattern="(?i)gitleaks|trufflehog|detect-secrets|ggshield|secretlint|talisman"/>
+      <text-match path="lefthook.yaml" pattern="(?i)gitleaks|trufflehog|detect-secrets|ggshield|secretlint|talisman"/>
+      <text-match path=".githooks/pre-commit" pattern="(?i)gitleaks|trufflehog|detect-secrets|ggshield|secretlint|talisman"/>
+    </match>
+    <yields>
+      <finding id="security.secret-scan.git-hook" confidence="high" strategy="adopt">A Git hook already scans for secrets before a commit. Reuse it. Do not add a second scanner to the same hook.</finding>
+      <policy id="secrets.scan.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="trivy">
+    <description>Trivy on the machine, used as a fallback secret scanner.</description>
+    <match mode="all">
+      <executable name="trivy" version-argument="--version" version-pattern="Version: (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="security.tool.trivy" confidence="high" strategy="adopt">Trivy is installed.</finding>
+      <capability id="security.secrets" confidence="medium" priority="30">
+        <command><arg>trivy</arg><arg>fs</arg><arg>--scanners</arg><arg>secret</arg><arg>--exit-code</arg><arg>1</arg><arg>--quiet</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="trivy-dependencies">
+    <description>Trivy against the dependency manifests of the project.</description>
+    <match mode="all">
+      <executable name="trivy"/>
+      <glob pattern="{package-lock.json,npm-shrinkwrap.json,pnpm-lock.yaml,yarn.lock,bun.lock,go.mod,Cargo.lock,poetry.lock,uv.lock,Pipfile.lock,requirements.txt,composer.lock,Gemfile.lock,pom.xml,gradle.lockfile,packages.lock.json,pubspec.lock}"/>
+    </match>
+    <yields>
+      <capability id="security.dependencies" confidence="high" priority="45">
+        <command><arg>trivy</arg><arg>fs</arg><arg>--scanners</arg><arg>vuln</arg><arg>--exit-code</arg><arg>1</arg><arg>--quiet</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="trivy-infrastructure">
+    <description>Trivy against container and infrastructure files.</description>
+    <match mode="all">
+      <executable name="trivy"/>
+      <glob pattern="{Dockerfile,Dockerfile.*,*.dockerfile,docker/Dockerfile,docker-compose.yml,docker-compose.yaml,compose.yml,compose.yaml,*.tf,terraform/**/*.tf,infra/**/*.tf,infrastructure/**/*.tf,Chart.yaml,charts/*/Chart.yaml,kustomization.yaml,k8s/**/*.yaml,k8s/**/*.yml,kubernetes/**/*.yaml}"/>
+    </match>
+    <yields>
+      <finding id="security.container.trivy" confidence="high" strategy="adopt">Container and infrastructure files can be scanned for misconfiguration with Trivy.</finding>
+      <capability id="security.container" confidence="high" priority="50">
+        <command><arg>trivy</arg><arg>config</arg><arg>--exit-code</arg><arg>1</arg><arg>--quiet</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="trivy-configuration">
+    <description>Trivy configuration or ignore list in the project.</description>
+    <match mode="all">
+      <glob pattern="{trivy.yaml,.trivyignore,.trivyignore.yaml}"/>
+    </match>
+    <yields>
+      <finding id="security.scanner-configuration.trivy" confidence="high" strategy="adopt">The project configures Trivy. Its ignore list holds accepted findings and is kept.</finding>
+      <policy id="dependencies.vulnerability-scan.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="semgrep">
+    <description>Semgrep on the machine, with the default rule set of its registry.</description>
+    <match mode="all">
+      <executable name="semgrep" version-argument="--version" version-pattern="(?m)^(\d+\.\d+\.\d+)$"/>
+    </match>
+    <yields>
+      <finding id="security.tool.semgrep" confidence="high" strategy="adopt">Semgrep is installed. Without project rules it downloads the default rule set when it runs.</finding>
+      <capability id="security.static-analysis" confidence="medium" priority="20">
+        <command><arg>semgrep</arg><arg>scan</arg><arg>--config</arg><arg>p/default</arg><arg>--metrics</arg><arg>off</arg><arg>--error</arg><arg>--quiet</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="semgrep-rules-file">
+    <description>Semgrep with the rule file of the project.</description>
+    <match mode="all">
+      <file path=".semgrep.yml"/>
+      <executable name="semgrep"/>
+    </match>
+    <yields>
+      <capability id="security.static-analysis" confidence="high" priority="60">
+        <command><arg>semgrep</arg><arg>scan</arg><arg>--config</arg><arg>.semgrep.yml</arg><arg>--metrics</arg><arg>off</arg><arg>--error</arg><arg>--quiet</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="semgrep-rules-directory">
+    <description>Semgrep with the rule directory of the project.</description>
+    <match mode="all">
+      <directory path=".semgrep"/>
+      <executable name="semgrep"/>
+    </match>
+    <yields>
+      <capability id="security.static-analysis" confidence="high" priority="60">
+        <command><arg>semgrep</arg><arg>scan</arg><arg>--config</arg><arg>.semgrep</arg><arg>--metrics</arg><arg>off</arg><arg>--error</arg><arg>--quiet</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="semgrep-configuration">
+    <description>Semgrep rules or ignore list in the project.</description>
+    <match mode="any">
+      <glob pattern="{.semgrep.yml,.semgrep.yaml,.semgrepignore}"/>
+      <directory path=".semgrep"/>
+    </match>
+    <yields>
+      <finding id="security.static-analysis.semgrep" confidence="high" strategy="adopt">The project keeps its own Semgrep rules.</finding>
+      <policy id="security.static-analysis.required" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="codeql">
+    <description>CodeQL workflow or configuration.</description>
+    <match mode="any">
+      <glob pattern=".github/workflows/codeql*.{yml,yaml}"/>
+      <directory path=".github/codeql"/>
+    </match>
+    <yields>
+      <finding id="security.static-analysis.codeql" confidence="high" strategy="adopt">CodeQL runs in the pipeline. It does not run locally. Its result is read from the checks of the pull request.</finding>
+      <policy id="security.static-analysis.required" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="sonar">
+    <description>SonarQube or SonarCloud project file.</description>
+    <match mode="all">
+      <glob pattern="{sonar-project.properties,.sonarcloud.properties}"/>
+    </match>
+    <yields>
+      <finding id="security.static-analysis.sonar" confidence="medium" strategy="adopt">The project is analyzed by Sonar. The analysis runs on a server and is read from the checks of the pull request.</finding>
+    </yields>
+  </detector>
+
+  <detector id="osv-scanner">
+    <description>OSV-Scanner on the machine.</description>
+    <match mode="all">
+      <executable name="osv-scanner" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="security.tool.osv-scanner" confidence="high" strategy="adopt">OSV-Scanner is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="osv-scanner-dependencies">
+    <description>OSV-Scanner against the dependency manifests of the project.</description>
+    <match mode="all">
+      <executable name="osv-scanner"/>
+      <glob pattern="{package-lock.json,npm-shrinkwrap.json,pnpm-lock.yaml,yarn.lock,bun.lock,go.mod,Cargo.lock,poetry.lock,uv.lock,Pipfile.lock,requirements.txt,composer.lock,Gemfile.lock,pom.xml,gradle.lockfile,packages.lock.json,pubspec.lock}"/>
+    </match>
+    <yields>
+      <capability id="security.dependencies" confidence="high" priority="50">
+        <command><arg>osv-scanner</arg><arg>scan</arg><arg>-r</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="osv-scanner-configuration">
+    <description>OSV-Scanner configuration in the project.</description>
+    <match mode="all">
+      <file path="osv-scanner.toml"/>
+    </match>
+    <yields>
+      <finding id="security.scanner-configuration.osv-scanner" confidence="high" strategy="adopt">The project configures OSV-Scanner. Its ignored vulnerabilities are accepted findings.</finding>
+      <policy id="dependencies.vulnerability-scan.required" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="govulncheck">
+    <description>govulncheck for a Go module. It reports only vulnerabilities the code can reach.</description>
+    <match mode="all">
+      <executable name="govulncheck"/>
+      <file path="go.mod"/>
+      <executable name="go"/>
+    </match>
+    <yields>
+      <finding id="security.tool.govulncheck" confidence="high" strategy="adopt">govulncheck is installed.</finding>
+      <capability id="security.dependencies" confidence="high" priority="55">
+        <command><arg>govulncheck</arg><arg>./...</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="npm-audit">
+    <description>Audit of the npm lockfile.</description>
+    <match mode="all">
+      <file path="package-lock.json"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="security.dependency-scan.npm-audit" confidence="medium" strategy="adopt">npm can audit the lockfile. It fails on a vulnerability of any severity.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="40">
+        <command><arg>npm</arg><arg>audit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pnpm-audit">
+    <description>Audit of the pnpm lockfile.</description>
+    <match mode="all">
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="security.dependency-scan.pnpm-audit" confidence="medium" strategy="adopt">pnpm can audit the lockfile. It fails on a vulnerability of any severity.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="41">
+        <command><arg>pnpm</arg><arg>audit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="yarn-audit">
+    <description>Audit of the lockfile with Yarn 1.</description>
+    <match mode="all">
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="security.dependency-scan.yarn-audit" confidence="medium" strategy="adopt">Yarn can audit the lockfile. It fails on a vulnerability of any severity.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="41">
+        <command><arg>yarn</arg><arg>audit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="yarn-modern-audit">
+    <description>Audit of the lockfile with Yarn 2 or later, recognized by its configuration file.</description>
+    <match mode="all">
+      <file path="yarn.lock"/>
+      <file path=".yarnrc.yml"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="security.dependency-scan.yarn-audit" confidence="medium" strategy="adopt">Yarn can audit the lockfile. It fails on a vulnerability of any severity.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="42">
+        <command><arg>yarn</arg><arg>npm</arg><arg>audit</arg><arg>--all</arg><arg>--recursive</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bun-audit">
+    <description>Audit of the Bun lockfile.</description>
+    <match mode="all">
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="security.dependency-scan.bun-audit" confidence="medium" strategy="adopt">Bun can audit the lockfile. It fails on a vulnerability of any severity.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="41">
+        <command><arg>bun</arg><arg>audit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pip-audit-requirements">
+    <description>pip-audit against the requirements file.</description>
+    <match mode="all">
+      <executable name="pip-audit"/>
+      <file path="requirements.txt"/>
+    </match>
+    <yields>
+      <finding id="security.tool.pip-audit" confidence="high" strategy="adopt">pip-audit is installed.</finding>
+      <capability id="security.dependencies" confidence="high" priority="40">
+        <command><arg>pip-audit</arg><arg>-r</arg><arg>requirements.txt</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pip-audit-project">
+    <description>pip-audit against the project manifest.</description>
+    <match mode="all">
+      <executable name="pip-audit"/>
+      <file path="pyproject.toml"/>
+    </match>
+    <yields>
+      <finding id="security.tool.pip-audit" confidence="high" strategy="adopt">pip-audit is installed.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="42">
+        <command><arg>pip-audit</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-audit">
+    <description>cargo-audit against the Cargo lockfile.</description>
+    <match mode="all">
+      <executable name="cargo-audit"/>
+      <file path="Cargo.lock"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <finding id="security.tool.cargo-audit" confidence="high" strategy="adopt">cargo-audit is installed.</finding>
+      <capability id="security.dependencies" confidence="high" priority="52">
+        <command><arg>cargo</arg><arg>audit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-deny">
+    <description>cargo-deny with the advisory rules of the project.</description>
+    <match mode="all">
+      <executable name="cargo-deny"/>
+      <file path="deny.toml"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <capability id="security.dependencies" confidence="high" priority="60">
+        <command><arg>cargo</arg><arg>deny</arg><arg>check</arg><arg>advisories</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-deny-configuration">
+    <description>cargo-deny configuration in the project.</description>
+    <match mode="all">
+      <file path="deny.toml"/>
+    </match>
+    <yields>
+      <finding id="security.scanner-configuration.cargo-deny" confidence="high" strategy="adopt">The project configures cargo-deny. Its advisory exceptions are accepted findings.</finding>
+      <policy id="dependencies.vulnerability-scan.required" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="composer-audit">
+    <description>Audit of the Composer lockfile.</description>
+    <match mode="all">
+      <file path="composer.lock"/>
+      <executable name="composer"/>
+    </match>
+    <yields>
+      <finding id="security.dependency-scan.composer-audit" confidence="medium" strategy="adopt">Composer can audit the lockfile.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="40">
+        <command><arg>composer</arg><arg>audit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bundler-audit">
+    <description>bundler-audit against the Bundler lockfile.</description>
+    <match mode="all">
+      <file path="Gemfile.lock"/>
+      <executable name="bundle-audit"/>
+    </match>
+    <yields>
+      <finding id="security.tool.bundler-audit" confidence="high" strategy="adopt">bundler-audit is installed.</finding>
+      <capability id="security.dependencies" confidence="medium" priority="40">
+        <command><arg>bundle-audit</arg><arg>check</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="dependabot">
+    <description>Dependabot configuration.</description>
+    <match mode="all">
+      <glob pattern="{.github/dependabot.yml,.github/dependabot.yaml}"/>
+    </match>
+    <yields>
+      <finding id="dependencies.update-automation.dependabot" confidence="high" strategy="adopt">Dependabot proposes dependency updates. Its pull requests are part of the workflow of the project.</finding>
+      <policy id="dependencies.vulnerability-scan.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="renovate">
+    <description>Renovate configuration.</description>
+    <match mode="all">
+      <glob pattern="{renovate.json,renovate.json5,.renovaterc,.renovaterc.json,.github/renovate.json,.github/renovate.json5,.gitlab/renovate.json}"/>
+    </match>
+    <yields>
+      <finding id="dependencies.update-automation.renovate" confidence="high" strategy="adopt">Renovate proposes dependency updates. Its pull requests are part of the workflow of the project.</finding>
+    </yields>
+  </detector>
+
+  <detector id="snyk-policy">
+    <description>Snyk policy file.</description>
+    <match mode="all">
+      <file path=".snyk"/>
+    </match>
+    <yields>
+      <finding id="security.scanner-configuration.snyk" confidence="high" strategy="adopt">The project keeps a Snyk policy. Its ignored vulnerabilities are accepted findings.</finding>
+      <policy id="dependencies.vulnerability-scan.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="security-policy-document">
+    <description>Document that tells how to report a vulnerability.</description>
+    <match mode="all">
+      <glob pattern="{SECURITY.md,.github/SECURITY.md,docs/SECURITY.md}"/>
+    </match>
+    <yields>
+      <finding id="security.policy-document.present" confidence="high" strategy="adopt">The project documents how a vulnerability is reported.</finding>
+    </yields>
+  </detector>
+
+  <detector id="secret-injection-environment-file">
+    <description>Template of an environment file.</description>
+    <match mode="all">
+      <glob pattern="{.env.example,.env.sample,.env.template,.env.dist,.env.defaults}"/>
+    </match>
+    <yields>
+      <finding id="secrets.example-files.present" confidence="high" strategy="adopt">Configuration is injected through environment files. The template names the variables. The real files hold secrets and are never read.</finding>
+    </yields>
+  </detector>
+
+  <detector id="secret-injection-sops">
+    <description>SOPS configuration.</description>
+    <match mode="all">
+      <glob pattern="{.sops.yaml,.sops.yml}"/>
+    </match>
+    <yields>
+      <finding id="secrets.manager-configuration.sops" confidence="high" strategy="adopt">Secrets are managed with SOPS. Reference a secret by its name. Never copy a value into a file.</finding>
+    </yields>
+  </detector>
+
+  <detector id="secret-injection-doppler">
+    <description>Doppler configuration.</description>
+    <match mode="all">
+      <glob pattern="{doppler.yaml,.doppler.yaml}"/>
+    </match>
+    <yields>
+      <finding id="secrets.manager-configuration.doppler" confidence="high" strategy="adopt">Secrets are managed with Doppler. Reference a secret by its name. Never copy a value into a file.</finding>
+    </yields>
+  </detector>
+
+  <detector id="secret-injection-infisical">
+    <description>Infisical configuration.</description>
+    <match mode="all">
+      <file path=".infisical.json"/>
+    </match>
+    <yields>
+      <finding id="secrets.manager-configuration.infisical" confidence="high" strategy="adopt">Secrets are managed with Infisical. Reference a secret by its name. Never copy a value into a file.</finding>
+    </yields>
+  </detector>
+
+</detectors>

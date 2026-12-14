@@ -1,0 +1,7 @@
+{
+ "demand": "DEMAND-001",
+ "revision": "",
+ "unproven": 0,
+ "requirements": [],
+ "note": "the demand has no master specification, so it has no traceability matrix"
+}

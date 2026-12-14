@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Registries: skills, agents, runtime commands, MCP tools, artifacts, renderers and extension namespaces.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:complexType name="KeywordList">
+    <xs:sequence>
+      <xs:element name="keyword" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CapabilityNames">
+    <xs:sequence>
+      <xs:element name="capability" type="Identifier" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="skill-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="skill" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="keywords" type="KeywordList"/>
+              <xs:element name="capabilities" type="CapabilityNames" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="path" type="RelativePath" use="required"/>
+            <xs:attribute name="category" type="Identifier" use="required"/>
+            <xs:attribute name="visibility" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="public"/>
+                  <xs:enumeration value="library"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="when" type="Identifier"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueSkill">
+      <xs:selector xpath="skill"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="agent-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="agent" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="capabilities" type="CapabilityNames" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Reference" use="required"/>
+            <xs:attribute name="type" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="central"/>
+                  <xs:enumeration value="native"/>
+                  <xs:enumeration value="project"/>
+                  <xs:enumeration value="temporary"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="harness" type="Identifier"/>
+            <xs:attribute name="path" type="xs:string"/>
+            <xs:attribute name="origin" type="Identifier"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="command-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="command" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="usage" type="xs:string" use="required"/>
+            <xs:attribute name="mutating" type="xs:boolean" use="required"/>
+            <xs:attribute name="tool" type="xs:NCName"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueCommand">
+      <xs:selector xpath="command"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="tool-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="tool" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="parameter" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="name" type="xs:NCName" use="required"/>
+                  <xs:attribute name="type" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:NCName">
+                        <xs:enumeration value="string"/>
+                        <xs:enumeration value="integer"/>
+                        <xs:enumeration value="boolean"/>
+                        <xs:enumeration value="list"/>
+                        <xs:enumeration value="enum"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="required" type="xs:boolean" use="required"/>
+                  <xs:attribute name="options" type="xs:NMTOKENS"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="run">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="arg" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:simpleContent>
+                          <xs:extension base="xs:string">
+                            <xs:attribute name="when" type="xs:NCName"/>
+                          </xs:extension>
+                        </xs:simpleContent>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="name" type="xs:NCName" use="required"/>
+            <xs:attribute name="mutating" type="xs:boolean" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueTool">
+      <xs:selector xpath="tool"/>
+      <xs:field xpath="@name"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="artifact-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="artifact" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="root" type="xs:NCName" use="required"/>
+            <xs:attribute name="location" type="xs:string" use="required"/>
+            <xs:attribute name="template" type="RelativePath"/>
+            <xs:attribute name="versioned" type="xs:boolean"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="renderer-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="renderer" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="element" type="xs:NCName" use="required"/>
+            <xs:attribute name="component" type="xs:NCName" use="required"/>
+            <xs:attribute name="view" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+      <xs:attribute name="fallback" type="xs:NCName" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="namespace-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="namespace" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="prefix" type="xs:NCName" use="required"/>
+            <xs:attribute name="uri" type="xs:anyURI" use="required"/>
+            <xs:attribute name="glossary" type="RelativePath" use="required"/>
+            <xs:attribute name="mandatory" type="xs:boolean" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

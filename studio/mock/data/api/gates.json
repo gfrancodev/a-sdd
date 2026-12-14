@@ -1,0 +1,265 @@
+{
+ "gates": [
+  {
+   "id": "all-original-objectives-validated",
+   "title": "All original objectives validated",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "all-required-tasks-verified",
+   "title": "All required tasks verified",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "change.approved",
+   "title": "Change approved",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "decisions.resolved",
+   "title": "Critical decisions resolved",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "delivery.approved",
+   "title": "Review approved",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "delivery.checks-passed",
+   "title": "Remote checks passed",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "delivery.deploy-authorized",
+   "title": "Deployment authorized",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "delivery.merge-authorized",
+   "title": "Merge authorized",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "delivery.reviewable",
+   "title": "Reviewable",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "demand.authorized",
+   "title": "Demand authorized",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "demand.classified",
+   "title": "Demand classified",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "demand.definition-of-done",
+   "title": "Demand definition of done",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "demand.definition-of-ready",
+   "title": "Definition of ready",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "demand.delivery-satisfied",
+   "title": "Delivery satisfied",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "demand.fast-path-ready",
+   "title": "Fast path ready",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "demand.within-budget",
+   "title": "Within budget",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "environment.ready",
+   "title": "Environment ready",
+   "scope": "project",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "governance.ready",
+   "title": "Governance ready",
+   "scope": "project",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "master-spec.valid",
+   "title": "Master specification valid",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "planning.complete",
+   "title": "Planning complete",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "security.clean",
+   "title": "Security clean",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "task-spec.valid",
+   "title": "Task specification valid",
+   "scope": "task",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "task.definition-of-done",
+   "title": "Task definition of done",
+   "scope": "task",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "task.dependencies-verified",
+   "title": "Dependencies verified",
+   "scope": "task",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "task.direct-implementation-allowed",
+   "title": "Direct implementation allowed",
+   "scope": "task",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "task.ready",
+   "title": "Task ready",
+   "scope": "task",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "task.skip-authorized",
+   "title": "Skip authorized",
+   "scope": "task",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "task.verification",
+   "title": "Task verification",
+   "scope": "task",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  },
+  {
+   "id": "workspace.safe",
+   "title": "Safe cleanup",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "",
+   "passed": false,
+   "checks": []
+  }
+ ]
+}

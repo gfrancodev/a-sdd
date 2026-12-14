@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification demand="DEMAND-001" task="TASK-002" version="1.0" revision="0000000000000000000000000000000000000000">
+  <criterion id="AC-201" status="passed">
+    <method>Ran the validator.</method>
+    <evidence ref="EV-001"/>
+  </criterion>
+  <criterion id="AC-202" status="failed">
+    <method>Compared the catalog with the files.</method>
+    <evidence ref="EV-002"/>
+    <notes>One file is not bound.</notes>
+  </criterion>
+</verification>

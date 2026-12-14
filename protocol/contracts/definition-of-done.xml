@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contract id="contract.definition-of-done" version="1.0" subject="demand">
+  <purpose>What holds when work is finished: for each task before the runtime completes it and for the demand before the runtime closes it. The gates named here decide. Nothing is done because an agent says so.</purpose>
+
+  <require id="verification-hooks-passed" gate="task.verification">Every blocking hook of task.verify passed on the current revision.</require>
+  <require id="task-criteria-proven" gate="task.verification">Every acceptance criterion of the task has passing evidence recorded by the runtime.</require>
+  <require id="change-inside-write-scope" gate="task.verification">When the governance policy engineering.enforce-write-scope is true, every change of the task is inside its declared write scope. A change outside it is moved to the task that owns the files, or the scope is changed through change control, before the task is verified again.</require>
+  <require id="task-verified" gate="task.definition-of-done">The task is in the verified state.</require>
+  <require id="verification-recorded" gate="task.definition-of-done">The verification record of the task is valid.</require>
+  <require id="no-open-criterion" gate="task.definition-of-done">No criterion of the verification record has a status other than passed.</require>
+  <require id="task-deliverables-present">Every deliverable the task specification lists exists in the revision that was verified.</require>
+  <require id="task-checkpointed">A checkpoint is recorded after the task is verified.</require>
+
+  <require id="all-tasks-verified" gate="all-required-tasks-verified">Every required task is verified, completed or skipped with authorization.</require>
+  <require id="demand-hooks-passed" gate="all-original-objectives-validated">Every blocking hook of demand.verify passed on the integrated revision.</require>
+  <require id="demand-criteria-proven" gate="all-original-objectives-validated">Every acceptance criterion of the demand has passing evidence.</require>
+  <require id="requirements-traced" gate="all-original-objectives-validated">Every requirement is traced to passing evidence.</require>
+  <require id="traceability-recorded" when="traceability-required" gate="all-original-objectives-validated">The traceability matrix is recorded.</require>
+  <require id="security-clean" gate="security.clean">The security controls that governance requires passed on the delivered revision and no document or evidence of the demand holds a secret value.</require>
+  <require id="tasks-completed" gate="demand.definition-of-done">Every required task is completed, or skipped with the authorization of the owner.</require>
+  <require id="delivery-target-reached" gate="demand.definition-of-done">The delivery state that the governance policy engineering.delivery-target requires is reached.</require>
+  <require id="workspace-safe" gate="workspace.safe">Every temporary resource was removed through the safe cleanup gate, or preserved with the failing check as its reason.</require>
+  <require id="no-open-resources" gate="demand.definition-of-done">No temporary resource of the demand is left active or idle.</require>
+  <require id="closure-recorded" gate="demand.definition-of-done">The closure is recorded.</require>
+  <require id="closure-content">The closure states each objective with its status, each gate with its evidence, the delivery state and revision reached, and every gap: what could not be verified, what was preserved, the technical debt recorded and the provisional decisions.</require>
+  <require id="original-request-compared">The result is compared with the original request of the user, not only with the tasks, before the closure is written.</require>
+
+  <prohibit id="done-by-statement">Treating a task or a demand as done because the agent or a delegated agent says so.</prohibit>
+  <prohibit id="implementing-to-completed">Completing a task that was not verified. No transition leads from implementing to completed.</prohibit>
+  <prohibit id="stale-evidence">Satisfying a gate with evidence of another revision or tree state.</prohibit>
+  <prohibit id="open-gate">Closing a demand while a mandatory gate is unresolved, failed or not evaluated.</prohibit>
+  <prohibit id="skip-without-owner" gate="task.skip-authorized">Skipping a task without the recorded authorization of the owner.</prohibit>
+  <prohibit id="lowered-target">Closing a demand at a delivery state before its target because the next state needs a person.</prohibit>
+  <prohibit id="hidden-gap">Omitting from the closure a criterion that was not verified or a resource that was preserved.</prohibit>
+
+</contract>

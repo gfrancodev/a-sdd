@@ -1,0 +1,13 @@
+{
+  "id": {{ plugin.name|quoted }},
+  "name": {{ plugin.display_name|quoted }},
+  "description": {{ plugin.description|quoted }},
+  "version": {{ plugin.version|quoted }},
+  "categories": ["developer-tools"],
+  "skills": ["skills"],
+  "activation": { "onStartup": true },
+  "mcpServers": {
+    {{ runtime.server|quoted }}: { "transport": "stdio", "command": {{ runtime.command|quoted }}, "args": ["mcp", "serve"] }
+  },
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }
+}

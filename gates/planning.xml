@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="planning" version="1.0">
+  <gate id="demand.classified" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Demand classified</title>
+    <description>Type, complexity, risk and workflow of the demand are recorded.</description>
+    <checks>
+      <document-valid id="record-valid" collection="demand.record">The demand record is valid.</document-valid>
+      <assert id="workflow-selected" collection="demand.record" test="string-length(/demand/classification/@workflow) > 0">A workflow is selected.</assert>
+    </checks>
+  </gate>
+  <gate id="demand.fast-path-ready" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Fast path ready</title>
+    <description>A fast path demand states its objective and acceptance criteria before any change.</description>
+    <checks>
+      <condition-ref id="fast-path-selected" ref="workflow-is-fast-path">The demand runs the fast path.</condition-ref>
+      <assert id="objective-stated" collection="demand.record" test="string-length(normalize-space(/demand/objective)) > 0">The objective is stated.</assert>
+      <assert id="criteria-stated" collection="demand.record" test="exists(/demand/acceptance-criteria/criterion)">At least one acceptance criterion is stated.</assert>
+      <document-valid id="task-recorded" collection="demand.tasks">The single task of the demand is recorded.</document-valid>
+      <document-valid id="baseline-captured" collection="demand.baseline">The baseline of the repository is captured.</document-valid>
+    </checks>
+  </gate>
+  <gate id="planning.complete" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Planning complete</title>
+    <description>The task graph is valid, acyclic and every task states what it delivers.</description>
+    <checks>
+      <document-valid id="graph-valid" collection="demand.tasks">The task graph is valid.</document-valid>
+      <assert id="graph-not-empty" collection="demand.tasks" test="exists(//task)">The task graph has tasks.</assert>
+      <workspace-check id="graph-acyclic" probe="task-graph-acyclic">The task dependencies have no cycle.</workspace-check>
+    </checks>
+    <on-failure>
+      <action>reconcile-plan</action>
+    </on-failure>
+  </gate>
+</gates>

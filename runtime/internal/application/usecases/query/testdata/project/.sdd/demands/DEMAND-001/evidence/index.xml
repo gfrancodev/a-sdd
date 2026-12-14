@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evidence-register demand="DEMAND-001" version="1.0">
+  <evidence id="EV-001" type="command" status="passed" task="TASK-002" capability="quality.lint" exit-code="0" started-at="2026-12-14T10:00:00Z" revision="0000000000000000000000000000000000000000" tree-state="clean">
+    <summary>The validator reported no issue.</summary>
+  </evidence>
+  <evidence id="EV-002" type="command" status="failed" task="TASK-002" capability="testing.unit" exit-code="1" started-at="2026-12-14T10:05:00Z" revision="0000000000000000000000000000000000000000" tree-state="clean">
+    <summary>One file is not bound in the catalog.</summary>
+  </evidence>
+</evidence-register>

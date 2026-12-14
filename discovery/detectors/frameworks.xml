@@ -1,0 +1,1261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="frameworks" version="1.0" scope="project" domain="project">
+
+  <detector id="stack-go">
+    <description>Go module manifest.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+    </match>
+    <yields>
+      <finding id="project.language.go" confidence="high" strategy="adopt">The project is a Go module.</finding>
+      <finding id="dependencies.manifests.go-modules" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-rust">
+    <description>Cargo manifest.</description>
+    <match mode="all">
+      <file path="Cargo.toml"/>
+    </match>
+    <yields>
+      <finding id="project.language.rust" confidence="high" strategy="adopt">The project is a Rust crate or workspace.</finding>
+      <finding id="dependencies.manifests.cargo" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-javascript">
+    <description>Node package manifest.</description>
+    <match mode="all">
+      <file path="package.json"/>
+    </match>
+    <yields>
+      <finding id="project.language.javascript" confidence="high" strategy="adopt">The project has a Node package manifest.</finding>
+      <finding id="dependencies.manifests.npm" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-typescript">
+    <description>TypeScript configuration or dependency.</description>
+    <match mode="any">
+      <file path="tsconfig.json"/>
+      <json-value path="package.json" pointer="/dependencies/typescript"/>
+      <json-value path="package.json" pointer="/devDependencies/typescript"/>
+    </match>
+    <yields>
+      <finding id="project.language.typescript" confidence="high" strategy="adopt">The project is written in TypeScript.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-python">
+    <description>Python project manifest.</description>
+    <match mode="all">
+      <glob pattern="{pyproject.toml,requirements.txt,setup.py,setup.cfg,Pipfile}"/>
+    </match>
+    <yields>
+      <finding id="project.language.python" confidence="high" strategy="adopt">The project is a Python project.</finding>
+      <finding id="dependencies.manifests.python" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-jvm">
+    <description>Maven or Gradle build file.</description>
+    <match mode="any">
+      <file path="pom.xml"/>
+      <file path="build.gradle"/>
+      <file path="build.gradle.kts"/>
+    </match>
+    <yields>
+      <finding id="project.platform.jvm" confidence="high" strategy="adopt">The project builds on the Java virtual machine.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-kotlin">
+    <description>Kotlin plugin in the build file.</description>
+    <match mode="any">
+      <text-match path="build.gradle.kts" pattern="kotlin\(|org\.jetbrains\.kotlin"/>
+      <text-match path="build.gradle" pattern="org\.jetbrains\.kotlin"/>
+      <text-match path="pom.xml" pattern="kotlin-maven-plugin"/>
+    </match>
+    <yields>
+      <finding id="project.language.kotlin" confidence="high" strategy="adopt">The project is written in Kotlin.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-android">
+    <description>Android plugin in a Gradle build file.</description>
+    <match mode="any">
+      <text-match path="build.gradle" pattern="com\.android\.(?:application|library)"/>
+      <text-match path="build.gradle.kts" pattern="com\.android\.(?:application|library)"/>
+      <text-match path="app/build.gradle" pattern="com\.android\.(?:application|library)"/>
+      <text-match path="app/build.gradle.kts" pattern="com\.android\.(?:application|library)"/>
+    </match>
+    <yields>
+      <finding id="project.platform.android" confidence="high" strategy="adopt">The project is an Android application or library.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-dotnet">
+    <description>Solution or project file of .NET at the root.</description>
+    <match mode="all">
+      <glob pattern="{*.sln,*.slnx,*.csproj,*.fsproj,*.vbproj,global.json,src/*/*.csproj,src/*/*.fsproj}"/>
+    </match>
+    <yields>
+      <finding id="project.platform.dotnet" confidence="high" strategy="adopt">The project is a .NET solution.</finding>
+      <finding id="dependencies.manifests.nuget" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-php">
+    <description>Composer manifest.</description>
+    <match mode="all">
+      <file path="composer.json"/>
+    </match>
+    <yields>
+      <finding id="project.language.php" confidence="high" strategy="adopt">The project is a PHP project.</finding>
+      <finding id="dependencies.manifests.composer" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-ruby">
+    <description>Gemfile.</description>
+    <match mode="all">
+      <file path="Gemfile"/>
+    </match>
+    <yields>
+      <finding id="project.language.ruby" confidence="high" strategy="adopt">The project is a Ruby project.</finding>
+      <finding id="dependencies.manifests.bundler" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-dart">
+    <description>Pub manifest.</description>
+    <match mode="all">
+      <file path="pubspec.yaml"/>
+    </match>
+    <yields>
+      <finding id="project.language.dart" confidence="high" strategy="adopt">The project is a Dart package.</finding>
+      <finding id="dependencies.manifests.pub" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-swift">
+    <description>Swift package manifest.</description>
+    <match mode="all">
+      <file path="Package.swift"/>
+    </match>
+    <yields>
+      <finding id="project.language.swift" confidence="high" strategy="adopt">The project is a Swift package.</finding>
+      <finding id="dependencies.manifests.swift-package-manager" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="stack-deno">
+    <description>Deno configuration.</description>
+    <match mode="all">
+      <glob pattern="{deno.json,deno.jsonc}"/>
+    </match>
+    <yields>
+      <finding id="project.runtime.deno" confidence="high" strategy="adopt">The project runs on Deno.</finding>
+    </yields>
+  </detector>
+
+  <detector id="manifest-maven">
+    <description>Maven build file.</description>
+    <match mode="all">
+      <file path="pom.xml"/>
+    </match>
+    <yields>
+      <finding id="dependencies.manifests.maven" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="manifest-gradle">
+    <description>Gradle build file.</description>
+    <match mode="all">
+      <glob pattern="{build.gradle,build.gradle.kts}"/>
+    </match>
+    <yields>
+      <finding id="dependencies.manifests.gradle" confidence="high" strategy="adopt">Dependencies are declared in this manifest. A change to it follows the dependency policies.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-npm">
+    <description>Lockfile of npm.</description>
+    <match mode="all">
+      <glob pattern="{package-lock.json,npm-shrinkwrap.json}"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.npm" confidence="high" strategy="adopt">Dependencies are locked by npm. Install with npm. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-pnpm">
+    <description>Lockfile of pnpm.</description>
+    <match mode="all">
+      <file path="pnpm-lock.yaml"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.pnpm" confidence="high" strategy="adopt">Dependencies are locked by pnpm. Install with pnpm. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-yarn">
+    <description>Lockfile of Yarn.</description>
+    <match mode="all">
+      <file path="yarn.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.yarn" confidence="high" strategy="adopt">Dependencies are locked by Yarn. Install with Yarn. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-bun">
+    <description>Lockfile of Bun.</description>
+    <match mode="all">
+      <glob pattern="{bun.lock,bun.lockb}"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.bun" confidence="high" strategy="adopt">Dependencies are locked by Bun. Install with Bun. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-go-modules">
+    <description>Lockfile of Go modules.</description>
+    <match mode="all">
+      <file path="go.sum"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.go-modules" confidence="high" strategy="adopt">Dependencies are locked by Go modules. Install with Go modules. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-cargo">
+    <description>Lockfile of Cargo.</description>
+    <match mode="all">
+      <file path="Cargo.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.cargo" confidence="high" strategy="adopt">Dependencies are locked by Cargo. Install with Cargo. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-poetry">
+    <description>Lockfile of Poetry.</description>
+    <match mode="all">
+      <file path="poetry.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.poetry" confidence="high" strategy="adopt">Dependencies are locked by Poetry. Install with Poetry. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-uv">
+    <description>Lockfile of uv.</description>
+    <match mode="all">
+      <file path="uv.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.uv" confidence="high" strategy="adopt">Dependencies are locked by uv. Install with uv. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-pipenv">
+    <description>Lockfile of Pipenv.</description>
+    <match mode="all">
+      <file path="Pipfile.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.pipenv" confidence="high" strategy="adopt">Dependencies are locked by Pipenv. Install with Pipenv. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-composer">
+    <description>Lockfile of Composer.</description>
+    <match mode="all">
+      <file path="composer.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.composer" confidence="high" strategy="adopt">Dependencies are locked by Composer. Install with Composer. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-bundler">
+    <description>Lockfile of Bundler.</description>
+    <match mode="all">
+      <file path="Gemfile.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.bundler" confidence="high" strategy="adopt">Dependencies are locked by Bundler. Install with Bundler. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-gradle">
+    <description>Lockfile of Gradle.</description>
+    <match mode="all">
+      <file path="gradle.lockfile"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.gradle" confidence="high" strategy="adopt">Dependencies are locked by Gradle. Install with Gradle. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-nuget">
+    <description>Lockfile of NuGet.</description>
+    <match mode="all">
+      <file path="packages.lock.json"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.nuget" confidence="high" strategy="adopt">Dependencies are locked by NuGet. Install with NuGet. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="lockfile-pub">
+    <description>Lockfile of pub.</description>
+    <match mode="all">
+      <file path="pubspec.lock"/>
+    </match>
+    <yields>
+      <finding id="dependencies.lockfiles.pub" confidence="high" strategy="adopt">Dependencies are locked by pub. Install with pub. Never regenerate the lockfile with another tool.</finding>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-npm">
+    <description>Dependencies installed from the lockfile with npm. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <glob pattern="{package-lock.json,npm-shrinkwrap.json}"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="50">
+        <command><arg>npm</arg><arg>ci</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-pnpm">
+    <description>Dependencies installed from the lockfile with pnpm. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="50">
+        <command><arg>pnpm</arg><arg>install</arg><arg>--frozen-lockfile</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-yarn">
+    <description>Dependencies installed from the lockfile with Yarn 1. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="50">
+        <command><arg>yarn</arg><arg>install</arg><arg>--frozen-lockfile</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-yarn-modern">
+    <description>Dependencies installed from the lockfile with Yarn 2 or later, recognized by its configuration file. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <file path="yarn.lock"/>
+      <file path=".yarnrc.yml"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="52">
+        <command><arg>yarn</arg><arg>install</arg><arg>--immutable</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-bun">
+    <description>Dependencies installed from the lockfile with Bun. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="50">
+        <command><arg>bun</arg><arg>install</arg><arg>--frozen-lockfile</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-uv">
+    <description>Dependencies installed from the lockfile with uv. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <file path="uv.lock"/>
+      <executable name="uv"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="50">
+        <command><arg>uv</arg><arg>sync</arg><arg>--locked</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-poetry">
+    <description>Dependencies installed from the lockfile with Poetry. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <file path="poetry.lock"/>
+      <executable name="poetry"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="medium" priority="50">
+        <command><arg>poetry</arg><arg>install</arg><arg>--no-interaction</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-pipenv">
+    <description>Dependencies installed from the lockfile with Pipenv. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <file path="Pipfile.lock"/>
+      <executable name="pipenv"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="50">
+        <command><arg>pipenv</arg><arg>sync</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="bootstrap-composer">
+    <description>Dependencies installed from the lockfile with Composer. The command never rewrites the lockfile.</description>
+    <match mode="all">
+      <file path="composer.lock"/>
+      <executable name="composer"/>
+    </match>
+    <yields>
+      <capability id="workspace.bootstrap" confidence="high" priority="50">
+        <command><arg>composer</arg><arg>install</arg><arg>--no-interaction</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="framework-nextjs">
+    <description>Next.js, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/next"/>
+      <json-value path="package.json" pointer="/devDependencies/next"/>
+    </match>
+    <yields>
+      <finding id="project.framework.nextjs" confidence="high" strategy="adopt">The project uses Next.js.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-react">
+    <description>React, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/react"/>
+      <json-value path="package.json" pointer="/devDependencies/react"/>
+    </match>
+    <yields>
+      <finding id="project.framework.react" confidence="high" strategy="adopt">The project uses React.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-vue">
+    <description>Vue, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/vue"/>
+      <json-value path="package.json" pointer="/devDependencies/vue"/>
+    </match>
+    <yields>
+      <finding id="project.framework.vue" confidence="high" strategy="adopt">The project uses Vue.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-nuxt">
+    <description>Nuxt, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/nuxt"/>
+      <json-value path="package.json" pointer="/devDependencies/nuxt"/>
+    </match>
+    <yields>
+      <finding id="project.framework.nuxt" confidence="high" strategy="adopt">The project uses Nuxt.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-angular">
+    <description>Angular, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/@angular~1core"/>
+      <json-value path="package.json" pointer="/devDependencies/@angular~1core"/>
+    </match>
+    <yields>
+      <finding id="project.framework.angular" confidence="high" strategy="adopt">The project uses Angular.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-svelte">
+    <description>Svelte, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/svelte"/>
+      <json-value path="package.json" pointer="/devDependencies/svelte"/>
+    </match>
+    <yields>
+      <finding id="project.framework.svelte" confidence="high" strategy="adopt">The project uses Svelte.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-sveltekit">
+    <description>SvelteKit, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/@sveltejs~1kit"/>
+      <json-value path="package.json" pointer="/devDependencies/@sveltejs~1kit"/>
+    </match>
+    <yields>
+      <finding id="project.framework.sveltekit" confidence="high" strategy="adopt">The project uses SvelteKit.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-astro">
+    <description>Astro, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/astro"/>
+      <json-value path="package.json" pointer="/devDependencies/astro"/>
+    </match>
+    <yields>
+      <finding id="project.framework.astro" confidence="high" strategy="adopt">The project uses Astro.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-express">
+    <description>Express, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/express"/>
+      <json-value path="package.json" pointer="/devDependencies/express"/>
+    </match>
+    <yields>
+      <finding id="project.framework.express" confidence="high" strategy="adopt">The project uses Express.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-fastify">
+    <description>Fastify, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/fastify"/>
+      <json-value path="package.json" pointer="/devDependencies/fastify"/>
+    </match>
+    <yields>
+      <finding id="project.framework.fastify" confidence="high" strategy="adopt">The project uses Fastify.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-nestjs">
+    <description>NestJS, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/@nestjs~1core"/>
+      <json-value path="package.json" pointer="/devDependencies/@nestjs~1core"/>
+    </match>
+    <yields>
+      <finding id="project.framework.nestjs" confidence="high" strategy="adopt">The project uses NestJS.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-hono">
+    <description>Hono, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/hono"/>
+      <json-value path="package.json" pointer="/devDependencies/hono"/>
+    </match>
+    <yields>
+      <finding id="project.framework.hono" confidence="high" strategy="adopt">The project uses Hono.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-react-native">
+    <description>React Native, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/react-native"/>
+      <json-value path="package.json" pointer="/devDependencies/react-native"/>
+    </match>
+    <yields>
+      <finding id="project.framework.react-native" confidence="high" strategy="adopt">The project uses React Native.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-expo">
+    <description>Expo, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/expo"/>
+      <json-value path="package.json" pointer="/devDependencies/expo"/>
+    </match>
+    <yields>
+      <finding id="project.framework.expo" confidence="high" strategy="adopt">The project uses Expo.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-electron">
+    <description>Electron, declared in the package manifest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/dependencies/electron"/>
+      <json-value path="package.json" pointer="/devDependencies/electron"/>
+    </match>
+    <yields>
+      <finding id="project.framework.electron" confidence="high" strategy="adopt">The project uses Electron.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-django">
+    <description>Django, from the manage script or the dependency list.</description>
+    <match mode="any">
+      <file path="manage.py"/>
+      <text-match path="pyproject.toml" pattern="(?im)(?:^|[\&quot;'\s])django(?:\[[^\]]*\])?\s*(?:[&lt;&gt;=~!^\&quot;']|$)"/>
+      <text-match path="requirements.txt" pattern="(?im)(?:^|[\&quot;'\s])django(?:\[[^\]]*\])?\s*(?:[&lt;&gt;=~!^\&quot;']|$)"/>
+    </match>
+    <yields>
+      <finding id="project.framework.django" confidence="high" strategy="adopt">The project uses Django.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-fastapi">
+    <description>FastAPI, from the dependency list.</description>
+    <match mode="any">
+      <text-match path="pyproject.toml" pattern="(?im)(?:^|[\&quot;'\s])fastapi(?:\[[^\]]*\])?\s*(?:[&lt;&gt;=~!^\&quot;']|$)"/>
+      <text-match path="requirements.txt" pattern="(?im)(?:^|[\&quot;'\s])fastapi(?:\[[^\]]*\])?\s*(?:[&lt;&gt;=~!^\&quot;']|$)"/>
+    </match>
+    <yields>
+      <finding id="project.framework.fastapi" confidence="high" strategy="adopt">The project uses FastAPI.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-flask">
+    <description>Flask, from the dependency list.</description>
+    <match mode="any">
+      <text-match path="pyproject.toml" pattern="(?im)(?:^|[\&quot;'\s])flask(?:\[[^\]]*\])?\s*(?:[&lt;&gt;=~!^\&quot;']|$)"/>
+      <text-match path="requirements.txt" pattern="(?im)(?:^|[\&quot;'\s])flask(?:\[[^\]]*\])?\s*(?:[&lt;&gt;=~!^\&quot;']|$)"/>
+    </match>
+    <yields>
+      <finding id="project.framework.flask" confidence="high" strategy="adopt">The project uses Flask.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-gin">
+    <description>Gin, required by the Go module.</description>
+    <match mode="all">
+      <text-match path="go.mod" pattern="github\.com/gin-gonic/gin\s"/>
+    </match>
+    <yields>
+      <finding id="project.framework.gin" confidence="high" strategy="adopt">The project uses Gin.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-echo">
+    <description>Echo, required by the Go module.</description>
+    <match mode="all">
+      <text-match path="go.mod" pattern="github\.com/labstack/echo(?:/v\d+)?\s"/>
+    </match>
+    <yields>
+      <finding id="project.framework.echo" confidence="high" strategy="adopt">The project uses Echo.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-fiber">
+    <description>Fiber, required by the Go module.</description>
+    <match mode="all">
+      <text-match path="go.mod" pattern="github\.com/gofiber/fiber(?:/v\d+)?\s"/>
+    </match>
+    <yields>
+      <finding id="project.framework.fiber" confidence="high" strategy="adopt">The project uses Fiber.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-chi">
+    <description>chi, required by the Go module.</description>
+    <match mode="all">
+      <text-match path="go.mod" pattern="github\.com/go-chi/chi(?:/v\d+)?\s"/>
+    </match>
+    <yields>
+      <finding id="project.framework.chi" confidence="high" strategy="adopt">The project uses chi.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-cobra">
+    <description>Cobra, required by the Go module.</description>
+    <match mode="all">
+      <text-match path="go.mod" pattern="github\.com/spf13/cobra\s"/>
+    </match>
+    <yields>
+      <finding id="project.framework.cobra" confidence="high" strategy="adopt">The project uses Cobra.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-axum">
+    <description>Axum, declared in the Cargo manifest.</description>
+    <match mode="all">
+      <text-match path="Cargo.toml" pattern="(?m)^(?:axum\s*=|\[dependencies\.axum\])"/>
+    </match>
+    <yields>
+      <finding id="project.framework.axum" confidence="high" strategy="adopt">The project uses Axum.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-actix-web">
+    <description>Actix Web, declared in the Cargo manifest.</description>
+    <match mode="all">
+      <text-match path="Cargo.toml" pattern="(?m)^(?:actix-web\s*=|\[dependencies\.actix-web\])"/>
+    </match>
+    <yields>
+      <finding id="project.framework.actix-web" confidence="high" strategy="adopt">The project uses Actix Web.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-tauri">
+    <description>Tauri, from its configuration or the Cargo manifest.</description>
+    <match mode="any">
+      <file path="src-tauri/tauri.conf.json"/>
+      <text-match path="Cargo.toml" pattern="(?m)^(?:tauri\s*=|\[dependencies\.tauri\])"/>
+      <text-match path="src-tauri/Cargo.toml" pattern="(?m)^(?:tauri\s*=|\[dependencies\.tauri\])"/>
+    </match>
+    <yields>
+      <finding id="project.framework.tauri" confidence="high" strategy="adopt">The project uses Tauri.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-spring-boot">
+    <description>Spring Boot, declared in the build file.</description>
+    <match mode="any">
+      <text-match path="pom.xml" pattern="spring-boot"/>
+      <text-match path="build.gradle" pattern="org\.springframework\.boot"/>
+      <text-match path="build.gradle.kts" pattern="org\.springframework\.boot"/>
+    </match>
+    <yields>
+      <finding id="project.framework.spring-boot" confidence="high" strategy="adopt">The project uses Spring Boot.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-quarkus">
+    <description>Quarkus, declared in the build file.</description>
+    <match mode="any">
+      <text-match path="pom.xml" pattern="io\.quarkus"/>
+      <text-match path="build.gradle" pattern="io\.quarkus"/>
+      <text-match path="build.gradle.kts" pattern="io\.quarkus"/>
+    </match>
+    <yields>
+      <finding id="project.framework.quarkus" confidence="high" strategy="adopt">The project uses Quarkus.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-laravel">
+    <description>Laravel, required in the Composer manifest.</description>
+    <match mode="all">
+      <json-value path="composer.json" pointer="/require/laravel~1framework"/>
+    </match>
+    <yields>
+      <finding id="project.framework.laravel" confidence="high" strategy="adopt">The project uses Laravel.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-symfony">
+    <description>Symfony, required in the Composer manifest.</description>
+    <match mode="all">
+      <json-value path="composer.json" pointer="/require/symfony~1framework-bundle"/>
+    </match>
+    <yields>
+      <finding id="project.framework.symfony" confidence="high" strategy="adopt">The project uses Symfony.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-rails">
+    <description>Ruby on Rails, from the Gemfile or the Rails launcher.</description>
+    <match mode="any">
+      <text-match path="Gemfile" pattern="(?m)^\s*gem\s+[\&quot;']rails[\&quot;']"/>
+      <file path="bin/rails"/>
+    </match>
+    <yields>
+      <finding id="project.framework.rails" confidence="high" strategy="adopt">The project uses Ruby on Rails.</finding>
+    </yields>
+  </detector>
+
+  <detector id="framework-flutter">
+    <description>Flutter, declared as a software development kit dependency.</description>
+    <match mode="all">
+      <text-match path="pubspec.yaml" pattern="(?m)^\s+sdk:\s*flutter\b"/>
+    </match>
+    <yields>
+      <finding id="project.framework.flutter" confidence="high" strategy="adopt">The project uses Flutter.</finding>
+    </yields>
+  </detector>
+
+  <detector id="workspace-pnpm">
+    <description>pnpm workspace file.</description>
+    <match mode="all">
+      <file path="pnpm-workspace.yaml"/>
+    </match>
+    <yields>
+      <finding id="architecture.workspaces.pnpm" confidence="high" strategy="adopt">The repository is a pnpm workspace. A command at the root may not cover every package.</finding>
+    </yields>
+  </detector>
+
+  <detector id="workspace-node">
+    <description>Workspaces key of the root package manifest.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/workspaces"/>
+    </match>
+    <yields>
+      <finding id="architecture.workspaces.node" confidence="high" strategy="adopt">The root package manifest declares workspaces. A command at the root may not cover every package.</finding>
+    </yields>
+  </detector>
+
+  <detector id="workspace-turborepo">
+    <description>Turborepo configuration.</description>
+    <match mode="all">
+      <file path="turbo.json"/>
+    </match>
+    <yields>
+      <finding id="architecture.workspaces.turborepo" confidence="high" strategy="adopt">The repository is orchestrated by Turborepo. A command at the root may not cover every package.</finding>
+    </yields>
+  </detector>
+
+  <detector id="workspace-nx">
+    <description>Nx configuration.</description>
+    <match mode="all">
+      <file path="nx.json"/>
+    </match>
+    <yields>
+      <finding id="architecture.workspaces.nx" confidence="high" strategy="adopt">The repository is orchestrated by Nx. A command at the root may not cover every package.</finding>
+    </yields>
+  </detector>
+
+  <detector id="workspace-lerna">
+    <description>Lerna configuration.</description>
+    <match mode="all">
+      <file path="lerna.json"/>
+    </match>
+    <yields>
+      <finding id="architecture.workspaces.lerna" confidence="high" strategy="adopt">The repository is orchestrated by Lerna. A command at the root may not cover every package.</finding>
+    </yields>
+  </detector>
+
+  <detector id="workspace-go">
+    <description>Go workspace file.</description>
+    <match mode="all">
+      <file path="go.work"/>
+    </match>
+    <yields>
+      <finding id="architecture.workspaces.go" confidence="high" strategy="adopt">The repository is a Go workspace of several modules. A command at the root may not cover every package.</finding>
+    </yields>
+  </detector>
+
+  <detector id="workspace-cargo">
+    <description>Workspace table of the root Cargo manifest.</description>
+    <match mode="all">
+      <text-match path="Cargo.toml" pattern="(?m)^\[workspace\]"/>
+    </match>
+    <yields>
+      <finding id="architecture.workspaces.cargo" confidence="high" strategy="adopt">The repository is a Cargo workspace. A command at the root may not cover every package.</finding>
+    </yields>
+  </detector>
+
+  <detector id="container-dockerfile">
+    <description>Container image definition.</description>
+    <match mode="all">
+      <glob pattern="{Dockerfile,Dockerfile.*,*.dockerfile,docker/Dockerfile}"/>
+    </match>
+    <yields>
+      <finding id="infrastructure.containers.dockerfile" confidence="high" strategy="adopt">The project builds a container image.</finding>
+    </yields>
+  </detector>
+
+  <detector id="container-compose">
+    <description>Compose file.</description>
+    <match mode="all">
+      <glob pattern="{docker-compose.yml,docker-compose.yaml,compose.yml,compose.yaml}"/>
+    </match>
+    <yields>
+      <finding id="project.compose-files.present" confidence="high" strategy="adopt">The project declares services with a Compose file. Starting them changes the machine and follows the permission policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="infrastructure-terraform">
+    <description>Terraform files in the usual places.</description>
+    <match mode="all">
+      <glob pattern="{*.tf,terraform/**/*.tf,infra/**/*.tf,infrastructure/**/*.tf}"/>
+    </match>
+    <yields>
+      <finding id="infrastructure.definitions.terraform" confidence="high" strategy="adopt">Infrastructure is declared with Terraform. Applying it is a deployment and follows the permission policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="infrastructure-helm">
+    <description>Helm chart.</description>
+    <match mode="all">
+      <glob pattern="{Chart.yaml,chart/Chart.yaml,charts/*/Chart.yaml,helm/*/Chart.yaml}"/>
+    </match>
+    <yields>
+      <finding id="infrastructure.definitions.helm" confidence="high" strategy="adopt">The project ships a Helm chart. Installing it is a deployment and follows the permission policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="infrastructure-kustomize">
+    <description>Kustomize overlay.</description>
+    <match mode="all">
+      <glob pattern="{kustomization.yaml,kustomization.yml,k8s/**/kustomization.yaml,kubernetes/**/kustomization.yaml,deploy/**/kustomization.yaml}"/>
+    </match>
+    <yields>
+      <finding id="infrastructure.definitions.kustomize" confidence="high" strategy="adopt">Kubernetes resources are declared with Kustomize. Applying them is a deployment and follows the permission policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-make">
+    <description>Makefile.</description>
+    <match mode="all">
+      <glob pattern="{Makefile,makefile,GNUmakefile}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.make" confidence="high" strategy="adopt">The project has a Makefile. Its targets are the preferred commands.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-just">
+    <description>justfile.</description>
+    <match mode="all">
+      <glob pattern="{justfile,Justfile,.justfile}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.just" confidence="high" strategy="adopt">The project has a justfile. Its recipes are the preferred commands.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-task">
+    <description>Taskfile.</description>
+    <match mode="all">
+      <glob pattern="{Taskfile.yml,Taskfile.yaml,taskfile.yml,taskfile.yaml}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.task" confidence="high" strategy="adopt">The project has a Taskfile. Its tasks are the preferred commands.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-mise">
+    <description>Tool versions pinned for mise or asdf.</description>
+    <match mode="all">
+      <glob pattern="{mise.toml,.mise.toml,.tool-versions}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.mise" confidence="high" strategy="adopt">Tool versions are pinned for a version manager. A missing tool is installed at the pinned version.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-node-version-file">
+    <description>Node version file.</description>
+    <match mode="all">
+      <glob pattern="{.nvmrc,.node-version}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.node-version-file" confidence="high" strategy="adopt">The Node version is pinned in a version file.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-python-version-file">
+    <description>Python version file.</description>
+    <match mode="all">
+      <file path=".python-version"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.python-version-file" confidence="high" strategy="adopt">The Python version is pinned in a version file.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-rust-toolchain-file">
+    <description>Rust toolchain file.</description>
+    <match mode="all">
+      <glob pattern="{rust-toolchain.toml,rust-toolchain}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.rust-toolchain-file" confidence="high" strategy="adopt">The Rust toolchain is pinned in a toolchain file.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-devcontainer">
+    <description>Development container definition.</description>
+    <match mode="all">
+      <glob pattern="{.devcontainer/devcontainer.json,.devcontainer.json}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.devcontainer" confidence="high" strategy="adopt">The project defines a development container. It lists the tools the project expects.</finding>
+    </yields>
+  </detector>
+
+  <detector id="tooling-nix">
+    <description>Nix development environment.</description>
+    <match mode="all">
+      <glob pattern="{flake.nix,shell.nix}"/>
+    </match>
+    <yields>
+      <finding id="project.tooling.nix" confidence="high" strategy="adopt">The project defines its development environment with Nix.</finding>
+    </yields>
+  </detector>
+
+  <detector id="documentation-readme">
+    <description>Readme at the project root.</description>
+    <match mode="all">
+      <glob pattern="{README.md,README,README.rst,README.txt,README.adoc,readme.md,Readme.md}"/>
+    </match>
+    <yields>
+      <finding id="documentation.readme.present" confidence="high" strategy="adopt">The project has a readme. It is updated, never replaced.</finding>
+    </yields>
+  </detector>
+
+  <detector id="documentation-directory">
+    <description>Documentation directory.</description>
+    <match mode="any">
+      <directory path="docs"/>
+      <directory path="doc"/>
+    </match>
+    <yields>
+      <finding id="documentation.structure.directory" confidence="high" strategy="adopt">The project keeps documentation in a directory. New documents follow its structure.</finding>
+    </yields>
+  </detector>
+
+  <detector id="documentation-decision-records">
+    <description>Architecture decision records.</description>
+    <match mode="all">
+      <glob pattern="{docs/adr/*.md,docs/adrs/*.md,docs/decisions/*.md,doc/adr/*.md,adr/*.md,docs/architecture/decisions/*.md}"/>
+    </match>
+    <yields>
+      <finding id="documentation.structure.decision-records" confidence="high" strategy="adopt">The project records architecture decisions. A new decision follows the format of the existing records.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-instructions-agents-md">
+    <description>Shared agent instruction file.</description>
+    <match mode="all">
+      <glob pattern="{AGENTS.md,AGENTS.override.md,AGENT.md}"/>
+    </match>
+    <yields>
+      <finding id="harness.instruction-files.agents-md" confidence="high" strategy="complement">The project has an AGENTS.md file. Codex, Copilot CLI, Cursor, Grok Build and OpenCode read it. It belongs to the project and is never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-instructions-claude-code">
+    <description>Instruction files of Claude Code in the project.</description>
+    <match mode="any">
+      <glob pattern="{CLAUDE.md,.claude/CLAUDE.md}"/>
+      <glob pattern=".claude/rules/**/*.md"/>
+    </match>
+    <yields>
+      <finding id="harness.instruction-files.claude-code" confidence="high" strategy="complement">The project has instruction files for Claude Code. It belongs to the project and is never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-instructions-copilot">
+    <description>Instruction files of Copilot in the project.</description>
+    <match mode="any">
+      <file path=".github/copilot-instructions.md"/>
+      <glob pattern=".github/instructions/**/*.instructions.md"/>
+    </match>
+    <yields>
+      <finding id="harness.instruction-files.copilot" confidence="high" strategy="complement">The project has instruction files for Copilot. It belongs to the project and is never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-instructions-cursor">
+    <description>Rule files of Cursor in the project.</description>
+    <match mode="any">
+      <glob pattern=".cursor/rules/**/*"/>
+      <file path=".cursorrules"/>
+    </match>
+    <yields>
+      <finding id="harness.instruction-files.cursor" confidence="high" strategy="complement">The project has rule files for Cursor. It belongs to the project and is never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-instructions-grok-build">
+    <description>Rule files of Grok Build in the project.</description>
+    <match mode="all">
+      <glob pattern=".grok/rules/*.md"/>
+    </match>
+    <yields>
+      <finding id="harness.instruction-files.grok-build" confidence="high" strategy="complement">The project has rule files for Grok Build. It belongs to the project and is never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-agents-claude-code">
+    <description>Agents defined for Claude Code in the project.</description>
+    <match mode="all">
+      <glob pattern=".claude/agents/**/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.project.claude-code" confidence="high" strategy="adopt">Agents are defined for Claude Code in the project. Catalogue them before creating one. A definition in the repository is shared with every contributor.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-agents-codex">
+    <description>Agents defined for Codex in the project.</description>
+    <match mode="all">
+      <glob pattern=".codex/agents/**/*.toml"/>
+    </match>
+    <yields>
+      <finding id="agents.project.codex" confidence="high" strategy="adopt">Agents are defined for Codex in the project. Catalogue them before creating one. A definition in the repository is shared with every contributor.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-agents-copilot">
+    <description>Agents defined for Copilot in the project.</description>
+    <match mode="all">
+      <glob pattern=".github/agents/**/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.project.copilot" confidence="high" strategy="adopt">Agents are defined for Copilot in the project. Catalogue them before creating one. A definition in the repository is shared with every contributor.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-agents-cursor">
+    <description>Agents defined for Cursor in the project.</description>
+    <match mode="all">
+      <glob pattern=".cursor/agents/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.project.cursor" confidence="high" strategy="adopt">Agents are defined for Cursor in the project. Catalogue them before creating one. A definition in the repository is shared with every contributor.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-agents-grok-build">
+    <description>Agents defined for Grok Build in the project.</description>
+    <match mode="all">
+      <glob pattern=".grok/agents/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.project.grok-build" confidence="high" strategy="adopt">Agents are defined for Grok Build in the project. Catalogue them before creating one. A definition in the repository is shared with every contributor.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-agents-opencode">
+    <description>Agents defined for OpenCode in the project.</description>
+    <match mode="all">
+      <glob pattern=".opencode/{agent,agents}/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.project.opencode" confidence="high" strategy="adopt">Agents are defined for OpenCode in the project. Catalogue them before creating one. A definition in the repository is shared with every contributor.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-skills-shared-agents-directory">
+    <description>Skills kept in the project for the shared agents directory.</description>
+    <match mode="all">
+      <glob pattern=".agents/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.project.shared-agents-directory" confidence="high" strategy="adopt">Skills are kept in the project for the shared agents directory. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-skills-claude-code">
+    <description>Skills kept in the project for Claude Code.</description>
+    <match mode="all">
+      <glob pattern=".claude/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.project.claude-code" confidence="high" strategy="adopt">Skills are kept in the project for Claude Code. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-skills-codex">
+    <description>Skills kept in the project for Codex.</description>
+    <match mode="all">
+      <glob pattern=".codex/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.project.codex" confidence="high" strategy="adopt">Skills are kept in the project for Codex. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-skills-copilot">
+    <description>Skills kept in the project for Copilot.</description>
+    <match mode="all">
+      <glob pattern=".github/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.project.copilot" confidence="high" strategy="adopt">Skills are kept in the project for Copilot. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-skills-cursor">
+    <description>Skills kept in the project for Cursor.</description>
+    <match mode="all">
+      <glob pattern=".cursor/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.project.cursor" confidence="high" strategy="adopt">Skills are kept in the project for Cursor. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-skills-grok-build">
+    <description>Skills kept in the project for Grok Build.</description>
+    <match mode="all">
+      <glob pattern=".grok/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.project.grok-build" confidence="high" strategy="adopt">Skills are kept in the project for Grok Build. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-skills-opencode">
+    <description>Skills kept in the project for OpenCode.</description>
+    <match mode="all">
+      <glob pattern=".opencode/{skill,skills}/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.project.opencode" confidence="high" strategy="adopt">Skills are kept in the project for OpenCode. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-mcp-shared-file">
+    <description>MCP servers declared in the shared project file.</description>
+    <match mode="all">
+      <json-value path=".mcp.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.project.shared-file" confidence="high" strategy="adopt">The project declares MCP servers in the file that Claude Code, Copilot CLI and Grok Build read. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-mcp-copilot">
+    <description>MCP servers declared for Copilot in the project.</description>
+    <match mode="all">
+      <json-value path=".github/mcp.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.project.copilot" confidence="high" strategy="adopt">The project declares MCP servers for Copilot. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-mcp-cursor">
+    <description>MCP servers declared for Cursor in the project.</description>
+    <match mode="all">
+      <json-value path=".cursor/mcp.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.project.cursor" confidence="high" strategy="adopt">The project declares MCP servers for Cursor. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-mcp-codex">
+    <description>MCP servers declared for Codex in the project.</description>
+    <match mode="all">
+      <text-match path=".codex/config.toml" pattern="(?m)^\[mcp_servers\."/>
+    </match>
+    <yields>
+      <finding id="mcp.project.codex" confidence="high" strategy="adopt">The project declares MCP servers for Codex. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-mcp-opencode">
+    <description>MCP servers declared for OpenCode in the project.</description>
+    <match mode="any">
+      <json-value path="opencode.json" pointer="/mcp"/>
+      <text-match path="opencode.jsonc" pattern="&quot;mcp&quot;\s*:"/>
+    </match>
+    <yields>
+      <finding id="mcp.project.opencode" confidence="medium" strategy="adopt">The project declares MCP servers for OpenCode. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+</detectors>

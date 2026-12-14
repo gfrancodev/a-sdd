@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.completion" version="1.0">
+  <description>What done means for a task and for a demand, and when the agent may say so. The runtime decides completion through gates. The agent reports the state the runtime holds, with the evidence behind it.</description>
+
+  <principles>
+    <principle id="verify-before-complete">Nothing moves from implemented to complete without verification.</principle>
+    <principle id="evidence-over-claim">A completion statement repeats what the runtime recorded.</principle>
+    <principle id="implementation-is-not-delivery">A demand is done at the delivery target of its project, not when the code exists.</principle>
+    <principle id="leave-no-residue">A demand is not done while a temporary resource of it is left.</principle>
+  </principles>
+
+  <rules>
+    <require id="task-done" gate="task.definition-of-done">A task is done when the runtime moved it to completed: its verification passed on the current revision, its verification record has no open criterion and its changes stay inside its write scope.</require>
+    <require id="demand-done" gate="demand.definition-of-done">A demand is done when the runtime closed it: every required task is completed or skipped with authorization, the demand verification passed on the delivered revision, the delivery target is reached, no temporary resource is left and the closure is recorded.</require>
+    <require id="delivery-target-from-governance">The delivery target is the value of the governance policy engineering.delivery-target. The agent neither chooses nor lowers it.</require>
+    <require id="check-the-original-objectives">Before closure compare the result with the original request and with every objective of the master specification, not only with the tasks. An objective without evidence becomes a corrective task or a change request.</require>
+    <require id="claim-after-the-runtime">State that a task or a demand is complete only after the runtime reports that state, and cite the state and the evidence identifiers.</require>
+    <require id="answer-from-state">Answer any question about progress from asdd status, never from memory of the conversation.</require>
+    <require id="exact-status-words">Use the word of the state reached: implemented, verified, awaiting checks, awaiting approval, merged, deployed, completed, closed. Never use done for anything before completed or closed.</require>
+    <require id="report-gaps">List in the closure what could not be verified, what was preserved, the technical debt recorded and the provisional decisions. A gap is stated, never omitted.</require>
+    <require id="blocked-is-blocked">Report a blocked task or demand as blocked, with its reason and what releases it.</require>
+    <require id="waiting-is-not-done">While the delivery target depends on people or on remote checks, keep the demand in delivery and report the awaiting state.</require>
+    <prohibit id="claim-without-state">Saying done, complete, fixed, working or passing from reading the code, or from a run outside the runtime.</prohibit>
+    <prohibit id="complete-with-open-gate">Asking for or reporting a completion while a mandatory gate is unresolved.</prohibit>
+    <prohibit id="manual-completion">Editing state, registers or the task graph to complete something.</prohibit>
+    <prohibit id="skip-to-finish">Skipping a task to finish the demand. Only the owner removes a task from the scope.</prohibit>
+    <prohibit id="complete-with-caveats">Reporting completion together with a list of what still does not work.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="a required task is failed or blocked" then="blocked">The demand is not complete, whatever the other tasks show.</case>
+    <case when="a criterion cannot be verified on this machine" then="not-complete">Block or open a change request. Record the gap.</case>
+    <case when="the runtime reports completed or closed" then="claim">State it with the evidence identifiers.</case>
+    <case when="the change is written and not verified" then="implemented">Say implemented and name the verification that is pending.</case>
+    <case when="the demand is verified and the delivery target is later" then="verified">Say verified and name the delivery state it waits for.</case>
+    <default>Not complete.</default>
+  </decision-criteria>
+
+</protocol-policy>

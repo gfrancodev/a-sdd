@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification demand="DEMAND-002" task="TASK-001" version="1.0" revision="c5d88b877a583f15b46aee2d9ffca892f9840856">
+  <criterion id="AC-001" status="passed">
+    <method>attestation</method>
+    <evidence ref="EV-000028"></evidence>
+    <notes>Ran go test -run TestMultiply -v: Multiply(6, 7) returned 42 and a nil error</notes>
+  </criterion>
+  <criterion id="AC-002" status="not-verified">
+    <method>attestation</method>
+    <notes>no evidence on the current revision</notes>
+  </criterion>
+  <criterion id="AC-003" status="passed">
+    <method>test.unit</method>
+    <evidence ref="EV-000034"></evidence>
+    <notes>exit code 0</notes>
+  </criterion>
+  <criterion id="AC-004" status="passed">
+    <method>quality.lint</method>
+    <evidence ref="EV-000031"></evidence>
+    <notes>exit code 0</notes>
+  </criterion>
+</verification>

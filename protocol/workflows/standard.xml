@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow id="standard" version="1.0" entity="demand" enters-from="classified" continues-with="delivery">
+  <description>Complete flow: understanding, planning, decision refinement, master specification, autonomous execution and final validation.</description>
+  <applicability condition="standard-required"/>
+  <phase id="understanding" state="understanding">
+    <use-skill ref="project-discovery"/>
+    <use-skill ref="brainstorming"/>
+  </phase>
+  <phase id="planning" state="planning">
+    <use-skill ref="planning"/>
+    <use-skill ref="architecture"/>
+    <produce artifact="task-graph"/>
+    <gate ref="planning.complete"/>
+  </phase>
+  <phase id="refinement" state="refinement">
+    <use-skill ref="decision-refinement"/>
+    <repeat until="critical-decisions-resolved" max="10">
+      <action evaluation="cognitive">identify-unresolved-decisions</action>
+      <action evaluation="cognitive">investigate-evidence</action>
+      <question ref="demand-decisions"/>
+      <persist artifact="decision-register"/>
+      <action evaluation="cognitive">reconcile-plan</action>
+    </repeat>
+    <gate ref="decisions.resolved"/>
+  </phase>
+  <phase id="specification" state="specification">
+    <use-skill ref="specification"/>
+    <produce artifact="master-specification"/>
+    <gate ref="master-spec.valid"/>
+    <gate ref="demand.definition-of-ready"/>
+    <gate ref="demand.authorized"/>
+  </phase>
+  <phase id="execution" state="execution">
+    <for-each source="eligible-tasks" strategy="dependency-aware">
+      <use-skill ref="specification"/>
+      <produce artifact="task-specification"/>
+      <gate ref="task-spec.valid"/>
+      <resolve-capability ref="task.execution"/>
+      <use-skill ref="agent-routing"/>
+      <execute/>
+      <emit event="task.verify"/>
+      <use-skill ref="verification"/>
+      <gate ref="task.verification"/>
+      <gate ref="task.definition-of-done"/>
+      <checkpoint/>
+    </for-each>
+    <gate ref="all-required-tasks-verified"/>
+  </phase>
+  <phase id="verification" state="verification">
+    <emit event="demand.verify"/>
+    <use-skill ref="traceability"/>
+    <use-skill ref="audit"/>
+    <gate ref="all-original-objectives-validated"/>
+    <gate ref="security.clean"/>
+  </phase>
+</workflow>

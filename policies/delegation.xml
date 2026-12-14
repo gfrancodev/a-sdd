@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.delegation" version="1.0">
+  <description>When a task is handed to another agent and under which terms. Delegation transfers work. Responsibility for the result stays with the agent that delegated.</description>
+
+  <principles>
+    <principle id="evidence-over-claim">What a delegated agent reports is a claim until the runtime verifies it.</principle>
+    <principle id="prefer-shortest-compliant-path">Delegate only when it costs less than doing the work in the current context.</principle>
+    <principle id="context-is-progressive">A delegated agent receives the context of its task and nothing else.</principle>
+  </principles>
+
+  <rules>
+    <require id="governance-enables">Delegate only when the governance policy agents.delegation.enabled is true and the harness can start another agent. Otherwise execute the tasks in the current agent, in sequence.</require>
+    <require id="contract-first">Write the contract of protocol/contracts/delegation-contract.xml before every delegation. The runtime checks it at the event task.before-delegate and refuses a delegation without task, write scope and acceptance criteria.</require>
+    <require id="lease-before-start" gate="task.ready">Lease the task through the runtime before the delegated agent starts. A task has one executor at a time: while the delegation lasts nobody else writes in its write scope.</require>
+    <require id="lifecycle-stays-here">The agent that delegates starts, verifies and completes the task through the runtime. The delegated agent changes files and reports.</require>
+    <require id="minimal-context">Give the delegated agent the task specification, the requirements and decisions it references, the files of its write scope, the policies that apply and the results of its dependencies. Do not give it the conversation.</require>
+    <require id="isolate">Give every delegated agent a separate context and a write scope restricted to its task. Give it a separate worktree when another task writes at the same time.</require>
+    <require id="same-governance">A delegated agent works under the same constitution, authority model and effective governance. Its own instructions grant nothing beyond them.</require>
+    <require id="block-instead-of-ask">A delegated agent that meets a stop condition stops and returns a block with evidence. It does not ask the user and does not decide for an authority.</require>
+    <require id="existing-agent-first">Prefer an agent the project declares, then a native agent of the harness with the matching capability. Create a temporary agent only when neither fits.</require>
+    <require id="integrate-and-verify">Review what returns against the contract, integrate it and verify the task through the runtime. Only then does the task advance.</require>
+    <require id="independent-reviewer">When governance asks for an independent review, the reviewer is not the implementer and receives the specification and the change, not the reasoning of the implementer.</require>
+    <prohibit id="nested-delegation">A delegated agent delegating its task, or part of it, again.</prohibit>
+    <prohibit id="delegate-authority">Delegating a critical decision, an approval, the integration or the completion of a task.</prohibit>
+    <prohibit id="delegate-the-unclear">Delegating a task whose contract cannot be written clearly. A task that cannot be briefed is not understood well enough to hand off.</prohibit>
+    <prohibit id="overlapping-delegations">Running two delegations whose write scopes intersect at the same time.</prohibit>
+    <prohibit id="accept-report-as-proof">Advancing a task because the delegated agent said it passed.</prohibit>
+    <prohibit id="secret-in-brief">Placing a secret value in the contract or in the context of a delegation.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="a deterministic capability does the work: format, lint, build, test" then="capability">Run the capability. No agent is needed.</case>
+    <case when="the work is the review of a change, and the change is security sensitive or governance asks for an independent review" then="delegate">Delegate the review to an agent that did not implement.</case>
+    <case when="the contract cannot be written clearly" then="self">A task that cannot be briefed is not understood well enough to hand off.</case>
+    <case when="tasks write to the same files" then="sequence">Run them one after the other.</case>
+    <case when="the demand is trivial or the change is localized" then="self">Briefing costs more than the work.</case>
+    <case when="tasks depend strongly on each other or on context already loaded" then="self">Execute them in sequence in the current agent.</case>
+    <case when="tasks on two sides of a contract are independent once the contract exists" then="delegate">Verify the contract task first, then delegate both sides in parallel.</case>
+    <case when="tasks are independent and their write scopes are disjoint" then="delegate">Delegate in parallel, up to the governance policy agents.max-parallel-tasks.</case>
+    <case when="the work is a broad read only investigation" then="delegate">Delegate with a read only scope and ask for conclusions, not file contents.</case>
+    <default>Execute in the current agent.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="depth.maximum" value="1">Levels of delegation below the agent that holds the demand.</parameter>
+  </parameters>
+
+</protocol-policy>

@@ -1,0 +1,31 @@
+{
+ "demand": {
+  "id": "DEMAND-003",
+  "title": "Persist the calculation history",
+  "state": "blocked",
+  "delivery": "not-started",
+  "delivery_target": "ready-for-review",
+  "workflow": "lightweight",
+  "type": "feature-development",
+  "complexity": "M",
+  "risk": "medium",
+  "objective": "Each calculation is appended to a history store that survives a restart",
+  "criteria": [
+   {
+    "id": "AC-001",
+    "text": "A calculation made before a restart is listed after it"
+   },
+   {
+    "id": "AC-002",
+    "text": "The history store rejects a corrupted record instead of loading it"
+   }
+  ]
+ },
+ "workflow": "lightweight",
+ "ready_to_advance": false,
+ "exit_gates": [],
+ "open_tasks": 0,
+ "workable_tasks": [],
+ "tasks": [],
+ "leases": []
+}

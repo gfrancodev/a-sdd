@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.quality" version="1.0" scope="onboarding" domain="quality">
+  <title>Quality</title>
+  <description>Asked only when discovery cannot tell how the project keeps its code consistent and tested.</description>
+
+  <question id="GOV-QA-001" policy="quality.lint.enabled" severity="high" persistence="repository" authority="owner">
+    <title>Should static analysis block a task?</title>
+    <context>A linter catches defects before review. When it blocks, every task ends lint clean. When it does not, findings accumulate.</context>
+    <discovery>
+      <inspect>quality.lint</inspect>
+      <inspect>ci.lint</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="block" value="true">
+        <label>Block the task until lint passes</label>
+        <benefit>Defects are fixed while the context is fresh.</benefit>
+        <trade-off>A noisy configuration slows every task down.</trade-off>
+      </option>
+      <option id="off" value="false">
+        <label>Do not run lint as a control</label>
+        <benefit>Nothing to configure.</benefit>
+        <trade-off>Findings reach review or production.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="block">Recommended when the project already has a linter configured. Without one, choose off and record the debt, or provision a linter first.</recommendation>
+    <impact>
+      <policy-ref>quality.lint.enabled</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-QA-002" when-option="block"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-QA-002" policy="quality.warnings-as-errors" severity="medium" persistence="repository" authority="owner">
+    <title>Do warnings fail the control?</title>
+    <context>Tools separate errors from warnings. Treating warnings as failures keeps the code base clean and costs more rework.</context>
+    <discovery>
+      <inspect>quality.lint</inspect>
+      <inspect>quality.typecheck</inspect>
+      <inspect>quality.baseline</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="errors-only" value="false">
+        <label>Only errors fail</label>
+        <benefit>Less rework on existing code.</benefit>
+        <trade-off>Warnings accumulate.</trade-off>
+      </option>
+      <option id="strict" value="true">
+        <label>Warnings fail too</label>
+        <benefit>No warning is ever left behind.</benefit>
+        <trade-off>Legacy code may need cleanup before any change passes.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="errors-only">Start with errors only and tighten later.</recommendation>
+    <impact>
+      <policy-ref>quality.warnings-as-errors</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-QA-003" policy="testing.task-scope" severity="high" persistence="repository" authority="owner">
+    <title>Which tests should run after each task?</title>
+    <context>The duration of the suite decides the cost. Running everything after each task finds regressions early and multiplies that duration by the number of tasks. Running only the affected tests is fast and leaves the rest to the end of the demand, where the whole suite runs.</context>
+    <discovery>
+      <inspect>testing.frameworks</inspect>
+      <inspect>testing.suite-size</inspect>
+      <inspect>testing.suite-duration</inspect>
+      <inspect>testing.affected-selection</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="affected" value="affected">
+        <label>Tests affected by the task</label>
+        <benefit>Each task is verified in seconds or a few minutes.</benefit>
+        <trade-off>A regression far from the change appears only at the end of the demand.</trade-off>
+      </option>
+      <option id="module" value="module">
+        <label>Every test of the changed modules</label>
+        <benefit>Regressions inside a module appear at once, without the cost of the whole suite.</benefit>
+        <trade-off>Slower than affected tests, and blind to other modules until the end.</trade-off>
+      </option>
+      <option id="all" value="all">
+        <label>The whole suite</label>
+        <benefit>Every regression is found in the task that caused it.</benefit>
+        <trade-off>The duration of the suite is paid once per task.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="affected">Recommended when the whole suite takes more than a few minutes. With a suite that runs in seconds, choose all.</recommendation>
+    <impact>
+      <policy-ref>testing.task-scope</policy-ref>
+      <policy-ref>testing.unit.required</policy-ref>
+      <policy-ref>testing.suite.required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-QA-004" policy="testing.coverage.enforced" severity="medium" persistence="repository" authority="owner">
+    <title>Should a coverage minimum block a demand?</title>
+    <context>Coverage shows which code the tests executed, not whether they would notice a defect. A minimum keeps untested code from being delivered. Measured on the whole project, it can fail a demand because of code written years ago.</context>
+    <discovery>
+      <inspect>testing.coverage</inspect>
+      <inspect>testing.coverage-threshold</inspect>
+      <inspect>ci.coverage</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="enforce" value="true">
+        <label>Block below the minimum</label>
+        <benefit>New code never arrives without tests that execute it.</benefit>
+        <trade-off>Tests may be written to reach the number instead of to check behaviour.</trade-off>
+      </option>
+      <option id="record" value="false">
+        <label>Measure and record only</label>
+        <benefit>No demand is blocked by a number.</benefit>
+        <trade-off>Coverage can fall with every delivery.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="enforce">Recommended when the project already measures coverage. Without a coverage tool, choose record.</recommendation>
+    <impact>
+      <policy-ref>testing.coverage.enforced</policy-ref>
+      <policy-ref>testing.coverage.minimum</policy-ref>
+      <policy-ref>testing.coverage.scope</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-QA-005" when-option="enforce"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-QA-005" policy="testing.coverage.minimum" severity="medium" persistence="repository" authority="owner">
+    <title>What is the lowest accepted coverage?</title>
+    <context>The number applies to the code the demand changed, unless the project measures the whole code base. A high number on changed code is cheap to keep. The same number on old code can take weeks to reach.</context>
+    <discovery>
+      <inspect>testing.coverage-threshold</inspect>
+      <inspect>ci.coverage</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="true">
+      <option id="minimum-80" value="80">
+        <label>80 percent</label>
+        <benefit>Reachable for most code without tests written only for the number.</benefit>
+        <trade-off>One line in five can stay unexecuted.</trade-off>
+      </option>
+      <option id="minimum-90" value="90">
+        <label>90 percent</label>
+        <benefit>Little changed code escapes the tests.</benefit>
+        <trade-off>Error paths that are hard to provoke need extra work.</trade-off>
+      </option>
+      <option id="minimum-70" value="70">
+        <label>70 percent</label>
+        <benefit>Rarely blocks a demand.</benefit>
+        <trade-off>Almost a third of the changed code can be delivered unexecuted.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="minimum-80">Keep the threshold the project already configures. Without one, start at 80 on changed code.</recommendation>
+    <impact>
+      <policy-ref>testing.coverage.minimum</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-QA-006" policy="testing.pre-existing-failures" severity="high" persistence="repository" authority="owner">
+    <title>What happens with tests that already fail before a demand starts?</title>
+    <context>The agent records a baseline before it changes anything. Failures in the baseline were not caused by the demand. Treating them as regressions sends the agent to fix code outside its scope. Ignoring their identity hides a new failure behind an old one.</context>
+    <discovery>
+      <inspect>testing.baseline</inspect>
+      <inspect>testing.known-failures</inspect>
+      <inspect>ci.status</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="baseline" value="baseline">
+        <label>Record them and block only on new or worse failures</label>
+        <benefit>Work continues in a project that is not green, and regressions are still caught.</benefit>
+        <trade-off>The old failures stay until a demand is opened for them.</trade-off>
+      </option>
+      <option id="fix-first" value="fix-first">
+        <label>Fix them in a first task</label>
+        <benefit>Every demand leaves the suite green.</benefit>
+        <trade-off>The demand grows with work nobody asked for.</trade-off>
+      </option>
+      <option id="block" value="block">
+        <label>Do not start until the suite is green</label>
+        <benefit>A red suite is never accepted as normal.</benefit>
+        <trade-off>One broken test stops every demand.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="baseline">Use the baseline. Failures are compared by identity, so a new failure cannot hide behind an old one.</recommendation>
+    <impact>
+      <policy-ref>testing.pre-existing-failures</policy-ref>
+      <policy-ref>engineering.technical-debt.handling</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

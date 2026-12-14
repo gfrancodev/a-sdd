@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="testing" version="1.0">
+  <title>Testing</title>
+  <description>Which tests run, when they run and what counts as enough. Every enabled control becomes a verification hook.</description>
+
+  <policy-definition id="testing.unit.required" type="boolean" default="true">
+    <description>Run the tests that cover a task during its verification. A failure sends the task to rework.</description>
+  </policy-definition>
+  <policy-definition id="testing.task-scope" type="enum" default="affected">
+    <description>Which tests the task verification runs.</description>
+    <option value="affected">The tests of the files the task changed and of what depends on them.</option>
+    <option value="module">Every test of the modules the task changed.</option>
+    <option value="all">The whole suite after every task.</option>
+  </policy-definition>
+  <policy-definition id="testing.suite.required" type="boolean" default="true">
+    <description>Run the whole test suite during demand verification. A failure sends the demand to rework.</description>
+  </policy-definition>
+  <policy-definition id="testing.integration.required" type="boolean" default="false">
+    <description>Run the integration tests of the project during demand verification, with the services they need.</description>
+  </policy-definition>
+  <policy-definition id="testing.e2e.strategy" type="enum" default="by-impact">
+    <description>When the end to end tests of the project run during demand verification.</description>
+    <option value="never">End to end tests are left to the pipeline.</option>
+    <option value="by-impact">They run when the demand changes a user journey or a public interface.</option>
+    <option value="always">They run for every demand.</option>
+  </policy-definition>
+  <policy-definition id="testing.coverage.enforced" type="boolean" default="false">
+    <description>Fail demand verification when coverage is below the minimum of this catalog.</description>
+  </policy-definition>
+  <policy-definition id="testing.coverage.minimum" type="integer" default="80" minimum="0" maximum="100">
+    <description>Lowest accepted coverage, in percent, when coverage is enforced.</description>
+  </policy-definition>
+  <policy-definition id="testing.coverage.scope" type="enum" default="changed-code">
+    <description>What the coverage minimum is measured on.</description>
+    <option value="changed-code">The lines the demand added or changed.</option>
+    <option value="project">The whole project. Old uncovered code can fail a demand that did not touch it.</option>
+  </policy-definition>
+  <policy-definition id="testing.mutation.enabled" type="boolean" default="false">
+    <description>Run mutation testing during demand verification. A score below the minimum sends the demand to rework on its tests.</description>
+  </policy-definition>
+  <policy-definition id="testing.mutation.minimum-score" type="integer" default="60" minimum="0" maximum="100">
+    <description>Lowest accepted share of killed mutants, in percent, when mutation testing is enabled.</description>
+  </policy-definition>
+  <policy-definition id="testing.mutation.scope" type="enum" default="changed-code">
+    <description>Which code mutation testing changes to see whether the tests notice. A wider scope takes longer.</description>
+    <option value="changed-code">The lines the demand added or changed.</option>
+    <option value="module">Every file of the modules the demand changed.</option>
+    <option value="project">The whole project.</option>
+  </policy-definition>
+  <policy-definition id="testing.pre-existing-failures" type="enum" default="baseline">
+    <description>How tests that already failed before the demand started are treated.</description>
+    <option value="baseline">They are recorded in the baseline by identity. Only a new or worsened failure blocks the demand.</option>
+    <option value="block">The demand does not start until the suite is green.</option>
+    <option value="fix-first">The agent adds a task that fixes them before the first task of the demand.</option>
+  </policy-definition>
+  <policy-definition id="testing.existing-tests.modification" type="enum" default="justified">
+    <description>Whether the agent may change a test or a snapshot that existed before the demand. Deleting or weakening a test to make it pass stays forbidden under every value.</description>
+    <option value="justified">Allowed when a requirement of the demand changes the expected behaviour. The justification is recorded with the requirement.</option>
+    <option value="ask">Each change of an existing test waits for the owner.</option>
+    <option value="never">Existing tests are never changed. A task that needs it is blocked.</option>
+  </policy-definition>
+</policy-catalog>

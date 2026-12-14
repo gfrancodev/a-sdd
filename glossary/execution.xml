@@ -1,0 +1,554 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.execution" version="1.0">
+
+  <concept id="evaluation-kinds" category="execution">
+    <definition>The three ways an outcome is reached: deterministic, cognitive and hybrid.</definition>
+    <semantics>A deterministic outcome is computed by the runtime from files, states, exit codes and recorded evidence. The agent asks for it and accepts it, and never overrides or restates it. A cognitive outcome needs judgment: understanding, design, writing code, weighing trade offs. A hybrid outcome is proposed by the agent and then checked or recorded by the runtime, as in the classification of a demand. Do not reason where the runtime computes, and do not ask the runtime where judgment is required.</semantics>
+  </concept>
+
+  <element name="behavior" category="flow" context="root navigation">
+    <definition>The flow of steps that conducts a skill or an agent.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the behavior document. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the behavior document. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the behavior document. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it holds one entrypoint and one flow. Start at the entrypoint, perform the instructions of the current step and move only along the transitions that the step declares. The validator rejects a behavior with a transition to an unknown step, a step that cannot be reached or a step without an exit. Inside navigation it points to that document.</semantics>
+  </element>
+
+  <element name="flow" category="flow" context="behavior">
+    <definition>The set of steps of a behavior.</definition>
+    <semantics>Steps are not executed in document order. Only next, route, return, complete and block move the execution out of a step.</semantics>
+  </element>
+
+  <element name="step" category="flow" context="flow implementation-steps procedure scenario">
+    <definition>One unit of work: in a behavior flow, in a skill procedure, in an evaluation scenario or in an implementation plan.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the step. Required in a behavior flow and in an evaluation scenario.</attribute>
+      <attribute name="title" type="text">Short heading of the step.</attribute>
+      <attribute name="evaluation" type="enumeration">deterministic when the runtime decides the outcome, cognitive when the agent judges, hybrid when both take part.</attribute>
+    </attributes>
+    <semantics>In a behavior flow, perform the instructions in order and leave through next, route, complete, return or block. In a skill procedure, perform the steps in document order, each one after the previous one finished. In an evaluation scenario it is one command that the evaluator runs, with its expected outcome. Inside implementation-steps it is one planned action of the task, in the order it should be done.</semantics>
+  </element>
+
+  <element name="workflow" category="flow" context="root execution metadata workflow-index">
+    <definition>The sequence of phases that takes an entity through its states.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the workflow. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the workflow. Only on the root.</attribute>
+      <attribute name="entity" type="identifier">Entity whose state machine the workflow follows, such as demand or task. Only on the root.</attribute>
+      <attribute name="enters-from" type="identifier">State the entity must be in for the workflow to start. Only on the root.</attribute>
+      <attribute name="continues-with" type="identifier">Workflow that takes over after the last phase. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Identifier of the workflow inside workflow-index. Index identifier of the workflow index inside execution of an agent.</attribute>
+      <attribute name="resource" type="reference">Index identifier of the workflow document. Only inside workflow-index.</attribute>
+      <attribute name="condition" type="identifier">Named condition under which the workflow applies. Only inside workflow-index.</attribute>
+    </attributes>
+    <semantics>As a root it defines phases, each bound to one state of the entity. The runtime selects the workflow, tells the agent the current phase and decides when the entity moves to the next state. The agent performs the instructions of the current phase and skips none. The validator rejects a workflow whose phases do not follow transitions of the state machine of the entity. Inside workflow-index it registers a workflow and where its document is. Inside execution of an agent it names the workflow index that the agent follows. Inside metadata of a master specification it records the workflow selected for the demand.</semantics>
+  </element>
+
+  <element name="workflow-index" category="flow" context="root navigation">
+    <definition>The list of the workflows and the rule that selects one for a demand.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the workflow index. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the workflow index. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the workflow index. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it registers every workflow and holds the selection. The runtime evaluates the selection. The agent never picks a workflow by preference. Inside navigation it points to that document.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="selection" category="flow" context="workflow-index">
+    <definition>The ordered cases that choose the workflow of a demand.</definition>
+    <semantics>The runtime evaluates the cases in document order and takes the workflow of the first case whose condition holds. When none holds it takes the default.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="phase" category="flow" context="workflow">
+    <definition>One stage of a workflow, bound to one state of the entity.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the phase inside the workflow.</attribute>
+      <attribute name="title" type="text">Short heading of the phase.</attribute>
+      <attribute name="state" type="identifier" required="true">State of the entity during the phase. A state appears in at most one phase of a workflow.</attribute>
+    </attributes>
+    <semantics>While the entity is in the state, perform the instructions of the phase in order. The phase is finished when its instructions are done and its gates pass. The runtime then performs the transition to the state of the next phase.</semantics>
+  </element>
+
+  <element name="action" category="instruction" context="allow approval deny fallback for-each on on-failure otherwise phase prohibit repeat retry step unless when">
+    <definition>A named piece of work or a named permission.</definition>
+    <attributes>
+      <attribute name="ref" type="identifier">Identifier of an action defined elsewhere.</attribute>
+      <attribute name="evaluation" type="enumeration">deterministic when the runtime performs or checks it, cognitive when the agent reasons, hybrid when both take part.</attribute>
+    </attributes>
+    <semantics>As an instruction, the text names the work to do: do exactly that, with reasoning when the evaluation is cognitive. Inside allow, approval or deny it names something the agent may do freely, may do only after approval or may never do. Inside on-failure it names what to do after the failure, in order. Inside prohibit of an execution policy it names an action that is forbidden during the demand.</semantics>
+  </element>
+
+  <element name="execute" category="instruction" context="fallback for-each on otherwise phase repeat retry step steps unless verification-commands when">
+    <definition>Run something: a runtime command, a capability or the work of the current task.</definition>
+    <attributes>
+      <attribute name="capability" type="identifier">Capability to run. The runtime resolves it to a provider of the project.</attribute>
+      <attribute name="optional" type="boolean">true when a missing provider skips the step instead of failing the hook. Only inside steps of a hook.</attribute>
+    </attributes>
+    <semantics>As an instruction with text, run the stated command line exactly as written and act on its output. It is usually a command of the runtime and sometimes a read only command of the project, such as a Git query. With a capability, the run goes through the runtime, which resolves the provider and records the result. With neither text nor capability, carry out the current unit of work with the executor resolved just before it: in a workflow, implement the current task as its specification describes. Inside steps of a hook the runtime runs the capability when the event is raised. Inside verification-commands of a task specification it names a capability that the runtime runs to verify the task. Never replace a run with a statement about its result.</semantics>
+  </element>
+
+  <element name="run-workflow" category="instruction" context="fallback for-each on otherwise phase repeat retry route step unless when">
+    <definition>Run another workflow from the current point.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Identifier of the workflow.</attribute>
+    </attributes>
+    <semantics>Ask the runtime to start the referenced workflow and follow its phases to the end before continuing. Inside a route of a skill it is the workflow that the route selects.</semantics>
+  </element>
+
+  <element name="emit" category="instruction" context="fallback for-each on otherwise phase repeat retry step transition unless when">
+    <definition>Signal a lifecycle event.</definition>
+    <attributes>
+      <attribute name="event" type="identifier" required="true">Identifier of an event declared in the lifecycle.</attribute>
+    </attributes>
+    <semantics>The runtime raises the event and runs every hook bound to it. Inside a transition the event is raised when the transition is performed. As an instruction the agent asks the runtime to raise it through the matching command and never acts as if the hooks had run. A blocking hook that fails stops what follows.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="produce" category="instruction" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Create an artifact for the first time.</definition>
+    <attributes>
+      <attribute name="artifact" type="identifier" required="true">Identifier of the artifact in the artifact registry.</attribute>
+    </attributes>
+    <semantics>Write the artifact with the skill that owns it, at the location and with the root element that its registry entry states. The gate that follows validates the result.</semantics>
+  </element>
+
+  <element name="persist" category="instruction" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Save the current content of an artifact.</definition>
+    <attributes>
+      <attribute name="artifact" type="identifier" required="true">Identifier of the artifact in the artifact registry.</attribute>
+    </attributes>
+    <semantics>Write what was decided or learned into the artifact now, so that it survives the loss of the conversation. A register owned by the runtime is written through the runtime.</semantics>
+  </element>
+
+  <element name="checkpoint" category="record" context="root fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>A recorded point from which the execution can resume.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier">Demand the checkpoint belongs to. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the checkpoint document. Only on the root.</attribute>
+      <attribute name="sequence" type="integer">Position of the checkpoint among the checkpoints of the demand. The highest is the latest. Only on the root.</attribute>
+      <attribute name="state" type="identifier">State of the demand when the checkpoint was recorded. Only on the root.</attribute>
+      <attribute name="revision" type="text">Revision of the repository when the checkpoint was recorded. Only on the root.</attribute>
+      <attribute name="created-at" type="text">When the checkpoint was recorded. Only on the root.</attribute>
+      <attribute name="harness" type="text">Harness that was running when the checkpoint was recorded. Only on the root.</attribute>
+      <attribute name="workflow" type="identifier">Workflow the demand was running. Only on the root.</attribute>
+      <attribute name="phase" type="identifier">Phase of the workflow the demand was in. Only on the root.</attribute>
+      <attribute name="open-tasks" type="integer">How many required tasks were not verified, completed or skipped. Only on the root.</attribute>
+      <attribute name="open-decisions" type="integer">How many critical decisions of the demand were unresolved. Only on the root.</attribute>
+      <attribute name="open-questions" type="integer">How many critical questions of the project were unanswered. Only on the root.</attribute>
+      <attribute name="last-evidence" type="text">Identifier of the newest evidence record of the demand. Only on the root.</attribute>
+    </attributes>
+    <semantics>As an instruction, ask the runtime to record a checkpoint now. As a root it is that record: the state of the demand, its position in the workflow, the state of each task, the leases held, the newest evidence, what is still open, the revision and the next action. To resume, read the latest checkpoint and continue from its next action without relying on the conversation.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="next-action" category="record" context="checkpoint">
+    <definition>What must be done first when the execution resumes from a checkpoint.</definition>
+    <semantics>On resume, confirm the state with the runtime and do this before anything else.</semantics>
+  </element>
+
+  <element name="lease" category="record" context="checkpoint">
+    <definition>The reservation of a task by one executor at the time a checkpoint was recorded.</definition>
+    <attributes>
+      <attribute name="task" type="record-identifier" required="true">Task that was reserved.</attribute>
+      <attribute name="owner" type="text" required="true">Executor that held the task.</attribute>
+      <attribute name="expires-at" type="text" required="true">When the reservation ends unless its owner renews it.</attribute>
+    </attributes>
+    <semantics>On resume, a lease that did not expire means its owner may still be working: confirm with the runtime before touching the task. An expired lease lets another executor take the task.</semantics>
+  </element>
+
+  <element name="note" category="record" context="checkpoint">
+    <definition>A remark kept with a checkpoint.</definition>
+    <semantics>Context for whoever resumes. It carries no instruction and no evidence.</semantics>
+  </element>
+
+  <element name="restore" category="instruction" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Recover the execution state from what was persisted.</definition>
+    <semantics>Ask the runtime for the persisted state and continue from it. The persisted state prevails over the conversation.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="when" category="control" context="fallback for-each hook on otherwise phase repeat retry step unless when">
+    <definition>A block or a hook that applies only when a condition holds.</definition>
+    <attributes>
+      <attribute name="condition" type="identifier">Named condition that must hold.</attribute>
+      <attribute name="policy" type="identifier">Governance policy whose value decides whether the hook runs. Only in a hook.</attribute>
+      <attribute name="equals" type="text">Value the policy must have. Only in a hook.</attribute>
+    </attributes>
+    <semantics>As an instruction, evaluate the condition, named by the attribute or written as an inline condition child, and perform the inner instructions only when it is true. In a hook it holds no instructions: the runtime runs the hook only when the policy has the stated value and the named condition holds. A hook with several when elements runs only when all of them hold.</semantics>
+  </element>
+
+  <element name="unless" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>A block that applies only when a condition does not hold.</definition>
+    <attributes>
+      <attribute name="condition" type="identifier">Named condition that must not hold.</attribute>
+    </attributes>
+    <semantics>Evaluate the condition, named by the attribute or written as an inline condition child, and perform the inner instructions only when it is false.</semantics>
+  </element>
+
+  <element name="otherwise" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>The alternative of the when or unless block that precedes it.</definition>
+    <semantics>Perform the inner instructions only when the block immediately before it was not performed.</semantics>
+  </element>
+
+  <element name="route" category="control" context="fallback for-each on otherwise phase repeat retry routing step unless when">
+    <definition>A choice among targets.</definition>
+    <attributes>
+      <attribute name="complexity" type="text">Complexity classes the route applies to, separated by spaces. Only inside routing of a skill.</attribute>
+      <attribute name="condition" type="identifier">Named condition under which the route applies. Only inside routing of a skill.</attribute>
+    </attributes>
+    <semantics>As an instruction, evaluate the cases in document order and take the target of the first case whose condition holds, or the default when none holds. Inside routing of a skill it is one way the skill may proceed: when its complexity and condition match the demand, follow its children, which name a strategy, a skill to load, a delegation or a workflow.</semantics>
+  </element>
+
+  <element name="case" category="control" context="criteria decision-criteria edge-cases route selection">
+    <definition>One alternative: of a route, of decision criteria or of the edge cases of a task.</definition>
+    <attributes>
+      <attribute name="condition" type="identifier">Named condition that selects the case. Only in a route or a selection.</attribute>
+      <attribute name="next" type="reference">Step to move to. Only in a route or a selection.</attribute>
+      <attribute name="workflow" type="identifier">Workflow to run. Only in a route or a selection.</attribute>
+      <attribute name="skill" type="identifier">Skill to use. Only in a route or a selection.</attribute>
+      <attribute name="when" type="text">Situation the guidance applies to, in free text. Only in decision criteria.</attribute>
+      <attribute name="then" type="text">What to do in that situation, as a short word. Only in decision criteria.</attribute>
+    </attributes>
+    <semantics>In a route or a selection the first case whose condition holds is taken. In criteria and decision-criteria, compare the situation with the when attribute and, on a match, do what the then attribute and the text say. Inside edge-cases it describes one unusual input or state that the task must handle.</semantics>
+  </element>
+
+  <element name="default" category="control" context="criteria decision-criteria route selection">
+    <definition>The target or the guidance used when no case applies.</definition>
+    <attributes>
+      <attribute name="next" type="reference">Step to move to. Only in a route or a selection.</attribute>
+      <attribute name="workflow" type="identifier">Workflow to run. Only in a route or a selection.</attribute>
+      <attribute name="skill" type="identifier">Skill to use. Only in a route or a selection.</attribute>
+      <attribute name="id" type="reference">Identifier of the guidance. Only in decision criteria.</attribute>
+      <attribute name="ref" type="reference">Identifier of guidance defined elsewhere. Only in decision criteria.</attribute>
+    </attributes>
+    <semantics>In a route or a selection, take its target when no case holds. In criteria and decision-criteria, follow its text when no case matches the situation.</semantics>
+  </element>
+
+  <element name="repeat" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>A loop that runs until a condition holds.</definition>
+    <attributes>
+      <attribute name="until" type="identifier" required="true">Named condition that ends the loop.</attribute>
+      <attribute name="max" type="integer">Largest number of iterations.</attribute>
+    </attributes>
+    <semantics>Perform the inner instructions, then evaluate the condition, and stop when it holds. Never iterate more than max times. When the limit is reached and the condition still does not hold, stop and report it instead of continuing.</semantics>
+  </element>
+
+  <element name="for-each" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>A loop over the items of a named source.</definition>
+    <attributes>
+      <attribute name="source" type="identifier" required="true">Name of the set of items to go through, such as eligible-tasks or milestones.</attribute>
+      <attribute name="strategy" type="identifier">Order and concurrency of the iteration, such as sequential, dependency-aware or parallel-by-write-scope.</attribute>
+    </attributes>
+    <semantics>Obtain the items that the source names and perform the inner instructions once for each item, in the way the strategy states. For tasks the runtime decides which ones are eligible: ask it and never pick a task from memory. Tasks whose write scopes overlap never run at the same time.</semantics>
+  </element>
+
+  <element name="retry" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>A bounded repetition of work that failed.</definition>
+    <attributes>
+      <attribute name="max" type="integer" required="true">Largest number of attempts.</attribute>
+      <attribute name="on" type="identifier">Error that triggers a new attempt.</attribute>
+    </attributes>
+    <semantics>When the named error happens, perform the inner instructions and try again, up to max attempts. Every attempt must change something: fix the cause first. After the last attempt, stop and let the failure follow the error model.</semantics>
+  </element>
+
+  <element name="fallback" category="control" context="adapter fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>What to do when the preferred way is not available.</definition>
+    <semantics>As an instruction, perform the inner instructions only when the instruction before it could not be carried out. In an adapter it lists how the plugin still works when the harness lacks a native feature. A fallback reaches the same control by another way. It never removes a mandatory control.</semantics>
+  </element>
+
+  <element name="recover" category="instruction" context="error fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>The recovery of a failed control.</definition>
+    <attributes>
+      <attribute name="policy" type="reference">Protocol policy that governs the recovery.</attribute>
+    </attributes>
+    <semantics>Find the cause of the failure, fix it and run the control again, within the limits of the named policy. Inside an error of the error model it is the recovery that the error requires. A recovery never bypasses, weakens or removes the control that failed.</semantics>
+    <evaluation>hybrid</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="rollback" category="instruction" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Undo the changes of a piece of work that failed.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the rollback inside its component.</attribute>
+      <attribute name="ref" type="reference">Identifier of a rollback strategy defined elsewhere.</attribute>
+    </attributes>
+    <semantics>Return the workspace to the state before the failed work, as the text or the referenced strategy describes. Never discard work that does not belong to the failed change.</semantics>
+  </element>
+
+  <element name="next" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>A transition to another step of the flow.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Identifier of the step.</attribute>
+    </attributes>
+    <semantics>Move to the named step. A step lists one next element for every step it can move to, and its route decides which one is taken. The validator rejects a next that names an unknown step.</semantics>
+  </element>
+
+  <element name="return" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Hand control back to the caller.</definition>
+    <semantics>End the current flow or block and continue where it was invoked, with what it produced.</semantics>
+  </element>
+
+  <element name="complete" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>The normal end of a flow.</definition>
+    <semantics>The flow is finished. This does not complete a task or a demand: only the runtime does that, after the gates pass.</semantics>
+  </element>
+
+  <element name="block" category="control" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Stop because something outside the current work prevents progress.</definition>
+    <attributes>
+      <attribute name="reason" type="identifier" required="true">Identifier of what prevents progress.</attribute>
+    </attributes>
+    <semantics>Stop the current work, have the runtime record the block with its reason and report the reason with evidence and alternatives. Do not look for a way around the cause.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="conditions" category="condition" context="root">
+    <definition>The registry of the named conditions.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>Instructions, gates, hooks and registries refer to a condition by its identifier. A condition is declared here once and is never rewritten where it is used. The validator rejects a reference to a condition that is not declared.</semantics>
+  </element>
+
+  <element name="condition" category="condition" context="conditions exclude include require-approval skip-when unless when">
+    <definition>A statement that is true or false.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the condition. Required inside conditions.</attribute>
+      <attribute name="evaluation" type="enumeration">deterministic when the runtime computes it from fields, cognitive when the agent judges the description, hybrid when both take part. Only inside conditions.</attribute>
+      <attribute name="ref" type="reference">Identifier of a condition declared elsewhere. Only inside include and exclude.</attribute>
+    </attributes>
+    <semantics>Inside conditions it defines a named condition: with operators the runtime computes it, with only a description the agent judges it. Inside when or unless it is an inline expression made of operators. Inside include and exclude it is free text that says when a skill applies or does not apply. Inside skip-when it names a condition under which a question is not asked. Inside require-approval it names a condition under which the agent stops for approval.</semantics>
+  </element>
+
+  <element name="all" category="operator" context="all any condition not">
+    <definition>True when every inner condition is true.</definition>
+    <semantics>Evaluate the inner operators. The result is true only when none of them is false.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="any" category="operator" context="all any condition not">
+    <definition>True when at least one inner condition is true.</definition>
+    <semantics>Evaluate the inner operators. The result is true as soon as one of them is true.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="not" category="operator" context="all any condition not">
+    <definition>True when the inner condition is false.</definition>
+    <semantics>Evaluate the inner operator and invert its result.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="equals" category="operator" context="all any condition not">
+    <definition>True when a field has exactly a value.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a fact supplied by the runtime, written as an area and a name, such as demand.risk. A field that starts with governance names a policy.</attribute>
+      <attribute name="value" type="text" required="true">Value to compare with.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field from the state it holds and compares it with the value as text.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="not-equals" category="operator" context="all any condition not">
+    <definition>True when a field differs from a value.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a fact supplied by the runtime.</attribute>
+      <attribute name="value" type="text" required="true">Value to compare with.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field and the result is true when it is not the value.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="greater-than" category="operator" context="all any condition not">
+    <definition>True when a numeric field is larger than a value.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a numeric fact supplied by the runtime.</attribute>
+      <attribute name="value" type="text" required="true">Number to compare with.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field as a number and compares it with the value.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="less-than" category="operator" context="all any condition not">
+    <definition>True when a numeric field is smaller than a value.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a numeric fact supplied by the runtime.</attribute>
+      <attribute name="value" type="text" required="true">Number to compare with.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field as a number and compares it with the value.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="at-least" category="operator" context="all any condition not">
+    <definition>True when a numeric field is equal to or larger than a value.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a numeric fact supplied by the runtime.</attribute>
+      <attribute name="value" type="text" required="true">Number to compare with.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field as a number and compares it with the value.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="at-most" category="operator" context="all any condition not">
+    <definition>True when a numeric field is equal to or smaller than a value.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a numeric fact supplied by the runtime.</attribute>
+      <attribute name="value" type="text" required="true">Number to compare with.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field as a number and compares it with the value.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="in" category="operator" context="all any condition not">
+    <definition>True when a field has one of several values.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a fact supplied by the runtime.</attribute>
+      <attribute name="values" type="text" required="true">Accepted values, separated by spaces.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field and the result is true when it equals one of the listed values.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="exists" category="operator" context="all any condition not">
+    <definition>True when a field has a value.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a fact supplied by the runtime.</attribute>
+    </attributes>
+    <semantics>The result is true when the runtime has a value for the field, whatever the value is.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="matches" category="operator" context="all any condition not">
+    <definition>True when a field matches a regular expression.</definition>
+    <attributes>
+      <attribute name="field" type="reference" required="true">Name of a fact supplied by the runtime.</attribute>
+      <attribute name="pattern" type="text" required="true">Regular expression in RE2 syntax.</attribute>
+    </attributes>
+    <semantics>The runtime reads the field as text and tests it against the pattern.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="condition-ref" category="operator" context="all any checks condition not">
+    <definition>The use of a named condition inside another condition or as a gate check.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Identifier of the named condition.</attribute>
+      <attribute name="id" type="identifier">Identifier of the check inside its gate. Only as a gate check.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies. Only as a gate check.</attribute>
+    </attributes>
+    <semantics>Inside a condition it stands for the result of the named condition. As a gate check it passes when the named condition holds, and the text says what that means for the gate.</semantics>
+  </element>
+
+  <element name="state-machine" category="state" context="root">
+    <definition>The declaration of the states an entity can be in and of the transitions between them.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the state machine.</attribute>
+      <attribute name="version" type="version" required="true">Version of the state machine.</attribute>
+      <attribute name="entity" type="identifier" required="true">Entity the state machine governs, such as project, demand, task, decision, delivery or resource.</attribute>
+    </attributes>
+    <semantics>The runtime holds the state of every entity and refuses any transition that is not declared here. The agent never sets a state. It asks the runtime for a transition and accepts the answer.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>read-what-the-runtime-refused</action>
+      <action>satisfy-the-gate-or-the-authority</action>
+      <action>request-the-transition-again</action>
+    </on-failure>
+  </element>
+
+  <element name="states" category="state" context="state-machine">
+    <definition>The states of a state machine.</definition>
+    <semantics>An entity is in exactly one of these states at a time.</semantics>
+  </element>
+
+  <element name="state" category="state" context="checks states">
+    <definition>One state of an entity, or a gate check on the state of an entity.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the state, or of the check inside its gate.</attribute>
+      <attribute name="initial" type="boolean">true for the state a new entity starts in. Only inside states.</attribute>
+      <attribute name="terminal" type="boolean">true for a state the entity never leaves. Only inside states.</attribute>
+      <attribute name="exceptional" type="boolean">true for a state outside the normal path, such as blocked, failed or rework-required. Only inside states.</attribute>
+      <attribute name="entity" type="identifier">Entity whose state is checked. Only as a gate check.</attribute>
+      <attribute name="in" type="identifier-list">States that satisfy the check, separated by spaces. Only as a gate check.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies. Only as a gate check.</attribute>
+    </attributes>
+    <semantics>Inside states it declares a state, and the text says what being in it means. As a gate check it passes when the named entity is currently in one of the listed states. For the entity task in a gate of demand scope, every required task must be in one of them.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="transitions" category="state" context="state-machine">
+    <definition>The transitions of a state machine.</definition>
+    <semantics>Only the transitions listed here exist. Any other move is refused.</semantics>
+  </element>
+
+  <element name="transition" category="state" context="transitions">
+    <definition>One allowed move from a set of states to a state.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the transition.</attribute>
+      <attribute name="from" type="identifier-list" required="true">States the entity may be in for the transition to happen, separated by spaces.</attribute>
+      <attribute name="to" type="identifier" required="true">State the entity is in afterwards.</attribute>
+      <attribute name="authority" type="enumeration">Who may trigger the transition: user, owner, maintainer, organization, agent or runtime. Absent when no specific authority is required.</attribute>
+    </attributes>
+    <semantics>The runtime performs it only when the entity is in one of the from states, the requester has the stated authority, every require holds and every gate passes. It then changes the state and raises the events named by emit. A refused transition leaves the state unchanged.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>read-which-gate-or-requirement-refused</action>
+      <action>fix-the-cause</action>
+      <action>request-the-transition-again</action>
+    </on-failure>
+  </element>
+
+  <element name="error-model" category="protocol" context="root">
+    <definition>The catalog of the errors of the process and of how each one is recovered.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the error model.</attribute>
+      <attribute name="version" type="version" required="true">Version of the error model.</attribute>
+    </attributes>
+    <semantics>When something fails, find the matching error here and follow its recovery. No error is handled by ignoring it.</semantics>
+  </element>
+
+  <element name="error" category="protocol" context="error-model">
+    <definition>One kind of failure and its required recovery.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier that error handling, retry and block refer to.</attribute>
+      <attribute name="severity" type="enumeration" required="true">critical, high, medium, low or informational.</attribute>
+      <attribute name="bypass" type="boolean">Always false. No error can be bypassed.</attribute>
+    </attributes>
+    <semantics>When this error happens, perform its recover element. The severity tells how visibly it is reported. The control that failed stays active.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="resource-register" category="record" context="root">
+    <definition>The register of the temporary resources the runtime created or adopted for the demands of a project.</definition>
+    <attributes>
+      <attribute name="version" type="version" required="true">Version of the register.</attribute>
+      <attribute name="updated-at" type="text" required="true">When the runtime last wrote the register.</attribute>
+    </attributes>
+    <semantics>Written only by the runtime, through asdd workspace and asdd resource. Read it with asdd workspace resources. The runtime removes only what this register holds; a resource that is not in it is never touched.</semantics>
+  </element>
+
+  <element name="tracked-resource" category="record" context="resource-register">
+    <definition>One branch, worktree, temporary directory, process or other temporary resource with its owner, origin and state.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the resource.</attribute>
+      <attribute name="kind" type="enumeration" required="true">branch, worktree, temporary-directory, temporary-file, process, container, port, database or credential.</attribute>
+      <attribute name="state" type="enumeration" required="true">State in the resource state machine: planned, active, idle, preserved or removed.</attribute>
+      <attribute name="origin" type="enumeration" required="true">runtime when the runtime created it, adopted when the runtime took over one that already existed.</attribute>
+      <attribute name="demand" type="record-identifier">Demand that owns the resource.</attribute>
+      <attribute name="task" type="record-identifier">Task that uses the resource.</attribute>
+      <attribute name="location" type="text" required="true">Path, name or address of the resource, relative to the project root when it is inside it.</attribute>
+      <attribute name="branch" type="text">Branch the resource holds.</attribute>
+      <attribute name="base-branch" type="text">Branch the work of the resource is integrated into.</attribute>
+      <attribute name="process-id" type="integer">Identifier of the process, for a process.</attribute>
+      <attribute name="reason" type="text">Why the resource exists, or why it was preserved.</attribute>
+      <attribute name="created-at" type="text" required="true">When the resource was registered.</attribute>
+      <attribute name="updated-at" type="text" required="true">When the resource last changed state.</attribute>
+    </attributes>
+    <semantics>A preserved resource holds work that cleanup must not destroy: its reason says what. Release a resource with asdd resource release when its use ends, and remove it only through asdd workspace cleanup or asdd workspace worktree remove, which pass the safe cleanup gate.</semantics>
+  </element>
+
+</glossary>

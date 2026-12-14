@@ -1,0 +1,38 @@
+{
+ "initialized": true,
+ "project_root": "/work/fixture",
+ "git_repository": true,
+ "branch": "main",
+ "tree_state": "dirty",
+ "project": {
+  "name": "fixture",
+  "state": "ready",
+  "protocol": "1.0",
+  "profile": "startup",
+  "governance_hash": "5a0bfbd332e05c968870820c62014e09ece40ff298f50ea78dd92cc4a6182c01",
+  "governance_valid": true,
+  "governance_drifted": false
+ },
+ "active_demand": {
+  "id": "DEMAND-004",
+  "title": "Build the A-SDD universal plugin",
+  "state": "execution",
+  "delivery": "not-started",
+  "delivery_target": "ready-for-review",
+  "workflow": "advanced",
+  "type": "feature-development",
+  "complexity": "XL",
+  "risk": "medium",
+  "objective": "Installable plugin repository following the canonical structure of the plan, with a tested runtime and generated distributions per harness",
+  "criteria": [
+   {
+    "id": "AC-001",
+    "text": "asdd validate plugin exits zero on the repository"
+   }
+  ]
+ },
+ "phase": "execution",
+ "next_state": "verification",
+ "open_tasks": 24,
+ "next": "run asdd demand next and follow the phase"
+}

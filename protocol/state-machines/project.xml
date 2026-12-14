@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<state-machine id="project" version="1.0" entity="project">
+  <description>Adoption of A-SDD by a project.</description>
+  <states>
+    <state id="uninitialized" initial="true">The project has no .sdd directory.</state>
+    <state id="discovering">Machine, harness and project are being recognized.</state>
+    <state id="configuring">Governance gaps are being resolved.</state>
+    <state id="ready">Governance is effective and the project accepts demands.</state>
+    <state id="drifted" exceptional="true">The project changed in a way that invalidates what was discovered.</state>
+  </states>
+  <transitions>
+    <transition id="begin-discovery" from="uninitialized" to="discovering">
+      <emit event="project.bootstrap-started"/>
+    </transition>
+    <transition id="begin-configuration" from="discovering" to="configuring">
+      <gate ref="environment.ready"/>
+      <emit event="project.discovered"/>
+    </transition>
+    <transition id="become-ready" from="configuring" to="ready">
+      <gate ref="governance.ready"/>
+      <emit event="project.ready"/>
+    </transition>
+    <transition id="detect-drift" from="ready" to="drifted" authority="runtime">
+      <emit event="project.drift-detected"/>
+    </transition>
+    <transition id="rediscover" from="drifted ready" to="discovering"/>
+  </transitions>
+</state-machine>

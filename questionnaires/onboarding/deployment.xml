@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.deployment" version="1.0" scope="onboarding" domain="deployment">
+  <title>Deployment, release and data</title>
+  <description>The actions that change what users run and what is stored. Each one is external and hard to reverse, so each one is granted explicitly or stays with the owner.</description>
+
+  <question id="GOV-DEP-001" policy="deployment.agent-allowed" severity="critical" persistence="repository" authority="owner">
+    <title>May the agent deploy?</title>
+    <context>A deployment changes what users run. With the authority, the agent deploys after the merge, checks the environment and reports. Without it, the agent stops at the merged change and every deployment command asks the owner.</context>
+    <discovery>
+      <inspect>deployment.environments</inspect>
+      <inspect>deployment.tooling</inspect>
+      <inspect>ci.deployment-jobs</inspect>
+      <inspect>infrastructure.definitions</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-deploys" value="false">
+        <label>No, the owner deploys</label>
+        <benefit>What users run changes only when a person decides.</benefit>
+        <trade-off>A demand whose target is a deployed change waits for the owner at the last step.</trade-off>
+      </option>
+      <option id="agent-deploys" value="true">
+        <label>Yes, up to the environment named next</label>
+        <benefit>The agent delivers end to end and verifies the environment itself.</benefit>
+        <trade-off>A defect that passed every control reaches the environment without a person choosing the moment.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="owner-deploys">Keep deployment with the owner at first. Most pipelines already deploy after a merge, which needs no authority of the agent.</recommendation>
+    <impact>
+      <policy-ref>deployment.agent-allowed</policy-ref>
+      <policy-ref>deployment.agent-scope</policy-ref>
+      <policy-ref>deployment.smoke-tests.required</policy-ref>
+      <policy-ref>engineering.delivery-target</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-DEP-002" when-option="agent-deploys"/>
+      <question-ref id="GOV-DEP-003" when-option="agent-deploys"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-DEP-002" policy="deployment.agent-scope" severity="high" persistence="repository" authority="owner">
+    <title>Up to which environment may the agent deploy?</title>
+    <context>A failed deployment to development costs a developer some minutes. The same failure in production costs users. The answer is the highest environment the agent reaches on its own. Above it, the owner deploys.</context>
+    <discovery>
+      <inspect>deployment.environments</inspect>
+      <inspect>ci.deployment-jobs</inspect>
+      <inspect>ci.environment-protection</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="development" value="development">
+        <label>Development</label>
+        <benefit>The agent proves the change runs somewhere real, with no user at risk.</benefit>
+        <trade-off>Staging and production deployments wait for the owner.</trade-off>
+      </option>
+      <option id="staging" value="staging">
+        <label>Development and staging</label>
+        <benefit>The change is verified in an environment that resembles production.</benefit>
+        <trade-off>A broken staging blocks everyone who tests there.</trade-off>
+      </option>
+      <option id="production" value="production">
+        <label>Every environment</label>
+        <benefit>Demands end with users having the change.</benefit>
+        <trade-off>Mistakes reach users, and production credentials must also be allowed.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="development">Start with development. Raise the limit after the agent deployed there several times without incident.</recommendation>
+    <impact>
+      <policy-ref>deployment.agent-scope</policy-ref>
+      <policy-ref>deployment.target-environment</policy-ref>
+      <policy-ref>secrets.production.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-DEP-003" policy="deployment.rollback.automatic" severity="high" persistence="repository" authority="owner">
+    <title>May the agent roll back its own deployment when the checks after it fail?</title>
+    <context>When smoke tests or health signals fail after a deployment, every minute matters. A rollback restores the previous version fast. It can also discard data the new version wrote, or fail halfway when a migration is not reversible.</context>
+    <discovery>
+      <inspect>deployment.tooling</inspect>
+      <inspect>deployment.rollback-procedure</inspect>
+      <inspect>data.migrations</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-decides" value="false">
+        <label>No, report and wait</label>
+        <benefit>A person weighs the rollback against what it may destroy.</benefit>
+        <trade-off>The broken version stays live until the owner answers.</trade-off>
+      </option>
+      <option id="agent-rolls-back" value="true">
+        <label>Yes, at once</label>
+        <benefit>A failed deployment is live for minutes, not hours.</benefit>
+        <trade-off>A rollback over a schema change can lose data or leave the system between two versions.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="owner-decides">Recommended while migrations are not proven reversible. For services without state, an immediate rollback is the safer answer.</recommendation>
+    <impact>
+      <policy-ref>deployment.rollback.automatic</policy-ref>
+      <policy-ref>deployment.observation-minutes</policy-ref>
+      <policy-ref>data.migrations.reversible-required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-DEP-004" policy="release.publish.agent-allowed" severity="high" persistence="repository" authority="owner">
+    <title>May the agent publish packages and images?</title>
+    <context>A published version cannot be taken back: registries keep it, caches copy it and consumers install it. With the authority, the agent publishes in a release demand. Without it, the agent prepares the release and the owner publishes.</context>
+    <discovery>
+      <inspect>release.registries</inspect>
+      <inspect>release.tooling</inspect>
+      <inspect>ci.release-jobs</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-publishes" value="false">
+        <label>No, the owner publishes</label>
+        <benefit>Nothing becomes public without a person doing it.</benefit>
+        <trade-off>Releases wait for the owner even when everything is ready.</trade-off>
+      </option>
+      <option id="agent-publishes" value="true">
+        <label>Yes, in a release demand</label>
+        <benefit>Releases are cut as soon as they are verified.</benefit>
+        <trade-off>A wrong version number or a wrong artifact is public forever.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="owner-publishes">Keep publication with the owner or with the pipeline. The agent prepares everything up to the last command.</recommendation>
+    <impact>
+      <policy-ref>release.publish.agent-allowed</policy-ref>
+      <policy-ref>release.tags.agent-allowed</policy-ref>
+      <policy-ref>release.artifacts.signing-required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-DEP-005" policy="data.migrations.execution" severity="high" persistence="repository" authority="owner">
+    <title>Where may the agent run migrations?</title>
+    <context>Tests need migrations applied to a local database. The same command against a shared or production database changes data other people depend on, and some of those changes cannot be undone.</context>
+    <discovery>
+      <inspect>data.migrations</inspect>
+      <inspect>data.migration-tooling</inspect>
+      <inspect>deployment.environments</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="local" value="local">
+        <label>Local and test databases only</label>
+        <benefit>The agent verifies its migrations, and no shared data is touched.</benefit>
+        <trade-off>Shared environments are migrated by the owner or by the pipeline.</trade-off>
+      </option>
+      <option id="non-production" value="non-production">
+        <label>Also shared environments that are not production</label>
+        <benefit>Staging follows the code without manual steps.</benefit>
+        <trade-off>A wrong migration breaks an environment other people use.</trade-off>
+      </option>
+      <option id="all" value="all">
+        <label>Every environment</label>
+        <benefit>Deployments with schema changes finish end to end.</benefit>
+        <trade-off>A wrong migration damages production data.</trade-off>
+      </option>
+      <option id="never" value="never">
+        <label>Nowhere</label>
+        <benefit>No database changes through the agent.</benefit>
+        <trade-off>Tests that need the new schema cannot run until the owner migrates.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="local">Local only. It is what verification needs and nothing more.</recommendation>
+    <impact>
+      <policy-ref>data.migrations.execution</policy-ref>
+      <policy-ref>data.migrations.reversible-required</policy-ref>
+      <policy-ref>data.destructive-changes.approval</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-DEP-006" policy="deployment.infrastructure.changes" severity="medium" persistence="repository" authority="owner">
+    <title>May the agent edit infrastructure definitions?</title>
+    <context>Container files, orchestration manifests and infrastructure as code decide what runs and what it can reach. A demand may need a new variable, port or resource. Editing a definition changes nothing until someone applies it, and applying is a deployment.</context>
+    <discovery>
+      <inspect>infrastructure.definitions</inspect>
+      <inspect>infrastructure.containers</inspect>
+      <inspect>project.code-owners</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="specified" value="specified">
+        <label>When the approved specification names the change</label>
+        <benefit>Code and the infrastructure it needs are delivered together.</benefit>
+        <trade-off>The owner has to notice the infrastructure change inside the specification.</trade-off>
+      </option>
+      <option id="ask" value="ask">
+        <label>Propose and wait</label>
+        <benefit>Every infrastructure change is read by a person before it exists.</benefit>
+        <trade-off>A demand that needs a new variable or port stops for an answer.</trade-off>
+      </option>
+      <option id="deny" value="deny">
+        <label>Never</label>
+        <benefit>Infrastructure is changed only by the people who operate it.</benefit>
+        <trade-off>Code is delivered that cannot run until someone else changes the infrastructure.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="specified">Recommended when infrastructure lives in the same repository and is reviewed in the same pull request as the code. When another team owns it, choose to propose and wait.</recommendation>
+    <impact>
+      <policy-ref>deployment.infrastructure.changes</policy-ref>
+      <policy-ref>deployment.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

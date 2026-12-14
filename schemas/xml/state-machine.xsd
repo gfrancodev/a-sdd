@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Declarative state machines. The runtime refuses every transition that is not declared here.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="state-machine">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="description" type="xs:string" minOccurs="0"/>
+        <xs:element name="states">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="state" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="id" type="Identifier" use="required"/>
+                  <xs:attribute name="initial" type="xs:boolean"/>
+                  <xs:attribute name="terminal" type="xs:boolean"/>
+                  <xs:attribute name="exceptional" type="xs:boolean"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="transitions">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="transition" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:choice minOccurs="0" maxOccurs="unbounded">
+                    <xs:element name="gate" type="ReferenceOnly"/>
+                    <xs:element name="emit" type="Emit"/>
+                    <xs:element name="require" type="Rule"/>
+                  </xs:choice>
+                  <xs:attribute name="id" type="Identifier" use="required"/>
+                  <xs:attribute name="from" type="IdentifierList" use="required"/>
+                  <xs:attribute name="to" type="Identifier" use="required"/>
+                  <xs:attribute name="authority" type="Authority"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+      <xs:attribute name="entity" type="Identifier" use="required"/>
+    </xs:complexType>
+    <xs:key name="StateKey">
+      <xs:selector xpath="states/state"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <xs:keyref name="TransitionTarget" refer="StateKey">
+      <xs:selector xpath="transitions/transition"/>
+      <xs:field xpath="@to"/>
+    </xs:keyref>
+    <xs:unique name="UniqueTransition">
+      <xs:selector xpath="transitions/transition"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+</xs:schema>

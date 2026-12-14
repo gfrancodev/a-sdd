@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>
+      Shared types of the A-SDD semantic language (ASDL).
+      The core vocabulary has no namespace. Extensions must live in their own namespace and are
+      accepted wherever the Extension group appears.
+    </xs:documentation>
+  </xs:annotation>
+
+  <!-- Identifiers -->
+
+  <xs:simpleType name="Identifier">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9]*([.\-][a-z0-9]+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="IdentifierList">
+    <xs:list itemType="Identifier"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="RecordIdentifier">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Z][A-Z0-9]*(-[A-Z0-9]+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="RecordIdentifierList">
+    <xs:list itemType="RecordIdentifier"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="Reference">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9][A-Za-z0-9._:/\-]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Version">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9]+\.[0-9]+(\.[0-9]+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="RelativePath">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:pattern value="[^/\\].*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Enumerations -->
+
+  <xs:simpleType name="Evaluation">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="deterministic"/>
+      <xs:enumeration value="cognitive"/>
+      <xs:enumeration value="hybrid"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Enforcement">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="blocking"/>
+      <xs:enumeration value="advisory"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Severity">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="critical"/>
+      <xs:enumeration value="high"/>
+      <xs:enumeration value="medium"/>
+      <xs:enumeration value="low"/>
+      <xs:enumeration value="informational"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Complexity">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="XS"/>
+      <xs:enumeration value="S"/>
+      <xs:enumeration value="M"/>
+      <xs:enumeration value="L"/>
+      <xs:enumeration value="XL"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="RiskLevel">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="low"/>
+      <xs:enumeration value="medium"/>
+      <xs:enumeration value="high"/>
+      <xs:enumeration value="critical"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Confidence">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="high"/>
+      <xs:enumeration value="medium"/>
+      <xs:enumeration value="low"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Loading">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="mandatory"/>
+      <xs:enumeration value="on-demand"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Priority">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="critical"/>
+      <xs:enumeration value="high"/>
+      <xs:enumeration value="medium"/>
+      <xs:enumeration value="low"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Authority">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="user"/>
+      <xs:enumeration value="owner"/>
+      <xs:enumeration value="maintainer"/>
+      <xs:enumeration value="organization"/>
+      <xs:enumeration value="agent"/>
+      <xs:enumeration value="runtime"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Extension point -->
+
+  <xs:group name="Extension">
+    <xs:sequence>
+      <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:group>
+
+  <!-- Text carriers -->
+
+  <xs:complexType name="Text" mixed="true">
+    <xs:attribute name="id" type="Reference"/>
+    <xs:attribute name="ref" type="Reference"/>
+  </xs:complexType>
+
+  <xs:complexType name="ReferenceOnly">
+    <xs:attribute name="ref" type="Reference" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="IdentifiedReference">
+    <xs:attribute name="id" type="Reference" use="required"/>
+  </xs:complexType>
+
+  <!-- Rules: require, prefer, prohibit, recommend -->
+
+  <xs:complexType name="Rule" mixed="true">
+    <xs:attribute name="id" type="Reference"/>
+    <xs:attribute name="ref" type="Reference"/>
+    <xs:attribute name="when" type="Identifier"/>
+    <xs:attribute name="gate" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:group name="RuleItems">
+    <xs:choice>
+      <xs:element name="rule" type="Rule"/>
+      <xs:element name="require" type="Rule"/>
+      <xs:element name="prefer" type="Rule"/>
+      <xs:element name="prohibit" type="Rule"/>
+      <xs:element name="recommend" type="Rule"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="Rules">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:group ref="RuleItems"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <!-- Condition expressions -->
+
+  <xs:group name="ConditionOperators">
+    <xs:choice>
+      <xs:element name="all" type="ConditionGroup"/>
+      <xs:element name="any" type="ConditionGroup"/>
+      <xs:element name="not" type="ConditionGroup"/>
+      <xs:element name="equals" type="Comparison"/>
+      <xs:element name="not-equals" type="Comparison"/>
+      <xs:element name="greater-than" type="Comparison"/>
+      <xs:element name="less-than" type="Comparison"/>
+      <xs:element name="at-least" type="Comparison"/>
+      <xs:element name="at-most" type="Comparison"/>
+      <xs:element name="in" type="Membership"/>
+      <xs:element name="exists" type="FieldReference"/>
+      <xs:element name="matches" type="PatternMatch"/>
+      <xs:element name="condition-ref" type="ReferenceOnly"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="ConditionGroup">
+    <xs:choice maxOccurs="unbounded">
+      <xs:group ref="ConditionOperators"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="Comparison">
+    <xs:attribute name="field" type="Reference" use="required"/>
+    <xs:attribute name="value" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Membership">
+    <xs:attribute name="field" type="Reference" use="required"/>
+    <xs:attribute name="values" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="FieldReference">
+    <xs:attribute name="field" type="Reference" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="PatternMatch">
+    <xs:attribute name="field" type="Reference" use="required"/>
+    <xs:attribute name="pattern" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="InlineCondition">
+    <xs:group ref="ConditionOperators"/>
+  </xs:complexType>
+
+  <!-- Behavior instructions shared by behavior flows, workflows and skills -->
+
+  <xs:group name="Instructions">
+    <xs:choice>
+      <xs:element name="action" type="Action"/>
+      <xs:element name="use-skill" type="ReferenceOnly"/>
+      <xs:element name="load" type="Load"/>
+      <xs:element name="query" type="QueryInstruction"/>
+      <xs:element name="resolve-capability" type="ReferenceOnly"/>
+      <xs:element name="execute" type="Execute"/>
+      <xs:element name="run-workflow" type="ReferenceOnly"/>
+      <xs:element name="emit" type="Emit"/>
+      <xs:element name="gate" type="ReferenceOnly"/>
+      <xs:element name="produce" type="ArtifactInstruction"/>
+      <xs:element name="persist" type="ArtifactInstruction"/>
+      <xs:element name="checkpoint" type="Empty"/>
+      <xs:element name="restore" type="Empty"/>
+      <xs:element name="delegate" type="Delegate"/>
+      <xs:element name="question" type="ReferenceOnly"/>
+      <xs:element name="approval" type="ApprovalInstruction"/>
+      <xs:element name="assert" type="Assertion"/>
+      <xs:element name="verify" type="VerifyInstruction"/>
+      <xs:element name="when" type="Conditional"/>
+      <xs:element name="unless" type="Conditional"/>
+      <xs:element name="otherwise" type="InstructionBlock"/>
+      <xs:element name="route" type="Route"/>
+      <xs:element name="repeat" type="Repeat"/>
+      <xs:element name="for-each" type="ForEach"/>
+      <xs:element name="retry" type="Retry"/>
+      <xs:element name="fallback" type="InstructionBlock"/>
+      <xs:element name="recover" type="Recover"/>
+      <xs:element name="rollback" type="Text"/>
+      <xs:element name="next" type="ReferenceOnly"/>
+      <xs:element name="return" type="Empty"/>
+      <xs:element name="complete" type="Empty"/>
+      <xs:element name="block" type="Block"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="Empty"/>
+
+  <xs:complexType name="InstructionBlock">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:group ref="Instructions"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="Action" mixed="true">
+    <xs:attribute name="ref" type="Identifier"/>
+    <xs:attribute name="evaluation" type="Evaluation"/>
+  </xs:complexType>
+
+  <xs:complexType name="Load">
+    <xs:attribute name="ref" type="Reference"/>
+    <xs:attribute name="path" type="RelativePath"/>
+    <xs:attribute name="when" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="QueryInstruction">
+    <xs:attribute name="ref" type="Identifier" use="required"/>
+    <xs:attribute name="bind" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Execute" mixed="true">
+    <xs:attribute name="capability" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Emit">
+    <xs:attribute name="event" type="Identifier" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="ArtifactInstruction">
+    <xs:attribute name="artifact" type="Identifier" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Delegate" mixed="true">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="scope" type="Text"/>
+      <xs:element name="inputs" type="ReferenceList"/>
+      <xs:element name="expected-outputs" type="ReferenceList"/>
+      <xs:element name="isolation" type="Isolation"/>
+    </xs:choice>
+    <xs:attribute name="agent" type="Reference"/>
+    <xs:attribute name="capability" type="Identifier"/>
+    <xs:attribute name="when" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Isolation">
+    <xs:attribute name="context" type="xs:string"/>
+    <xs:attribute name="workspace" type="xs:string"/>
+    <xs:attribute name="write-scope" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="ReferenceList">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="input" type="ReferenceOnly"/>
+      <xs:element name="output" type="ReferenceOnly"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="ApprovalInstruction" mixed="true">
+    <xs:attribute name="subject" type="Identifier" use="required"/>
+    <xs:attribute name="authority" type="Authority"/>
+  </xs:complexType>
+
+  <xs:complexType name="Assertion">
+    <xs:sequence>
+      <xs:element name="message" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="collection" type="Identifier"/>
+    <xs:attribute name="test" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="VerifyInstruction" mixed="true">
+    <xs:attribute name="criterion" type="Reference"/>
+    <xs:attribute name="method" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Conditional">
+    <xs:sequence>
+      <xs:element name="condition" type="InlineCondition" minOccurs="0"/>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:group ref="Instructions"/>
+      </xs:choice>
+    </xs:sequence>
+    <xs:attribute name="condition" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Route">
+    <xs:sequence>
+      <xs:element name="case" type="RouteCase" maxOccurs="unbounded"/>
+      <xs:element name="default" type="RouteTarget" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="RouteTarget">
+    <xs:attribute name="workflow" type="Identifier"/>
+    <xs:attribute name="next" type="Reference"/>
+    <xs:attribute name="skill" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="RouteCase">
+    <xs:complexContent>
+      <xs:extension base="RouteTarget">
+        <xs:attribute name="condition" type="Identifier" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="Repeat">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:group ref="Instructions"/>
+    </xs:choice>
+    <xs:attribute name="until" type="Identifier" use="required"/>
+    <xs:attribute name="max" type="xs:positiveInteger"/>
+  </xs:complexType>
+
+  <xs:complexType name="ForEach">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:group ref="Instructions"/>
+    </xs:choice>
+    <xs:attribute name="source" type="Identifier" use="required"/>
+    <xs:attribute name="strategy" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Retry">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:group ref="Instructions"/>
+    </xs:choice>
+    <xs:attribute name="max" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="on" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Recover" mixed="true">
+    <xs:attribute name="policy" type="Reference"/>
+  </xs:complexType>
+
+  <xs:complexType name="Block" mixed="true">
+    <xs:attribute name="reason" type="Identifier" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Step" mixed="true">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:group ref="Instructions"/>
+    </xs:choice>
+    <xs:attribute name="id" type="Identifier"/>
+    <xs:attribute name="title" type="xs:string"/>
+    <xs:attribute name="evaluation" type="Evaluation"/>
+  </xs:complexType>
+
+  <!-- Reusable item lists -->
+
+  <xs:complexType name="IdentifiedText" mixed="true">
+    <xs:attribute name="id" type="Reference"/>
+    <xs:attribute name="ref" type="Reference"/>
+    <xs:attribute name="when" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="Identity">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="role" type="xs:string"/>
+      <xs:element name="mission" type="xs:string"/>
+      <xs:element name="purpose" type="xs:string"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="Principles">
+    <xs:sequence>
+      <xs:element name="principle" type="IdentifiedText" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DecisionCriteria">
+    <xs:sequence>
+      <xs:element name="case" type="GuidanceCase" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="default" type="Text" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="GuidanceCase" mixed="true">
+    <xs:attribute name="when" type="xs:string" use="required"/>
+    <xs:attribute name="then" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="PermissionList">
+    <xs:sequence>
+      <xs:element name="action" type="Action" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:group name="PermissionSections">
+    <xs:choice>
+      <xs:element name="allow" type="PermissionList"/>
+      <xs:element name="approval" type="PermissionList"/>
+      <xs:element name="deny" type="PermissionList"/>
+    </xs:choice>
+  </xs:group>
+
+  <!-- Shared knowledge sections -->
+
+  <xs:complexType name="LoadList">
+    <xs:sequence>
+      <xs:element name="load" type="Load" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Knowledge">
+    <xs:sequence>
+      <xs:element name="reference" type="Text" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Responsibilities">
+    <xs:sequence>
+      <xs:element name="responsibility" type="IdentifiedText" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Navigation">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="summary" type="ReferenceOnly"/>
+      <xs:element name="behavior" type="ReferenceOnly"/>
+      <xs:element name="glossary" type="ReferenceOnly"/>
+      <xs:element name="constitution" type="ReferenceOnly"/>
+      <xs:element name="workflow-index" type="ReferenceOnly"/>
+      <xs:element name="skill-registry" type="ReferenceOnly"/>
+      <xs:element name="capability-registry" type="ReferenceOnly"/>
+      <xs:element name="authority" type="ReferenceOnly"/>
+      <xs:element name="index" type="ReferenceOnly"/>
+      <xs:element name="resource" type="ReferenceOnly"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="IntentFilter">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="intent" type="Identifier"/>
+      <xs:element name="condition" type="Text"/>
+      <xs:element name="complexity" type="Complexity"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:attributeGroup name="Component">
+    <xs:attribute name="id" type="Identifier" use="required"/>
+    <xs:attribute name="version" type="Version" use="required"/>
+  </xs:attributeGroup>
+
+</xs:schema>

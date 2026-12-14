@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+{% for event in events %}    {{ event.native|quoted }}: [
+      {
+        "command": "bash \"${CURSOR_PLUGIN_ROOT}/{{ runtime.script }}.sh\" --harness {{ harness.id }} --event {{ event.native }}",
+{% if event.native == "preToolUse" %}        "matcher": "Read|Write|Delete",
+{% endif %}        "timeout": 30
+      }
+    ]{% if not forloop.Last %},{% endif %}
+{% endfor %}  }
+}

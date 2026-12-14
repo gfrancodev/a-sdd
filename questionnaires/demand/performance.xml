@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="demand.performance" version="1.0" scope="demand" domain="performance">
+  <title>Performance decisions of a demand</title>
+  <description>Asked when a demand touches a path where time, volume or capacity matters. Without a stated target, performance is whatever the first implementation happens to give.</description>
+
+  <question id="DEM-PERF-001" severity="medium" persistence="demand" authority="user">
+    <title>Which performance target does this demand have?</title>
+    <context>A target turns performance into something that can be verified. Without one, the agent cannot tell an acceptable result from a regression, and nobody notices until users do. With one, the demand includes the measurement that proves it.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>demand.affected-modules</inspect>
+      <inspect>performance.benchmarks</inspect>
+      <inspect>performance.budgets</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="no-regression">
+        <label>Not slower than today</label>
+        <benefit>The current behaviour is the reference, so no number has to be invented.</benefit>
+        <trade-off>Needs a measurement before the change, and says nothing about new paths.</trade-off>
+      </option>
+      <option id="explicit-budget">
+        <label>A stated number, such as a response time or a volume</label>
+        <benefit>The demand is verified against what the business needs.</benefit>
+        <trade-off>Someone has to state the number, and the demand includes measuring it.</trade-off>
+      </option>
+      <option id="not-relevant">
+        <label>None, performance does not matter here</label>
+        <benefit>No measurement work.</benefit>
+        <trade-off>A slow implementation is delivered if it is correct.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="no-regression">Recommended when the demand changes a path that exists. A new path that users wait for needs a stated number.</recommendation>
+    <impact>
+      <policy-ref>observability.acceptance-criteria.required</policy-ref>
+      <policy-ref>observability.metrics.required-for</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="DEM-PERF-002" when-option="no-regression"/>
+      <question-ref id="DEM-PERF-002" when-option="explicit-budget"/>
+    </follow-up>
+  </question>
+
+  <question id="DEM-PERF-002" severity="medium" persistence="demand" authority="user">
+    <title>How is the performance target verified?</title>
+    <context>A benchmark on the machine of the developer compares before and after, and says little about production. A load test says more and needs an environment, data and time. A review of the code finds obvious problems and measures nothing.</context>
+    <discovery>
+      <inspect>performance.benchmarks</inspect>
+      <inspect>performance.load-tests</inspect>
+      <inspect>deployment.environments</inspect>
+      <inspect>machine.resources</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="benchmark-comparison">
+        <label>A local benchmark, before and after</label>
+        <benefit>Cheap, repeatable and enough to catch a regression.</benefit>
+        <trade-off>Absolute numbers on one machine do not predict production.</trade-off>
+      </option>
+      <option id="load-test">
+        <label>A load test in an environment like production</label>
+        <benefit>The target is proven under realistic volume.</benefit>
+        <trade-off>Needs the environment, representative data and time, and may cost money.</trade-off>
+      </option>
+      <option id="review-only">
+        <label>A review of the code, without measuring</label>
+        <benefit>No setup. Queries inside loops and similar mistakes are found by reading.</benefit>
+        <trade-off>The target is argued, not proven.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="benchmark-comparison">Recommended for a target relative to today. A stated number for production volume needs a load test.</recommendation>
+    <impact>
+      <policy-ref>resources.containers.usage</policy-ref>
+      <policy-ref>resources.timeouts.command-seconds</policy-ref>
+      <policy-ref>cost.paid-services.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-PERF-003" severity="medium" persistence="demand" authority="user">
+    <title>May results be cached?</title>
+    <context>A cache makes a slow answer fast and makes it possibly old. How old an answer may be is a business rule. A price, a permission or a balance served from a cache can be wrong in a way that costs money or exposes data.</context>
+    <discovery>
+      <inspect>infrastructure.cache</inspect>
+      <inspect>architecture.caching-patterns</inspect>
+      <inspect>demand.affected-modules</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="no-cache">
+        <label>No, always the current value</label>
+        <benefit>The answer is never old.</benefit>
+        <trade-off>Every request pays the full cost.</trade-off>
+      </option>
+      <option id="expiry">
+        <label>Yes, for a limited time</label>
+        <benefit>Simple, and staleness has a known upper bound.</benefit>
+        <trade-off>Within that time, users may see a value that already changed.</trade-off>
+      </option>
+      <option id="explicit-invalidation">
+        <label>Yes, removed whenever the source changes</label>
+        <benefit>Fast answers that are current in practice.</benefit>
+        <trade-off>Every place that changes the source must invalidate, and a missed one serves wrong data without any error.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="no-cache">Recommended until a measurement shows the path is too slow. Then cache with a stated expiry. Permissions and balances stay out of caches without explicit invalidation.</recommendation>
+    <impact>
+      <policy-ref>architecture.patterns.introduction</policy-ref>
+      <policy-ref>data.personal-data.review-required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-PERF-004" severity="medium" persistence="demand" authority="user">
+    <title>What should happen when requests exceed capacity?</title>
+    <context>Every system has a limit. Beyond it, something gives way: requests are refused, wait in line or get a reduced answer. Without a decision, everything gets slower together until it stops.</context>
+    <discovery>
+      <inspect>integration.resilience-patterns</inspect>
+      <inspect>infrastructure.queues</inspect>
+      <inspect>infrastructure.rate-limits</inspect>
+      <inspect>demand.request</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="reject">
+        <label>Refuse the excess with a clear answer</label>
+        <benefit>Requests that are accepted stay fast, and callers know they should retry.</benefit>
+        <trade-off>Some users are refused at the busiest moment.</trade-off>
+      </option>
+      <option id="queue">
+        <label>Hold the excess and process it later</label>
+        <benefit>No request is lost.</benefit>
+        <trade-off>Waiting grows without limit unless the queue has one, and results arrive late.</trade-off>
+      </option>
+      <option id="degrade">
+        <label>Answer with less</label>
+        <benefit>Everyone gets something.</benefit>
+        <trade-off>The reduced answer has to be designed, built and tested as a behaviour of its own.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="reject">Recommended for interactive requests. Work that can wait, such as imports or notifications, goes to a queue with a limit.</recommendation>
+    <impact>
+      <policy-ref>observability.metrics.required-for</policy-ref>
+      <policy-ref>architecture.patterns.introduction</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

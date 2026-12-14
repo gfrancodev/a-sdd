@@ -1,0 +1,30 @@
+# Changelog
+
+The format follows Keep a Changelog and the project follows Semantic Versioning.
+
+## Unreleased
+
+### Added
+
+- Protocol: constitution, conditions, state machines for project, demand, task, decision, delivery and resource, and the workflows fast path, lightweight, standard, advanced, milestone and delivery.
+- Content: the central skill `a-sdd`, the orchestrator agent, 67 specialized skills, gates, lifecycle events, the hook registry, the capability registry, 175 governance policies in 20 domains, 5 profiles, 23 questionnaires, 545 discovery detectors and the XML glossary.
+- Runtime `asdd`: plugin validation, governance compilation, demand and task flow with gates and evidence bound to the revision, hooks, capabilities, guards for tool use and completion, leases with write scopes.
+- Discovery, questionnaires and decisions: `asdd init`, `discover`, `doctor`, `governance questions|answer|delegate` and the decision register.
+- Specification and traceability: `spec new|validate`, `task add`, change control, `trace build|show`, checkpoints for recovery after a restart.
+- Semantic base: registered and ad hoc XPath 3.1 queries, `resource show`, `index build|search`, skills read by section, agent routing.
+- Workspace and Git: worktrees, branches, synchronization, the resource register, safe cleanup, Git hooks that coexist with husky, lefthook and pre-commit, and the delivery state.
+- Audit: `asdd audit` lists the state changes and lifecycle events of the project or of one demand, newest first, and the Studio reads it.
+- Metrics and budget: phase durations, task and evidence metrics, usage and cost per demand, and a budget that blocks the demand when governance enforces it.
+- Evaluations: behavior scenarios on disposable fixtures, a deterministic judge, a harness and model matrix for scenarios played by an agent, and a baseline that detects regressions.
+- Semantic assertions in Schematron for task graphs, decision registers, questionnaires, policy catalogs, specifications, evaluation datasets and gates.
+- MCP server: `asdd mcp serve` offers 25 tools declared in `registries/tools.xml`, each one a command of the runtime with typed parameters that can never become flags.
+- Studio: `asdd studio` serves the local interface on the loopback address, with a token for every change and an API that is the command line.
+- Adapters and packages for eight harnesses, `asdd package`, `install` and `uninstall` with backups and a manifest, and the installers for Linux, macOS and Windows.
+- `registries/commands.xml`, generated from the command tree and kept current by a test.
+- Continuous integration: validation, tests on three systems, evaluations, security scans, mutation testing, installers, distributions and signed releases.
+
+### Security
+
+- Guards deny `git push` with a `+` refspec, `git commit -n` and interactive Git commands, which skipped the hooks or waited for input.
+- A master or task specification that still holds a `TODO:` of its skeleton no longer passes its validity gate.
+- The minimum Go version is 1.26.12, which fixes three vulnerabilities of `net/http` reported by govulncheck.

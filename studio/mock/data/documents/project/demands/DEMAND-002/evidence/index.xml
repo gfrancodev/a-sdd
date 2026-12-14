@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evidence-register demand="DEMAND-002" version="1.0">
+  <evidence id="EV-000021" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-scope" capability="workspace.scope-check" exit-code="0" attempt="1" started-at="2026-12-14T12:46:51Z" duration-ms="0" revision="ad3375cfdf66227610c6101916df577804369112" tree-state="dirty">
+    <summary>the task declares no write scope</summary>
+  </evidence>
+  <evidence id="EV-000022" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-format" capability="quality.format" exit-code="0" attempt="1" started-at="2026-12-14T12:46:51Z" duration-ms="0" revision="ad3375cfdf66227610c6101916df577804369112" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000023" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-lint" capability="quality.lint" exit-code="0" attempt="1" started-at="2026-12-14T12:46:51Z" duration-ms="57" revision="ad3375cfdf66227610c6101916df577804369112" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>vet</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000024" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-typecheck" capability="quality.typecheck" exit-code="0" attempt="1" started-at="2026-12-14T12:46:51Z" duration-ms="0" revision="ad3375cfdf66227610c6101916df577804369112" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000025" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-build" capability="build.compile" exit-code="0" attempt="1" started-at="2026-12-14T12:46:51Z" duration-ms="12" revision="ad3375cfdf66227610c6101916df577804369112" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>build</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000026" type="command" status="failed" task="TASK-001" event="task.verify" hook="task-tests" capability="test.unit" exit-code="1" attempt="1" started-at="2026-12-14T12:46:51Z" duration-ms="148" revision="ad3375cfdf66227610c6101916df577804369112" tree-state="dirty" output="demands/DEMAND-002/evidence/000005-test-unit.log" sha256="56647cc744fc5bdecf04e3a4a10134457bc4bf0ff117d4d8e930f808c12b9953">
+    <command>
+      <arg>go</arg>
+      <arg>test</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 1</summary>
+  </evidence>
+  <evidence id="EV-000027" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-secrets" capability="security.secrets" exit-code="0" attempt="1" started-at="2026-12-14T12:46:51Z" duration-ms="31" revision="ad3375cfdf66227610c6101916df577804369112" tree-state="dirty">
+    <summary>2 changed file(s) scanned, no secret found</summary>
+  </evidence>
+  <evidence id="EV-000028" type="attestation" status="passed" task="TASK-001" subject="AC-001" authority="agent" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="0" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty">
+    <summary>Ran go test -run TestMultiply -v: Multiply(6, 7) returned 42 and a nil error</summary>
+  </evidence>
+  <evidence id="EV-000029" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-scope" capability="workspace.scope-check" exit-code="0" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="0" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty">
+    <summary>the task declares no write scope</summary>
+  </evidence>
+  <evidence id="EV-000030" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-format" capability="quality.format" exit-code="0" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="0" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000031" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-lint" capability="quality.lint" exit-code="0" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="202" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>vet</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000032" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-typecheck" capability="quality.typecheck" exit-code="0" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="0" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000033" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-build" capability="build.compile" exit-code="0" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="126" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>build</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000034" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-tests" capability="test.unit" exit-code="0" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="231" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty" output="demands/DEMAND-002/evidence/000006-test-unit.log" sha256="7f025d18a375d91140bd7b6d9b94441793f45e72265c0c455bd6e7b8e3c514f7">
+    <command>
+      <arg>go</arg>
+      <arg>test</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000035" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-secrets" capability="security.secrets" exit-code="0" attempt="1" started-at="2026-12-14T12:47:10Z" duration-ms="173" revision="c5d88b877a583f15b46aee2d9ffca892f9840856" tree-state="dirty">
+    <summary>2 changed file(s) scanned, no secret found</summary>
+  </evidence>
+</evidence-register>

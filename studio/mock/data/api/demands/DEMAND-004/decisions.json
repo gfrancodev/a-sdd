@@ -1,0 +1,410 @@
+{
+ "demand": "DEMAND-004",
+ "register": ".sdd/demands/DEMAND-004/decisions.xml",
+ "total": 10,
+ "open_critical_decisions": 0,
+ "decisions": [
+  {
+   "id": "DEC-009",
+   "domain": "scope",
+   "severity": "high",
+   "status": "unresolved",
+   "authority": "owner",
+   "title": "License of the repository",
+   "context": "The plan lists a LICENSE file and does not choose one. Publishing under an open license cannot be undone.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "All rights reserved until the owner decides",
+     "benefits": [
+      "Keeps every option open."
+     ],
+     "trade_offs": [
+      "Not usable by third parties yet."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "MIT or Apache 2.0 now",
+     "benefits": [
+      "Ready for marketplaces."
+     ],
+     "trade_offs": [
+      "Irreversible for the published versions."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": true,
+   "justification": "Business decision that belongs to the owner. The conservative alternative is applied until the owner decides.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-001",
+   "domain": "architecture",
+   "severity": "critical",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "XML toolkit of the runtime",
+   "context": "The runtime needs parsing, XPath 3.1, XSD and Schematron in pure Go to keep one static binary.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "lestrrat-go/helium v0.12.0",
+     "benefits": [
+      "Secure by default, W3C conformance evidence committed, known maintainer, two small dependencies."
+     ],
+     "trade_offs": [
+      "Pre 1.0 API and requires a recent Go toolchain."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "knroy/go-xml v2",
+     "benefits": [
+      "Adds XQuery 3.1."
+     ],
+     "trade_offs": [
+      "Four months old, single maintainer, 244 thousand lines and unsafe usage in the parser."
+     ]
+    },
+    {
+     "id": "C",
+     "name": "antchfx/xmlquery plus libxml2 through cgo",
+     "benefits": [
+      "Mature libraries."
+     ],
+     "trade_offs": [
+      "cgo breaks the static cross platform binary and XPath stops at 2.0."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "Security first, then the static binary. The toolkit stays behind domain interfaces so it can be replaced.",
+   "evidence": [
+    "Proof of concept run on 2026-12-14: bound variables, cross document join, XSD include from a confined file system, Schematron and C14N."
+   ],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-002",
+   "domain": "architecture",
+   "severity": "high",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "XQuery support",
+   "context": "Only one pure Go XQuery engine exists and it failed the maturity review of DEC-001.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "Optional provider behind the build tag xquery",
+     "benefits": [
+      "Default binary keeps the reviewed dependency set. XQuery stays available to whoever accepts the risk."
+     ],
+     "trade_offs": [
+      "Two build flavors."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Always link the XQuery engine",
+     "benefits": [
+      "One build."
+     ],
+     "trade_offs": [
+      "Every user carries the unreviewed code."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "XPath 3.1 with documents bound to variables covers cross document retrieval and XSLT 3.0 covers result construction.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-003",
+   "domain": "architecture",
+   "severity": "high",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "Namespaces of the vocabulary",
+   "context": "The plan wants custom tags through namespaces and shows queries without prefixes.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "Core vocabulary without namespace, extensions always namespaced",
+     "benefits": [
+      "Queries stay as short as in the plan and models make fewer prefix mistakes. Unknown core tags are rejected by the schema."
+     ],
+     "trade_offs": [
+      "Protocol version lives in the version attribute instead of the namespace."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Every document in a urn:asdd namespace",
+     "benefits": [
+      "Classic XML modelling."
+     ],
+     "trade_offs": [
+      "Every query needs registered prefixes."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "Same extensibility with a lower error rate for agents.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-004",
+   "domain": "architecture",
+   "severity": "high",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "Shape of governance policies",
+   "context": "The plan sketches governance as free element trees and also references policies by dotted paths.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "Policy definitions with dotted identifiers and typed values",
+     "benefits": [
+      "Strict validation, trivial layering, locks, origins and a direct link to the questionnaire."
+     ],
+     "trade_offs": [
+      "Raw XML is less narrative than the sketches. The Studio renders it."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Free element tree per domain",
+     "benefits": [
+      "Reads like the examples of the plan."
+     ],
+     "trade_offs": [
+      "A misspelled policy is silently ignored, which is a governance hole."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "A governance engine cannot accept unknown policies.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-005",
+   "domain": "architecture",
+   "severity": "high",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "Build and packaging toolchain",
+   "context": "The plan lists Python tooling for packaging \"if necessary\" and promises a runtime without Python.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "The Go runtime also validates, compiles and packages",
+     "benefits": [
+      "One implementation of validators and renderers. Install works offline from the binary."
+     ],
+     "trade_offs": [
+      "Templates use the Jinja compatible subset of pongo2."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Python and Jinja2 tooling next to the runtime",
+     "benefits": [
+      "Reference Jinja implementation."
+     ],
+     "trade_offs": [
+      "Two toolchains and duplicated validation logic."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "Same result with less to maintain.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-007",
+   "domain": "data",
+   "severity": "high",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "Operational state",
+   "context": "Parallel agents call the runtime at the same time and need leases and atomic transitions.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "SQLite as authority, status projected into the XML documents",
+     "benefits": [
+      "Transactions across processes and queries of the plan still work on the XML."
+     ],
+     "trade_offs": [
+      "Projection must be reconciled when someone edits the status by hand."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "JSON files with file locks",
+     "benefits": [
+      "No database."
+     ],
+     "trade_offs": [
+      "Fragile leases and history."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "Concurrency control is a requirement of the plan.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-010",
+   "domain": "security",
+   "severity": "high",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "Execution of project commands",
+   "context": "Capabilities run commands discovered in project files, which are untrusted input.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "Argument vector without a shell, shell only when the capability declares it",
+     "benefits": [
+      "No injection through metacharacters."
+     ],
+     "trade_offs": [
+      "Pipelines need an explicit opt in."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Always through a shell",
+     "benefits": [
+      "Any command line works."
+     ],
+     "trade_offs": [
+      "Command injection surface."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "Security first.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-006",
+   "domain": "architecture",
+   "severity": "medium",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "Layout of the Go code",
+   "context": "The plan lists flat internal packages per engine. The owner conventions require layers.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "Module at the repository root, code under runtime/ in four layers",
+     "benefits": [
+      "Canonical XML is embedded without copies and the engines become bounded contexts inside each layer."
+     ],
+     "trade_offs": [
+      "go.mod moves from runtime/ to the root."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "runtime/go.mod with flat engine packages",
+     "benefits": [
+      "Matches the sketch literally."
+     ],
+     "trade_offs": [
+      "Assets must be copied before every build and the layering rule is broken."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "Owner conventions win over the sketch.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  },
+  {
+   "id": "DEC-008",
+   "domain": "architecture",
+   "severity": "medium",
+   "status": "confirmed",
+   "authority": "agent",
+   "title": "Visibility of the specialized skills",
+   "context": "Harnesses list every skill of a plugin in the context of the model.",
+   "alternatives": [
+    {
+     "id": "A",
+     "name": "One public skill, the others in a library resolved by the index",
+     "benefits": [
+      "No manual skill selection and a small permanent context."
+     ],
+     "trade_offs": [
+      "Specialized skills cannot be invoked by slash command."
+     ]
+    },
+    {
+     "id": "B",
+     "name": "Every skill registered natively",
+     "benefits": [
+      "Direct invocation."
+     ],
+     "trade_offs": [
+      "About seventy descriptions always in context."
+     ]
+    }
+   ],
+   "selected": "A",
+   "provisional": false,
+   "justification": "The plan defines a-sdd as the only public skill.",
+   "evidence": [],
+   "affects": {
+    "tasks": [],
+    "policies": []
+   }
+  }
+ ]
+}

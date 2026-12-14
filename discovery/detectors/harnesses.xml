@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="harnesses" version="1.0" scope="harness" domain="harness">
+
+  <detector id="harness-claude-code-cli">
+    <description>Claude Code command line, on the path or at its default install location.</description>
+    <match mode="any">
+      <executable name="claude" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+      <file path=".local/bin/claude"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.claude-code" confidence="high" strategy="adopt">The Claude Code command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-claude-code-configuration">
+    <description>Configuration home of Claude Code in the user directory.</description>
+    <match mode="any">
+      <directory path=".claude"/>
+      <file path=".claude.json"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.claude-code" confidence="high" strategy="adopt">Claude Code has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-claude-code-plugins">
+    <description>Plugins installed for Claude Code.</description>
+    <match mode="all">
+      <file path=".claude/plugins/installed_plugins.json"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.claude-code" confidence="high" strategy="adopt">Plugins are installed for Claude Code. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-claude-code-relocated">
+    <description>Environment variable that moves the configuration home of Claude Code.</description>
+    <match mode="all">
+      <environment-variable name="CLAUDE_CONFIG_DIR"/>
+    </match>
+    <yields>
+      <finding id="harness.relocated.claude-code" confidence="high" strategy="none">An environment variable relocates the configuration home of Claude Code. Detectors that read the default home may miss what is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-claude-code-session">
+    <description>Variables that Claude Code sets for the processes it starts.</description>
+    <match mode="any">
+      <environment-variable name="CLAUDECODE"/>
+      <environment-variable name="CLAUDE_CODE_SESSION_ID"/>
+    </match>
+    <yields>
+      <finding id="harness.session.claude-code" confidence="high" strategy="none">The runtime was started by Claude Code.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-claude-code-managed">
+    <description>Settings of Claude Code managed by an organization, at system paths.</description>
+    <match mode="any">
+      <file path="/etc/claude-code/managed-settings.json"/>
+      <directory path="/etc/claude-code/managed-settings.d"/>
+      <file path="/Library/Application Support/ClaudeCode/managed-settings.json"/>
+      <file path="C:/Program Files/ClaudeCode/managed-settings.json"/>
+    </match>
+    <yields>
+      <finding id="harness.managed.claude-code" confidence="high" strategy="none">An organization manages Claude Code on this machine. Managed settings win over what a plugin installs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-codex-cli">
+    <description>Codex command line, on the path or at its default install location.</description>
+    <match mode="any">
+      <executable name="codex" version-argument="--version" version-pattern="codex-cli (\d+\.\d+\.\d+)"/>
+      <file path=".local/bin/codex"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.codex" confidence="high" strategy="adopt">The Codex command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-codex-configuration">
+    <description>Configuration home of Codex in the user directory.</description>
+    <match mode="all">
+      <directory path=".codex"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.codex" confidence="high" strategy="adopt">Codex has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-codex-plugins">
+    <description>Plugins installed for Codex.</description>
+    <match mode="all">
+      <directory path=".codex/plugins/cache"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.codex" confidence="high" strategy="adopt">Plugins are installed for Codex. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-codex-relocated">
+    <description>Environment variable that moves the configuration home of Codex.</description>
+    <match mode="all">
+      <environment-variable name="CODEX_HOME"/>
+    </match>
+    <yields>
+      <finding id="harness.relocated.codex" confidence="high" strategy="none">An environment variable relocates the configuration home of Codex. Detectors that read the default home may miss what is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-codex-managed">
+    <description>Settings of Codex managed by an organization, at system paths.</description>
+    <match mode="any">
+      <file path="/etc/codex/config.toml"/>
+      <file path="/etc/codex/requirements.toml"/>
+      <file path="/etc/codex/hooks.json"/>
+    </match>
+    <yields>
+      <finding id="harness.managed.codex" confidence="high" strategy="none">An organization manages Codex on this machine. Managed settings win over what a plugin installs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-copilot-cli">
+    <description>Copilot CLI command line, on the path or at its default install location.</description>
+    <match mode="all">
+      <executable name="copilot" version-argument="--version" version-pattern="Copilot CLI (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.copilot" confidence="high" strategy="adopt">The Copilot CLI command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-copilot-configuration">
+    <description>Configuration home of Copilot CLI in the user directory.</description>
+    <match mode="all">
+      <directory path=".copilot"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.copilot" confidence="high" strategy="adopt">Copilot CLI has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-copilot-plugins">
+    <description>Plugins installed for Copilot CLI.</description>
+    <match mode="all">
+      <glob pattern=".copilot/installed-plugins/**/*"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.copilot" confidence="high" strategy="adopt">Plugins are installed for Copilot CLI. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-copilot-relocated">
+    <description>Environment variable that moves the configuration home of Copilot CLI.</description>
+    <match mode="all">
+      <environment-variable name="COPILOT_HOME"/>
+    </match>
+    <yields>
+      <finding id="harness.relocated.copilot" confidence="high" strategy="none">An environment variable relocates the configuration home of Copilot CLI. Detectors that read the default home may miss what is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-copilot-managed">
+    <description>Settings of Copilot CLI managed by an organization, at system paths.</description>
+    <match mode="any">
+      <glob pattern="/etc/github-copilot/policy.d/*.json"/>
+      <glob pattern="C:/ProgramData/GitHub/Copilot/policy.d/*.json"/>
+    </match>
+    <yields>
+      <finding id="harness.managed.copilot" confidence="high" strategy="none">An organization manages Copilot CLI on this machine. Managed settings win over what a plugin installs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-cursor-cli">
+    <description>Cursor command line, on the path or at its default install location.</description>
+    <match mode="any">
+      <executable name="cursor-agent" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+      <executable name="cursor" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.cursor" confidence="high" strategy="adopt">The Cursor command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-cursor-configuration">
+    <description>Configuration home of Cursor in the user directory.</description>
+    <match mode="all">
+      <directory path=".cursor"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.cursor" confidence="high" strategy="adopt">Cursor has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-cursor-plugins">
+    <description>Plugins installed for Cursor.</description>
+    <match mode="all">
+      <glob pattern=".cursor/plugins/{cache,local,marketplaces}/**/*"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.cursor" confidence="high" strategy="adopt">Plugins are installed for Cursor. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-cursor-session">
+    <description>Variables that Cursor sets for the processes it starts.</description>
+    <match mode="all">
+      <environment-variable name="CURSOR_VERSION"/>
+    </match>
+    <yields>
+      <finding id="harness.session.cursor" confidence="high" strategy="none">The runtime was started by Cursor.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-cursor-managed">
+    <description>Settings of Cursor managed by an organization, at system paths.</description>
+    <match mode="any">
+      <file path="/etc/cursor/hooks.json"/>
+      <file path="/Library/Application Support/Cursor/hooks.json"/>
+      <file path="C:/ProgramData/Cursor/hooks.json"/>
+    </match>
+    <yields>
+      <finding id="harness.managed.cursor" confidence="high" strategy="none">An organization manages Cursor on this machine. Managed settings win over what a plugin installs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-grok-build-cli">
+    <description>Grok Build command line, on the path or at its default install location.</description>
+    <match mode="any">
+      <executable name="grok" version-argument="--version" version-pattern="grok (\d+\.\d+\.\d+)"/>
+      <file path=".local/bin/grok"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.grok-build" confidence="high" strategy="adopt">The Grok Build command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-grok-build-configuration">
+    <description>Configuration home of Grok Build in the user directory.</description>
+    <match mode="all">
+      <directory path=".grok"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.grok-build" confidence="high" strategy="adopt">Grok Build has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-grok-build-plugins">
+    <description>Plugins installed for Grok Build.</description>
+    <match mode="all">
+      <glob pattern=".grok/plugins/**/*"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.grok-build" confidence="high" strategy="adopt">Plugins are installed for Grok Build. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-grok-build-relocated">
+    <description>Environment variable that moves the configuration home of Grok Build.</description>
+    <match mode="all">
+      <environment-variable name="GROK_HOME"/>
+    </match>
+    <yields>
+      <finding id="harness.relocated.grok-build" confidence="high" strategy="none">An environment variable relocates the configuration home of Grok Build. Detectors that read the default home may miss what is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-grok-build-session">
+    <description>Variables that Grok Build sets for the processes it starts.</description>
+    <match mode="all">
+      <environment-variable name="GROK_SESSION_ID"/>
+    </match>
+    <yields>
+      <finding id="harness.session.grok-build" confidence="high" strategy="none">The runtime was started by Grok Build.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-grok-build-managed">
+    <description>Settings of Grok Build managed by an organization, at system paths.</description>
+    <match mode="all">
+      <directory path="/etc/grok"/>
+    </match>
+    <yields>
+      <finding id="harness.managed.grok-build" confidence="high" strategy="none">An organization manages Grok Build on this machine. Managed settings win over what a plugin installs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-opencode-cli">
+    <description>OpenCode command line, on the path or at its default install location.</description>
+    <match mode="any">
+      <executable name="opencode" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+      <file path=".opencode/bin/opencode"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.opencode" confidence="high" strategy="adopt">The OpenCode command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-opencode-configuration">
+    <description>Configuration home of OpenCode in the user directory.</description>
+    <match mode="all">
+      <directory path=".config/opencode"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.opencode" confidence="high" strategy="adopt">OpenCode has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-opencode-plugins">
+    <description>Plugins installed for OpenCode.</description>
+    <match mode="all">
+      <glob pattern=".config/opencode/plugins/**/*"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.opencode" confidence="high" strategy="adopt">Plugins are installed for OpenCode. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-opencode-relocated">
+    <description>Environment variable that moves the configuration home of OpenCode.</description>
+    <match mode="all">
+      <environment-variable name="XDG_CONFIG_HOME"/>
+    </match>
+    <yields>
+      <finding id="harness.relocated.opencode" confidence="high" strategy="none">An environment variable relocates the configuration home of OpenCode. Detectors that read the default home may miss what is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-opencode-managed">
+    <description>Settings of OpenCode managed by an organization, at system paths.</description>
+    <match mode="any">
+      <directory path="/etc/opencode"/>
+      <directory path="/Library/Application Support/opencode"/>
+      <file path="/Library/Managed Preferences/ai.opencode.managed.plist"/>
+    </match>
+    <yields>
+      <finding id="harness.managed.opencode" confidence="high" strategy="none">An organization manages OpenCode on this machine. Managed settings win over what a plugin installs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-openclaw-cli">
+    <description>OpenClaw command line, on the path or at its default install location.</description>
+    <match mode="any">
+      <executable name="openclaw" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+      <file path=".openclaw/bin/openclaw"/>
+      <file path=".local/bin/openclaw"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.openclaw" confidence="high" strategy="adopt">The OpenClaw command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-openclaw-configuration">
+    <description>Configuration home of OpenClaw in the user directory.</description>
+    <match mode="all">
+      <directory path=".openclaw"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.openclaw" confidence="high" strategy="adopt">OpenClaw has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-openclaw-plugins">
+    <description>Plugins installed for OpenClaw.</description>
+    <match mode="any">
+      <glob pattern=".openclaw/extensions/**/*"/>
+      <glob pattern=".openclaw/npm/projects/**/*"/>
+      <glob pattern=".openclaw/git/**/*"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.openclaw" confidence="high" strategy="adopt">Plugins are installed for OpenClaw. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-openclaw-relocated">
+    <description>Environment variable that moves the configuration home of OpenClaw.</description>
+    <match mode="any">
+      <environment-variable name="OPENCLAW_STATE_DIR"/>
+      <environment-variable name="OPENCLAW_HOME"/>
+      <environment-variable name="OPENCLAW_PROFILE"/>
+      <environment-variable name="OPENCLAW_CONFIG_PATH"/>
+    </match>
+    <yields>
+      <finding id="harness.relocated.openclaw" confidence="high" strategy="none">An environment variable relocates the configuration home of OpenClaw. Detectors that read the default home may miss what is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-zeroclaw-cli">
+    <description>ZeroClaw command line, on the path or at its default install location.</description>
+    <match mode="any">
+      <executable name="zeroclaw" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+      <executable name="zerocode"/>
+      <file path=".cargo/bin/zeroclaw"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.zeroclaw" confidence="high" strategy="adopt">The ZeroClaw command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-zeroclaw-configuration">
+    <description>Configuration home of ZeroClaw in the user directory.</description>
+    <match mode="all">
+      <directory path=".zeroclaw"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.zeroclaw" confidence="high" strategy="adopt">ZeroClaw has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-zeroclaw-plugins">
+    <description>Plugins installed for ZeroClaw.</description>
+    <match mode="all">
+      <glob pattern=".zeroclaw/plugins/*/manifest.toml"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.zeroclaw" confidence="high" strategy="adopt">Plugins are installed for ZeroClaw. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-zeroclaw-relocated">
+    <description>Environment variable that moves the configuration home of ZeroClaw.</description>
+    <match mode="any">
+      <environment-variable name="ZEROCLAW_CONFIG_DIR"/>
+      <environment-variable name="ZEROCLAW_DATA_DIR"/>
+      <environment-variable name="ZEROCLAW_WORKSPACE"/>
+    </match>
+    <yields>
+      <finding id="harness.relocated.zeroclaw" confidence="high" strategy="none">An environment variable relocates the configuration home of ZeroClaw. Detectors that read the default home may miss what is installed.</finding>
+    </yields>
+  </detector>
+
+</detectors>

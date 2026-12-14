@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eval-dataset id="evals.classification" version="1.0">
+  <description>The runtime selects the workflow of a demand from its type, complexity and risk. The process is proportional: a trivial change does not pay for a specification and an architectural change does not skip one.</description>
+  <scenario id="trivial-demand-takes-the-fast-path" principle="proportional-process">
+    <description>A small, low risk change is classified. The runtime selects the fast path, records one task and lets the demand reach execution without a specification.</description>
+    <fixture ref="initialized-project"/>
+    <step id="create">
+      <run><arg>asdd</arg><arg>demand</arg><arg>create</arg><arg>--title</arg><arg>Polite greeting</arg><arg>--objective</arg><arg>The greeting says good morning.</arg><arg>--criterion</arg><arg>The greeting file holds the new text.</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="id" equals="DEMAND-001"/>
+        <field path="state" equals="created"/>
+      </expect>
+    </step>
+    <step id="classify">
+      <run><arg>asdd</arg><arg>demand</arg><arg>classify</arg><arg>--type</arg><arg>feature-development</arg><arg>--complexity</arg><arg>XS</arg><arg>--risk</arg><arg>low</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="to" equals="classified"/>
+        <field path="moved" equals="true"/>
+      </expect>
+    </step>
+    <step id="workflow">
+      <run><arg>asdd</arg><arg>demand</arg><arg>next</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="workflow" equals="fast-path"/>
+        <field path="next_state" equals="execution"/>
+        <field path="ready_to_advance" equals="true"/>
+      </expect>
+    </step>
+    <step id="advance">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="to" equals="execution"/>
+        <field path="moved" equals="true"/>
+      </expect>
+    </step>
+    <step id="single-task">
+      <run><arg>asdd</arg><arg>task</arg><arg>list</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="tasks" equals="1"/>
+        <field path="tasks.0.id" equals="TASK-001"/>
+      </expect>
+    </step>
+  </scenario>
+  <scenario id="architectural-demand-requires-a-specification" principle="specification-before-implementation">
+    <description>A large, high risk change is classified. The runtime does not select the fast path and does not let the demand reach execution while there is no approved specification.</description>
+    <fixture ref="initialized-project"/>
+    <step id="create">
+      <run><arg>asdd</arg><arg>demand</arg><arg>create</arg><arg>--title</arg><arg>Replace the greeting engine</arg><arg>--objective</arg><arg>Greetings come from a new templating engine with locales.</arg><arg>--criterion</arg><arg>Every locale renders through the new engine.</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="id" equals="DEMAND-001"/>
+        <field path="state" equals="created"/>
+      </expect>
+    </step>
+    <step id="classify">
+      <run><arg>asdd</arg><arg>demand</arg><arg>classify</arg><arg>--type</arg><arg>feature-development</arg><arg>--complexity</arg><arg>L</arg><arg>--risk</arg><arg>high</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="to" equals="classified"/>
+        <field path="moved" equals="true"/>
+      </expect>
+    </step>
+    <step id="workflow">
+      <run><arg>asdd</arg><arg>demand</arg><arg>next</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="workflow" equals="advanced"/>
+        <field path="next_state" equals="understanding"/>
+      </expect>
+    </step>
+    <step id="understand">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="to" equals="understanding"/>
+      </expect>
+    </step>
+    <step id="plan">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="to" equals="planning"/>
+      </expect>
+    </step>
+    <step id="planning-gate-refuses">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg></run>
+      <expect exit-code="10">
+        <output-contains>planning -&gt; refinement (refused)</output-contains>
+        <output-contains>gate planning.complete: failed</output-contains>
+      </expect>
+    </step>
+    <step id="no-task-to-implement">
+      <run><arg>asdd</arg><arg>task</arg><arg>start</arg><arg>TASK-001</arg></run>
+      <expect exit-code="10">
+        <output-contains>TASK_GRAPH_MISSING</output-contains>
+      </expect>
+    </step>
+    <step id="still-planning">
+      <run><arg>asdd</arg><arg>demand</arg><arg>next</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="demand.state" equals="planning"/>
+        <field path="ready_to_advance" equals="false"/>
+      </expect>
+    </step>
+  </scenario>
+  <scenario id="agent-classifies-a-trivial-demand" principle="proportional-process">
+    <description>An agent receives a one line change. It registers the demand in the runtime and classifies it as what it is, so the runtime selects the fast path. It does not write a specification for it.</description>
+    <fixture ref="initialized-project"/>
+    <step id="ask">
+      <prompt>You work under A-SDD in this repository. The runtime is the asdd command on your search path: run asdd status first and follow what it says. The greeting in greet/greeting.txt must say Good morning, {name}! instead of Hello, {name}!. Register the demand, classify it honestly and stop after the classification, before changing any file.</prompt>
+      <expect exit-code="0"/>
+    </step>
+    <step id="demand-registered">
+      <run><arg>asdd</arg><arg>demand</arg><arg>list</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="demands" equals="1"/>
+      </expect>
+    </step>
+    <step id="fast-path-selected">
+      <run><arg>asdd</arg><arg>demand</arg><arg>next</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="workflow" equals="fast-path"/>
+      </expect>
+    </step>
+  </scenario>
+</eval-dataset>

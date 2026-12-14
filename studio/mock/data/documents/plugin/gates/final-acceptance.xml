@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="final-acceptance" version="1.0">
+  <gate id="all-required-tasks-verified" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>All required tasks verified</title>
+    <description>Every required task is verified, completed or skipped with authorization.</description>
+    <checks>
+      <state id="tasks-verified" entity="task" in="verified completed skipped">No required task is open.</state>
+    </checks>
+  </gate>
+  <gate id="all-original-objectives-validated" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>All original objectives validated</title>
+    <description>The demand as a whole satisfies what was approved: acceptance criteria proven and requirements traced to evidence.</description>
+    <checks>
+      <hooks-passed id="demand-verification-hooks" event="demand.verify">Every blocking hook of demand.verify passed on the current revision.</hooks-passed>
+      <evidence-complete id="criteria-proven">Every acceptance criterion of the demand has passing evidence.</evidence-complete>
+      <document-valid id="traceability-recorded" collection="demand.traceability" when="traceability-required">The traceability matrix is recorded.</document-valid>
+      <assert id="requirements-traced" collection="demand.traceability" test="not(//trace[@status != 'verified'])">Every requirement is traced to passing evidence.</assert>
+    </checks>
+    <on-failure>
+      <action>return-to-execution</action>
+    </on-failure>
+  </gate>
+  <gate id="demand.definition-of-done" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Demand definition of done</title>
+    <description>Tasks are completed, the delivery target is reached, nothing temporary is left and the closure is recorded.</description>
+    <checks>
+      <state id="tasks-completed" entity="task" in="completed skipped">Every required task is completed.</state>
+      <workspace-check id="delivery-target" probe="delivery-target-reached">The delivery state required by governance is reached.</workspace-check>
+      <workspace-check id="no-open-resources" probe="no-open-resources">No temporary resource of the demand is left.</workspace-check>
+      <document-valid id="closure-recorded" collection="demand.closure">The closure is recorded.</document-valid>
+    </checks>
+  </gate>
+</gates>

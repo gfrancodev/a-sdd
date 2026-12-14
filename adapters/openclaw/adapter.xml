@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.openclaw" version="1.0">
+  <identity>
+    <harness>openclaw</harness>
+    <name>OpenClaw</name>
+    <documentation>https://docs.openclaw.ai/</documentation>
+  </identity>
+  <compatibility level="L3" verification="documentation-only">OpenClaw is not installed on the machine where this adapter was written, so nothing was validated. Only a native plugin can block a tool call, so the package is a native plugin: a manifest, a package.json and a generated bridge that forwards the typed hooks to the runtime. The bridge blocks a tool call. It does not hold the end of a turn and it does not inject context, because the answer of those hooks is not documented. The bridge was checked for syntax only.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="openclaw" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".openclaw">The state directory. OPENCLAW_STATE_DIR and OPENCLAW_HOME override it.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".openclaw/agents" pattern="*">One directory for each agent. The roster is in the configuration file.</location>
+    </discover-agents>
+    <discover-skills>
+      <location scope="user" path=".openclaw/skills" pattern="*/SKILL.md"/>
+      <location scope="user" path=".openclaw/workspace/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="user" path=".openclaw/hooks" pattern="*/HOOK.md">Internal hooks, which observe and cannot block.</location>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="user" path=".openclaw" pattern="openclaw.json">The mcp.servers key.</location>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="user" path=".openclaw/extensions" pattern="*/openclaw.plugin.json"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md, named by the skills field of openclaw.plugin.json.</register-central-skill>
+    <register-central-agent>OpenClaw has no file format for an agent definition. integration/AGENTS.md goes into the workspace of the agent that follows A-SDD.</register-central-agent>
+    <register-lifecycle-hooks>index.js, the entry named by openclaw.extensions in package.json. It registers the typed hooks in code, because the manifest does not carry them.</register-lifecycle-hooks>
+    <register-mcp-server>The mcpServers field of openclaw.plugin.json, a stdio server that exists while the plugin is enabled.</register-mcp-server>
+    <register-instructions>integration/AGENTS.md is the instruction file for the workspace of the agent. OpenClaw injects the workspace files into the system prompt.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/openclaw/templates/openclaw.plugin.json.jinja" target="openclaw.plugin.json"/>
+    <render template="adapters/openclaw/templates/package.json.jinja" target="package.json"/>
+    <render template="adapters/openclaw/templates/index.js.jinja" target="index.js"/>
+    <render template="adapters/shared/templates/instructions.md.jinja" target="integration/AGENTS.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="user" path=".openclaw/extensions/a-sdd">The extensions directory of the state directory, under the directory that stands for the home of the user.</target>
+    <target scope="project" path=".openclaw/extensions/a-sdd">The extensions directory of a workspace.</target>
+    <instruction>Or install the package with the command line of OpenClaw: openclaw plugins install {location}</instruction>
+    <instruction>Copy {location}/integration/AGENTS.md into the workspace of the agent.</instruction>
+    <instruction>Put the asdd binary on the PATH, or set ASDD_BIN. The bridge starts it as a child process.</instruction>
+  </installation>
+  <events protocol="bridge">
+    <event native="before_tool_call" canonical="tool.before" blocking="true">The typed hook receives toolName and params. A denied call is answered with block and blockReason. A guard that asks also blocks with its reason, because the value of requireApproval is not documented.</event>
+    <event native="after_tool_call" canonical="tool.after" blocking="false">Observed.</event>
+    <event native="session_start" canonical="session.started" blocking="false">Observed. The answer of the hook is not documented, so no context is injected.</event>
+    <event native="session_end" canonical="session.ended" blocking="false">Observed.</event>
+    <event native="before_compaction" canonical="context.compacting" blocking="false">Observe only.</event>
+    <event native="before_agent_finalize" canonical="session.stopping" blocking="false">The closest analog of a stop hook. The completion guard runs and its answer is not enforced, because the value the hook returns to request one more model pass is not documented.</event>
+    <unsupported canonical="prompt.submitted">The prompt hooks need conversation access that the operator grants, and the plugin does not ask for it.</unsupported>
+    <unsupported canonical="subagent.started">No documented typed hook marks the start of a spawned session.</unsupported>
+    <unsupported canonical="subagent.stopped">No documented typed hook marks the end of a spawned session.</unsupported>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">Skill directories named by the manifest.</capability>
+    <capability id="central-agent" supported="false">An agent is an entry of the configuration with a workspace, not a file a plugin can ship.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="true">Typed hooks registered by the generated bridge.</capability>
+    <capability id="tool-blocking" supported="true">before_tool_call with block and blockReason.</capability>
+    <capability id="stop-blocking" supported="false">The return value of before_agent_finalize is unverified, so the stop is not held.</capability>
+    <capability id="context-injection" supported="false">The workspace file AGENTS.md carries the rules instead.</capability>
+    <capability id="mcp" supported="true">stdio server in the plugin manifest.</capability>
+    <capability id="subagents" supported="true">Spawned sessions, without a definition format.</capability>
+    <capability id="marketplace" supported="false">Plugins are published through the registry of OpenClaw, which is out of the scope of this adapter.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>The workspace instructions tell the agent to run asdd status at the start and asdd guard completion before it declares the work finished.</use-runtime-cli>
+    <use-portable-skills>Without the native plugin, an Agent Plugins bundle with the skill and the MCP server loads, and it cannot block anything.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: there is no exit code to choose, because the bridge runs inside the Gateway. When the binary cannot be started the bridge prints one message on the standard error of the Gateway and lets the call proceed, which is the same non blocking behavior the shell harnesses get from exit code 1.</limitation>
+    <limitation>Nothing in this package was run by OpenClaw. The manifest, the package.json and the entry follow the documentation, and no openclaw plugins validate was possible.</limitation>
+    <limitation>Unverified: the compatibility fields of package.json, how a bare command of an MCP server is resolved, and the directory a hook runs in. The bridge reads OPENCLAW_WORKSPACE_DIR and then the working directory.</limitation>
+    <limitation>The hook entry scripts are not part of this package: the bridge starts the binary itself.</limitation>
+  </limitations>
+</adapter>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<demand id="DEMAND-004" version="1.0" state="execution" delivery="not-started" delivery-target="ready-for-review" created-at="2026-12-14T12:47:58Z" updated-at="2026-12-14T12:48:44Z">
+  <title>Build the A-SDD universal plugin</title>
+  <request>Execute docs/PLAN-ASDD.md in full.</request>
+  <classification type="feature-development" complexity="XL" risk="medium" workflow="advanced">
+    <rationale>Whole plugin: semantic core, runtime, adapters and Studio across nine milestones</rationale>
+  </classification>
+  <objective>Installable plugin repository following the canonical structure of the plan, with a tested runtime and generated distributions per harness</objective>
+  <acceptance-criteria>
+    <criterion id="AC-001">asdd validate plugin exits zero on the repository</criterion>
+  </acceptance-criteria>
+</demand>

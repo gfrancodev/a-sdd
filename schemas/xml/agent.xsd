@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Agent definitions: the body of AGENT.md, the agent manifest, its routing and the authority model.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="agent">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="identity" type="Identity"/>
+        <xs:element name="bootstrap" type="LoadList"/>
+        <xs:element name="navigation" type="Navigation"/>
+        <xs:element name="knowledge" type="Knowledge"/>
+        <xs:element name="responsibilities" type="Responsibilities"/>
+        <xs:element name="principles" type="Principles"/>
+        <xs:element name="execution" type="AgentExecution"/>
+        <xs:element name="authority" type="AgentAuthority"/>
+        <xs:element name="rules" type="Rules"/>
+        <xs:element name="prohibitions" type="Rules"/>
+        <xs:element name="completion" type="Rules"/>
+        <xs:element name="entrypoint" type="ReferenceOnly"/>
+        <xs:any namespace="##other" processContents="lax"/>
+      </xs:choice>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="AgentExecution">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="workflow" type="ReferenceOnly"/>
+      <xs:element name="strategy" type="Identifier"/>
+      <xs:element name="skill-loading" type="Identifier"/>
+      <xs:element name="context-loading" type="Identifier"/>
+      <xs:element name="delegation" type="Identifier"/>
+      <xs:element name="checkpointing" type="Identifier"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="AgentAuthority">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="policy" type="ReferenceOnly"/>
+      <xs:element name="scope" type="Identifier"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="agent-manifest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="name" type="xs:string"/>
+        <xs:element name="description" type="xs:string"/>
+        <xs:element name="files">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="file" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="role" type="Identifier" use="required"/>
+                  <xs:attribute name="path" type="RelativePath" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="capabilities" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="capability" type="IdentifiedReference" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="routing">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="preference" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="order" type="xs:positiveInteger" use="required"/>
+            <xs:attribute name="executor" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="criteria" type="DecisionCriteria"/>
+        <xs:element name="rules" type="Rules" minOccurs="0"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="authority">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="decision-authority">
+          <xs:complexType mixed="true">
+            <xs:attribute name="domain" type="Identifier" use="required"/>
+            <xs:attribute name="authority" type="Authority" use="required"/>
+            <xs:attribute name="condition" type="Identifier"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:group ref="PermissionSections"/>
+        <xs:element name="rules" type="Rules"/>
+      </xs:choice>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

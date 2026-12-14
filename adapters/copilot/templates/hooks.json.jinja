@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+{% for event in events %}    {{ event.native|quoted }}: [
+      {
+        "type": "command",
+        "bash": "bash \"${PLUGIN_ROOT}/{{ runtime.script }}.sh\" --harness {{ harness.id }} --event {{ event.native }}",
+        "powershell": "& \"$env:PLUGIN_ROOT/{{ runtime.script }}.ps1\" --harness {{ harness.id }} --event {{ event.native }}",
+        "timeoutSec": 30
+      }
+    ]{% if not forloop.Last %},{% endif %}
+{% endfor %}  }
+}

@@ -1,0 +1,100 @@
+{
+ "demands": [
+  {
+   "id": "DEMAND-001",
+   "title": "Add Subtract to the arithmetic package",
+   "state": "delivery",
+   "delivery": "verified",
+   "delivery_target": "ready-for-review",
+   "workflow": "fast-path",
+   "type": "feature-development",
+   "complexity": "XS",
+   "risk": "low",
+   "objective": "Subtract(a, b) returns a minus b and is covered by a unit test",
+   "criteria": [
+    {
+     "id": "AC-001",
+     "text": "Subtract(5, 3) returns 2"
+    },
+    {
+     "id": "AC-002",
+     "text": "The unit test suite passes",
+     "capability": "test.unit"
+    }
+   ]
+  },
+  {
+   "id": "DEMAND-002",
+   "title": "Add Multiply with an overflow guard",
+   "state": "execution",
+   "delivery": "not-started",
+   "delivery_target": "ready-for-review",
+   "workflow": "fast-path",
+   "type": "feature-development",
+   "complexity": "XS",
+   "risk": "low",
+   "objective": "Multiply(a, b) returns the product and reports an overflow instead of wrapping",
+   "criteria": [
+    {
+     "id": "AC-001",
+     "text": "Multiply(6, 7) returns 42 with no error"
+    },
+    {
+     "id": "AC-002",
+     "text": "Multiply(math.MaxInt, 2) returns ErrOverflow and a zero product"
+    },
+    {
+     "id": "AC-003",
+     "text": "The unit test suite passes",
+     "capability": "test.unit"
+    },
+    {
+     "id": "AC-004",
+     "text": "go vet reports nothing in the package",
+     "capability": "quality.lint"
+    }
+   ]
+  },
+  {
+   "id": "DEMAND-003",
+   "title": "Persist the calculation history",
+   "state": "blocked",
+   "delivery": "not-started",
+   "delivery_target": "ready-for-review",
+   "workflow": "lightweight",
+   "type": "feature-development",
+   "complexity": "M",
+   "risk": "medium",
+   "objective": "Each calculation is appended to a history store that survives a restart",
+   "criteria": [
+    {
+     "id": "AC-001",
+     "text": "A calculation made before a restart is listed after it"
+    },
+    {
+     "id": "AC-002",
+     "text": "The history store rejects a corrupted record instead of loading it"
+    }
+   ]
+  },
+  {
+   "id": "DEMAND-004",
+   "title": "Build the A-SDD universal plugin",
+   "state": "execution",
+   "delivery": "not-started",
+   "delivery_target": "ready-for-review",
+   "workflow": "advanced",
+   "type": "feature-development",
+   "complexity": "XL",
+   "risk": "medium",
+   "objective": "Installable plugin repository following the canonical structure of the plan, with a tested runtime and generated distributions per harness",
+   "active": true,
+   "criteria": [
+    {
+     "id": "AC-001",
+     "text": "asdd validate plugin exits zero on the repository"
+    }
+   ]
+  }
+ ]
+}

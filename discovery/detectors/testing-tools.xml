@@ -1,0 +1,1164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="testing-tools" version="1.0" scope="project" domain="testing">
+
+  <detector id="go-test">
+    <description>Go module tested with the standard toolchain.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="go"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.go-test" confidence="high" strategy="adopt">The project uses the Go test toolchain.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>go</arg><arg>test</arg><arg>./...</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>go</arg><arg>test</arg><arg>-race</arg><arg>./...</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="node-test-script">
+    <description>Node package that declares a test script.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test" pattern=".+" not-pattern="no test specified"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.npm-test" confidence="high" strategy="adopt">The package manifest declares a test script.</finding>
+      <capability id="test.unit" confidence="high" priority="40">
+        <command><arg>npm</arg><arg>test</arg><arg>--silent</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="40">
+        <command><arg>npm</arg><arg>test</arg><arg>--silent</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pytest">
+    <description>Python project tested with pytest.</description>
+    <match mode="any">
+      <file path="pytest.ini"/>
+      <text-match path="pyproject.toml" pattern="\[tool\.pytest"/>
+      <text-match path="setup.cfg" pattern="\[tool:pytest\]"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.pytest" confidence="high" strategy="adopt">The project configures pytest.</finding>
+      <capability id="test.unit" confidence="medium" priority="40">
+        <command><arg>python3</arg><arg>-m</arg><arg>pytest</arg><arg>-q</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="40">
+        <command><arg>python3</arg><arg>-m</arg><arg>pytest</arg><arg>-q</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-test">
+    <description>Rust crate tested with cargo.</description>
+    <match mode="all">
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.cargo-test" confidence="high" strategy="adopt">The project uses cargo test.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>cargo</arg><arg>test</arg><arg>--quiet</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>cargo</arg><arg>test</arg><arg>--quiet</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-unit-script">
+    <description>Unit test script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:unit" pattern=".+"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.unit" confidence="high" strategy="adopt">The package manifest declares a script for unit tests only.</finding>
+      <capability id="test.unit" confidence="high" priority="43">
+        <command><arg>npm</arg><arg>run</arg><arg>test:unit</arg><arg>--silent</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-coverage-script">
+    <description>Coverage script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:coverage" pattern=".+"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="40">
+        <command><arg>npm</arg><arg>run</arg><arg>test:coverage</arg><arg>--silent</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-coverage-script">
+    <description>Coverage script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/coverage" pattern=".+"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="40">
+        <command><arg>npm</arg><arg>run</arg><arg>coverage</arg><arg>--silent</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-script-pnpm">
+    <description>Test script of the package manifest, run with pnpm because its lockfile is present.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test" pattern=".+" not-pattern="no test specified"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.npm-test" confidence="high" strategy="adopt">The package manifest declares a test script.</finding>
+      <capability id="test.unit" confidence="high" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>test</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-unit-script-pnpm">
+    <description>Unit test script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:unit" pattern=".+"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.unit" confidence="high" strategy="adopt">The package manifest declares a script for unit tests only.</finding>
+      <capability id="test.unit" confidence="high" priority="48">
+        <command><arg>pnpm</arg><arg>run</arg><arg>test:unit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-coverage-script-pnpm">
+    <description>Coverage script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:coverage" pattern=".+"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>test:coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-coverage-script-pnpm">
+    <description>Coverage script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/coverage" pattern=".+"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-script-yarn">
+    <description>Test script of the package manifest, run with yarn because its lockfile is present.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test" pattern=".+" not-pattern="no test specified"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="testing.script.npm-test" confidence="high" strategy="adopt">The package manifest declares a test script.</finding>
+      <capability id="test.unit" confidence="high" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>test</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-unit-script-yarn">
+    <description>Unit test script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:unit" pattern=".+"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="testing.script.unit" confidence="high" strategy="adopt">The package manifest declares a script for unit tests only.</finding>
+      <capability id="test.unit" confidence="high" priority="48">
+        <command><arg>yarn</arg><arg>run</arg><arg>test:unit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-coverage-script-yarn">
+    <description>Coverage script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:coverage" pattern=".+"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>test:coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-coverage-script-yarn">
+    <description>Coverage script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/coverage" pattern=".+"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-script-bun">
+    <description>Test script of the package manifest, run with bun because its lockfile is present.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test" pattern=".+" not-pattern="no test specified"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="testing.script.npm-test" confidence="high" strategy="adopt">The package manifest declares a test script.</finding>
+      <capability id="test.unit" confidence="high" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>test</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-unit-script-bun">
+    <description>Unit test script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:unit" pattern=".+"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="testing.script.unit" confidence="high" strategy="adopt">The package manifest declares a script for unit tests only.</finding>
+      <capability id="test.unit" confidence="high" priority="48">
+        <command><arg>bun</arg><arg>run</arg><arg>test:unit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-test-coverage-script-bun">
+    <description>Coverage script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/test:coverage" pattern=".+"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>test:coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="node-coverage-script-bun">
+    <description>Coverage script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/coverage" pattern=".+"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="testing.script.coverage" confidence="high" strategy="adopt">The package manifest declares a coverage script. Whether it enforces a threshold depends on the test framework configuration.</finding>
+      <capability id="test.coverage" confidence="medium" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="vitest-configuration">
+    <description>Vitest configuration or dependency.</description>
+    <match mode="any">
+      <glob pattern="{vitest.config.*,vitest.workspace.*}"/>
+      <json-value path="package.json" pointer="/devDependencies/vitest"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.vitest" confidence="high" strategy="adopt">The project tests with Vitest.</finding>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="vitest">
+    <description>Vitest run through the package runner, when no script is preferred.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/devDependencies/vitest"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="test.unit" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>vitest</arg><arg>run</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>vitest</arg><arg>run</arg></command>
+      </capability>
+      <capability id="test.coverage" confidence="low" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>vitest</arg><arg>run</arg><arg>--coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="jest-configuration">
+    <description>Jest configuration or dependency.</description>
+    <match mode="any">
+      <glob pattern="jest.config.*"/>
+      <json-value path="package.json" pointer="/jest"/>
+      <json-value path="package.json" pointer="/devDependencies/jest"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.jest" confidence="high" strategy="adopt">The project tests with Jest.</finding>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="jest">
+    <description>Jest run through the package runner, when no script is preferred.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/devDependencies/jest"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="test.unit" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>jest</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>jest</arg></command>
+      </capability>
+      <capability id="test.coverage" confidence="low" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>jest</arg><arg>--coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="mocha-configuration">
+    <description>Mocha configuration or dependency.</description>
+    <match mode="any">
+      <glob pattern="{.mocharc,.mocharc.*}"/>
+      <json-value path="package.json" pointer="/devDependencies/mocha"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.mocha" confidence="high" strategy="adopt">The project tests with Mocha.</finding>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="mocha">
+    <description>Mocha run through the package runner, when no script is preferred.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/devDependencies/mocha"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="test.unit" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>mocha</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>mocha</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="playwright">
+    <description>Playwright configuration or dependency.</description>
+    <match mode="any">
+      <glob pattern="playwright.config.*"/>
+      <json-value path="package.json" pointer="/devDependencies/@playwright~1test"/>
+    </match>
+    <yields>
+      <finding id="testing.end-to-end.playwright" confidence="high" strategy="adopt">End to end tests run with Playwright. No capability runs end to end tests by default. A script of the project decides when they run.</finding>
+    </yields>
+  </detector>
+
+  <detector id="cypress">
+    <description>Cypress configuration or dependency.</description>
+    <match mode="any">
+      <glob pattern="cypress.config.*"/>
+      <json-value path="package.json" pointer="/devDependencies/cypress"/>
+    </match>
+    <yields>
+      <finding id="testing.end-to-end.cypress" confidence="high" strategy="adopt">End to end tests run with Cypress. No capability runs end to end tests by default. A script of the project decides when they run.</finding>
+    </yields>
+  </detector>
+
+  <detector id="deno-test">
+    <description>Deno project tested with the built in runner.</description>
+    <match mode="all">
+      <glob pattern="{deno.json,deno.jsonc}"/>
+      <executable name="deno"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.deno-test" confidence="high" strategy="adopt">The project uses the Deno test runner.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>deno</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>deno</arg><arg>test</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="pytest-uv">
+    <description>pytest run inside the environment that uv manages.</description>
+    <match mode="all">
+      <file path="uv.lock"/>
+      <text-match path="pyproject.toml" pattern="(?i)pytest"/>
+      <executable name="uv"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.pytest" confidence="high" strategy="adopt">The project configures pytest.</finding>
+      <capability id="test.unit" confidence="medium" priority="45">
+        <command><arg>uv</arg><arg>run</arg><arg>pytest</arg><arg>-q</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="45">
+        <command><arg>uv</arg><arg>run</arg><arg>pytest</arg><arg>-q</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="pytest-poetry">
+    <description>pytest run inside the environment that poetry manages.</description>
+    <match mode="all">
+      <file path="poetry.lock"/>
+      <text-match path="pyproject.toml" pattern="(?i)pytest"/>
+      <executable name="poetry"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.pytest" confidence="high" strategy="adopt">The project configures pytest.</finding>
+      <capability id="test.unit" confidence="medium" priority="45">
+        <command><arg>poetry</arg><arg>run</arg><arg>pytest</arg><arg>-q</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="45">
+        <command><arg>poetry</arg><arg>run</arg><arg>pytest</arg><arg>-q</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="tox">
+    <description>tox automation.</description>
+    <match mode="all">
+      <file path="tox.ini"/>
+      <executable name="tox"/>
+    </match>
+    <yields>
+      <finding id="testing.automation.tox" confidence="high" strategy="adopt">The project runs its test environments with tox.</finding>
+      <capability id="test.all" confidence="high" priority="60">
+        <command><arg>tox</arg><arg>-q</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="nox">
+    <description>nox automation.</description>
+    <match mode="all">
+      <file path="noxfile.py"/>
+      <executable name="nox"/>
+    </match>
+    <yields>
+      <finding id="testing.automation.nox" confidence="high" strategy="adopt">The project runs its test sessions with nox.</finding>
+      <capability id="test.all" confidence="high" priority="60">
+        <command><arg>nox</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="pytest-cov">
+    <description>pytest coverage plugin declared in the project manifest.</description>
+    <match mode="all">
+      <text-match path="pyproject.toml" pattern="pytest-cov"/>
+      <executable name="python3"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage.pytest-cov" confidence="high" strategy="adopt">The project measures coverage with the pytest coverage plugin. A threshold in the coverage configuration fails the run.</finding>
+      <capability id="test.coverage" confidence="medium" priority="40">
+        <command><arg>python3</arg><arg>-m</arg><arg>pytest</arg><arg>-q</arg><arg>--cov</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pytest-cov-uv">
+    <description>pytest coverage plugin run inside the environment that uv manages.</description>
+    <match mode="all">
+      <file path="uv.lock"/>
+      <text-match path="pyproject.toml" pattern="pytest-cov"/>
+      <executable name="uv"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage.pytest-cov" confidence="high" strategy="adopt">The project measures coverage with the pytest coverage plugin. A threshold in the coverage configuration fails the run.</finding>
+      <capability id="test.coverage" confidence="medium" priority="45">
+        <command><arg>uv</arg><arg>run</arg><arg>pytest</arg><arg>-q</arg><arg>--cov</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="coverage-threshold-python">
+    <description>Coverage threshold of coverage.py or of the pytest coverage plugin.</description>
+    <match mode="any">
+      <text-match path=".coveragerc" pattern="(?m)^\s*fail_under\s*="/>
+      <text-match path="pyproject.toml" pattern="(?m)^\s*fail_under\s*=|--cov-fail-under"/>
+      <text-match path="setup.cfg" pattern="(?m)^\s*fail_under\s*=|--cov-fail-under"/>
+      <text-match path="pytest.ini" pattern="--cov-fail-under"/>
+      <text-match path="tox.ini" pattern="(?m)^\s*fail_under\s*=|--cov-fail-under"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage-threshold.coverage-py" confidence="high" strategy="adopt">A coverage threshold is configured for Python. Keep it. Never lower it to make a change pass.</finding>
+      <policy id="testing.coverage.enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="coverage-threshold-jest">
+    <description>Coverage threshold of Jest.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/jest/coverageThreshold"/>
+      <text-match path="jest.config.js" pattern="coverageThreshold"/>
+      <text-match path="jest.config.ts" pattern="coverageThreshold"/>
+      <text-match path="jest.config.mjs" pattern="coverageThreshold"/>
+      <text-match path="jest.config.cjs" pattern="coverageThreshold"/>
+      <text-match path="jest.config.json" pattern="coverageThreshold"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage-threshold.jest" confidence="high" strategy="adopt">A coverage threshold is configured in Jest. Keep it. Never lower it to make a change pass.</finding>
+      <policy id="testing.coverage.enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="coverage-threshold-vitest">
+    <description>Coverage threshold of Vitest.</description>
+    <match mode="any">
+      <text-match path="vitest.config.ts" pattern="\bthresholds\b"/>
+      <text-match path="vitest.config.js" pattern="\bthresholds\b"/>
+      <text-match path="vitest.config.mts" pattern="\bthresholds\b"/>
+      <text-match path="vitest.config.mjs" pattern="\bthresholds\b"/>
+      <text-match path="vite.config.ts" pattern="\bthresholds\b"/>
+      <text-match path="vite.config.js" pattern="\bthresholds\b"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage-threshold.vitest" confidence="high" strategy="adopt">A coverage threshold is configured in Vitest. Keep it. Never lower it to make a change pass.</finding>
+      <policy id="testing.coverage.enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="coverage-threshold-istanbul">
+    <description>Coverage check of nyc or c8.</description>
+    <match mode="any">
+      <text-match path=".nycrc" pattern="&quot;check-coverage&quot;\s*:\s*true"/>
+      <text-match path=".nycrc.json" pattern="&quot;check-coverage&quot;\s*:\s*true"/>
+      <text-match path=".c8rc.json" pattern="&quot;check-coverage&quot;\s*:\s*true"/>
+      <text-match path="package.json" pattern="&quot;check-coverage&quot;\s*:\s*true"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage-threshold.istanbul" confidence="high" strategy="adopt">A coverage check is configured for nyc or c8. Keep it. Never lower it to make a change pass.</finding>
+      <policy id="testing.coverage.enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="coverage-threshold-jacoco">
+    <description>Coverage verification of JaCoCo.</description>
+    <match mode="any">
+      <text-match path="pom.xml" pattern="(?s)jacoco.*&lt;minimum&gt;"/>
+      <text-match path="build.gradle" pattern="jacocoTestCoverageVerification"/>
+      <text-match path="build.gradle.kts" pattern="jacocoTestCoverageVerification"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage-threshold.jacoco" confidence="medium" strategy="adopt">A coverage rule appears to be configured in JaCoCo. Keep it. Never lower it to make a change pass.</finding>
+      <policy id="testing.coverage.enforced" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="coverage-threshold-tarpaulin">
+    <description>Coverage threshold of cargo-tarpaulin.</description>
+    <match mode="any">
+      <text-match path="tarpaulin.toml" pattern="fail-under"/>
+      <text-match path=".tarpaulin.toml" pattern="fail-under"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage-threshold.tarpaulin" confidence="high" strategy="adopt">A coverage threshold is configured in tarpaulin. Keep it. Never lower it to make a change pass.</finding>
+      <policy id="testing.coverage.enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="codecov">
+    <description>Codecov configuration.</description>
+    <match mode="all">
+      <glob pattern="{codecov.yml,.codecov.yml,codecov.yaml,.codecov.yaml}"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage.codecov" confidence="high" strategy="adopt">Coverage is reported to Codecov. Its status is read from the checks of the pull request.</finding>
+    </yields>
+  </detector>
+
+  <detector id="go-test-coverage">
+    <description>Coverage measured by the Go toolchain.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="go"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage.go-cover" confidence="medium" strategy="complement">The Go toolchain measures coverage. It enforces no threshold, so the command never fails on low coverage.</finding>
+      <capability id="test.coverage" confidence="low" priority="50">
+        <command><arg>go</arg><arg>test</arg><arg>-cover</arg><arg>./...</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-nextest">
+    <description>cargo-nextest with the configuration of the project.</description>
+    <match mode="all">
+      <file path=".config/nextest.toml"/>
+      <executable name="cargo-nextest"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.cargo-nextest" confidence="high" strategy="adopt">The project runs its tests with cargo-nextest.</finding>
+      <capability id="test.unit" confidence="high" priority="60">
+        <command><arg>cargo</arg><arg>nextest</arg><arg>run</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="60">
+        <command><arg>cargo</arg><arg>nextest</arg><arg>run</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-tarpaulin">
+    <description>Coverage measured by cargo-tarpaulin.</description>
+    <match mode="all">
+      <executable name="cargo-tarpaulin"/>
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage.tarpaulin" confidence="medium" strategy="adopt">cargo-tarpaulin is installed. It fails on low coverage only when the project sets a threshold.</finding>
+      <capability id="test.coverage" confidence="medium" priority="50">
+        <command><arg>cargo</arg><arg>tarpaulin</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-llvm-cov">
+    <description>Coverage measured by cargo-llvm-cov.</description>
+    <match mode="all">
+      <executable name="cargo-llvm-cov"/>
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <finding id="testing.coverage.llvm-cov" confidence="medium" strategy="complement">cargo-llvm-cov is installed. It enforces no threshold, so the command never fails on low coverage.</finding>
+      <capability id="test.coverage" confidence="low" priority="45">
+        <command><arg>cargo</arg><arg>llvm-cov</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="maven-test">
+    <description>Maven project tested with the installed Maven.</description>
+    <match mode="all">
+      <file path="pom.xml"/>
+      <executable name="mvn"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.maven" confidence="high" strategy="adopt">The project runs its tests through Maven.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>mvn</arg><arg>-B</arg><arg>-q</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>mvn</arg><arg>-B</arg><arg>-q</arg><arg>verify</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="maven-wrapper-test">
+    <description>Maven project tested with its wrapper script, run through the shell so the executable bit is not needed.</description>
+    <match mode="all">
+      <file path="mvnw"/>
+      <file path="pom.xml"/>
+      <executable name="sh"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.maven" confidence="high" strategy="adopt">The project runs its tests through Maven.</finding>
+      <capability id="test.unit" confidence="high" priority="55">
+        <command><arg>sh</arg><arg>mvnw</arg><arg>-B</arg><arg>-q</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="55">
+        <command><arg>sh</arg><arg>mvnw</arg><arg>-B</arg><arg>-q</arg><arg>verify</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="maven-wrapper-windows-test">
+    <description>Maven project tested with its wrapper script on Windows.</description>
+    <match mode="all">
+      <file path="mvnw.cmd"/>
+      <file path="pom.xml"/>
+      <executable name="cmd"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.maven" confidence="high" strategy="adopt">The project runs its tests through Maven.</finding>
+      <capability id="test.unit" confidence="high" priority="54">
+        <command><arg>cmd</arg><arg>/c</arg><arg>mvnw.cmd</arg><arg>-B</arg><arg>-q</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="54">
+        <command><arg>cmd</arg><arg>/c</arg><arg>mvnw.cmd</arg><arg>-B</arg><arg>-q</arg><arg>verify</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="gradle-test">
+    <description>Gradle project tested with the installed Gradle.</description>
+    <match mode="all">
+      <glob pattern="{build.gradle,build.gradle.kts}"/>
+      <executable name="gradle"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.gradle" confidence="high" strategy="adopt">The project runs its tests through Gradle.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>gradle</arg><arg>-q</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>gradle</arg><arg>-q</arg><arg>check</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="gradle-wrapper-test">
+    <description>Gradle project tested with its wrapper script, run through the shell so the executable bit is not needed.</description>
+    <match mode="all">
+      <file path="gradlew"/>
+      <glob pattern="{build.gradle,build.gradle.kts}"/>
+      <executable name="sh"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.gradle" confidence="high" strategy="adopt">The project runs its tests through Gradle.</finding>
+      <capability id="test.unit" confidence="high" priority="55">
+        <command><arg>sh</arg><arg>gradlew</arg><arg>-q</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="55">
+        <command><arg>sh</arg><arg>gradlew</arg><arg>-q</arg><arg>check</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="gradle-wrapper-windows-test">
+    <description>Gradle project tested with its wrapper script on Windows.</description>
+    <match mode="all">
+      <file path="gradlew.bat"/>
+      <glob pattern="{build.gradle,build.gradle.kts}"/>
+      <executable name="cmd"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.gradle" confidence="high" strategy="adopt">The project runs its tests through Gradle.</finding>
+      <capability id="test.unit" confidence="high" priority="54">
+        <command><arg>cmd</arg><arg>/c</arg><arg>gradlew.bat</arg><arg>-q</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="54">
+        <command><arg>cmd</arg><arg>/c</arg><arg>gradlew.bat</arg><arg>-q</arg><arg>check</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="dotnet-test">
+    <description>.NET solution or project at the root, tested with the .NET command line.</description>
+    <match mode="all">
+      <glob pattern="{*.sln,*.slnx,*.csproj,*.fsproj,*.vbproj}"/>
+      <executable name="dotnet"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.dotnet-test" confidence="high" strategy="adopt">The project runs its tests with the .NET command line.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>dotnet</arg><arg>test</arg><arg>--nologo</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>dotnet</arg><arg>test</arg><arg>--nologo</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="phpunit">
+    <description>PHPUnit installed by Composer, with its configuration.</description>
+    <match mode="all">
+      <glob pattern="{phpunit.xml,phpunit.xml.dist,phpunit.dist.xml}"/>
+      <file path="vendor/bin/phpunit"/>
+      <executable name="php"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.phpunit" confidence="high" strategy="adopt">The project tests with PHPUnit.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>php</arg><arg>vendor/bin/phpunit</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>php</arg><arg>vendor/bin/phpunit</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="pest">
+    <description>Pest installed by Composer.</description>
+    <match mode="all">
+      <file path="vendor/bin/pest"/>
+      <executable name="php"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.pest" confidence="high" strategy="adopt">The project tests with Pest.</finding>
+      <capability id="test.unit" confidence="high" priority="55">
+        <command><arg>php</arg><arg>vendor/bin/pest</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="55">
+        <command><arg>php</arg><arg>vendor/bin/pest</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="composer-test-script">
+    <description>Test script of the Composer manifest.</description>
+    <match mode="all">
+      <json-value path="composer.json" pointer="/scripts/test"/>
+      <executable name="composer"/>
+    </match>
+    <yields>
+      <finding id="testing.script.composer-test" confidence="high" strategy="adopt">The Composer manifest declares a test script.</finding>
+      <capability id="test.unit" confidence="high" priority="60">
+        <command><arg>composer</arg><arg>run-script</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="medium" priority="60">
+        <command><arg>composer</arg><arg>run-script</arg><arg>test</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="rspec">
+    <description>RSpec run through Bundler.</description>
+    <match mode="all">
+      <file path=".rspec"/>
+      <file path="Gemfile"/>
+      <executable name="bundle"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.rspec" confidence="high" strategy="adopt">The project tests with RSpec.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>bundle</arg><arg>exec</arg><arg>rspec</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>bundle</arg><arg>exec</arg><arg>rspec</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="flutter-test">
+    <description>Flutter project with a test directory.</description>
+    <match mode="all">
+      <text-match path="pubspec.yaml" pattern="(?m)^\s+sdk:\s*flutter\b"/>
+      <directory path="test"/>
+      <executable name="flutter"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.flutter-test" confidence="high" strategy="adopt">The project tests with the Flutter test runner.</finding>
+      <capability id="test.unit" confidence="high" priority="55">
+        <command><arg>flutter</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="55">
+        <command><arg>flutter</arg><arg>test</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="dart-test">
+    <description>Dart package with a test directory.</description>
+    <match mode="all">
+      <file path="pubspec.yaml"/>
+      <directory path="test"/>
+      <executable name="dart"/>
+    </match>
+    <yields>
+      <finding id="testing.framework.dart-test" confidence="high" strategy="adopt">The project tests with the Dart test runner.</finding>
+      <capability id="test.unit" confidence="high" priority="50">
+        <command><arg>dart</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="50">
+        <command><arg>dart</arg><arg>test</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="make-test-target">
+    <description>Makefile target named test.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^test\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="testing.script.make-test" confidence="high" strategy="adopt">The project declares a Makefile target that runs the tests.</finding>
+      <capability id="test.unit" confidence="high" priority="70">
+        <command><arg>make</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="70">
+        <command><arg>make</arg><arg>test</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="just-test-target">
+    <description>justfile recipe named test.</description>
+    <match mode="all">
+      <text-match path="justfile" pattern="(?m)^@?test(?:\s[^:=\n]*)?:(?:[^=]|$)"/>
+      <executable name="just"/>
+    </match>
+    <yields>
+      <finding id="testing.script.just-test" confidence="high" strategy="adopt">The project declares a justfile recipe that runs the tests.</finding>
+      <capability id="test.unit" confidence="high" priority="70">
+        <command><arg>just</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="70">
+        <command><arg>just</arg><arg>test</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="task-test-target">
+    <description>Taskfile task named test.</description>
+    <match mode="all">
+      <text-match path="Taskfile.yml" pattern="(?m)^ {1,8}test:\s*(?:#.*)?$"/>
+      <executable name="task"/>
+    </match>
+    <yields>
+      <finding id="testing.script.task-test" confidence="high" strategy="adopt">The project declares a Taskfile task that runs the tests.</finding>
+      <capability id="test.unit" confidence="high" priority="70">
+        <command><arg>task</arg><arg>test</arg></command>
+      </capability>
+      <capability id="test.all" confidence="high" priority="70">
+        <command><arg>task</arg><arg>test</arg></command>
+      </capability>
+      <policy id="testing.unit.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="make-test-unit-target">
+    <description>Makefile target named test-unit.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^test-unit\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="testing.script.make-test-unit" confidence="high" strategy="adopt">The project declares a Makefile target for unit tests only.</finding>
+      <capability id="test.unit" confidence="high" priority="73">
+        <command><arg>make</arg><arg>test-unit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="make-coverage-target">
+    <description>Makefile target named coverage.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^coverage\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="testing.script.make-coverage" confidence="high" strategy="adopt">The project declares a Makefile target that measures coverage. Whether it enforces a threshold depends on the target.</finding>
+      <capability id="test.coverage" confidence="medium" priority="70">
+        <command><arg>make</arg><arg>coverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="stryker-configuration">
+    <description>Stryker configuration.</description>
+    <match mode="all">
+      <glob pattern="{stryker.conf.*,stryker.config.*,.stryker.conf.*,.stryker.config.*}"/>
+    </match>
+    <yields>
+      <finding id="testing.mutation.stryker" confidence="high" strategy="adopt">The project configures Stryker. Mutation testing is slow. The owner decides whether it runs on every demand.</finding>
+      <policy id="testing.mutation.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="stryker">
+    <description>Stryker run through the package runner.</description>
+    <match mode="all">
+      <glob pattern="{stryker.conf.*,stryker.config.*,.stryker.conf.*,.stryker.config.*}"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="quality.mutation" confidence="high" priority="50">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>stryker</arg><arg>run</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="mutmut-configuration">
+    <description>mutmut configuration.</description>
+    <match mode="any">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.mutmut\]"/>
+      <text-match path="setup.cfg" pattern="(?m)^\[mutmut\]"/>
+    </match>
+    <yields>
+      <finding id="testing.mutation.mutmut" confidence="high" strategy="adopt">The project configures mutmut. Mutation testing is slow. The owner decides whether it runs on every demand.</finding>
+      <policy id="testing.mutation.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="mutmut">
+    <description>mutmut with the configuration of the project.</description>
+    <match mode="all">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.mutmut\]"/>
+      <executable name="mutmut"/>
+    </match>
+    <yields>
+      <capability id="quality.mutation" confidence="high" priority="50">
+        <command><arg>mutmut</arg><arg>run</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="cargo-mutants-configuration">
+    <description>cargo-mutants configuration.</description>
+    <match mode="all">
+      <file path=".cargo/mutants.toml"/>
+    </match>
+    <yields>
+      <finding id="testing.mutation.cargo-mutants" confidence="high" strategy="adopt">The project configures cargo-mutants. Mutation testing is slow. The owner decides whether it runs on every demand.</finding>
+      <policy id="testing.mutation.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="cargo-mutants">
+    <description>cargo-mutants on the machine, for a Rust crate.</description>
+    <match mode="all">
+      <executable name="cargo-mutants"/>
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <capability id="quality.mutation" confidence="medium" priority="40">
+        <command><arg>cargo</arg><arg>mutants</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pitest-configuration">
+    <description>PIT mutation testing plugin in the build file.</description>
+    <match mode="any">
+      <text-match path="pom.xml" pattern="pitest-maven"/>
+      <text-match path="build.gradle" pattern="info\.solidsoft\.pitest"/>
+      <text-match path="build.gradle.kts" pattern="info\.solidsoft\.pitest"/>
+    </match>
+    <yields>
+      <finding id="testing.mutation.pitest" confidence="high" strategy="adopt">The project configures PIT. Mutation testing is slow. The owner decides whether it runs on every demand.</finding>
+      <policy id="testing.mutation.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="pitest-maven">
+    <description>PIT run through the installed Maven.</description>
+    <match mode="all">
+      <text-match path="pom.xml" pattern="pitest-maven"/>
+      <executable name="mvn"/>
+    </match>
+    <yields>
+      <capability id="quality.mutation" confidence="medium" priority="50">
+        <command><arg>mvn</arg><arg>-B</arg><arg>-q</arg><arg>org.pitest:pitest-maven:mutationCoverage</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="infection-configuration">
+    <description>Infection configuration.</description>
+    <match mode="all">
+      <glob pattern="{infection.json,infection.json5,infection.json.dist,infection.json5.dist}"/>
+    </match>
+    <yields>
+      <finding id="testing.mutation.infection" confidence="high" strategy="adopt">The project configures Infection. Mutation testing is slow. The owner decides whether it runs on every demand.</finding>
+      <policy id="testing.mutation.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="infection">
+    <description>Infection installed by Composer.</description>
+    <match mode="all">
+      <glob pattern="{infection.json,infection.json5,infection.json.dist,infection.json5.dist}"/>
+      <file path="vendor/bin/infection"/>
+      <executable name="php"/>
+    </match>
+    <yields>
+      <capability id="quality.mutation" confidence="high" priority="50">
+        <command><arg>php</arg><arg>vendor/bin/infection</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="gremlins-configuration">
+    <description>Gremlins configuration.</description>
+    <match mode="all">
+      <file path=".gremlins.yaml"/>
+    </match>
+    <yields>
+      <finding id="testing.mutation.gremlins" confidence="high" strategy="adopt">The project configures Gremlins. Mutation testing is slow. The owner decides whether it runs on every demand.</finding>
+      <policy id="testing.mutation.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="gremlins">
+    <description>Gremlins with the configuration of the project.</description>
+    <match mode="all">
+      <file path=".gremlins.yaml"/>
+      <executable name="gremlins"/>
+      <file path="go.mod"/>
+    </match>
+    <yields>
+      <capability id="quality.mutation" confidence="high" priority="50">
+        <command><arg>gremlins</arg><arg>unleash</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+</detectors>

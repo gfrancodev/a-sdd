@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Detectors that recognize what already exists, the findings they produce and the environment requirements.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+  <xs:include schemaLocation="capability-types.xsd"/>
+
+  <xs:simpleType name="DiscoveryScope">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="machine"/>
+      <xs:enumeration value="harness"/>
+      <xs:enumeration value="project"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="AdoptionStrategy">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="adopt"/>
+      <xs:enumeration value="complement"/>
+      <xs:enumeration value="improve"/>
+      <xs:enumeration value="none"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="FindingStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="detected"/>
+      <xs:enumeration value="inferred"/>
+      <xs:enumeration value="confirmed"/>
+      <xs:enumeration value="conflicting"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="detectors">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="detector" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="match" type="Match"/>
+              <xs:element name="yields" type="Yields"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+      <xs:attribute name="scope" type="DiscoveryScope" use="required"/>
+      <xs:attribute name="domain" type="Identifier" use="required"/>
+    </xs:complexType>
+    <xs:unique name="UniqueDetector">
+      <xs:selector xpath="detector"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="Match">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="executable">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+          <xs:attribute name="version-argument" type="xs:string"/>
+          <xs:attribute name="version-pattern" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="file">
+        <xs:complexType>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="directory">
+        <xs:complexType>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="glob">
+        <xs:complexType>
+          <xs:attribute name="pattern" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="json-value">
+        <xs:complexType>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+          <xs:attribute name="pointer" type="xs:string" use="required"/>
+          <xs:attribute name="not-pattern" type="xs:string"/>
+          <xs:attribute name="pattern" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="text-match">
+        <xs:complexType>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+          <xs:attribute name="pattern" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="environment-variable">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+    <xs:attribute name="mode" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="all"/>
+          <xs:enumeration value="any"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="Yields">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="finding">
+        <xs:complexType mixed="true">
+          <xs:attribute name="id" type="Identifier" use="required"/>
+          <xs:attribute name="confidence" type="Confidence" use="required"/>
+          <xs:attribute name="strategy" type="AdoptionStrategy" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="capability">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="command" type="Command"/>
+          </xs:sequence>
+          <xs:attribute name="id" type="Identifier" use="required"/>
+          <xs:attribute name="confidence" type="Confidence" use="required"/>
+          <xs:attribute name="priority" type="xs:nonNegativeInteger"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="policy">
+        <xs:complexType>
+          <xs:attribute name="id" type="Identifier" use="required"/>
+          <xs:attribute name="value" type="xs:string" use="required"/>
+          <xs:attribute name="confidence" type="Confidence" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="discovery">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="finding" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="source" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="path" type="xs:string"/>
+                  <xs:attribute name="executable" type="xs:string"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="domain" type="Identifier" use="required"/>
+            <xs:attribute name="detector" type="Identifier" use="required"/>
+            <xs:attribute name="confidence" type="Confidence" use="required"/>
+            <xs:attribute name="status" type="FindingStatus" use="required"/>
+            <xs:attribute name="strategy" type="AdoptionStrategy" use="required"/>
+            <xs:attribute name="version" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="scope" type="DiscoveryScope" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="generated-at" type="xs:string" use="required"/>
+      <xs:attribute name="fingerprint" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="fingerprints">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="fingerprint" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="path" type="xs:string" use="required"/>
+            <xs:attribute name="sha256" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="generated-at" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="environment-requirements">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="requirement" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="detector" type="Identifier" use="required"/>
+            <xs:attribute name="level" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="required"/>
+                  <xs:enumeration value="recommended"/>
+                  <xs:enumeration value="optional"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="minimum-version" type="xs:string"/>
+            <xs:attribute name="enables" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

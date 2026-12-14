@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="demand.architecture" version="1.0" scope="demand" domain="architecture">
+  <title>Architecture decisions of a demand</title>
+  <description>Structural choices that outlive the demand. They are asked when planning finds more than one defensible answer and the code of the project does not settle it.</description>
+
+  <question id="DEM-ARCH-001" severity="high" persistence="demand" authority="user">
+    <title>Where should the new behaviour live?</title>
+    <context>The same behaviour can be added to a module that exists, to a new module or to a separate service. Each step outward gives more independence and costs more: new boundaries, new contracts and, for a service, deployment and operation.</context>
+    <discovery>
+      <inspect>demand.affected-modules</inspect>
+      <inspect>architecture.modules</inspect>
+      <inspect>architecture.style</inspect>
+      <inspect>deployment.environments</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="existing-module">
+        <label>In the module that already owns the subject</label>
+        <benefit>No new structure, and the behaviour sits next to what it relates to.</benefit>
+        <trade-off>The module grows and may take a second responsibility.</trade-off>
+      </option>
+      <option id="new-module">
+        <label>In a new module of the same application</label>
+        <benefit>The new subject has its own boundary and can evolve alone.</benefit>
+        <trade-off>One more module to name, wire and keep within the dependency rules.</trade-off>
+      </option>
+      <option id="new-service">
+        <label>In a separate service</label>
+        <benefit>It can be deployed, scaled and fail on its own.</benefit>
+        <trade-off>A network boundary, a contract, a pipeline and an operation to maintain.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="existing-module">Recommended when a module already owns the subject. Create a module when the subject is new to the project. A separate service needs a reason that a module cannot satisfy.</recommendation>
+    <impact>
+      <policy-ref>architecture.new-modules.approval</policy-ref>
+      <policy-ref>architecture.reuse.search-required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-ARCH-002" severity="high" persistence="demand" authority="user">
+    <title>Should this capability be reused, built or adopted from a library?</title>
+    <context>Something close to what the demand needs may exist in the project, or in a library. Reuse keeps one implementation. Building gives exactly what is needed and one more thing to maintain. A library saves the work now and adds a dependency with its own updates, licence and vulnerabilities.</context>
+    <discovery>
+      <inspect>architecture.reusable-components</inspect>
+      <inspect>dependencies.manifest</inspect>
+      <inspect>dependencies.candidates</inspect>
+      <inspect>demand.request</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="reuse-internal">
+        <label>Extend what the project already has</label>
+        <benefit>One implementation of the capability in the whole project.</benefit>
+        <trade-off>The existing code changes, and so may everything that uses it.</trade-off>
+      </option>
+      <option id="build">
+        <label>Write it in this demand</label>
+        <benefit>It does exactly what is needed and depends on nothing new.</benefit>
+        <trade-off>More code to write, test and maintain.</trade-off>
+      </option>
+      <option id="adopt">
+        <label>Add a library</label>
+        <benefit>A solved problem stays solved by people who maintain it.</benefit>
+        <trade-off>A new dependency to evaluate, update and trust.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="reuse-internal">Recommended when the project has something close. Adopt a library for problems that are hard to get right, such as cryptography, dates or parsing. Build what is small and specific to the product.</recommendation>
+    <impact>
+      <policy-ref>architecture.reuse.search-required</policy-ref>
+      <policy-ref>dependencies.add.production</policy-ref>
+      <policy-ref>dependencies.evaluation.required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-ARCH-003" severity="medium" persistence="demand" authority="owner">
+    <title>What should happen when the pattern of the project does not fit this demand?</title>
+    <context>Sometimes the way the project solves a kind of problem makes this demand awkward or impossible. Following it anyway keeps consistency. A different pattern only here creates an exception. Changing the pattern everywhere first is the clean answer and a much larger demand.</context>
+    <discovery>
+      <inspect>architecture.style</inspect>
+      <inspect>architecture.layers</inspect>
+      <inspect>demand.affected-modules</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="follow-existing">
+        <label>Follow the pattern anyway</label>
+        <benefit>The code base stays uniform.</benefit>
+        <trade-off>The solution is more awkward than it could be.</trade-off>
+      </option>
+      <option id="new-pattern-here">
+        <label>Use another pattern only in this demand, with the reason recorded</label>
+        <benefit>The demand gets the solution that fits.</benefit>
+        <trade-off>The project now has two ways of doing the same kind of thing.</trade-off>
+      </option>
+      <option id="refactor-first">
+        <label>Change the pattern first, in a demand of its own</label>
+        <benefit>The project moves to the better pattern as a whole.</benefit>
+        <trade-off>This demand waits for a refactoring that touches code unrelated to it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="follow-existing">Recommended while the pattern is only awkward. When it makes the demand incorrect or unsafe, use another pattern here and record the decision.</recommendation>
+    <impact>
+      <policy-ref>architecture.patterns.introduction</policy-ref>
+      <policy-ref>engineering.scope-expansion</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-ARCH-004" policy="architecture.decision-records.required" severity="low" persistence="demand" authority="owner">
+    <title>Should this demand leave an architecture decision record in the repository?</title>
+    <context>The decisions of a demand are kept in its own register. A record in the repository reaches people who will never open that register. It is worth writing when the next developer would otherwise undo the decision without knowing why it was taken.</context>
+    <discovery>
+      <inspect>documentation.decision-records</inspect>
+      <inspect>demand.decisions</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="record" value="always">
+        <label>Yes, write the record</label>
+        <benefit>The reason for the structure stays next to the code.</benefit>
+        <trade-off>One more document to write now and to keep true later.</trade-off>
+      </option>
+      <option id="no-record" value="never">
+        <label>No, the register of the demand is enough</label>
+        <benefit>Nothing is added to the repository.</benefit>
+        <trade-off>The reason is hard to find once the demand is closed.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="record">Recommended when the demand adds a module, a dependency or a contract, or rejects an obvious alternative. Otherwise no record.</recommendation>
+    <impact>
+      <policy-ref>architecture.decision-records.required</policy-ref>
+      <policy-ref>documentation.new-files</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-ARCH-005" severity="high" persistence="demand" authority="user">
+    <title>Where is the new state kept?</title>
+    <context>New information has to be stored somewhere. Adding it to a table or collection that exists means changing a schema that holds real data. A new store avoids that and adds something to back up and operate. Deriving the value when it is needed stores nothing and may be slow.</context>
+    <discovery>
+      <inspect>data.schema</inspect>
+      <inspect>data.stores</inspect>
+      <inspect>data.migrations</inspect>
+      <inspect>demand.affected-modules</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="existing-store">
+        <label>In a store that exists, with a schema change</label>
+        <benefit>The data stays together and is read with what it relates to.</benefit>
+        <trade-off>A migration over real data, with its risk and its way back.</trade-off>
+      </option>
+      <option id="new-store">
+        <label>In a new table, collection or store</label>
+        <benefit>Existing data is not touched.</benefit>
+        <trade-off>Related data is now in two places that must stay consistent.</trade-off>
+      </option>
+      <option id="derived">
+        <label>Nowhere, it is computed when needed</label>
+        <benefit>No schema change and nothing that can become inconsistent.</benefit>
+        <trade-off>Every read pays for the computation, and history is not kept.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="existing-store">Recommended when the new information belongs to an entity that exists. Derive it when it can be computed cheaply from what is stored.</recommendation>
+    <impact>
+      <policy-ref>data.migrations.creation</policy-ref>
+      <policy-ref>data.migrations.reversible-required</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="DEM-COMP-003" when-option="existing-store"/>
+    </follow-up>
+  </question>
+
+</questionnaire>

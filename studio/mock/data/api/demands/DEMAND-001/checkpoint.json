@@ -1,0 +1,19 @@
+{
+ "demand": "DEMAND-001",
+ "sequence": 1,
+ "state": "delivery",
+ "workflow": "delivery",
+ "phase": "delivery",
+ "revision": "b78a097a8470c470aa4ecfbff60e6bdbb21e2324",
+ "created_at": "2026-12-14T12:46:27Z",
+ "harness": "claude-code",
+ "next_action": "resolve the failing checks, then run asdd demand advance",
+ "open_tasks": 0,
+ "open_decisions": 0,
+ "open_questions": 0,
+ "tasks": [],
+ "leases": [],
+ "notes": [
+  "demand.delivery-satisfied: the delivery is verified and governance requires ready-for-review"
+ ]
+}

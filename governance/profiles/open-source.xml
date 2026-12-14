@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile id="open-source" version="1.0">
+  <title>Open source</title>
+  <description>Public project that receives contributions. Changes arrive as pull requests from forks, the commit convention is enforced because history is public, maintainers merge and release, and the agent never deploys or publishes.</description>
+  <policy id="engineering.delivery-target" value="ready-for-review"/>
+  <policy id="engineering.scope-expansion" value="record"/>
+  <policy id="architecture.patterns.introduction" value="decision-required"/>
+  <policy id="architecture.contracts.breaking-change" value="owner-approval"/>
+  <policy id="testing.existing-tests.modification" value="justified"/>
+  <policy id="dependencies.add.production" value="ask"/>
+  <policy id="dependencies.update.automatic" value="patch"/>
+  <policy id="git.branch.per-demand" value="true"/>
+  <policy id="git.branch.update-strategy" value="merge"/>
+  <policy id="git.commits.convention" value="conventional"/>
+  <policy id="git.commits.convention-enforced" value="true"/>
+  <policy id="git.commits.language" value="en"/>
+  <policy id="pull-request.required" value="true"/>
+  <policy id="pull-request.required-approvals" value="1"/>
+  <policy id="pull-request.head" value="fork"/>
+  <policy id="pull-request.draft" value="until-checks-pass"/>
+  <policy id="pull-request.review-comments.resolution" value="agent-within-scope"/>
+  <policy id="deployment.agent-allowed" value="false"/>
+  <policy id="release.publish.agent-allowed" value="false"/>
+  <policy id="release.changelog.update" value="per-demand"/>
+  <policy id="documentation.update.required" value="affected"/>
+  <policy id="documentation.language" value="en"/>
+  <policy id="documentation.api.required" value="true"/>
+  <policy id="agents.external-messages.agent-allowed" value="false"/>
+</profile>

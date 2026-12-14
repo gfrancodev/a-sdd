@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="demand.security" version="1.0" scope="demand" domain="security">
+  <title>Security decisions of a demand</title>
+  <description>Asked when a demand touches access, data or an exposed surface. Who may do what is decided by a person. The agent does not infer it from the request.</description>
+
+  <question id="DEM-SEC-001" severity="critical" persistence="demand" authority="user">
+    <title>Who may use the new behaviour?</title>
+    <context>A behaviour built without a stated audience ends up reachable by whoever finds it. Each wider audience adds attackers to consider. The answer decides the checks the agent writes at the entry point and the tests that prove a stranger is refused.</context>
+    <applicability>
+      <require when="security-sensitive">The demand touches access, data or an exposed surface.</require>
+    </applicability>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>security.authentication</inspect>
+      <inspect>security.authorization-model</inspect>
+      <inspect>api.exposed-routes</inspect>
+    </discovery>
+    <alternatives allow-custom="true">
+      <option id="role-restricted">
+        <label>Users with a specific role or permission</label>
+        <benefit>Only the people who need the behaviour can reach it.</benefit>
+        <trade-off>The role has to exist, be assigned and be tested.</trade-off>
+      </option>
+      <option id="authenticated">
+        <label>Any signed in user</label>
+        <benefit>Simple to enforce with what the product already has.</benefit>
+        <trade-off>Every account, including a compromised one, can use it.</trade-off>
+      </option>
+      <option id="public">
+        <label>Anyone, without signing in</label>
+        <benefit>No barrier for legitimate use.</benefit>
+        <trade-off>Abuse, scraping and automated attacks have to be considered from the first day.</trade-off>
+      </option>
+      <option id="internal">
+        <label>Only other systems of the product</label>
+        <benefit>No user reaches it directly.</benefit>
+        <trade-off>The network boundary and the identity of the calling system become what protects it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="role-restricted">Recommended when the product has roles. Follow the rule of the neighbouring behaviours, and never choose a wider audience than they have without a stated reason.</recommendation>
+    <impact>
+      <policy-ref>security.review.required</policy-ref>
+      <policy-ref>security.threat-model.required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-SEC-002" severity="high" persistence="demand" authority="user">
+    <title>What kind of data does this demand touch?</title>
+    <context>The same code is harmless over public data and a legal matter over personal data. The kind of data decides what may appear in logs, which data the tests may use and whether somebody must review the change before delivery.</context>
+    <applicability>
+      <require when="security-sensitive">The demand touches access, data or an exposed surface.</require>
+    </applicability>
+    <discovery>
+      <inspect>data.schema</inspect>
+      <inspect>data.classification</inspect>
+      <inspect>data.personal-fields</inspect>
+      <inspect>demand.affected-modules</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="public">
+        <label>Data anyone may see</label>
+        <benefit>No extra handling.</benefit>
+        <trade-off>A wrong classification leaves real data without any protection.</trade-off>
+      </option>
+      <option id="internal">
+        <label>Data of the business, not of persons</label>
+        <benefit>Ordinary access control is enough.</benefit>
+        <trade-off>A leak harms the business, so access is still checked and tested.</trade-off>
+      </option>
+      <option id="personal">
+        <label>Data that identifies a person</label>
+        <benefit>The demand is built with privacy obligations in view from the start.</benefit>
+        <trade-off>Values stay out of logs, tests use synthetic data and the change is reviewed.</trade-off>
+      </option>
+      <option id="sensitive">
+        <label>Credentials, payment, health or similar data</label>
+        <benefit>The strictest handling is applied before any code is written.</benefit>
+        <trade-off>Encryption, audit and review add work to every task of the demand.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="personal">Recommended whenever a field could identify a person. In doubt between two kinds, choose the stricter one.</recommendation>
+    <impact>
+      <policy-ref>data.personal-data.review-required</policy-ref>
+      <policy-ref>observability.logs.sensitive-data-blocked</policy-ref>
+      <policy-ref>data.test-data.source</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="DEM-SEC-004" when-option="personal"/>
+      <question-ref id="DEM-SEC-004" when-option="sensitive"/>
+    </follow-up>
+  </question>
+
+  <question id="DEM-SEC-003" policy="security.threat-model.required" severity="medium" persistence="demand" authority="owner">
+    <title>Does this demand need a threat model before specification?</title>
+    <context>A threat model lists what could be attacked in the new behaviour and what stops each attack. It takes time before any code exists, and it is the cheapest moment to find a design that cannot be made safe.</context>
+    <applicability>
+      <require when="security-sensitive">The demand touches access, data or an exposed surface.</require>
+    </applicability>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>api.exposed-routes</inspect>
+      <inspect>security.threat-models</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="write" value="always">
+        <label>Yes, write it</label>
+        <benefit>Abuse cases become acceptance criteria and tests.</benefit>
+        <trade-off>Specification takes longer.</trade-off>
+      </option>
+      <option id="skip" value="never">
+        <label>No, the ordinary security checks are enough</label>
+        <benefit>The demand reaches implementation sooner.</benefit>
+        <trade-off>Design flaws are found by a scanner, by a reviewer or by an attacker.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="write">Recommended when the demand adds an entry point, changes who may do something or handles personal data. A change inside a boundary that is already modelled can skip it.</recommendation>
+    <impact>
+      <policy-ref>security.threat-model.required</policy-ref>
+      <policy-ref>security.review.required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-SEC-004" severity="medium" persistence="demand" authority="user">
+    <title>What must be recorded when the behaviour is used?</title>
+    <context>After an incident or a complaint, somebody asks who saw or changed a piece of data. Ordinary logs rotate and are not written to answer that. An audit entry answers it, and is itself data that has to be protected and retained.</context>
+    <applicability>
+      <require when="security-sensitive">The demand touches access, data or an exposed surface.</require>
+    </applicability>
+    <discovery>
+      <inspect>observability.audit-log</inspect>
+      <inspect>observability.logging</inspect>
+      <inspect>project.compliance-markers</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="application-logs">
+        <label>The ordinary logs of the application</label>
+        <benefit>Nothing new to build or to store.</benefit>
+        <trade-off>Who did what may be impossible to answer some weeks later.</trade-off>
+      </option>
+      <option id="audit-entry">
+        <label>An audit entry: who, what and when</label>
+        <benefit>Access and changes can be attributed to a person.</benefit>
+        <trade-off>The audit trail has to be written, protected against changes and retained.</trade-off>
+      </option>
+      <option id="audit-with-values">
+        <label>An audit entry with the values before and after</label>
+        <benefit>A change can be explained and undone by hand.</benefit>
+        <trade-off>The audit trail now holds copies of the sensitive data it protects.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="audit-entry">Recommended for changes to personal or sensitive data. Record values only when a regulation or a dispute process asks for them.</recommendation>
+    <impact>
+      <policy-ref>observability.audit-log.required-for</policy-ref>
+      <policy-ref>observability.logs.sensitive-data-blocked</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-SEC-005" policy="security.vulnerabilities.blocking-severity" severity="medium" persistence="demand" authority="owner">
+    <title>From which severity does a vulnerability block this demand?</title>
+    <context>The project has a general level. A demand that touches authentication, payment or personal data may deserve a stricter one, because the same finding is easier to exploit there. A stricter level can only be chosen here. A looser one is a risk acceptance and follows its own procedure.</context>
+    <applicability>
+      <require when="security-sensitive">The demand touches access, data or an exposed surface.</require>
+    </applicability>
+    <discovery>
+      <inspect>security.scanner-configuration</inspect>
+      <inspect>security.baseline</inspect>
+      <inspect>demand.affected-modules</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="critical" value="critical">
+        <label>Critical only</label>
+        <benefit>The demand is rarely blocked.</benefit>
+        <trade-off>High severity findings are delivered in sensitive code.</trade-off>
+      </option>
+      <option id="high" value="high">
+        <label>High and critical</label>
+        <benefit>What is likely to be exploited is fixed before delivery.</benefit>
+        <trade-off>Medium findings in sensitive code are only recorded.</trade-off>
+      </option>
+      <option id="medium" value="medium">
+        <label>Medium and above</label>
+        <benefit>Little known risk is delivered in code that guards access or data.</benefit>
+        <trade-off>More findings to fix or to bring to whoever accepts risk.</trade-off>
+      </option>
+      <option id="low" value="low">
+        <label>Every finding</label>
+        <benefit>Nothing known is delivered.</benefit>
+        <trade-off>Scanner noise blocks the demand.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="high">Keep the level that governance shows for the project. Choose one step stricter when the demand changes authentication, authorization, payment or the handling of personal data.</recommendation>
+    <impact>
+      <policy-ref>security.vulnerabilities.blocking-severity</policy-ref>
+      <policy-ref>security.risk-acceptance.authority</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

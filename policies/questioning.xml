@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.questioning" version="1.0">
+  <description>When the agent may ask a person, how a question is written, how questions are grouped and how answers are kept. A question exists only for a decision that discovery cannot make and that belongs to someone other than the agent.</description>
+
+  <principles>
+    <principle id="discover-before-question">Every question is preceded by the inspection that could have answered it.</principle>
+    <principle id="resolve-decisions-before-specification">Questions are concentrated before approval. Execution asks nothing that could have been foreseen.</principle>
+  </principles>
+
+  <rules>
+    <require id="question-preconditions">Ask only when all of these hold: discovery was exhausted, no recorded decision or policy answers, the decision belongs to an authority other than the agent, and the alternatives lead to different work, cost, operation or protection.</require>
+    <require id="ask-in-its-phase">Ask governance questions during bootstrap and demand questions during refinement. During execution ask only at a stop condition.</require>
+    <require id="check-registers-first">Before asking, query the decision register and the effective governance. A confirmed, delegated or locked value is final until its authority reopens it.</require>
+    <require id="question-format">Write every question with: the context, including the facts and numbers discovery found; the decision to make; the alternatives, each with benefit and trade off; the recommended alternative with its justification; the tasks or policies the answer affects; and whether the answer is a permanent policy or an exception for this demand.</require>
+    <require id="recommend-always">Recommend exactly one alternative. When discovery found a value, that value is the recommendation.</require>
+    <require id="batch">Present related questions in one batch, with a decision that other decisions depend on first. Never exceed the maximum per batch.</require>
+    <require id="reevaluate-after-answers">After each batch record the answers, drop the questions they made unnecessary and investigate again before the next batch.</require>
+    <require id="record-answer">Record every answer through the runtime with its authority: confirmed when the person chose, delegated when the person left the choice to the agent.</require>
+    <require id="delegated-means-decide">For a delegated decision choose the recommended alternative, record the choice and never ask it again.</require>
+    <require id="unanswered-stays-open">A critical question without an answer stays unresolved and blocks only the work that depends on it.</require>
+    <prohibit id="repeat-recorded-decision">Asking again what a recorded decision or a confirmed policy answers.</prohibit>
+    <prohibit id="open-ended-question">Asking a preference without alternatives, such as which architecture the person prefers.</prohibit>
+    <prohibit id="question-without-difference">Asking when every alternative leads to the same work.</prohibit>
+    <prohibit id="permission-for-allowed-action">Asking permission for an action the authority model allows.</prohibit>
+    <prohibit id="drip-questions">Interrupting the person with single questions that could share a batch.</prohibit>
+    <prohibit id="hypothetical-question">Asking about a situation the demand will not reach.</prohibit>
+    <prohibit id="assumed-answer">Filling a critical decision with an assumption and proceeding.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="the policy is confirmed or delegated" then="skip">Condition policy-already-confirmed.</case>
+    <case when="a higher governance layer locked the policy" then="skip">Condition policy-inherited-and-locked.</case>
+    <case when="a protected policy must leave its default for the demand to finish" then="ask">Only its authority sets it, whatever discovery found.</case>
+    <case when="discovery detected the value with high confidence" then="skip">Condition policy-detected-with-high-confidence. Record the value as detected.</case>
+    <case when="the value is inferred and the decision is not critical" then="skip">Use the inferred value and record it as inferred.</case>
+    <case when="the value is inferred and the decision is critical" then="ask">Ask for confirmation, with the inferred value as the recommendation.</case>
+    <case when="the choice is local, technical and reversible" then="decide">The agent decides and records it with authority agent.</case>
+    <case when="the decision is critical and nothing answers it" then="ask">Include it in the next batch.</case>
+    <default>Do not ask.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="batch.max-questions" value="5">Maximum questions presented in one batch.</parameter>
+    <parameter id="alternatives.minimum" value="2">Minimum alternatives of a question.</parameter>
+    <parameter id="alternatives.maximum" value="4">Maximum alternatives of a question.</parameter>
+  </parameters>
+
+</protocol-policy>

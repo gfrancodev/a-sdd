@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contract id="contract.definition-of-ready" version="1.0" subject="demand">
+  <purpose>What holds before work starts: for a demand before execution and for each of its tasks before implementation. A demand that is ready runs to closure without a foreseeable question. The gates named here decide. This contract states what the agent prepares so that they pass.</purpose>
+
+  <require id="project-ready" gate="governance.ready">The effective governance compiles, no critical governance question is open and the capabilities of the project are recorded.</require>
+  <require id="demand-classified" gate="demand.classified">Type, complexity, risk and the sensitive fields are recorded with a rationale, and the runtime selected the workflow.</require>
+  <require id="plan-complete" gate="planning.complete">The task graph has tasks, has no dependency cycle and every task states what it delivers.</require>
+  <require id="decisions-resolved" gate="decisions.resolved">No critical decision is unresolved, conflicting or only inferred. Every confirmed or delegated decision records what was selected.</require>
+  <require id="master-specification-valid" gate="master-spec.valid">Every functional requirement serves an objective, every objective has a requirement, every functional requirement has an acceptance criterion and every criterion names requirements that exist.</require>
+  <require id="scope-stated">The master specification states what is in scope and what is out of scope, so that a later discovery can be told apart from a scope change.</require>
+  <require id="criteria-verifiable">Every acceptance criterion states an observable result and its verification method: a capability of the project, or an attestation that names what is inspected.</require>
+  <require id="graph-valid" gate="demand.definition-of-ready">The task graph is valid.</require>
+  <require id="tasks-reference-requirements" gate="demand.definition-of-ready">Every requirement a task references exists in the master specification.</require>
+  <require id="requirements-are-planned" gate="demand.definition-of-ready">Every functional requirement is covered by at least one task.</require>
+  <require id="no-open-critical-decision" gate="demand.definition-of-ready">No critical decision was opened again between the specification and the start of execution.</require>
+  <require id="baseline-captured" gate="demand.definition-of-ready">The baseline of the repository is captured: revision, branch, tree state, governance hash and the result of every check that governance requires.</require>
+  <require id="governance-compiles" gate="demand.definition-of-ready">The effective governance is still valid when execution is about to start.</require>
+  <require id="write-scopes-declared">Every task that changes files declares its write scope, and tasks planned to run in parallel have disjoint scopes.</require>
+  <require id="controls-have-providers">Every mandatory control of the selected workflow has a provider, or the missing capability is resolved under the provisioning policy before execution.</require>
+  <require id="approvals-foreseen">Every action of the plan that the authority model lists under approval is named in the master specification with the authority that decides it.</require>
+  <require id="demand-authorized" gate="demand.authorized">The master specification is marked approved.</require>
+  <require id="owner-approval-attested" when="specification-approval-by-owner" gate="demand.authorized">The approval of the owner is recorded as an attestation by the runtime.</require>
+
+  <require id="fast-path-ready" when="workflow-is-fast-path" gate="demand.fast-path-ready">A fast path demand states its objective, at least one acceptance criterion, its single task and its baseline before any change. It needs no master specification.</require>
+
+  <require id="task-dependencies-verified" gate="task.dependencies-verified">A task becomes ready only when every task it depends on is verified, completed or skipped.</require>
+  <require id="task-specification-valid" gate="task-spec.valid">The task specification follows its schema, names its master specification and references only requirements and decisions that exist.</require>
+  <require id="task-specification-complete">The task specification names the files it changes, the edge cases, the test cases for each acceptance criterion and the commands that verify them.</require>
+  <require id="task-leased" gate="task.ready">The demand is in execution, the task is leased to its executor and its write scope collides with no other leased task.</require>
+  <require id="direct-implementation" when="workflow-is-fast-path" gate="task.direct-implementation-allowed">Only on the fast path a task starts without its own specification, and only while it is leased.</require>
+
+  <prohibit id="change-before-ready">Changing a file of the project for a demand whose readiness gate did not pass.</prohibit>
+  <prohibit id="assumed-decision">Passing readiness by recording an assumption as a confirmed decision.</prohibit>
+  <prohibit id="placeholder-content">Leaving a requirement, a criterion, a task or a write scope as a placeholder to be defined later.</prohibit>
+  <prohibit id="specify-ahead">Writing the specification of a task before it is next to be implemented.</prohibit>
+  <prohibit id="unverifiable-criterion">Approving a criterion that no control and no inspection could prove false.</prohibit>
+
+</contract>

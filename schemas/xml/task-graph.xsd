@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Task graph of a demand. The status attribute is a projection of the state held by the runtime.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:simpleType name="TaskStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="pending"/>
+      <xs:enumeration value="ready"/>
+      <xs:enumeration value="specifying"/>
+      <xs:enumeration value="specified"/>
+      <xs:enumeration value="implementing"/>
+      <xs:enumeration value="verifying"/>
+      <xs:enumeration value="verified"/>
+      <xs:enumeration value="completed"/>
+      <xs:enumeration value="blocked"/>
+      <xs:enumeration value="failed"/>
+      <xs:enumeration value="rework-required"/>
+      <xs:enumeration value="skipped"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Task">
+    <xs:sequence>
+      <xs:element name="title" type="xs:string"/>
+      <xs:element name="objective" type="xs:string"/>
+      <xs:element name="dependencies" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="task-ref" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="requirements" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="requirement-ref" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="write-scope" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="path" type="xs:string" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="deliverables">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="deliverable" type="xs:string" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+    <xs:attribute name="status" type="TaskStatus" use="required"/>
+    <xs:attribute name="priority" type="Priority" use="required"/>
+    <xs:attribute name="required" type="xs:boolean"/>
+  </xs:complexType>
+
+  <xs:element name="task-graph">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        <xs:element name="milestone">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="task" type="Task" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="title" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="task" type="Task"/>
+      </xs:choice>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="specification" type="RecordIdentifier"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+    </xs:complexType>
+    <xs:key name="TaskKey">
+      <xs:selector xpath="task|milestone/task"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <xs:keyref name="TaskDependency" refer="TaskKey">
+      <xs:selector xpath="task/dependencies/task-ref|milestone/task/dependencies/task-ref"/>
+      <xs:field xpath="@id"/>
+    </xs:keyref>
+  </xs:element>
+
+</xs:schema>

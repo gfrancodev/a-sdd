@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile id="startup" version="1.0">
+  <title>Startup</title>
+  <description>Small team that ships often. Automation over ceremony, review through pull requests, verification that is fast enough to run on every task.</description>
+  <policy id="engineering.delivery-target" value="ready-for-review"/>
+  <policy id="architecture.decision-records.required" value="significant"/>
+  <policy id="testing.task-scope" value="affected"/>
+  <policy id="testing.e2e.strategy" value="by-impact"/>
+  <policy id="testing.coverage.enforced" value="false"/>
+  <policy id="dependencies.add.production" value="specified"/>
+  <policy id="dependencies.update.automatic" value="minor"/>
+  <policy id="git.workflow" value="github-flow"/>
+  <policy id="git.branch.per-demand" value="true"/>
+  <policy id="git.commits.strategy" value="per-task"/>
+  <policy id="pull-request.required" value="true"/>
+  <policy id="pull-request.required-approvals" value="1"/>
+  <policy id="pull-request.draft" value="never"/>
+  <policy id="pull-request.labels.strategy" value="by-demand-type"/>
+  <policy id="pull-request.merge.strategy" value="squash"/>
+  <policy id="ci-cd.failures.handling" value="fix-and-resubmit"/>
+  <policy id="agents.max-parallel-tasks" value="2"/>
+  <policy id="quality.independent-review.enabled" value="false"/>
+  <policy id="quality.warnings-as-errors" value="false"/>
+</profile>

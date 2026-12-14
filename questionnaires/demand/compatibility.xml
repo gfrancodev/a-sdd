@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="demand.compatibility" version="1.0" scope="demand" domain="compatibility">
+  <title>Compatibility decisions of a demand</title>
+  <description>Asked when a demand changes something others already depend on: a contract, a stored format or a behaviour. What may break, and for how long the old form survives, is decided before specification.</description>
+
+  <question id="DEM-COMP-001" severity="critical" persistence="demand" authority="user">
+    <title>May this demand break an existing contract?</title>
+    <context>Planning found that the cleanest solution changes an interface, an event or a file format that others consume. Breaking it is the simplest code and moves the cost to every consumer. Not breaking it keeps them working and constrains the solution.</context>
+    <discovery>
+      <inspect>api.contracts</inspect>
+      <inspect>api.consumers</inspect>
+      <inspect>demand.contract-changes</inspect>
+      <inspect>release.versioning</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="no-break">
+        <label>No, the contract stays compatible</label>
+        <benefit>No consumer has to change or even to know.</benefit>
+        <trade-off>The solution carries the limits of the old contract.</trade-off>
+      </option>
+      <option id="versioned">
+        <label>A new version is added, the old one keeps working</label>
+        <benefit>The contract improves and consumers migrate when they can.</benefit>
+        <trade-off>Two versions to test and maintain until the old one is removed.</trade-off>
+      </option>
+      <option id="break-with-notice">
+        <label>Yes, consumers are told and adapt</label>
+        <benefit>One contract, the right one, from now on.</benefit>
+        <trade-off>Every consumer breaks on the day of delivery unless it changed in time.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="no-break">Recommended whenever a compatible solution exists. When it does not, add a version. Break with notice only when every consumer is known and inside the team.</recommendation>
+    <impact>
+      <policy-ref>architecture.contracts.breaking-change</policy-ref>
+      <policy-ref>release.versioning.scheme</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="DEM-COMP-002" when-option="versioned"/>
+      <question-ref id="DEM-COMP-002" when-option="break-with-notice"/>
+    </follow-up>
+  </question>
+
+  <question id="DEM-COMP-002" severity="high" persistence="demand" authority="user">
+    <title>How long does the old behaviour stay available?</title>
+    <context>Whatever is kept for compatibility has to be tested and maintained while it exists. Removing it early breaks whoever did not migrate. Keeping it without a date means keeping it forever, because nobody is ever told to move.</context>
+    <discovery>
+      <inspect>api.consumers</inspect>
+      <inspect>release.versioning</inspect>
+      <inspect>release.deprecation-policy</inspect>
+      <inspect>documentation.changelog</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="deprecation-period">
+        <label>Until a stated date or version</label>
+        <benefit>Consumers have a deadline, and the product a date when the old code leaves.</benefit>
+        <trade-off>Someone has to announce it, follow it and open the demand that removes it.</trade-off>
+      </option>
+      <option id="remove-now">
+        <label>It is removed in this demand</label>
+        <benefit>Nothing old is left to maintain.</benefit>
+        <trade-off>Whoever still uses it breaks at delivery.</trade-off>
+      </option>
+      <option id="indefinitely">
+        <label>It stays, with no date</label>
+        <benefit>No consumer is ever forced to change.</benefit>
+        <trade-off>The old behaviour becomes permanent, with its tests and its limits.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="deprecation-period">Recommended whenever a consumer is outside the team. Remove now only when every use is in this repository and changes in the same demand.</recommendation>
+    <impact>
+      <policy-ref>release.versioning.scheme</policy-ref>
+      <policy-ref>release.changelog.update</policy-ref>
+      <policy-ref>documentation.update.required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-COMP-003" severity="critical" persistence="demand" authority="user">
+    <title>What happens to data stored in the old format?</title>
+    <context>New code meets data written by old code. Converting everything at once gives one format and is a risky operation over real data. Converting each record when it is read spreads the risk and keeps two formats alive in the code. Leaving old data as it is may make it unreadable later.</context>
+    <discovery>
+      <inspect>data.schema</inspect>
+      <inspect>data.migrations</inspect>
+      <inspect>data.volume</inspect>
+      <inspect>demand.schema-changes</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="migrate-now">
+        <label>All of it is converted by a migration</label>
+        <benefit>One format after the delivery, and simple code.</benefit>
+        <trade-off>A migration over all existing data, which needs a tested way back and time to run.</trade-off>
+      </option>
+      <option id="migrate-on-read">
+        <label>Each record is converted when it is next used</label>
+        <benefit>No single large operation, and the delivery itself is fast.</benefit>
+        <trade-off>The code reads both formats for as long as an old record exists.</trade-off>
+      </option>
+      <option id="leave">
+        <label>Old data stays as it is, only new data uses the new format</label>
+        <benefit>Existing data is never touched.</benefit>
+        <trade-off>Both formats are permanent, and every reader must handle both.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="migrate-now">Recommended when the data is small enough to convert within the deployment and the migration can be reversed. For large volumes, convert on read or in a background job.</recommendation>
+    <impact>
+      <policy-ref>data.migrations.creation</policy-ref>
+      <policy-ref>data.migrations.reversible-required</policy-ref>
+      <policy-ref>data.destructive-changes.approval</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="DEM-COMP-004" when-option="migrate-now"/>
+      <question-ref id="DEM-COMP-004" when-option="migrate-on-read"/>
+      <question-ref id="DEM-DEL-004" when-option="migrate-now"/>
+    </follow-up>
+  </question>
+
+  <question id="DEM-COMP-004" policy="data.migrations.backward-compatible-required" severity="high" persistence="demand" authority="owner">
+    <title>Must the old and the new version of the code run side by side during the rollout?</title>
+    <context>When instances are replaced one by one, old code runs against the new schema for some minutes. If the migration removed or renamed what the old code reads, those minutes are an outage. Avoiding it means splitting the change into steps that each work with both versions.</context>
+    <discovery>
+      <inspect>deployment.strategy</inspect>
+      <inspect>deployment.environments</inspect>
+      <inspect>data.migrations</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="side-by-side" value="true">
+        <label>Yes, the rollout has no downtime</label>
+        <benefit>Users notice nothing while the deployment happens.</benefit>
+        <trade-off>The schema change is split into expand, migrate and contract steps, over more than one delivery.</trade-off>
+      </option>
+      <option id="single-step" value="false">
+        <label>No, a short stop or a simultaneous switch is acceptable</label>
+        <benefit>One migration and one delivery.</benefit>
+        <trade-off>Requests fail between the migration and the moment the new code is live everywhere.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="side-by-side">Recommended when the deployment replaces instances gradually or the product has no maintenance window. A single instance that restarts can use a single step.</recommendation>
+    <impact>
+      <policy-ref>data.migrations.backward-compatible-required</policy-ref>
+      <policy-ref>data.migrations.reversible-required</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

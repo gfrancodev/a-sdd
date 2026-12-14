@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Gates: mandatory transition conditions evaluated by the runtime from observable facts.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="gates">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="gate" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="title" type="xs:string"/>
+              <xs:element name="description" type="xs:string" minOccurs="0"/>
+              <xs:element name="applicability" minOccurs="0">
+                <xs:complexType>
+                  <xs:attribute name="condition" type="Identifier" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="checks" type="GateChecks"/>
+              <xs:element name="on-failure" type="GateFailure" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="scope" type="GateScope" use="required"/>
+            <xs:attribute name="evaluation" type="Evaluation" use="required"/>
+            <xs:attribute name="enforcement" type="Enforcement" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueGate">
+      <xs:selector xpath="gate"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:simpleType name="GateScope">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="project"/>
+      <xs:enumeration value="demand"/>
+      <xs:enumeration value="task"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="GateChecks">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="assert" type="GateAssertion"/>
+      <xs:element name="document-valid" type="DocumentCheck"/>
+      <xs:element name="hooks-passed" type="HooksCheck"/>
+      <xs:element name="evidence-complete" type="CheckBase"/>
+      <xs:element name="attestation" type="AttestationCheck"/>
+      <xs:element name="state" type="StateCheck"/>
+      <xs:element name="policy" type="PolicyCheck"/>
+      <xs:element name="condition-ref" type="ConditionCheck"/>
+      <xs:element name="workspace-check" type="WorkspaceCheck"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="CheckBase" mixed="true">
+    <xs:attribute name="id" type="Identifier" use="required"/>
+    <xs:attribute name="when" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="GateAssertion" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="collection" type="Identifier" use="required"/>
+        <xs:attribute name="bind" type="xs:string"/>
+        <xs:attribute name="test" type="xs:string" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="DocumentCheck" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="collection" type="Identifier" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="HooksCheck" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="event" type="Identifier" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="AttestationCheck" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="subject" type="Identifier" use="required"/>
+        <xs:attribute name="authority" type="Authority" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="StateCheck" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="entity" type="Identifier" use="required"/>
+        <xs:attribute name="in" type="IdentifierList" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="PolicyCheck" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="ref" type="Identifier" use="required"/>
+        <xs:attribute name="equals" type="xs:string"/>
+        <xs:attribute name="resolved" type="xs:boolean"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="ConditionCheck" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="ref" type="Identifier" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="WorkspaceCheck" mixed="true">
+    <xs:complexContent mixed="true">
+      <xs:extension base="CheckBase">
+        <xs:attribute name="probe" type="Identifier" use="required"/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="GateFailure">
+    <xs:sequence>
+      <xs:element name="action" type="Action" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

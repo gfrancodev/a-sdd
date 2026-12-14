@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Task specification: the contract of one task, written right before its implementation.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="specification-types.xsd"/>
+
+  <xs:element name="specification">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="parent-specification">
+          <xs:complexType>
+            <xs:attribute name="ref" type="RecordIdentifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="context" type="xs:string"/>
+        <xs:element name="objective" type="xs:string"/>
+        <xs:element name="dependencies" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="task-ref" type="RecordReference" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="requirement-references" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="requirement-ref" type="RecordReference" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="decision-references" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="decision-ref" type="RecordReference" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="preconditions" type="RequireList" minOccurs="0"/>
+        <xs:element name="implementation">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="affected-components" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="component" type="xs:string" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="files" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="file" maxOccurs="unbounded">
+                      <xs:complexType mixed="true">
+                        <xs:attribute name="path" type="xs:string" use="required"/>
+                        <xs:attribute name="change" use="required">
+                          <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                              <xs:enumeration value="create"/>
+                              <xs:enumeration value="modify"/>
+                              <xs:enumeration value="delete"/>
+                            </xs:restriction>
+                          </xs:simpleType>
+                        </xs:attribute>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="contracts" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="contract" type="xs:string" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="technical-approach" type="xs:string"/>
+              <xs:element name="implementation-steps" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="step" type="xs:string" maxOccurs="unbounded"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="constraints" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="constraint" type="xs:string" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="edge-cases" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="case" type="xs:string" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="error-handling" type="xs:string" minOccurs="0"/>
+        <xs:element name="security" type="xs:string" minOccurs="0"/>
+        <xs:element name="deliverables">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="deliverable" type="xs:string" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="acceptance-criteria" type="AcceptanceCriteria"/>
+        <xs:element name="test-cases" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="test-case" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+                  <xs:attribute name="criterion" type="RecordIdentifierList"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="verification-commands" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="execute" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="capability" type="Identifier" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="rollback-strategy" type="xs:string" minOccurs="0"/>
+        <xs:element name="definition-of-done" type="RequireList"/>
+        <xs:any namespace="##other" processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="type" type="xs:string" use="required" fixed="task"/>
+      <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="task" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="status" type="SpecificationStatus" use="required"/>
+    </xs:complexType>
+    <xs:unique name="UniqueTaskCriterion">
+      <xs:selector xpath="acceptance-criteria/criterion"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+</xs:schema>

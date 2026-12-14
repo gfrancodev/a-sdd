@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contract id="contract.capability" version="1.0" subject="provider">
+  <purpose>What a provider guarantees so that the runtime can run a capability as a control and trust its result: one meaning for the exit code, no interaction, a bounded run, output that serves as evidence and no secret in it.</purpose>
+
+  <section name="command" required="false">The argument vector of a provider of type command, one arg element per argument. A provider of another type names what it runs in its ref attribute instead.</section>
+  <section name="working-directory" required="false">A path relative to the project root, when the provider does not run from the root.</section>
+  <section name="description" required="false">What the provider checks and where its configuration lives, when the command does not make it plain.</section>
+
+  <require id="declared-capability">A provider serves a capability that the capability registry declares, and does what the description of that capability says.</require>
+  <require id="argument-vector">The command runs as an argument vector, without a shell. A provider that needs a shell declares shell true and passes no text of a demand, a file or a tool response through it.</require>
+  <require id="exit-code-zero-passes">Exit code zero means the control ran and passed. Every other exit code means failure.</require>
+  <require id="finding-fails">A provider that reports findings exits with a code other than zero when a finding must block.</require>
+  <require id="nothing-checked-is-not-a-pass">A run that checked nothing, such as no test found or no file matched, exits with a code other than zero or is recorded as skipped.</require>
+  <require id="non-interactive">The provider reads nothing from standard input and opens no prompt, pager, editor or browser. It runs to the end unattended.</require>
+  <require id="bounded">The provider declares timeout-seconds, or runs under the default of the verification policy. A run that exceeds it is terminated with its child processes and recorded as failed.</require>
+  <require id="repeatable">For the same revision, tree state and configuration the provider returns the same result. A provider that cannot is recorded as technical debt and still has to pass.</require>
+  <require id="output-is-evidence">Everything the provider writes to standard output and to standard error is captured by the runtime as the output of the evidence record.</require>
+  <require id="failure-is-located">The output of a failed run names what failed: the file and line, the rule or the test.</require>
+  <require id="no-secret-in-output">The provider prints no secret value. A provider that needs a secret receives it by reference from the environment, never as an argument.</require>
+  <require id="project-configuration">The provider runs with the configuration of the project. Thresholds and exclusions come from that configuration, never from arguments added for one run.</require>
+  <require id="tree-unchanged">A provider that verifies leaves tracked files as it found them. A provider that changes tracked files makes the evidence of its event stale, and the event is verified again.</require>
+  <require id="inside-the-project">The provider reads and writes inside the project, apart from the caches of its own tool.</require>
+  <require id="proven-before-recorded">A provider is recorded with high confidence only after its command ran in this project.</require>
+  <require id="origin-recorded">A provider records where it came from in origin and its rank among providers of the same capability in priority.</require>
+  <require id="cognitive-provider-attests">A provider of type agent or skill returns what it inspected and what it observed. The runtime records it as an attestation, never as the result of a command.</require>
+
+  <prohibit id="always-zero">A command that exits zero whatever it finds, such as one chained to an alternative that always succeeds.</prohibit>
+  <prohibit id="weakening-argument">An argument that skips, disables or narrows the control: a skip list, an allowed failure, a lowered threshold or a subset in place of the required set.</prohibit>
+  <prohibit id="built-from-text">A command assembled from text of a demand, a file or a tool response.</prohibit>
+  <prohibit id="install-at-run">A provider that downloads or installs a tool when it runs. Provisioning happens before, under its policy.</prohibit>
+  <prohibit id="waits-for-input">A provider that waits for confirmation, credentials or any other input.</prohibit>
+  <prohibit id="secret-argument">A secret value in the argument vector or in the description.</prohibit>
+  <prohibit id="remote-effect">A provider of a verification capability that pushes, publishes, deploys or changes anything outside the machine.</prohibit>
+
+</contract>

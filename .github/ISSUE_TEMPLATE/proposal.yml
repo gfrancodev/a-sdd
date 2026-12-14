@@ -1,0 +1,22 @@
+name: Proposal
+description: A change to the protocol, the vocabulary, a skill or the runtime.
+labels: [proposal]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What goes wrong today and for whom. A real case is better than a principle.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: The change
+      description: What would be added or changed, and what it costs in context, time or autonomy.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

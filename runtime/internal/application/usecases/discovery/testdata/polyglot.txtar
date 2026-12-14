@@ -1,0 +1,99 @@
+-- .commitlintrc.json --
+{"extends": ["gitmoji"]}
+-- .golangci.yml --
+linters: {}
+-- Cargo.lock --
+version = 3
+-- Cargo.toml --
+[workspace]
+members = ["crates/*"]
+
+[package]
+name = "fixture"
+
+[dependencies]
+axum = "0.7"
+actix-web-lab = "0.1"
+
+[lints.clippy]
+unwrap_used = "deny"
+-- Gemfile --
+source 'https://rubygems.org'
+gem "rails", "~> 7.1"
+gem 'railties-extra'
+-- Jenkinsfile --
+pipeline { stages { stage('t') { steps { sh 'mvn -B verify' } } } }
+-- Taskfile.yml --
+version: '3'
+
+vars:
+  build: x
+
+tasks:
+  test:
+    cmds:
+      - go test ./...
+  lint:
+    cmds:
+      - golangci-lint run
+-- azure-pipelines.yml --
+steps:
+  - script: ./mvnw -B verify
+-- bitbucket-notes.txt --
+-- build.gradle.kts --
+plugins {
+    kotlin("jvm") version "2.0.0"
+    id("io.gitlab.arturbosch.detekt") version "1.23.0"
+}
+-- composer.json --
+{"require": {"laravel/framework": "^11.0"}, "scripts": {"test": "phpunit", "lint": "phpstan"}}
+-- deny.toml --
+[advisories]
+-- go.mod --
+module example.com/fixture
+
+go 1.23
+
+require (
+	github.com/gin-gonic/gin v1.9.1
+	github.com/labstack/echo/v4 v4.11.0
+	github.com/gofiber/fiberx v1.0.0
+)
+-- go.work --
+go 1.23
+-- lefthook.yml --
+pre-commit:
+  commands:
+    lint:
+      run: cargo clippy
+commit-msg:
+  commands:
+    check:
+      run: npx commitlint --edit {1}
+-- mvnw --
+#!/bin/sh
+-- pom.xml --
+<project><build><plugins><plugin><artifactId>spring-boot-maven-plugin</artifactId></plugin><plugin><artifactId>jacoco-maven-plugin</artifactId><configuration><rules><rule><limits><limit>
+<minimum>0.80</minimum></limit></limits></rule></rules></configuration></plugin><plugin><artifactId>pitest-maven</artifactId></plugin></plugins></build></project>
+-- pubspec.yaml --
+name: fixture
+dependencies:
+  flutter:
+    sdk: flutter
+-- release-please-config.json --
+{}
+-- rustfmt.toml --
+max_width = 100
+-- .config/nextest.toml --
+[profile.default]
+-- .git/config --
+[core]
+	hooksPath = .githooks
+[commit]
+	gpgsign = true
+[gitflow "branch"]
+	master = main
+[remote "origin"]
+	url = https://org@dev.azure.com/org/project/_git/repo
+-- .git/refs/heads/develop --
+abc

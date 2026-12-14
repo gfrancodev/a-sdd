@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<specification type="task" id="{{ specification.ID }}" task="{{ specification.Task }}" demand="{{ specification.Demand }}" version="1.0" status="draft">
+
+  <!-- Skeleton written by asdd spec new task. Replace every text that starts with the marker in capitals and keep the identifiers. -->
+
+  <parent-specification ref="{{ specification.Parent }}"/>
+
+  <context>{{ specification.Marker }} describe the code this task touches and what it must keep working. Task: {{ specification.Title }}</context>
+
+  <objective>{{ specification.Objective }}</objective>
+{% if specification.Dependencies %}
+
+  <dependencies>
+{% for dependency in specification.Dependencies %}
+    <task-ref id="{{ dependency }}"/>
+{% endfor %}
+  </dependencies>
+{% endif %}
+{% if specification.Requirements %}
+
+  <requirement-references>
+{% for requirement in specification.Requirements %}
+    <requirement-ref id="{{ requirement }}"/>
+{% endfor %}
+  </requirement-references>
+{% endif %}
+
+  <!-- Optional here: decision-references and preconditions. -->
+
+  <implementation>
+    <!-- Optional before technical-approach: affected-components, files (file with path and change create, modify or delete) and contracts. -->
+    <technical-approach>{{ specification.Marker }} explain how the objective is reached: the design, the contracts that change and the order of the work.</technical-approach>
+    <implementation-steps>
+      <step>{{ specification.Marker }} list the steps in the order they are implemented.</step>
+    </implementation-steps>
+  </implementation>
+{% if specification.WriteScope %}
+
+  <constraints>
+{% for path in specification.WriteScope %}
+    <constraint>Change only files inside the write scope of the task: {{ path }}</constraint>
+{% endfor %}
+  </constraints>
+{% endif %}
+
+  <edge-cases>
+    <case>{{ specification.Marker }} name the inputs and states that are easy to get wrong.</case>
+  </edge-cases>
+
+  <deliverables>
+{% for deliverable in specification.Deliverables %}
+    <deliverable>{{ deliverable }}</deliverable>
+{% endfor %}
+  </deliverables>
+
+  <acceptance-criteria>
+    <!-- The criteria keep the identifiers of the master specification, which states the requirement each one proves. -->
+{% for criterion in specification.Criteria %}
+    <criterion id="{{ criterion.ID }}"{% if criterion.Capability %} capability="{{ criterion.Capability }}"{% endif %}>{{ criterion.Text }}</criterion>
+{% endfor %}
+  </acceptance-criteria>
+
+  <!-- Optional here: test-cases, verification-commands (execute with a capability) and rollback-strategy. -->
+
+  <definition-of-done>
+    <require>Every acceptance criterion of the task is proven with evidence on the current revision.</require>
+    <require>No file outside the write scope of the task changed.</require>
+  </definition-of-done>
+
+</specification>

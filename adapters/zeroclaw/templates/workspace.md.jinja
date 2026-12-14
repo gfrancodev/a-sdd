@@ -1,0 +1,6 @@
+{% include "adapters/shared/templates/instructions.md.jinja" %}
+## Contract of the central agent
+
+{{ harness.name }} has no hooks that a plugin can register, so nothing stops a forbidden action on its own. The agent applies the contract below and asks the runtime before it acts.
+
+{{ agent.body }}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="security" version="1.0">
+  <title>Security</title>
+  <description>Which security analyses run and how the agent acts on what they find. The agent never accepts a risk on its own.</description>
+
+  <policy-definition id="security.static-analysis.required" type="boolean" default="false">
+    <description>Run static application security testing during demand verification. A blocking finding sends the demand to rework.</description>
+  </policy-definition>
+  <policy-definition id="security.container-scan.required" type="boolean" default="false">
+    <description>Scan the container images the demand builds or changes during demand verification.</description>
+  </policy-definition>
+  <policy-definition id="security.vulnerabilities.blocking-severity" type="enum" default="high">
+    <description>Lowest severity at which a vulnerability introduced by the demand blocks delivery. Findings below it are recorded.</description>
+    <option value="critical">Only critical findings block.</option>
+    <option value="high">High and critical findings block.</option>
+    <option value="medium">Medium, high and critical findings block.</option>
+    <option value="low">Every finding blocks.</option>
+  </policy-definition>
+  <policy-definition id="security.vulnerabilities.pre-existing" type="enum" default="record">
+    <description>How a vulnerability that existed before the demand is treated.</description>
+    <option value="record">It is recorded with its exposure and does not block the demand.</option>
+    <option value="fix-related">The agent fixes it when it sits in code or dependencies the demand changes, and records the rest.</option>
+    <option value="block">A finding at or above the blocking severity blocks the demand, whoever introduced it.</option>
+  </policy-definition>
+  <policy-definition id="security.risk-acceptance.authority" type="enum" default="owner" protected="true">
+    <description>Who may accept a security finding instead of fixing it. The agent records the acceptance and never grants it.</description>
+    <option value="owner">The owner of the project.</option>
+    <option value="maintainer">A maintainer named by the owner.</option>
+    <option value="organization">The security authority of the organization.</option>
+  </policy-definition>
+  <policy-definition id="security.risk-acceptance.expiration-required" type="boolean" default="true">
+    <description>An accepted risk carries an expiry date. After that date the finding blocks again.</description>
+  </policy-definition>
+  <policy-definition id="security.threat-model.required" type="enum" default="security-sensitive">
+    <description>When the master specification carries a threat model: assets, entry points, threats and mitigations.</description>
+    <option value="never">No threat model is written.</option>
+    <option value="security-sensitive">Written for a demand that touches authentication, authorization, secrets, cryptography, input handling or dependencies.</option>
+    <option value="always">Written for every demand with a master specification.</option>
+  </policy-definition>
+  <policy-definition id="security.review.required" type="enum" default="security-sensitive">
+    <description>When a security review runs in a separate context before delivery.</description>
+    <option value="never">No dedicated security review.</option>
+    <option value="security-sensitive">Reviewed when the demand is security sensitive.</option>
+    <option value="always">Every demand is reviewed.</option>
+  </policy-definition>
+  <policy-definition id="security.false-positives.handling" type="enum" default="ask" protected="true">
+    <description>What the agent does with a scanner finding it judges to be a false positive.</description>
+    <option value="ask">The agent presents the evidence and waits for the authority that accepts risks.</option>
+    <option value="record-and-suppress">The agent suppresses the single finding where the scanner allows it and records the evidence for later review.</option>
+  </policy-definition>
+</policy-catalog>

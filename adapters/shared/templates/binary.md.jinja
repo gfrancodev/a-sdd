@@ -1,0 +1,17 @@
+# Place of the {{ runtime.command }} binary
+
+The hooks and the MCP server of {{ plugin.display_name }} run the `{{ runtime.command }}` binary. This package for {{ harness.name }} does not carry it.
+
+The hook entry scripts look for the binary in this order:
+
+1. The path in the `ASDD_BIN` environment variable.
+2. `{{ runtime.command }}` in this directory (`{{ runtime.command }}.exe` on Windows).
+3. `{{ runtime.command }}` on the `PATH`.
+
+The MCP server is started as `{{ runtime.command }} mcp serve`, so the binary must also be on the `PATH`.
+
+Build the binary from the sources of the plugin and place it here:
+
+    go build -o bin/{{ runtime.command }} {{ plugin.module }}/runtime/cmd/{{ runtime.command }}
+
+When the binary is missing, a hook prints a message that names this directory and ends with exit code 1. It never answers "allow" on its own.

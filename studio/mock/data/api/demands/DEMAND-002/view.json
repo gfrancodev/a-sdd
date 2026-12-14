@@ -1,0 +1,97 @@
+{
+ "demand": {
+  "id": "DEMAND-002",
+  "title": "Add Multiply with an overflow guard",
+  "state": "execution",
+  "delivery": "not-started",
+  "delivery_target": "ready-for-review",
+  "workflow": "fast-path",
+  "type": "feature-development",
+  "complexity": "XS",
+  "risk": "low",
+  "objective": "Multiply(a, b) returns the product and reports an overflow instead of wrapping",
+  "criteria": [
+   {
+    "id": "AC-001",
+    "text": "Multiply(6, 7) returns 42 with no error"
+   },
+   {
+    "id": "AC-002",
+    "text": "Multiply(math.MaxInt, 2) returns ErrOverflow and a zero product"
+   },
+   {
+    "id": "AC-003",
+    "text": "The unit test suite passes",
+    "capability": "test.unit"
+   },
+   {
+    "id": "AC-004",
+    "text": "go vet reports nothing in the package",
+    "capability": "quality.lint"
+   }
+  ]
+ },
+ "workflow": "fast-path",
+ "phase": {
+  "id": "execution",
+  "skills": [
+   "project-discovery",
+   "implementation",
+   "verification"
+  ],
+  "instructions": "<use-skill ref=\"project-discovery\"/>\n    <action evaluation=\"cognitive\">state-objective-and-acceptance-criteria</action>\n    <for-each source=\"eligible-tasks\" strategy=\"dependency-aware\">\n      <use-skill ref=\"implementation\"/>\n      <execute/>\n      <emit event=\"task.verify\"/>\n      <use-skill ref=\"verification\"/>\n      <gate ref=\"task.verification\"/>\n      <gate ref=\"task.definition-of-done\"/>\n      <checkpoint/>\n    </for-each>\n    <gate ref=\"all-required-tasks-verified\"/>"
+ },
+ "next_state": "verification",
+ "ready_to_advance": false,
+ "exit_gates": [
+  {
+   "id": "all-required-tasks-verified",
+   "title": "All required tasks verified",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "failed",
+   "passed": false,
+   "checks": [
+    {
+     "kind": "state",
+     "id": "tasks-verified",
+     "status": "failed",
+     "message": "task TASK-001 is rework-required",
+     "description": "No required task is open."
+    }
+   ]
+  }
+ ],
+ "open_tasks": 1,
+ "workable_tasks": [
+  {
+   "id": "TASK-001",
+   "title": "Add Multiply with an overflow guard",
+   "state": "rework-required",
+   "priority": "medium",
+   "required": true,
+   "dependencies": [],
+   "write_scope": []
+  }
+ ],
+ "tasks": [
+  {
+   "id": "TASK-001",
+   "title": "Add Multiply with an overflow guard",
+   "state": "rework-required",
+   "priority": "medium",
+   "required": true,
+   "dependencies": [],
+   "write_scope": []
+  }
+ ],
+ "leases": [
+  {
+   "task": "TASK-001",
+   "owner": "implementer-2",
+   "write_scope": [],
+   "acquired_at": "2026-12-14T12:47:08Z",
+   "expires_at": "2026-12-14T13:17:08Z"
+  }
+ ]
+}

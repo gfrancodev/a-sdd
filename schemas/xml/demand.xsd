@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Project and demand records kept under .sdd/: project identity, demand, baseline, checkpoint, change control, debt, knowledge and closure.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="project">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="name" type="xs:string"/>
+        <xs:element name="repository">
+          <xs:complexType>
+            <xs:attribute name="vcs" type="Identifier" use="required"/>
+            <xs:attribute name="default-branch" type="xs:string"/>
+            <xs:attribute name="provider" type="Identifier"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="maturity" minOccurs="0">
+          <xs:complexType mixed="true">
+            <xs:attribute name="level" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="xs:string" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="protocol" type="Version" use="required"/>
+      <xs:attribute name="profile" type="Identifier" use="required"/>
+      <xs:attribute name="state" type="Identifier" use="required"/>
+      <xs:attribute name="initialized-at" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="demand">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="title" type="xs:string"/>
+        <xs:element name="request" type="xs:string"/>
+        <xs:element name="classification" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="field" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="id" type="Identifier" use="required"/>
+                  <xs:attribute name="value" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="rationale" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="type" type="Identifier" use="required"/>
+            <xs:attribute name="complexity" type="Complexity" use="required"/>
+            <xs:attribute name="risk" type="RiskLevel" use="required"/>
+            <xs:attribute name="workflow" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="objective" type="xs:string" minOccurs="0"/>
+        <xs:element name="acceptance-criteria" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="criterion" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+                  <xs:attribute name="capability" type="Identifier"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="workspace" minOccurs="0">
+          <xs:complexType>
+            <xs:attribute name="branch" type="xs:string"/>
+            <xs:attribute name="base-branch" type="xs:string"/>
+            <xs:attribute name="worktree" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="state" type="Identifier" use="required"/>
+      <xs:attribute name="delivery" type="Identifier" use="required"/>
+      <xs:attribute name="delivery-target" type="Identifier" use="required"/>
+      <xs:attribute name="created-at" type="xs:string" use="required"/>
+      <xs:attribute name="updated-at" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="baseline">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="check" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="capability" type="Identifier" use="required"/>
+            <xs:attribute name="status" type="xs:string" use="required"/>
+            <xs:attribute name="evidence" type="RecordIdentifier"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="revision" type="xs:string" use="required"/>
+      <xs:attribute name="branch" type="xs:string" use="required"/>
+      <xs:attribute name="tree-state" type="xs:string" use="required"/>
+      <xs:attribute name="governance-hash" type="xs:string" use="required"/>
+      <xs:attribute name="captured-at" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="checkpoint">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="next-action" type="xs:string"/>
+        <xs:element name="task" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="state" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="lease" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="task" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="owner" type="xs:string" use="required"/>
+            <xs:attribute name="expires-at" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="note" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="sequence" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="state" type="Identifier" use="required"/>
+      <xs:attribute name="revision" type="xs:string" use="required"/>
+      <xs:attribute name="created-at" type="xs:string" use="required"/>
+      <xs:attribute name="harness" type="xs:string"/>
+      <xs:attribute name="workflow" type="Identifier"/>
+      <xs:attribute name="phase" type="Identifier"/>
+      <xs:attribute name="open-tasks" type="xs:nonNegativeInteger"/>
+      <xs:attribute name="open-decisions" type="xs:nonNegativeInteger"/>
+      <xs:attribute name="open-questions" type="xs:nonNegativeInteger"/>
+      <xs:attribute name="last-evidence" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="change-control-register">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="change" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="impact" type="xs:string"/>
+              <xs:element name="resolution" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="type" type="Identifier" use="required"/>
+            <xs:attribute name="status" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="proposed"/>
+                  <xs:enumeration value="approved"/>
+                  <xs:enumeration value="rejected"/>
+                  <xs:enumeration value="applied"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="authority" type="Authority" use="required"/>
+            <xs:attribute name="created-at" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="technical-debt-register">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="debt" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="location" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="remediation" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="severity" type="Severity" use="required"/>
+            <xs:attribute name="origin" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="preexisting"/>
+                  <xs:enumeration value="introduced"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="demand" type="RecordIdentifier"/>
+            <xs:attribute name="status" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="version" type="Version" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="knowledge">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="entry" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="title" type="xs:string" use="required"/>
+            <xs:attribute name="source" type="xs:string"/>
+            <xs:attribute name="confidence" type="Confidence"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+      <xs:attribute name="domain" type="Identifier" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="closure">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="summary" type="xs:string"/>
+        <xs:element name="objective" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="ref" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="status" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="gate" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="ref" type="Identifier" use="required"/>
+            <xs:attribute name="status" type="xs:string" use="required"/>
+            <xs:attribute name="evidence" type="RecordIdentifier"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="gap" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="severity" type="Severity" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="delivery" type="Identifier" use="required"/>
+      <xs:attribute name="revision" type="xs:string" use="required"/>
+      <xs:attribute name="closed-at" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

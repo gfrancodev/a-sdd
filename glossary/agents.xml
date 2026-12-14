@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.agents" version="1.0">
+
+  <concept id="authority-holders" category="authority">
+    <definition>The six holders of authority that the process recognizes: user, owner, maintainer, organization, agent and runtime.</definition>
+    <semantics>The user owns the request, the scope and the critical decisions. The owner owns the governance of the project, cost and, when governance reserves them, approval, merge and deployment. The maintainer reviews proposed changes. The organization owns the policies locked above the project. The agent owns the technical choices inside the approved specification and what was delegated to it. The runtime owns transitions, gates, evidence, leases, effective governance and completion. An approval counts only when the holder that owns the matter gave it and the runtime recorded it. The agent never approves on behalf of a person.</semantics>
+  </concept>
+
+  <element name="agent" category="agent" context="root agent-registry">
+    <definition>A definition of an agent: the instructions of a central agent, or an entry of the agent registry.</definition>
+    <attributes>
+      <attribute name="id" type="identifier or reference" required="true">Name of the agent. In the registry it is the name that delegate refers to.</attribute>
+      <attribute name="version" type="version">Version of the instructions. Only on the root of an AGENT.md body.</attribute>
+      <attribute name="type" type="enumeration">central for an agent of the plugin, native for an agent the harness provides, project for an agent the project declares, temporary for an agent created for one task. Only in the registry.</attribute>
+      <attribute name="harness" type="identifier">Harness in which the agent exists. Only in the registry.</attribute>
+      <attribute name="path" type="text">Location of the definition of the agent. Only in the registry.</attribute>
+      <attribute name="origin" type="identifier">Where the entry came from, such as the plugin or discovery. Only in the registry.</attribute>
+    </attributes>
+    <semantics>As a root it is the body of an AGENT.md file: identity, bootstrap, navigation, execution settings, rules and completion of an agent that conducts work. The agent that loads it follows its behavior and stays inside its authority. As an entry of agent-registry it declares an executor that exists, with its capabilities, so that routing can choose it.</semantics>
+  </element>
+
+  <element name="agent-manifest" category="agent" context="root">
+    <definition>The harness independent description of an agent, from which adapters generate native registrations.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the manifest.</attribute>
+      <attribute name="version" type="version" required="true">Version of the manifest.</attribute>
+    </attributes>
+    <semantics>An adapter reads it to register the agent in a harness: the name, the activation description, the files and the capabilities. The frontmatter of the agent file carries the same name and description.</semantics>
+  </element>
+
+  <element name="execution" category="agent" context="agent">
+    <definition>The settings that say how an agent conducts work.</definition>
+    <semantics>Each child names one setting by identifier: the workflow index the agent follows and its strategy, skill loading, context loading, delegation and checkpointing. Work according to every one of them for the whole session.</semantics>
+  </element>
+
+  <element name="strategy" category="agent" context="execution route">
+    <definition>The named way of proceeding.</definition>
+    <semantics>Inside execution of an agent it names the overall strategy, such as the shortest compliant path: among the paths that satisfy every control, take the one with the least work. Inside a route of a skill it names the strategy the route applies.</semantics>
+  </element>
+
+  <element name="skill-loading" category="agent" context="execution">
+    <definition>How an agent loads skills.</definition>
+    <semantics>With on-demand, a skill is loaded only when the next action or an instruction names it, and never ahead of need.</semantics>
+  </element>
+
+  <element name="context-loading" category="agent" context="execution">
+    <definition>How an agent loads context.</definition>
+    <semantics>With progressive, start from the summary, query the semantic base for what the current step needs and load a whole document only when a query cannot answer.</semantics>
+  </element>
+
+  <element name="delegation" category="agent" context="execution">
+    <definition>How an agent hands work to other agents.</definition>
+    <semantics>With contract-based, every delegation carries a written contract: the task, its specification, its write scope, its acceptance criteria and the evidence to return. Work is never delegated without one.</semantics>
+  </element>
+
+  <element name="checkpointing" category="agent" context="execution">
+    <definition>When an agent records checkpoints.</definition>
+    <semantics>Ask the runtime for a checkpoint at the stated moments, so that the execution can resume after the context is lost.</semantics>
+  </element>
+
+  <element name="routing" category="agent" context="root skill">
+    <definition>The rules that choose who executes a piece of work, or the routes a skill may take.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the routing document. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the routing document. Only on the root.</attribute>
+    </attributes>
+    <semantics>As a root it belongs to an agent: before a task is executed, apply the preferences in order, the criteria and the rules to choose between the agent itself and another executor. Inside a skill it lists the routes of the skill, and the first route whose complexity and condition match is followed.</semantics>
+    <evaluation>hybrid</evaluation>
+  </element>
+
+  <element name="preference" category="agent" context="routing">
+    <definition>One kind of executor and its rank.</definition>
+    <attributes>
+      <attribute name="order" type="integer" required="true">Rank of the executor. Lower numbers are tried first.</attribute>
+      <attribute name="executor" type="identifier" required="true">Kind of executor: self, project-agent, native-agent or temporary-agent.</attribute>
+    </attributes>
+    <semantics>Try the executors in ascending order and take the first one that fits the task. The text says when the executor fits.</semantics>
+  </element>
+
+  <element name="criteria" category="agent" context="routing">
+    <definition>The guidance that decides between executing, delegating and sequencing.</definition>
+    <semantics>Compare the task with each case in order and follow the first one that matches, or the default. The rules of the routing document and the delegation policy still bind the choice.</semantics>
+    <evaluation>cognitive</evaluation>
+  </element>
+
+  <element name="authority" category="authority" context="root agent navigation">
+    <definition>What an agent may decide and do, what needs approval and what is denied.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the authority document. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the authority document. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the authority document. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it states who decides each matter and lists the actions that are allowed, that need approval and that are denied. Check it before any action that is not plainly inside the task. When it is unclear whether an action is allowed, treat it as needing approval. Inside navigation it points to that document. Inside an agent definition it bounds the agent with a policy and a scope. No skill, agent definition or file of a project grants more than the authority model and the effective governance grant.</semantics>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>stop-the-action</action>
+      <action>request-approval-from-the-authority-that-owns-it</action>
+    </on-failure>
+  </element>
+
+  <element name="decision-authority" category="authority" context="authority">
+    <definition>Who decides one kind of matter.</definition>
+    <attributes>
+      <attribute name="domain" type="identifier" required="true">Kind of matter, such as scope, implementation, merge or completion.</attribute>
+      <attribute name="authority" type="enumeration" required="true">Holder that decides: user, owner, maintainer, organization, agent or runtime.</attribute>
+      <attribute name="condition" type="identifier">Named condition under which the assignment applies.</attribute>
+    </attributes>
+    <semantics>Before deciding something, find its domain. Decide alone only when the authority is agent. When it is runtime, ask the runtime and accept the answer. Otherwise bring the decision to the named holder and wait. The text says what the domain covers.</semantics>
+  </element>
+
+  <element name="delegate" category="agent" context="fallback for-each on otherwise phase repeat retry route step unless when">
+    <definition>Hand a unit of work to another agent under a contract.</definition>
+    <attributes>
+      <attribute name="agent" type="reference">Agent of the agent registry that receives the work.</attribute>
+      <attribute name="capability" type="identifier">Capability the receiving agent must have, when no agent is named.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the delegation happens. When it does not hold, the current agent does the work.</attribute>
+    </attributes>
+    <semantics>Choose the executor with the routing rules, write the contract from the children, which are scope, inputs, expected outputs and isolation, and let the runtime lease the task to the executor before it starts. Give the delegated agent only what the contract lists. What it returns is a claim: review it, integrate it and verify it through the runtime. A delegated agent does not delegate again. Inside a route of a skill it is the delegation the route performs.</semantics>
+  </element>
+
+  <element name="isolation" category="agent" context="delegate">
+    <definition>How a delegated agent is separated from the agent that delegates.</definition>
+    <attributes>
+      <attribute name="context" type="text">Context the delegated agent works in. separate means it does not receive the conversation.</attribute>
+      <attribute name="workspace" type="text">Working copy it uses, such as a worktree of its own, the shared one, or what the policy decides.</attribute>
+      <attribute name="write-scope" type="text">What it may write: the write scope of the task, or none for read only work.</attribute>
+    </attributes>
+    <semantics>Start the delegated agent with exactly this isolation. It never writes outside the stated write scope.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="expected-outputs" category="agent" context="delegate">
+    <definition>What a delegated agent must return.</definition>
+    <semantics>The delegation is finished only when each listed output is returned. Check each one against the contract before integrating it.</semantics>
+  </element>
+
+  <element name="agent-registry" category="registry" context="root">
+    <definition>The catalog of the agents available for routing and delegation.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>Routing chooses executors from it, and the agent attribute of delegate resolves against its entries. An agent that is not registered is not delegated to.</semantics>
+  </element>
+
+</glossary>

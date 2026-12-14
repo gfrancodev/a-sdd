@@ -1,0 +1,114 @@
+/*
+ * A-SDD Studio design tokens.
+ *
+ * Direction: an inspection ledger. Neutral graphite surfaces with a cold tint, ruled
+ * with hairlines. Colour is reserved for status, so a failed gate is the loudest thing
+ * on any screen. Identifiers, values and evidence are set in a monospace face; prose in
+ * a narrow grotesque.
+ *
+ * This file holds what does not change with the theme. Colour lives in themes/.
+ */
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans-latin-wdth.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Commit Mono";
+  src: url("../assets/fonts/commit-mono-latin-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Metric matched fallbacks, so the swap to the real face does not move the layout. */
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
+  size-adjust: 98%;
+  ascent-override: 97%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Commit Mono Fallback";
+  src: local("Menlo"), local("DejaVu Sans Mono"), local("Consolas"), local("Liberation Mono");
+  size-adjust: 99%;
+  ascent-override: 93%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Type */
+  --font-sans: "Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
+  --font-mono: "Commit Mono", "Commit Mono Fallback", ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.5;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 620;
+
+  /* Width axis of the sans: narrow for dense labels, normal for prose. */
+  --width-dense: 86%;
+  --width-prose: 100%;
+
+  /* Space, on a 4 pixel step */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape: instrument corners, never pills */
+  --radius-1: 2px;
+  --radius-2: 4px;
+  --radius-3: 6px;
+
+  --rule: 1px;
+  --rule-strong: 2px;
+
+  /* Layout */
+  --bar-height: 3rem;
+  --nav-width: 14.5rem;
+  --gutter-id: 7.25rem;
+  --measure: 72ch;
+  --content-max: 86rem;
+  --target: 2.75rem;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration-1: 110ms;
+  --duration-2: 220ms;
+
+  /* Layers */
+  --layer-nav: 20;
+  --layer-bar: 30;
+  --layer-overlay: 40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-1: 0ms;
+    --duration-2: 0ms;
+  }
+}

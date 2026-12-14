@@ -1,0 +1,22 @@
+{
+ "id": "EV-000026",
+ "type": "command",
+ "status": "failed",
+ "task": "TASK-001",
+ "event": "task.verify",
+ "hook": "task-tests",
+ "capability": "test.unit",
+ "command": [
+  "go",
+  "test",
+  "./..."
+ ],
+ "exit_code": 1,
+ "started_at": "2026-12-14T12:46:51Z",
+ "revision": "ad3375cfdf66227610c6101916df577804369112",
+ "tree_state": "dirty",
+ "summary": "exit code 1",
+ "output_path": "demands/DEMAND-002/evidence/000005-test-unit.log",
+ "sha256": "56647cc744fc5bdecf04e3a4a10134457bc4bf0ff117d4d8e930f808c12b9953",
+ "output": "--- FAIL: TestMultiplyOverflow (0.00s)\n    sum_test.go:28: Multiply(maxInt, 2) = -2, <nil>, want 0 and ErrOverflow\nFAIL\nFAIL\texample.com/fixture\t0.002s\nFAIL\n"
+}

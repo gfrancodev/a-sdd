@@ -1,0 +1,12 @@
+# {{ plugin.display_name }}
+
+{{ plugin.description }}
+
+This workspace follows {{ plugin.display_name }}, Autonomous Spec-Driven Development. The `{{ runtime.command }}` runtime holds the state, the governance, the gates and the evidence of the work. The rules below apply in {{ harness.name }}.
+
+- Start every request with the `{{ skill.name }}` skill. It classifies the request and routes it to the right workflow.
+- Run `{{ runtime.command }} status` first. It says whether the project is initialized, which demand is active and what the next step is.
+- Before a command or a write, ask the runtime: `{{ runtime.command }} guard tool-use --command "<command>"` or `{{ runtime.command }} guard tool-use --path <path> --access write`. A denied action is not performed.
+- Before the work is declared finished, run `{{ runtime.command }} guard completion`. When it denies, the work continues.
+- The MCP server `{{ runtime.server }}` (`{{ runtime.command }} mcp serve`) gives the same runtime as tools.
+- The sources of the protocol are in the `library` directory of the plugin package. Read them through the runtime, not by guessing.

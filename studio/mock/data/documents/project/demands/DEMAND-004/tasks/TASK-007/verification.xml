@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification demand="DEMAND-004" task="TASK-007" version="1.0" revision="a7482038a5b1b08b40543e3ee3689b4780b394ff">
+  <criterion id="AC-001" status="not-verified">
+    <method>attestation</method>
+    <notes>no evidence on the current revision</notes>
+  </criterion>
+  <criterion id="AC-002" status="passed">
+    <method>test.unit</method>
+    <evidence ref="EV-000116"></evidence>
+    <notes>exit code 0</notes>
+  </criterion>
+</verification>

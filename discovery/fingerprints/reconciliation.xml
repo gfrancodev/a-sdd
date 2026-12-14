@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="discovery.reconciliation" version="1.0">
+  <description>How the runtime reconciles the yields of the detectors with each other and with what is already recorded: which detected policy value is adopted without a question, how a conflict is reported and how the strategy of a finding is settled. Applies policy.discovery and policy.adoption to detector output.</description>
+
+  <rules>
+    <require id="adopt-detected-value">Adopt a detected policy value without a question only when all of these hold. Its combined confidence is high. No detector yields a different value that refinement does not resolve. The policy is neither protected nor locked. No confirmed value is recorded for it.</require>
+    <require id="record-origin">Record an adopted value with the detectors that yielded it and their sources. The owner sees why it applies and can override it.</require>
+    <require id="medium-becomes-recommendation">Offer a value of medium confidence as the recommended alternative of its question. Do not record it as the decision.</require>
+    <require id="low-stays-a-note">Keep a value of low confidence as a note on its finding. It neither answers nor recommends.</require>
+    <require id="confirmed-is-kept">Never replace a confirmed value with a detected one. When they differ, report the difference as a finding with strategy improve.</require>
+    <require id="refinement-is-not-conflict">When one detected value refines another, as the refinement parameters list, take the more specific value.</require>
+    <require id="higher-confidence-wins">When detectors yield different values at different confidences, take the value of higher confidence and list the other as a discarded alternative.</require>
+    <require id="conflict-needs-equal-confidence">Report a conflict when different values of one policy, or of one exclusive aspect, share the highest confidence.</require>
+    <require id="conflict-report">Report a conflict as one record with status conflicting that lists every value with its detector and its source. Ask one question whose alternatives are those values.</require>
+    <require id="strategy-of-merged-finding">When detectors yield different strategies for one finding, keep the most cautious: improve before complement, complement before adopt, adopt before none.</require>
+    <require id="strategy-is-initial">Treat the strategy of a detector as the starting point. The decision criteria of policy.adoption settle it once the element is inspected.</require>
+    <require id="stale-by-fingerprint">When a fingerprinted file changes, appears or disappears, run again only the detectors that read it. Reconcile their yields with the recorded values under these rules.</require>
+    <require id="vanished-evidence">When the evidence of an adopted value no longer matches, mark the value stale and ask its question. Do not fall back to the default without a record.</require>
+    <prohibit id="hash-secret-files">Fingerprinting a file that holds secret values. Hashing it means reading it.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="the detector found a tool, convention or control that the agent uses as it is" then="adopt">The command of the tool becomes the provider of its capability.</case>
+    <case when="the detector found something the plugin adds to and never replaces: hooks, ignore rules, instruction files, a script that rewrites where the control must only check" then="complement">Add the missing part beside it.</case>
+    <case when="the detector found something that works but is deprecated or weaker than its purpose" then="improve">Keep using it and propose the change.</case>
+    <case when="the detector found a fact of the environment that nothing adopts: operating system, session, managed settings, repository layout" then="none">Record the fact. It only informs other decisions.</case>
+    <default>Adopt.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="refinement.git.commits.convention" value="gitmoji-conventional conventional">Values of the policy from the most specific to the least specific. A commit that follows the first also follows the second.</parameter>
+    <parameter id="exclusive-aspects" value="git.provider git.default-branch machine.operating-system">Finding aspects that hold one value. Two values at the same confidence are a conflict.</parameter>
+  </parameters>
+
+</protocol-policy>

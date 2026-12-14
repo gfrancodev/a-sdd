@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.mutation-testing" version="1.0" scope="onboarding" domain="testing">
+  <title>Mutation testing</title>
+  <description>Whether the effectiveness of the tests is measured, on what and with which threshold.</description>
+
+  <question id="GOV-MUT-001" policy="testing.mutation.enabled" severity="medium" persistence="repository" authority="owner">
+    <title>Should mutation testing run before a demand is delivered?</title>
+    <context>Coverage says a line ran. Mutation testing changes the code on purpose and checks that some test fails. A suite with high coverage and a low mutation score passes while defects go through. The run is slow, so it happens once per demand.</context>
+    <discovery>
+      <inspect>testing.mutation</inspect>
+      <inspect>testing.frameworks</inspect>
+      <inspect>testing.suite-duration</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="enable" value="true">
+        <label>Run it and block below the minimum score</label>
+        <benefit>Tests are proven to detect defects, not only to execute code.</benefit>
+        <trade-off>Demand verification takes longer, sometimes much longer.</trade-off>
+      </option>
+      <option id="off" value="false">
+        <label>Do not run it</label>
+        <benefit>Verification stays fast.</benefit>
+        <trade-off>Tests that assert nothing useful pass unnoticed.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="enable">Recommended when the project already has a mutation tool, or when its code computes money, permissions or other values where a silent defect is costly. Otherwise choose off and enable it for the demands that deserve it.</recommendation>
+    <impact>
+      <policy-ref>testing.mutation.enabled</policy-ref>
+      <policy-ref>testing.mutation.scope</policy-ref>
+      <policy-ref>testing.mutation.minimum-score</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-MUT-002" when-option="enable"/>
+      <question-ref id="GOV-MUT-003" when-option="enable"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-MUT-002" policy="testing.mutation.scope" severity="medium" persistence="repository" authority="owner">
+    <title>Which code should be mutated?</title>
+    <context>The duration grows with the amount of code mutated. Mutating only what the demand changed judges the tests the demand wrote. Mutating the whole project judges the whole suite and can take hours.</context>
+    <discovery>
+      <inspect>testing.mutation</inspect>
+      <inspect>testing.suite-duration</inspect>
+      <inspect>architecture.modules</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="changed-code" value="changed-code">
+        <label>The code the demand changed</label>
+        <benefit>The run stays short and judges exactly what is being delivered.</benefit>
+        <trade-off>Weak tests of old code are never revealed.</trade-off>
+      </option>
+      <option id="module" value="module">
+        <label>The modules the demand changed</label>
+        <benefit>Each demand also checks the neighbourhood of its change.</benefit>
+        <trade-off>A demand can be blocked by weak tests it did not write.</trade-off>
+      </option>
+      <option id="project" value="project">
+        <label>The whole project</label>
+        <benefit>The score describes the whole suite.</benefit>
+        <trade-off>Hours of computation for every demand.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="changed-code">Mutate the changed code. A project wide score is better measured by a scheduled job than by every demand.</recommendation>
+    <impact>
+      <policy-ref>testing.mutation.scope</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-MUT-003" policy="testing.mutation.minimum-score" severity="medium" persistence="repository" authority="owner">
+    <title>What is the lowest accepted mutation score?</title>
+    <context>The score is the share of mutants that some test detected. Below the minimum, the demand goes back to improve its tests. Some mutants are equivalent to the original code and can never be detected, so a score of one hundred is not a realistic target.</context>
+    <discovery>
+      <inspect>testing.mutation</inspect>
+      <inspect>testing.mutation-threshold</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="true">
+      <option id="score-60" value="60">
+        <label>60 percent</label>
+        <benefit>Catches tests that assert nothing, without much rework.</benefit>
+        <trade-off>Four mutants in ten may survive.</trade-off>
+      </option>
+      <option id="score-75" value="75">
+        <label>75 percent</label>
+        <benefit>Tests must check results, not only run the code.</benefit>
+        <trade-off>More rework on tests in every demand.</trade-off>
+      </option>
+      <option id="score-90" value="90">
+        <label>90 percent</label>
+        <benefit>Very few defects of the mutated kinds can pass.</benefit>
+        <trade-off>Equivalent mutants make the target hard to reach and need case by case analysis.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="score-60">Keep the threshold the project configures. Without one, start at 60 and raise it when demands pass with room to spare.</recommendation>
+    <impact>
+      <policy-ref>testing.mutation.minimum-score</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

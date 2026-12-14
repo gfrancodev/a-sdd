@@ -1,0 +1,14 @@
+# {{ plugin.display_name }} configuration fragment for {{ harness.name }}.
+# A plugin manifest cannot register an MCP server or an agent, so merge these tables into
+# config.toml. The agent alias is an example: use the alias of the agent that follows A-SDD.
+
+[[mcp.servers]]
+name = {{ runtime.server|quoted }}
+command = {{ runtime.command|quoted }}
+args = ["mcp", "serve"]
+
+[mcp_bundles.{{ runtime.server }}]
+servers = [{{ runtime.server|quoted }}]
+
+[agents.{{ runtime.server }}]
+mcp_bundles = [{{ runtime.server|quoted }}]

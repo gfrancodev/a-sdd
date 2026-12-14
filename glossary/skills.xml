@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.skills" version="1.0">
+
+  <element name="activation" category="contract" context="skill">
+    <definition>When a skill becomes active.</definition>
+    <attributes>
+      <attribute name="mode" type="enumeration" required="true">automatic when the harness may activate the skill by itself from the request, on-demand when the skill is loaded only because an instruction, a workflow or a trigger names it.</attribute>
+    </attributes>
+    <semantics>A skill is active only while its activation holds. With the automatic mode, the include and exclude children decide from the request. With the on-demand mode, never activate the skill from the request alone: wait until the runtime, a workflow or another skill names it, or one of its triggers is raised.</semantics>
+  </element>
+
+  <element name="include" category="contract" context="activation applicability">
+    <definition>The cases in which a skill applies or is activated.</definition>
+    <semantics>The skill applies when at least one child matches the situation: an intent, a condition or a complexity class. An exclude that matches prevails over an include.</semantics>
+  </element>
+
+  <element name="exclude" category="contract" context="activation applicability">
+    <definition>The cases in which a skill does not apply or is not activated.</definition>
+    <semantics>When a child matches the situation, the skill is not used, even if an include also matches.</semantics>
+  </element>
+
+  <element name="intent" category="contract" context="exclude include">
+    <definition>A kind of request that selects or rules out a skill.</definition>
+    <semantics>Compare the identifier with the classified intent of the request. A match counts for the include or the exclude that contains it.</semantics>
+  </element>
+
+  <element name="trigger" category="contract" context="activation">
+    <definition>An event or a condition that calls for a skill.</definition>
+    <attributes>
+      <attribute name="event" type="identifier">Lifecycle event that calls for the skill.</attribute>
+      <attribute name="condition" type="identifier">Named condition that must hold for the trigger to apply.</attribute>
+    </attributes>
+    <semantics>When the event is raised, and the condition holds if one is given, the skill is the one to load for the work that follows. The text says what happened. A trigger loads nothing by itself: the runtime or the conducting behavior names the skill.</semantics>
+  </element>
+
+  <element name="applicability" category="contract" context="gate question skill workflow">
+    <definition>The declaration of when something applies: a skill, a workflow, a gate or a question.</definition>
+    <attributes>
+      <attribute name="condition" type="identifier">Named condition that must hold. Only in a workflow and in a gate.</attribute>
+    </attributes>
+    <semantics>In a skill it lists, with include and exclude, the situations the skill is meant for. Check it before using the skill. In a workflow the runtime selects the workflow only when the named condition holds. In a gate the runtime evaluates the gate only when the named condition holds, and a gate that does not apply does not block. In a question it holds the requirements that must be true for the question to be asked.</semantics>
+  </element>
+
+  <element name="inputs" category="contract" context="delegate skill">
+    <definition>What a skill or a delegated agent receives.</definition>
+    <semantics>In a skill it declares everything the skill needs before it starts. Obtain each required input before the first procedure. Inside delegate it lists the resources handed to the delegated agent, which receives nothing else.</semantics>
+  </element>
+
+  <element name="input" category="contract" context="expected-outputs inputs">
+    <definition>One thing a skill or a delegated agent receives.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the input inside the skill. Only in a skill.</attribute>
+      <attribute name="ref" type="reference">Index identifier or artifact that supplies the input. Required inside delegate.</attribute>
+      <attribute name="required" type="boolean">true when the skill cannot start without the input. Only in a skill.</attribute>
+    </attributes>
+    <semantics>In a skill the text says what the input is. When a required input is missing, obtain it through the runtime or block. Do not guess it. Inside delegate it names one resource given to the delegated agent.</semantics>
+  </element>
+
+  <element name="preconditions" category="contract" context="skill specification">
+    <definition>What must be true before a skill or a task starts.</definition>
+    <semantics>Check every rule inside it first. When one does not hold, do not start: satisfy it or block with the reason. In a task specification the preconditions are checked before the implementation of the task begins.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="references" category="contract" context="skill">
+    <definition>The resources a skill may read while it works.</definition>
+    <semantics>Each load inside it is performed when the procedure needs that resource, not at activation.</semantics>
+  </element>
+
+  <element name="procedures" category="contract" context="skill">
+    <definition>The procedures of a skill.</definition>
+    <semantics>Choose the procedure that fits the situation. A procedure with a when attribute applies only when its condition holds.</semantics>
+  </element>
+
+  <element name="procedure" category="contract" context="procedures">
+    <definition>A named sequence of steps that performs one job of a skill.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the procedure inside the skill.</attribute>
+      <attribute name="title" type="text">Short heading of the procedure.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the procedure applies.</attribute>
+    </attributes>
+    <semantics>Perform its steps in document order and finish each one before the next. Do not skip a step and do not merge steps.</semantics>
+  </element>
+
+  <element name="decision-criteria" category="contract" context="protocol-policy question-rules skill">
+    <definition>The guidance for the judgment calls that rules do not settle.</definition>
+    <semantics>Compare the situation with each case in order and follow the first one that matches, or the default when none matches. In a skill it guides the choices made during its procedures. In a protocol policy it guides how the policy is applied. In question-rules it guides when and how to ask. The criteria guide judgment and never override a rule, a prohibition or a gate.</semantics>
+    <evaluation>cognitive</evaluation>
+    <enforcement>advisory</enforcement>
+  </element>
+
+  <element name="error-handling" category="contract" context="skill specification">
+    <definition>What to do when something fails.</definition>
+    <semantics>In a skill it holds one on block for each error it expects, and instructions outside any on block apply to every other error. When an error happens, perform the matching block. In a task specification it describes in text how the implementation treats failures at run time. An error is never handled by ignoring it or by weakening the control that reported it.</semantics>
+  </element>
+
+  <element name="on" category="contract" context="error-handling">
+    <definition>The handling of one error.</definition>
+    <attributes>
+      <attribute name="error" type="identifier" required="true">Identifier of the error, as the error model or the runtime names it.</attribute>
+    </attributes>
+    <semantics>When that error happens, perform the inner instructions in order. When they end without a block, continue from the step that failed.</semantics>
+  </element>
+
+  <element name="outputs" category="contract" context="skill">
+    <definition>What a skill produces.</definition>
+    <semantics>The skill is not finished while a declared output is missing.</semantics>
+  </element>
+
+  <element name="output" category="contract" context="expected-outputs inputs outputs">
+    <definition>One thing a skill produces or a delegated agent must return.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the output inside the skill. Only in a skill.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the resource. Required inside delegate.</attribute>
+      <attribute name="artifact" type="identifier">Artifact of the artifact registry that the output is written as. Only in a skill.</attribute>
+    </attributes>
+    <semantics>In a skill, produce it and, when an artifact is named, write it as that artifact. The text says what it holds. Inside expected-outputs of delegate it names what the delegated agent must return.</semantics>
+  </element>
+
+  <element name="postconditions" category="contract" context="skill">
+    <definition>What must be true after a skill ran.</definition>
+    <semantics>Check every rule inside it before reporting the skill as finished. When one does not hold, the skill did not succeed: fix the cause or report the failure.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="completion" category="contract" context="agent skill">
+    <definition>The conditions under which a skill or an agent may consider its work finished.</definition>
+    <semantics>Finish only when every rule inside it holds. The component states that its own work is finished. The completion of a task or a demand is decided by the runtime.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="use-skill" category="instruction" context="fallback for-each on otherwise phase repeat retry step unless when">
+    <definition>Hand the current step to a specialized skill.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Identifier of the skill in the skill registry.</attribute>
+    </attributes>
+    <semantics>Load the named skill through the runtime, follow its contract for this step and return to the current flow when it completes. Only the named skill is loaded.</semantics>
+  </element>
+
+  <element name="load-skill" category="instruction" context="route">
+    <definition>The skill that a route of a skill requires.</definition>
+    <attributes>
+      <attribute name="ref" type="reference" required="true">Identifier of the skill in the skill registry.</attribute>
+    </attributes>
+    <semantics>When the route is taken, load the named skill before continuing.</semantics>
+  </element>
+
+  <element name="skill-registry" category="registry" context="root navigation">
+    <definition>The catalog of the skills of the plugin.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the registry. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the registry. Only on the root.</attribute>
+      <attribute name="ref" type="reference">Index identifier of the registry. Only inside navigation.</attribute>
+    </attributes>
+    <semantics>As a root it lists every skill with its path, its category, its visibility and when it applies. Find a skill by querying it. A skill that is not registered does not exist for the process. Inside navigation it points to that document.</semantics>
+  </element>
+
+</glossary>

@@ -1,0 +1,753 @@
+{
+ "demand": "DEMAND-004",
+ "revision": "",
+ "unproven": 27,
+ "requirements": [
+  {
+   "requirement": "REQ-001",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-001"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-002",
+     "status": "completed"
+    },
+    {
+     "ref": "TASK-011",
+     "status": "completed"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-001",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "AC-001 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-002",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-001"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-003",
+     "status": "completed"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-001",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "AC-001 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-003",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-001"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-004",
+     "status": "completed"
+    },
+    {
+     "ref": "TASK-009",
+     "status": "ready"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-001",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-009 is ready",
+    "AC-001 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-004",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-002"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-005",
+     "status": "completed"
+    },
+    {
+     "ref": "TASK-010",
+     "status": "implementing"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-001",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-010 is implementing",
+    "AC-001 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-005",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-002"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-005",
+     "status": "completed"
+    },
+    {
+     "ref": "TASK-010",
+     "status": "implementing"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-001",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-010 is implementing",
+    "AC-001 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-006",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-016",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-002",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-016 is pending",
+    "AC-002 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-007",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-013",
+     "status": "implementing"
+    },
+    {
+     "ref": "TASK-015",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-024",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-002",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-013 is implementing",
+    "TASK-015 is pending",
+    "TASK-024 is pending",
+    "AC-002 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-008",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-015",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-020",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-002",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-015 is pending",
+    "TASK-020 is pending",
+    "AC-002 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-009",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-006",
+     "status": "completed"
+    },
+    {
+     "ref": "TASK-014",
+     "status": "implementing"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-002",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-014 is implementing",
+    "AC-002 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-010",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-012",
+     "status": "verified"
+    },
+    {
+     "ref": "TASK-028",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-002",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-028 is pending",
+    "AC-002 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-011",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-013",
+     "status": "implementing"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-002",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-013 is implementing",
+    "AC-002 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-012",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-004"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-008",
+     "status": "blocked"
+    },
+    {
+     "ref": "TASK-017",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-025",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-005",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-008 is blocked",
+    "TASK-017 is pending",
+    "TASK-025 is pending",
+    "AC-005 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-013",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-004"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-007",
+     "status": "rework-required"
+    },
+    {
+     "ref": "TASK-018",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-005",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-007 is rework-required",
+    "TASK-018 is pending",
+    "AC-005 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-014",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-004"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-017",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-005",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-017 is pending",
+    "AC-005 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-015",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-019",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-002",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-019 is pending",
+    "AC-002 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-016",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-003"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-015",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-024",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-007",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-015 is pending",
+    "TASK-024 is pending",
+    "AC-007 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-017",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-005"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-021",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-022",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-023",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-004",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-021 is pending",
+    "TASK-022 is pending",
+    "TASK-023 is pending",
+    "AC-004 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-018",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-005"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-021",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-031",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-004",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-021 is pending",
+    "TASK-031 is pending",
+    "AC-004 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-019",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-006"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-027",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-006",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-027 is pending",
+    "AC-006 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-020",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-006"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-026",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-006",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-026 is pending",
+    "AC-006 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-021",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-007"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-011",
+     "status": "completed"
+    },
+    {
+     "ref": "TASK-030",
+     "status": "pending"
+    },
+    {
+     "ref": "TASK-032",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-001",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-030 is pending",
+    "TASK-032 is pending",
+    "AC-001 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "REQ-022",
+   "status": "pending",
+   "objectives": [
+    {
+     "ref": "OBJ-007"
+    }
+   ],
+   "tasks": [
+    {
+     "ref": "TASK-029",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-009",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "TASK-029 is pending",
+    "AC-009 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "NFR-001",
+   "status": "pending",
+   "objectives": [],
+   "tasks": [
+    {
+     "ref": "TASK-001",
+     "status": "completed"
+    }
+   ],
+   "criteria": [],
+   "evidence": [],
+   "missing": [
+    "no objective is served",
+    "no acceptance criterion proves it"
+   ]
+  },
+  {
+   "requirement": "NFR-002",
+   "status": "pending",
+   "objectives": [],
+   "tasks": [
+    {
+     "ref": "TASK-011",
+     "status": "completed"
+    }
+   ],
+   "criteria": [],
+   "evidence": [],
+   "missing": [
+    "no objective is served",
+    "no acceptance criterion proves it"
+   ]
+  },
+  {
+   "requirement": "NFR-003",
+   "status": "pending",
+   "objectives": [],
+   "tasks": [],
+   "criteria": [
+    {
+     "ref": "AC-003",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "no objective is served",
+    "no task implements it",
+    "AC-003 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "NFR-004",
+   "status": "pending",
+   "objectives": [],
+   "tasks": [],
+   "criteria": [
+    {
+     "ref": "AC-008",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "no objective is served",
+    "no task implements it",
+    "AC-008 has no passing evidence on this revision"
+   ]
+  },
+  {
+   "requirement": "NFR-005",
+   "status": "pending",
+   "objectives": [],
+   "tasks": [
+    {
+     "ref": "TASK-032",
+     "status": "pending"
+    }
+   ],
+   "criteria": [
+    {
+     "ref": "AC-003",
+     "status": "not-verified"
+    }
+   ],
+   "evidence": [],
+   "missing": [
+    "no objective is served",
+    "TASK-032 is pending",
+    "AC-003 has no passing evidence on this revision"
+   ]
+  }
+ ]
+}

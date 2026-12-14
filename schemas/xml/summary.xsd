@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Summary of a component: who it is, what it answers for and where its details live.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="summary">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="identity" type="Identity"/>
+        <xs:element name="mission" type="xs:string"/>
+        <xs:element name="purpose" type="xs:string"/>
+        <xs:element name="responsibilities" type="Responsibilities"/>
+        <xs:element name="principles" type="Principles"/>
+        <xs:element name="navigation" type="Navigation"/>
+        <xs:any namespace="##other" processContents="lax"/>
+      </xs:choice>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

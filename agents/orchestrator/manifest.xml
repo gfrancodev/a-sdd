@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<agent-manifest id="orchestrator.manifest" version="1.0">
+  <name>a-sdd-orchestrator</name>
+  <description>Central agent of Autonomous Spec-Driven Development. Conducts a software engineering demand from the request to verified delivery, loading specialized skills and delegating to other agents under contract.</description>
+  <files>
+    <file role="instructions" path="agents/orchestrator/AGENT.md"/>
+    <file role="summary" path="agents/orchestrator/summary.xml"/>
+    <file role="behavior" path="agents/orchestrator/behavior.xml"/>
+    <file role="routing" path="agents/orchestrator/routing.xml"/>
+    <file role="authority" path="agents/orchestrator/authority.xml"/>
+  </files>
+  <capabilities>
+    <capability id="task.execution"/>
+  </capabilities>
+</agent-manifest>

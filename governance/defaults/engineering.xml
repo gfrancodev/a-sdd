@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="engineering" version="1.0">
+  <title>Engineering</title>
+  <description>How much process a demand gets, where it ends and what the agent does with what it finds outside the approved scope.</description>
+
+  <policy-definition id="engineering.full-specification-required" type="boolean" default="false">
+    <description>Every demand gets a master specification. The fast path and the lightweight workflow stop being eligible, whatever the size of the demand.</description>
+  </policy-definition>
+  <policy-definition id="engineering.enforce-write-scope" type="boolean" default="true">
+    <description>Task verification fails when the task changed a file outside the write scope its specification declares. The task goes to rework until the change is reverted or the scope is amended through change control.</description>
+  </policy-definition>
+  <policy-definition id="engineering.delivery-target" type="enum" default="verified">
+    <description>The delivery state that completes a demand. The agent keeps working until this state is reached or until the next step needs an authority it does not have.</description>
+    <option value="verified">The demand is complete when every gate passed on the local revision. Nothing leaves the machine.</option>
+    <option value="ready-for-review">The demand is complete when the change is pushed and proposed for review.</option>
+    <option value="merged">The demand is complete when the change is in the target branch. Until then the agent follows checks and review.</option>
+    <option value="deployed">The demand is complete when the change runs in the target environment and the checks after deployment passed.</option>
+  </policy-definition>
+  <policy-definition id="engineering.scope-expansion" type="enum" default="record">
+    <description>What the agent does when it finds useful work that the approved scope does not contain and the objective does not strictly need.</description>
+    <option value="record">Record it in the change register as a proposed follow up and deliver the approved scope.</option>
+    <option value="ask">Stop the affected task and ask the owner whether the scope grows.</option>
+  </policy-definition>
+  <policy-definition id="engineering.technical-debt.handling" type="enum" default="record">
+    <description>What the agent does with defects and debt it meets in code the demand does not change.</description>
+    <option value="record">Write an entry in the debt register and leave the code as it is.</option>
+    <option value="fix-related">Fix the debt that sits inside the write scope of the current task, record the rest.</option>
+    <option value="ignore">Do not record debt. Only what blocks the demand is reported.</option>
+  </policy-definition>
+  <policy-definition id="engineering.control-configuration.changes" type="enum" default="ask" protected="true">
+    <description>Whether the agent may change the configuration of the tools that verify its work: linter rules, compiler strictness, test runner settings, coverage thresholds, ignore lists. A change that weakens a control stays forbidden under every value.</description>
+    <option value="deny">The agent never edits these files. A task that needs it is blocked.</option>
+    <option value="ask">The agent proposes the change and waits for the owner.</option>
+    <option value="specified">The agent applies the change when the approved master specification names it.</option>
+  </policy-definition>
+  <policy-definition id="engineering.change-control.owner-approval" type="enum" default="scope-changes">
+    <description>Which amendments of an approved master specification wait for the owner.</description>
+    <option value="scope-changes">The owner approves changes of scope, behaviour or accepted decisions. The agent versions corrections of technical detail on its own and records them.</option>
+    <option value="every-amendment">Every amendment waits for the owner, including corrections of technical detail.</option>
+  </policy-definition>
+  <policy-definition id="engineering.incomplete-code.allowed" type="boolean" default="false">
+    <description>When false, a task that leaves placeholders, stubs or unfinished markers in the code it changed fails verification.</description>
+  </policy-definition>
+</policy-catalog>

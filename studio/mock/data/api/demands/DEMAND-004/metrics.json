@@ -1,0 +1,68 @@
+{
+ "demand": "DEMAND-004",
+ "state": "execution",
+ "phases": [
+  {
+   "state": "created",
+   "seconds": 0,
+   "visits": 1
+  },
+  {
+   "state": "classified",
+   "seconds": 6,
+   "visits": 1
+  },
+  {
+   "state": "understanding",
+   "seconds": 6,
+   "visits": 1
+  },
+  {
+   "state": "planning",
+   "seconds": 7,
+   "visits": 1
+  },
+  {
+   "state": "refinement",
+   "seconds": 10,
+   "visits": 1
+  },
+  {
+   "state": "specification",
+   "seconds": 17,
+   "visits": 1
+  },
+  {
+   "state": "execution",
+   "seconds": 634,
+   "visits": 1
+  }
+ ],
+ "tasks": {
+  "total": 32,
+  "done": 8,
+  "verified": 8,
+  "first_pass_verified": 8,
+  "reworks": 1,
+  "failed": 0,
+  "blocked": 1
+ },
+ "evidence": {
+  "passed": 56,
+  "failed": 1,
+  "not_verified": 7,
+  "command_seconds": 1
+ },
+ "human_interventions": 1,
+ "blocks": 0,
+ "input_tokens": 1038700,
+ "output_tokens": 167900,
+ "budget": {
+  "enforced": false,
+  "limit_usd": 25,
+  "spent_usd": 21.97,
+  "percent": 87,
+  "state": "warning"
+ },
+ "blocked_by_budget": false
+}

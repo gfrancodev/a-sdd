@@ -1,0 +1,145 @@
+{
+ "renderers": [
+  {
+   "element": "specification",
+   "component": "specification-document",
+   "view": "specifications"
+  },
+  {
+   "element": "objectives",
+   "component": "objective-list",
+   "view": "specifications"
+  },
+  {
+   "element": "objective",
+   "component": "objective",
+   "view": "specifications"
+  },
+  {
+   "element": "requirements",
+   "component": "requirement-list",
+   "view": "specifications"
+  },
+  {
+   "element": "acceptance-criteria",
+   "component": "verification-checklist",
+   "view": "specifications"
+  },
+  {
+   "element": "definition-of-done",
+   "component": "verification-checklist",
+   "view": "specifications"
+  },
+  {
+   "element": "risks",
+   "component": "risk-matrix",
+   "view": "specifications"
+  },
+  {
+   "element": "architecture",
+   "component": "component-list",
+   "view": "specifications"
+  },
+  {
+   "element": "dependencies",
+   "component": "dependency-list",
+   "view": "planning"
+  },
+  {
+   "element": "implementation",
+   "component": "implementation-plan",
+   "view": "specifications"
+  },
+  {
+   "element": "task-graph",
+   "component": "dependency-graph",
+   "view": "planning"
+  },
+  {
+   "element": "task",
+   "component": "task-card",
+   "view": "tasks"
+  },
+  {
+   "element": "decision-register",
+   "component": "decision-register",
+   "view": "decisions"
+  },
+  {
+   "element": "decision",
+   "component": "decision-card",
+   "view": "decisions"
+  },
+  {
+   "element": "alternatives",
+   "component": "alternatives-comparison",
+   "view": "decisions"
+  },
+  {
+   "element": "governance",
+   "component": "governance-policies",
+   "view": "governance"
+  },
+  {
+   "element": "policy-catalog",
+   "component": "governance-policies",
+   "view": "governance"
+  },
+  {
+   "element": "policy",
+   "component": "policy-row",
+   "view": "governance"
+  },
+  {
+   "element": "hooks",
+   "component": "hook-list",
+   "view": "hooks"
+  },
+  {
+   "element": "hook",
+   "component": "lifecycle-step",
+   "view": "hooks"
+  },
+  {
+   "element": "lifecycle",
+   "component": "lifecycle",
+   "view": "hooks"
+  },
+  {
+   "element": "gates",
+   "component": "gate-list",
+   "view": "gates"
+  },
+  {
+   "element": "gate",
+   "component": "gate-status",
+   "view": "gates"
+  },
+  {
+   "element": "evidence-register",
+   "component": "evidence-register",
+   "view": "evidence"
+  },
+  {
+   "element": "evidence",
+   "component": "evidence-report",
+   "view": "evidence"
+  },
+  {
+   "element": "verification",
+   "component": "verification-record",
+   "view": "evidence"
+  },
+  {
+   "element": "glossary",
+   "component": "glossary-terms",
+   "view": "glossary"
+  },
+  {
+   "element": "demand",
+   "component": "demand-record",
+   "view": "brainstorming"
+  }
+ ],
+ "fallback": "generic-xml-tree"
+}

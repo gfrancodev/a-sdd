@@ -1,0 +1,26 @@
+name: Defect
+description: The runtime, a skill or an adapter does not do what the protocol says.
+labels: [defect]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened
+      description: The command or the request, and the output. Remove any secret first.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the protocol says should happen
+      description: Name the skill, gate, policy or document that states it, when you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Output of `asdd doctor`, with the harness and its version.
+      render: text
+    validations:
+      required: true

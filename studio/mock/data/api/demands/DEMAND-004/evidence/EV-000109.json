@@ -1,0 +1,22 @@
+{
+ "id": "EV-000109",
+ "type": "command",
+ "status": "passed",
+ "task": "TASK-012",
+ "event": "task.verify",
+ "hook": "task-tests",
+ "capability": "test.unit",
+ "command": [
+  "go",
+  "test",
+  "./..."
+ ],
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:50:54Z",
+ "revision": "6ed5d0d9db688fcd17fcd81f10a95890727c69e5",
+ "tree_state": "dirty",
+ "summary": "exit code 0",
+ "output_path": "demands/DEMAND-004/evidence/000014-test-unit.log",
+ "sha256": "9d99075ed182ed2582acce42fac7d5a7a2f4c59c232f493c2f723ce076e1a128",
+ "output": "ok  \texample.com/fixture\t(cached)\nok  \texample.com/fixture/runtime/internal/semantic\t0.002s\n"
+}

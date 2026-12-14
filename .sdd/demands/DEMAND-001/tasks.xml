@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<task-graph demand="DEMAND-001" specification="SPEC-001" version="1.0">
+
+  <milestone id="M1" title="Semantic core (0.1)">
+    <task id="TASK-001" status="completed" priority="high">
+      <title>Scaffold the repository</title>
+      <objective>Root files, Go module, Makefile and directory layout of the canonical structure.</objective>
+      <requirements><requirement-ref id="NFR-001"/></requirements>
+      <deliverables><deliverable>Buildable empty module</deliverable></deliverables>
+    </task>
+    <task id="TASK-002" status="completed" priority="high">
+      <title>Write the XML schemas</title>
+      <objective>One XSD per document kind plus the catalog that maps root elements to schemas.</objective>
+      <dependencies><task-ref id="TASK-001"/></dependencies>
+      <requirements><requirement-ref id="REQ-001"/></requirements>
+      <deliverables><deliverable>schemas/xml</deliverable><deliverable>schemas/json</deliverable></deliverables>
+    </task>
+    <task id="TASK-003" status="completed" priority="high">
+      <title>Write the semantic glossary</title>
+      <objective>Operational definition of every element of the vocabulary.</objective>
+      <dependencies><task-ref id="TASK-002"/></dependencies>
+      <requirements><requirement-ref id="REQ-002"/></requirements>
+      <deliverables><deliverable>glossary</deliverable></deliverables>
+    </task>
+    <task id="TASK-004" status="completed" priority="high">
+      <title>Write the protocol</title>
+      <objective>Constitution, authority, lifecycle, conditions, workflows, state machines, contracts, gates, registries and index.</objective>
+      <dependencies><task-ref id="TASK-002"/></dependencies>
+      <requirements><requirement-ref id="REQ-003"/></requirements>
+      <deliverables><deliverable>protocol</deliverable><deliverable>gates</deliverable><deliverable>registries</deliverable><deliverable>hooks/lifecycle.xml</deliverable></deliverables>
+    </task>
+    <task id="TASK-005" status="completed" priority="high">
+      <title>Write the central skill and the orchestrator agent</title>
+      <objective>Summary, behavior and glossary of both entry points sharing one behavior flow.</objective>
+      <dependencies><task-ref id="TASK-003"/><task-ref id="TASK-004"/></dependencies>
+      <requirements><requirement-ref id="REQ-004"/><requirement-ref id="REQ-005"/></requirements>
+      <deliverables><deliverable>skills/a-sdd</deliverable><deliverable>agents/orchestrator</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M2" title="Knowledge base (0.2)">
+    <task id="TASK-006" status="completed" priority="high">
+      <title>Write the governance model</title>
+      <objective>Policy definitions with defaults per domain, profiles, inheritance and protocol policies.</objective>
+      <dependencies><task-ref id="TASK-002"/></dependencies>
+      <requirements><requirement-ref id="REQ-009"/></requirements>
+      <deliverables><deliverable>governance</deliverable><deliverable>policies</deliverable></deliverables>
+    </task>
+    <task id="TASK-007" status="completed" priority="high">
+      <title>Write the questionnaire catalog</title>
+      <objective>Onboarding and demand questions with applicability, discovery, alternatives, trade-offs and policy impact.</objective>
+      <dependencies><task-ref id="TASK-006"/></dependencies>
+      <requirements><requirement-ref id="REQ-013"/></requirements>
+      <deliverables><deliverable>questionnaires</deliverable></deliverables>
+    </task>
+    <task id="TASK-008" status="completed" priority="medium">
+      <title>Write the discovery detectors</title>
+      <objective>Declarative detectors for machine, harness and project.</objective>
+      <dependencies><task-ref id="TASK-002"/></dependencies>
+      <requirements><requirement-ref id="REQ-012"/></requirements>
+      <deliverables><deliverable>discovery</deliverable><deliverable>bootstrap</deliverable></deliverables>
+    </task>
+    <task id="TASK-009" status="completed" priority="medium">
+      <title>Write the templates</title>
+      <objective>Specification, project, evidence, report and prompt templates.</objective>
+      <dependencies><task-ref id="TASK-002"/></dependencies>
+      <requirements><requirement-ref id="REQ-003"/></requirements>
+      <deliverables><deliverable>templates</deliverable></deliverables>
+    </task>
+    <task id="TASK-010" status="completed" priority="high">
+      <title>Write the specialized skill library</title>
+      <objective>Every skill of the catalog with native frontmatter and XML body.</objective>
+      <dependencies><task-ref id="TASK-005"/></dependencies>
+      <requirements><requirement-ref id="REQ-004"/><requirement-ref id="REQ-005"/></requirements>
+      <deliverables><deliverable>skills</deliverable><deliverable>registries/skills.xml</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M3" title="Runtime kernel (0.3)">
+    <task id="TASK-011" status="completed" priority="high">
+      <title>Runtime foundation</title>
+      <objective>Error catalog, XML engine, resource resolution, document validation and plugin self validation.</objective>
+      <dependencies><task-ref id="TASK-002"/></dependencies>
+      <requirements><requirement-ref id="REQ-001"/><requirement-ref id="REQ-021"/><requirement-ref id="NFR-002"/></requirements>
+      <deliverables><deliverable>asdd validate</deliverable><deliverable>asdd spec validate</deliverable></deliverables>
+    </task>
+    <task id="TASK-012" status="completed" priority="high">
+      <title>Semantic query engine</title>
+      <objective>Collections, query registry, bound parameters, limits, reference resolution and context building.</objective>
+      <dependencies><task-ref id="TASK-011"/></dependencies>
+      <requirements><requirement-ref id="REQ-010"/></requirements>
+      <deliverables><deliverable>asdd query</deliverable><deliverable>asdd xml</deliverable><deliverable>semantic</deliverable></deliverables>
+    </task>
+    <task id="TASK-013" status="completed" priority="high">
+      <title>State, demands and tasks</title>
+      <objective>State store, event log, state machines, demand creation, task scheduling, transitions, checkpoints and resume.</objective>
+      <dependencies><task-ref id="TASK-011"/><task-ref id="TASK-004"/></dependencies>
+      <requirements><requirement-ref id="REQ-007"/><requirement-ref id="REQ-011"/></requirements>
+      <deliverables><deliverable>asdd demand</deliverable><deliverable>asdd task</deliverable></deliverables>
+    </task>
+    <task id="TASK-014" status="completed" priority="high">
+      <title>Governance compiler</title>
+      <objective>Layer resolution, locks, origins, conflicts and hash of the effective governance.</objective>
+      <dependencies><task-ref id="TASK-011"/><task-ref id="TASK-006"/></dependencies>
+      <requirements><requirement-ref id="REQ-009"/></requirements>
+      <deliverables><deliverable>asdd governance inspect</deliverable></deliverables>
+    </task>
+    <task id="TASK-015" status="completed" priority="high">
+      <title>Hooks, gates, capabilities and evidence</title>
+      <objective>Capability resolution, safe command execution with redaction, hook engine, gate engine, evidence register and traceability.</objective>
+      <dependencies><task-ref id="TASK-013"/><task-ref id="TASK-014"/></dependencies>
+      <requirements><requirement-ref id="REQ-007"/><requirement-ref id="REQ-008"/><requirement-ref id="REQ-016"/></requirements>
+      <deliverables><deliverable>asdd hooks run</deliverable><deliverable>asdd gates check</deliverable><deliverable>asdd evidence</deliverable></deliverables>
+    </task>
+    <task id="TASK-016" status="completed" priority="high">
+      <title>CLI and MCP server</title>
+      <objective>Command tree and MCP tools over the same use cases.</objective>
+      <dependencies><task-ref id="TASK-015"/><task-ref id="TASK-012"/></dependencies>
+      <requirements><requirement-ref id="REQ-006"/></requirements>
+      <deliverables><deliverable>asdd mcp</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M4" title="Recognition, Git and security (0.4)">
+    <task id="TASK-017" status="completed" priority="high">
+      <title>Discovery engine and doctor</title>
+      <objective>Detector engine, findings, fingerprints, drift, capability derivation and diagnosis with compatibility level.</objective>
+      <dependencies><task-ref id="TASK-015"/><task-ref id="TASK-008"/></dependencies>
+      <requirements><requirement-ref id="REQ-012"/><requirement-ref id="REQ-014"/></requirements>
+      <deliverables><deliverable>asdd discover</deliverable><deliverable>asdd doctor</deliverable><deliverable>asdd init</deliverable></deliverables>
+    </task>
+    <task id="TASK-018" status="completed" priority="high">
+      <title>Questionnaire engine</title>
+      <objective>Decision states, dependency ordering, answers persisted to decisions and governance.</objective>
+      <dependencies><task-ref id="TASK-014"/><task-ref id="TASK-007"/></dependencies>
+      <requirements><requirement-ref id="REQ-013"/></requirements>
+      <deliverables><deliverable>asdd governance configure</deliverable></deliverables>
+    </task>
+    <task id="TASK-019" status="completed" priority="high">
+      <title>Workspace and Git lifecycle</title>
+      <objective>Branch synchronization, worktrees, safe cleanup gate, stale detection and delivery state through the Git provider.</objective>
+      <dependencies><task-ref id="TASK-015"/></dependencies>
+      <requirements><requirement-ref id="REQ-015"/></requirements>
+      <deliverables><deliverable>asdd workspace</deliverable><deliverable>asdd delivery</deliverable></deliverables>
+    </task>
+    <task id="TASK-020" status="completed" priority="high">
+      <title>Hook scripts and templates</title>
+      <objective>Thin bash, PowerShell and batch scripts, language templates and integrations with existing hook managers.</objective>
+      <dependencies><task-ref id="TASK-015"/></dependencies>
+      <requirements><requirement-ref id="REQ-008"/></requirements>
+      <deliverables><deliverable>hooks/scripts</deliverable><deliverable>hooks/templates</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M5" title="Harness adapters (0.5 and 0.6)">
+    <task id="TASK-021" status="completed" priority="high">
+      <title>Adapter contract, packaging and installation</title>
+      <objective>Adapter schema, template rendering, distribution builder, install with dry run, update and uninstall.</objective>
+      <dependencies><task-ref id="TASK-016"/></dependencies>
+      <requirements><requirement-ref id="REQ-017"/><requirement-ref id="REQ-018"/></requirements>
+      <deliverables><deliverable>asdd package</deliverable><deliverable>asdd install</deliverable></deliverables>
+    </task>
+    <task id="TASK-022" status="completed" priority="high">
+      <title>Adapters for Claude Code, Codex, Copilot and Cursor</title>
+      <objective>Native manifests, agent, hooks, rules and MCP registration.</objective>
+      <dependencies><task-ref id="TASK-021"/></dependencies>
+      <requirements><requirement-ref id="REQ-017"/></requirements>
+      <deliverables><deliverable>adapters</deliverable></deliverables>
+    </task>
+    <task id="TASK-023" status="completed" priority="medium">
+      <title>Adapters for Grok Build, OpenCode, OpenClaw and ZeroClaw</title>
+      <objective>Native manifests and integration files.</objective>
+      <dependencies><task-ref id="TASK-021"/></dependencies>
+      <requirements><requirement-ref id="REQ-017"/></requirements>
+      <deliverables><deliverable>adapters</deliverable></deliverables>
+    </task>
+    <task id="TASK-024" status="completed" priority="high">
+      <title>Native event dispatch and guards</title>
+      <objective>Event normalization per harness, permission guard, secret guard and governance self protection.</objective>
+      <dependencies><task-ref id="TASK-021"/></dependencies>
+      <requirements><requirement-ref id="REQ-016"/><requirement-ref id="REQ-007"/></requirements>
+      <deliverables><deliverable>asdd hooks dispatch</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M6" title="Agents and concurrency (0.7)">
+    <task id="TASK-025" status="completed" priority="medium">
+      <title>Agent discovery, routing and concurrency</title>
+      <objective>Agent registry, capability matching, task leases, write scope conflicts and delegation advice.</objective>
+      <dependencies><task-ref id="TASK-017"/></dependencies>
+      <requirements><requirement-ref id="REQ-012"/></requirements>
+      <deliverables><deliverable>asdd agents</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M7" title="Studio (0.8)">
+    <task id="TASK-026" status="completed" priority="medium">
+      <title>Studio server</title>
+      <objective>Loopback HTTP API, server sent events, protected writes and static export.</objective>
+      <dependencies><task-ref id="TASK-016"/></dependencies>
+      <requirements><requirement-ref id="REQ-020"/></requirements>
+      <deliverables><deliverable>asdd studio</deliverable></deliverables>
+    </task>
+    <task id="TASK-027" status="implementing" priority="medium">
+      <title>Studio interface</title>
+      <objective>Views, semantic renderers and renderer registry in plain HTML, CSS and JS.</objective>
+      <dependencies><task-ref id="TASK-026"/></dependencies>
+      <requirements><requirement-ref id="REQ-019"/></requirements>
+      <deliverables><deliverable>studio</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M8" title="Evaluation and optimization (0.9)">
+    <task id="TASK-028" status="completed" priority="medium">
+      <title>Context, cost and audit</title>
+      <objective>Progressive context builder, telemetry, audit report and continuous improvement records.</objective>
+      <dependencies><task-ref id="TASK-016"/></dependencies>
+      <requirements><requirement-ref id="REQ-010"/></requirements>
+      <deliverables><deliverable>asdd audit</deliverable><deliverable>asdd context</deliverable></deliverables>
+    </task>
+    <task id="TASK-029" status="completed" priority="medium">
+      <title>Evaluations</title>
+      <objective>Datasets for the behavior scenarios and deterministic evaluators.</objective>
+      <dependencies><task-ref id="TASK-016"/></dependencies>
+      <requirements><requirement-ref id="REQ-022"/></requirements>
+      <deliverables><deliverable>evals</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M9" title="Stability and distribution (1.0)">
+    <task id="TASK-030" status="completed" priority="high">
+      <title>Fixtures and end to end tests</title>
+      <objective>Project fixtures and scenarios from demand creation to closure.</objective>
+      <dependencies><task-ref id="TASK-019"/><task-ref id="TASK-018"/><task-ref id="TASK-017"/></dependencies>
+      <requirements><requirement-ref id="REQ-021"/></requirements>
+      <deliverables><deliverable>tests</deliverable></deliverables>
+    </task>
+    <task id="TASK-031" status="completed" priority="medium">
+      <title>Installers, pipelines and documentation</title>
+      <objective>Install scripts, GitHub workflows, repository documents and examples.</objective>
+      <dependencies><task-ref id="TASK-021"/></dependencies>
+      <requirements><requirement-ref id="REQ-018"/></requirements>
+      <deliverables><deliverable>installers</deliverable><deliverable>.github</deliverable><deliverable>docs</deliverable></deliverables>
+    </task>
+    <task id="TASK-032" status="implementing" priority="high">
+      <title>Final validation</title>
+      <objective>Acceptance criteria proven, security scan and closure with the list of gaps.</objective>
+      <dependencies><task-ref id="TASK-030"/><task-ref id="TASK-031"/><task-ref id="TASK-027"/><task-ref id="TASK-029"/><task-ref id="TASK-024"/><task-ref id="TASK-025"/><task-ref id="TASK-023"/><task-ref id="TASK-022"/><task-ref id="TASK-020"/><task-ref id="TASK-010"/></dependencies>
+      <requirements><requirement-ref id="REQ-021"/><requirement-ref id="NFR-005"/></requirements>
+      <deliverables><deliverable>closure.xml</deliverable></deliverables>
+    </task>
+  </milestone>
+
+</task-graph>

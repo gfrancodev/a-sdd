@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.adoption" version="1.0">
+  <description>How the agent treats what a project already has: conventions, tools, controls, hooks, pipelines, architecture and documents. Every finding of discovery gets one strategy, in this order of preference: adopt, complement, improve. Replacing what works is never a default.</description>
+
+  <principles>
+    <principle id="discover-before-create">Search for what exists before creating anything, during discovery and during implementation.</principle>
+    <principle id="reuse-before-install">An existing tool that provides the capability is used as it is.</principle>
+  </principles>
+
+  <rules>
+    <require id="one-strategy-per-finding">Record one strategy with every finding: adopt, complement, improve or none.</require>
+    <require id="adopt-what-works">Use an existing convention, tool, command, hook or pattern unchanged when it fulfils its purpose, even when the plugin default differs.</require>
+    <require id="complement-beside">When an existing element is incomplete, add only the missing part and leave the rest untouched: no reformatting, renaming or restructuring.</require>
+    <require id="improve-by-proposal">When an existing element is outdated, conflicting or unsafe, record the finding with its evidence and propose the change with benefit and trade off. Keep using the element until the proposal is approved.</require>
+    <require id="owner-approves-improvement">An improvement needs the owner when it replaces a tool or a convention, changes the configuration of a control, changes the architecture, touches files outside the approved scope of the demand or creates cost.</require>
+    <require id="improvement-inside-scope">An improvement that the approved specification already contains and that stays inside the write scope of its task needs no further approval.</require>
+    <require id="unapproved-becomes-debt">Record an improvement that was not approved in the technical debt register with its evidence, and continue with the existing element.</require>
+    <require id="search-before-create">Before creating a function, component, abstraction, dependency, migration, contract, test, document, hook or agent, search the project for one that does the job and extend it.</require>
+    <require id="one-control-per-purpose">When the project already runs a control, register it as the provider of the capability. Do not add a second control for the same purpose.</require>
+    <require id="project-convention-wins">Where the plugin default and a convention of the project disagree, follow the project, unless a locked policy states otherwise.</require>
+    <require id="preserve-human-work">Leave uncommitted changes, hooks, configuration and documents written by people as they are. Change them only inside the write scope of a task.</require>
+    <prohibit id="replace-what-works">Replacing a working tool, convention, hook, pipeline or pattern because another one is preferred.</prohibit>
+    <prohibit id="opportunistic-refactoring">Refactoring, reformatting or renaming outside the write scope of the task.</prohibit>
+    <prohibit id="overwrite-existing-hook">Overwriting an existing hook or pipeline step instead of reconciling with it.</prohibit>
+    <prohibit id="loosen-to-proceed">Disabling or loosening an existing quality or security control because it makes the task harder.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="the element exists and is unsafe" then="improve">Report it at once with its severity. Keep every protection that exists active. Fix it only inside the approved scope or after the owner approves.</case>
+    <case when="two existing elements or sources disagree" then="none">Record both findings with status conflicting. The authority chooses. Until then follow the more restrictive one.</case>
+    <case when="the element cannot be read with the access the agent has" then="none">Record what could not be read and why. Do not guess its content.</case>
+    <case when="it is unknown whether the element exists" then="investigate">Inspect more sources before asking and before creating.</case>
+    <case when="the element exists and is outdated in a way that affects the demand or a mandatory control" then="improve">Propose the update. The element stays in use meanwhile.</case>
+    <case when="the element exists and misses a part that the demand or a mandatory control needs" then="complement">Add the missing part next to it, in its own style.</case>
+    <case when="the element exists and fulfils its purpose" then="adopt">Use it unchanged and record its source.</case>
+    <case when="the element is missing and the demand or a mandatory control needs it" then="complement">Propose its creation following the conventions around it.</case>
+    <case when="the element is missing and nothing needs it" then="none">Do not create it.</case>
+    <default>Adopt.</default>
+  </decision-criteria>
+
+</protocol-policy>

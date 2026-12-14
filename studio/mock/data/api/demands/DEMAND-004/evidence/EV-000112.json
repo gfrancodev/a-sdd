@@ -1,0 +1,14 @@
+{
+ "id": "EV-000112",
+ "type": "command",
+ "status": "skipped",
+ "task": "TASK-007",
+ "event": "task.verify",
+ "hook": "task-format",
+ "capability": "quality.format",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:51:07Z",
+ "revision": "a7482038a5b1b08b40543e3ee3689b4780b394ff",
+ "tree_state": "dirty",
+ "summary": "skipped: the project has no tool for this control"
+}

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from the command tree of the runtime by TestCommandRegistryIsCurrent. Do not edit by hand. -->
+<command-registry id="commands" version="1.0">
+  <command id="agent.list" usage="asdd agent list" mutating="false">List the agents of the plugin registry merged with the ones of the project</command>
+  <command id="agent.route" usage="asdd agent route [task] [flags]" mutating="false" tool="asdd_resolve_agent">Recommend who should take a task or a capability, and say why; nothing is started</command>
+  <command id="audit" usage="asdd audit [flags]" mutating="false">Show what happened: state changes and lifecycle events, newest first</command>
+  <command id="capability.list" usage="asdd capability list" mutating="false">List every capability with the provider that performs it</command>
+  <command id="capability.resolve" usage="asdd capability resolve &lt;capability&gt;" mutating="false" tool="asdd_resolve_capability">Tell which provider performs a capability in this project</command>
+  <command id="capability.run" usage="asdd capability run &lt;capability&gt; [flags]" mutating="true">Perform a capability and record the evidence</command>
+  <command id="change.add" usage="asdd change add [flags]" mutating="true">Propose a change to the plan or to an approved specification</command>
+  <command id="change.apply" usage="asdd change apply &lt;change&gt; [flags]" mutating="true">Mark an approved change request as applied</command>
+  <command id="change.approve" usage="asdd change approve &lt;change&gt; [flags]" mutating="true">Approve a change request with the authority it names</command>
+  <command id="change.list" usage="asdd change list [flags]" mutating="false">List the change requests of a demand</command>
+  <command id="change.reject" usage="asdd change reject &lt;change&gt; [flags]" mutating="true">Reject a change request with the authority it names</command>
+  <command id="checkpoint.restore" usage="asdd checkpoint restore [flags]" mutating="false" tool="asdd_get_context">Print the latest checkpoint next to what is true now; run it after a compaction or a restart</command>
+  <command id="checkpoint.save" usage="asdd checkpoint save [flags]" mutating="true">Record where the demand is, what is open and the exact next command</command>
+  <command id="debt.add" usage="asdd debt add [flags]" mutating="true">Record a debt: where it is, why it stays, how risky it is and what was decided</command>
+  <command id="debt.list" usage="asdd debt list [flags]" mutating="false">List the technical debt of a demand or of the whole project</command>
+  <command id="decision.add" usage="asdd decision add [flags]" mutating="true">Register an open choice of the demand: options with what each gives and costs, one recommendation</command>
+  <command id="decision.delegate" usage="asdd decision delegate &lt;decision&gt; [flags]" mutating="true">Record that the authority left the decision to the agent: the recommendation applies</command>
+  <command id="decision.list" usage="asdd decision list [flags]" mutating="false">List the decisions of the demand</command>
+  <command id="decision.open" usage="asdd decision open &lt;question&gt; [flags]" mutating="true">Register a demand question of the catalog as an open decision of the demand</command>
+  <command id="decision.resolve" usage="asdd decision resolve &lt;decision&gt; &lt;option&gt; [flags]" mutating="false">Record the choice of the authority of a decision as confirmed</command>
+  <command id="demand.advance" usage="asdd demand advance" mutating="true">Move the demand to the next phase when its gates pass</command>
+  <command id="demand.approve" usage="asdd demand approve [flags]" mutating="true">Record the approval of the master specification</command>
+  <command id="demand.block" usage="asdd demand block [flags]" mutating="true">Park the demand with the reason it cannot continue</command>
+  <command id="demand.classify" usage="asdd demand classify [flags]" mutating="true">Record type, complexity and risk; the runtime selects the workflow</command>
+  <command id="demand.create" usage="asdd demand create [flags]" mutating="true" tool="asdd_create_demand">Record a new demand and make it the active one</command>
+  <command id="demand.criterion" usage="asdd demand criterion [flags]" mutating="true">Add an acceptance criterion to the record of the demand</command>
+  <command id="demand.list" usage="asdd demand list" mutating="false">List the demands of the project</command>
+  <command id="demand.next" usage="asdd demand next" mutating="true">Show the phase, its instructions, the exit gates and the workable tasks</command>
+  <command id="demand.report" usage="asdd demand report [flags]" mutating="true">Show the final state of the demand; with --summary, write its closing record</command>
+  <command id="demand.resume" usage="asdd demand resume" mutating="true">Return a blocked demand to the state it was blocked in</command>
+  <command id="demand.status" usage="asdd demand status" mutating="false">Show where the demand is without evaluating gates</command>
+  <command id="demand.use" usage="asdd demand use &lt;demand&gt;" mutating="true">Make a demand the active one</command>
+  <command id="demand.verify" usage="asdd demand verify" mutating="true" tool="asdd_verify_demand">Run the controls of the whole demand and write its verification record</command>
+  <command id="discover" usage="asdd discover [flags]" mutating="true" tool="asdd_discover">Recognize the machine, the harness and the project with the declared detectors</command>
+  <command id="discover.record" usage="asdd discover record [flags]" mutating="true">Record a finding detectors cannot see, as inferred and with its evidence</command>
+  <command id="doctor" usage="asdd doctor" mutating="false">Report the health of the machine, the harness, the plugin and the project</command>
+  <command id="eval.list" usage="asdd eval list" mutating="false">List the datasets, their scenarios and the harnesses they can be played with</command>
+  <command id="eval.run" usage="asdd eval run [flags]" mutating="true">Play scenarios on disposable copies of their fixtures and judge them</command>
+  <command id="evidence.attest" usage="asdd evidence attest &lt;subject&gt; [flags]" mutating="true" tool="asdd_register_evidence">Record what was observed about a criterion that no command can prove</command>
+  <command id="evidence.list" usage="asdd evidence list" mutating="false">List the evidence of the demand, newest first</command>
+  <command id="evidence.show" usage="asdd evidence show &lt;evidence&gt;" mutating="false">Show one evidence with its stored output</command>
+  <command id="gate.evaluate" usage="asdd gate evaluate &lt;gate&gt;" mutating="false" tool="asdd_check_gate">Evaluate one gate without moving anything</command>
+  <command id="gate.list" usage="asdd gate list" mutating="false">List the gates the protocol declares</command>
+  <command id="governance.answer" usage="asdd governance answer &lt;question&gt; &lt;option-or-value&gt; [flags]" mutating="true">Record the answer of the authority of a question as confirmed</command>
+  <command id="governance.compile" usage="asdd governance compile" mutating="true">Compile the layers into the effective governance</command>
+  <command id="governance.delegate" usage="asdd governance delegate [question] [flags]" mutating="true">Record a question as delegated: the recommendation applies</command>
+  <command id="governance.drift" usage="asdd governance drift" mutating="true">Compare the recorded fingerprint of the project with its files</command>
+  <command id="governance.questions" usage="asdd governance questions [flags]" mutating="false">Next batch of pending questions, each with options, recommendation, impact and delegated value</command>
+  <command id="governance.set" usage="asdd governance set &lt;policy&gt; &lt;value&gt; [flags]" mutating="true">Record the value of a policy; a protected policy needs the owner</command>
+  <command id="governance.show" usage="asdd governance show [policy]" mutating="false" tool="asdd_get_governance">Show the effective governance or one policy</command>
+  <command id="guard.tool-use" usage="asdd guard tool-use [flags]" mutating="true">Judge a command or a file access: allow, ask or deny</command>
+  <command id="hook.dispatch" usage="asdd hook dispatch [flags]" mutating="true">Translate one hook call of a harness, payload on the standard input</command>
+  <command id="hook.list" usage="asdd hook list" mutating="false">List every hook and whether governance enables it</command>
+  <command id="hook.run" usage="asdd hook run &lt;event&gt; [flags]" mutating="true" tool="asdd_execute_hook">Emit a lifecycle event and run its hooks</command>
+  <command id="hook.sync" usage="asdd hook sync [flags]" mutating="true">Install or reconcile the Git hooks pre-commit, commit-msg and pre-push so that they call asdd hook run</command>
+  <command id="index.build" usage="asdd index build [flags]" mutating="true">Index the plugin and the project; with --write, store index.xml in the plugin root; with --check, fail when it drifted</command>
+  <command id="index.search" usage="asdd index search &lt;terms&gt;... [flags]" mutating="false" tool="xml_search">Search documents and records by text, best match first</command>
+  <command id="init" usage="asdd init [flags]" mutating="true">Create the .sdd directory, recognize the project and make it ready</command>
+  <command id="install" usage="asdd install [flags]" mutating="true">Write the package of a harness into a directory, with backups and a manifest</command>
+  <command id="knowledge.add" usage="asdd knowledge add [flags]" mutating="true">Record a durable fact about the project learned during work</command>
+  <command id="knowledge.list" usage="asdd knowledge list [flags]" mutating="false">List what is known about the project</command>
+  <command id="mcp.serve" usage="asdd mcp serve" mutating="true">Serve the tools of registries/tools.xml over standard input and output</command>
+  <command id="mcp.tools" usage="asdd mcp tools" mutating="false">List the tools the server offers, with their input schema and the command each one runs</command>
+  <command id="metrics.record" usage="asdd metrics record [flags]" mutating="true">Report tokens and cost consumed; the runtime compares them with the budget</command>
+  <command id="metrics.show" usage="asdd metrics show [flags]" mutating="false">Time per phase, rework, evidence, human interventions, usage and budget of a demand</command>
+  <command id="package" usage="asdd package [flags]" mutating="true">Build the directory a harness loads, one for each target</command>
+  <command id="project.next" usage="asdd project next" mutating="true">What to work on now across every demand, with the exact command</command>
+  <command id="query.list" usage="asdd query list [flags]" mutating="false" tool="xml_index">List the registered queries with their parameters</command>
+  <command id="query.run" usage="asdd query run [query] [flags]" mutating="true" tool="xml_context">Run a registered query, or an expression over one collection with --collection and --xpath</command>
+  <command id="resource.register" usage="asdd resource register [flags]" mutating="true">Register a temporary resource created outside the runtime, with owner and origin</command>
+  <command id="resource.release" usage="asdd resource release RESOURCE [flags]" mutating="true">Record that the use of a resource ended, and its removal when it is gone</command>
+  <command id="resource.show" usage="asdd resource show &lt;reference&gt; [flags]" mutating="false" tool="xml_get">Show a collection, an index identifier, a plugin path or TYPE:ID such as gate:task.verification</command>
+  <command id="skill.list" usage="asdd skill list [flags]" mutating="false">List the skills with what each one is for</command>
+  <command id="skill.show" usage="asdd skill show &lt;skill&gt; [flags]" mutating="false" tool="asdd_get_skill">Show the summary of a skill, or only the sections asked</command>
+  <command id="spec.new.master" usage="asdd spec new master [flags]" mutating="true">Write the skeleton of the master specification of a demand</command>
+  <command id="spec.new.task" usage="asdd spec new task &lt;task&gt; [flags]" mutating="true">Write the skeleton of the specification of one task</command>
+  <command id="spec.validate" usage="asdd spec validate &lt;file&gt;" mutating="false" tool="asdd_validate_spec">Validate one A-SDD document against the schema of its root element</command>
+  <command id="status" usage="asdd status" mutating="false" tool="asdd_get_status">Orient the session: project, governance, active demand and next step</command>
+  <command id="studio" usage="asdd studio [flags]" mutating="true">Open the local view of the project</command>
+  <command id="studio.document" usage="asdd studio document [flags]" mutating="false">Print one listed document with its secrets redacted</command>
+  <command id="studio.documents" usage="asdd studio documents [flags]" mutating="false">List the XML documents the studio can open</command>
+  <command id="studio.events" usage="asdd studio events [flags]" mutating="false">List the lifecycle events recorded after a sequence</command>
+  <command id="studio.glossary" usage="asdd studio glossary" mutating="false">Print the vocabulary: every element and concept with its meaning</command>
+  <command id="studio.renderers" usage="asdd studio renderers" mutating="false">Print which component shows each element</command>
+  <command id="task.add" usage="asdd task add [flags]" mutating="true">Add a task to the task graph; an approved master specification needs an approved change</command>
+  <command id="task.block" usage="asdd task block &lt;task&gt; [flags]" mutating="true" tool="asdd_block_task">Park a task with the reason it cannot continue</command>
+  <command id="task.complete" usage="asdd task complete &lt;task&gt;" mutating="true" tool="asdd_update_task">Close a verified task</command>
+  <command id="task.list" usage="asdd task list" mutating="false">List the tasks of the demand with their state</command>
+  <command id="task.next" usage="asdd task next" mutating="true" tool="asdd_get_next_task">Make ready the tasks whose dependencies are verified and list what can be worked on</command>
+  <command id="task.release" usage="asdd task release &lt;task&gt; [flags]" mutating="true" tool="asdd_update_task">Give up the lease of a task so that another executor can take it</command>
+  <command id="task.skip" usage="asdd task skip &lt;task&gt; [flags]" mutating="true">Skip a task; only the owner can authorize it</command>
+  <command id="task.start" usage="asdd task start &lt;task&gt; [flags]" mutating="true" tool="asdd_update_task">Reserve a task and move it toward implementation</command>
+  <command id="task.verify" usage="asdd task verify &lt;task&gt;" mutating="true" tool="asdd_update_task">Run the controls of a task and let the verification gate decide</command>
+  <command id="trace.build" usage="asdd trace build [flags]" mutating="true">Refresh the verification record and write the traceability matrix of a demand</command>
+  <command id="trace.show" usage="asdd trace show [flags]" mutating="false">Show objective, requirement, task, criterion and evidence of every requirement, with what has no proof</command>
+  <command id="uninstall" usage="asdd uninstall [flags]" mutating="true">Remove what an installation wrote and restore what it replaced</command>
+  <command id="validate" usage="asdd validate" mutating="false">Validate the plugin sources: schemas, assertions, references, flows, glossary coverage</command>
+  <command id="workspace.branch.create" usage="asdd workspace branch create [NAME] [flags]" mutating="true">Create the branch of a demand from its base with the pattern of governance, and register it</command>
+  <command id="workspace.cleanup" usage="asdd workspace cleanup [flags]" mutating="true" tool="asdd_cleanup_workspace">Remove the resources of a demand through the safe cleanup gate: clean, integrated, unlocked and owned</command>
+  <command id="workspace.delivery" usage="asdd workspace delivery [flags]" mutating="true">Observe commit, push, pull request, checks, review and merge, and advance the delivery state</command>
+  <command id="workspace.resources" usage="asdd workspace resources [flags]" mutating="true">List the temporary resources of the register with owner, origin and state</command>
+  <command id="workspace.status" usage="asdd workspace status [flags]" mutating="false">Branch, upstream distance, uncommitted work, worktrees with owner and staleness, open resources</command>
+  <command id="workspace.sync" usage="asdd workspace sync [flags]" mutating="true" tool="asdd_sync_workspace">Fetch, prune and fast forward the followed branches; a conflict stops and is reported, never forced</command>
+  <command id="workspace.worktree.adopt" usage="asdd workspace worktree adopt PATH [flags]" mutating="true">Register an existing worktree as a resource of a demand, so that the runtime may manage it</command>
+  <command id="workspace.worktree.create" usage="asdd workspace worktree create [flags]" mutating="true">Create the worktree of a demand or task under the strategy, root and limit of governance, and register it</command>
+  <command id="workspace.worktree.list" usage="asdd workspace worktree list" mutating="false">List every working tree with its owner, uncommitted work and staleness</command>
+  <command id="workspace.worktree.remove" usage="asdd workspace worktree remove RESOURCE_OR_PATH [flags]" mutating="true">Remove a worktree the runtime owns, only when the safe cleanup gate passes</command>
+</command-registry>

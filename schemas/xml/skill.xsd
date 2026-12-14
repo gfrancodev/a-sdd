@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Body of a SKILL.md file. The YAML frontmatter stays native to the harness.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="skill">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="identity" type="Identity"/>
+        <xs:element name="purpose" type="xs:string"/>
+        <xs:element name="activation" type="Activation"/>
+        <xs:element name="applicability" type="Applicability"/>
+        <xs:element name="bootstrap" type="LoadList"/>
+        <xs:element name="navigation" type="Navigation"/>
+        <xs:element name="inputs" type="Inputs"/>
+        <xs:element name="preconditions" type="Rules"/>
+        <xs:element name="knowledge" type="Knowledge"/>
+        <xs:element name="references" type="LoadList"/>
+        <xs:element name="principles" type="Principles"/>
+        <xs:element name="rules" type="Rules"/>
+        <xs:element name="prohibitions" type="Rules"/>
+        <xs:element name="routing" type="SkillRouting"/>
+        <xs:element name="procedures" type="Procedures"/>
+        <xs:element name="decision-criteria" type="DecisionCriteria"/>
+        <xs:element name="error-handling" type="ErrorHandling"/>
+        <xs:element name="outputs" type="Outputs"/>
+        <xs:element name="postconditions" type="Rules"/>
+        <xs:element name="verification" type="SkillVerification"/>
+        <xs:element name="completion" type="Rules"/>
+        <xs:element name="entrypoint" type="ReferenceOnly"/>
+        <xs:any namespace="##other" processContents="lax"/>
+      </xs:choice>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="Activation">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="include" type="IntentFilter"/>
+      <xs:element name="exclude" type="IntentFilter"/>
+      <xs:element name="trigger" type="Trigger"/>
+    </xs:choice>
+    <xs:attribute name="mode" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="automatic"/>
+          <xs:enumeration value="on-demand"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="Trigger" mixed="true">
+    <xs:attribute name="event" type="Identifier"/>
+    <xs:attribute name="condition" type="Identifier"/>
+  </xs:complexType>
+
+  <xs:complexType name="Applicability">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="include" type="IntentFilter"/>
+      <xs:element name="exclude" type="IntentFilter"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="Inputs">
+    <xs:sequence>
+      <xs:element name="input" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType mixed="true">
+          <xs:attribute name="id" type="Identifier"/>
+          <xs:attribute name="ref" type="Reference"/>
+          <xs:attribute name="required" type="xs:boolean"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Outputs">
+    <xs:sequence>
+      <xs:element name="output" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType mixed="true">
+          <xs:attribute name="id" type="Identifier"/>
+          <xs:attribute name="ref" type="Reference"/>
+          <xs:attribute name="artifact" type="Identifier"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SkillRouting">
+    <xs:sequence>
+      <xs:element name="route" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="strategy" type="Identifier"/>
+            <xs:element name="load-skill" type="ReferenceOnly"/>
+            <xs:element name="delegate" type="Delegate"/>
+            <xs:element name="run-workflow" type="ReferenceOnly"/>
+          </xs:choice>
+          <xs:attribute name="complexity" type="xs:string"/>
+          <xs:attribute name="condition" type="Identifier"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Procedures">
+    <xs:sequence>
+      <xs:element name="procedure" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="step" type="Step" maxOccurs="unbounded"/>
+          </xs:sequence>
+          <xs:attribute name="id" type="Identifier" use="required"/>
+          <xs:attribute name="title" type="xs:string"/>
+          <xs:attribute name="when" type="Identifier"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ErrorHandling">
+    <xs:sequence>
+      <xs:element name="on" maxOccurs="unbounded">
+        <xs:complexType mixed="true">
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:group ref="Instructions"/>
+          </xs:choice>
+          <xs:attribute name="error" type="Identifier" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SkillVerification">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="criterion" type="IdentifiedText"/>
+      <xs:element name="gate" type="ReferenceOnly"/>
+      <xs:element name="assert" type="Assertion"/>
+      <xs:element name="verify" type="VerifyInstruction"/>
+    </xs:choice>
+  </xs:complexType>
+
+</xs:schema>

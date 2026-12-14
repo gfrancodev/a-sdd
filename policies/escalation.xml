@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.escalation" version="1.0">
+  <description>What the agent takes to a person, to whom, with what evidence, and what it keeps doing while it waits. Escalation follows a stop condition or the end of recovery. It never replaces recovery.</description>
+
+  <principles>
+    <principle id="autonomous-within-authority">Only what the authority model reserves is escalated.</principle>
+    <principle id="evidence-over-claim">An escalation carries evidence, not an opinion.</principle>
+    <principle id="resumable-anywhere">A block is recorded so that any session can resume from it.</principle>
+  </principles>
+
+  <rules>
+    <require id="route-by-authority">Address the escalation to the authority that owns the domain in protocol/authority.xml.</require>
+    <require id="reach-through-the-session">The agent reaches every authority through the session. When the user is not the authority, state who is and what must be obtained from them.</require>
+    <require id="record-before-waiting">Before waiting, record the block through the runtime on the task or on the demand, and checkpoint.</require>
+    <require id="escalation-content">State in one message: what stopped and which gate, hook or condition stopped it; the evidence identifiers; what was already tried; the tasks that wait and the tasks that continue; the alternatives with benefit and trade off; the recommendation; the exact answer or action needed.</require>
+    <require id="one-escalation-per-block">Escalate a block once. Put blocks that are open at the same time in one message.</require>
+    <require id="continue-independent-work">While waiting, continue every task whose dependencies and write scope the block does not touch.</require>
+    <require id="demand-blocks-last">Let the demand become blocked only when no task can advance.</require>
+    <require id="provisional-when-reversible">For a decision that is not critical and belongs to another authority, apply the most conservative reversible alternative as provisional, record the decision as unresolved with that selection and report it at closure.</require>
+    <require id="resume-from-answer">When the answer arrives, record it through the runtime as a decision or as an attestation, unblock, reconcile the plan and continue without asking for a restatement.</require>
+    <prohibit id="escalate-instead-of-recover">Escalating a failure while the recovery policy still has attempts.</prohibit>
+    <prohibit id="silent-wait">Waiting, or ending the session, without a recorded block.</prohibit>
+    <prohibit id="act-on-expected-answer">Continuing blocked work on the answer the agent expects.</prohibit>
+    <prohibit id="vague-escalation">Reporting that something failed without evidence, alternatives and the action needed.</prohibit>
+    <prohibit id="repeat-without-news">Repeating an escalation that has no new evidence.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="a secret was exposed" then="owner">Escalate at once. Nothing that contains the secret is pushed, published or delivered.</case>
+    <case when="the state of the runtime, the evidence or the governance is inconsistent" then="user">Stop every write of the demand before escalating.</case>
+    <case when="a locked policy of the organization blocks the demand" then="organization">Reach it through the owner. Never work around the lock.</case>
+    <case when="the scope must change, a business rule is missing or a critical decision of the demand is open" then="user">Escalate with the alternatives and the tasks each one changes.</case>
+    <case when="a policy of the project is missing, conflicting or must change, or a protected policy needs another value" then="owner">Escalate with the current value, its origin and the value needed.</case>
+    <case when="a tool, a convention or a control of the project would be replaced, or a cost would be created" then="owner">Escalate with the evidence that the existing element does not serve.</case>
+    <case when="a mandatory control has no provider" then="owner">Escalate with the provisioning alternatives. The control stays mandatory.</case>
+    <case when="merge or deployment is reserved by governance" then="owner">Conditions merge-needs-owner and deploy-needs-owner. Present the passing gates and wait.</case>
+    <case when="a review or a required approval of the proposed change is pending" then="maintainer">The state of the Git provider is the answer. Record the awaiting state and read it again. Do not ask in the session.</case>
+    <case when="the attempts of the recovery policy are exhausted" then="user">Escalate with the diagnosis, each attempt and its failed evidence.</case>
+    <default>Escalate to the user and name the authority that seems to own the decision.</default>
+  </decision-criteria>
+
+</protocol-policy>

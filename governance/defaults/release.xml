@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="release" version="1.0">
+  <title>Release</title>
+  <description>Versions, changelog, tags and publication of artifacts. Publication is external and hard to reverse, so it belongs to the owner unless stated otherwise.</description>
+
+  <policy-definition id="release.publish.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may publish packages and push images to a registry. When false, the guard asks on every such command.</description>
+  </policy-definition>
+  <policy-definition id="release.tags.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may create and push version tags. When false, it prepares the release and names the tag for the owner.</description>
+  </policy-definition>
+  <policy-definition id="release.versioning.scheme" type="enum" default="semver">
+    <description>How versions of the project are numbered. It decides which bump a breaking change, a feature or a fix asks for.</description>
+    <option value="semver">Semantic versioning.</option>
+    <option value="calver">Calendar versioning.</option>
+    <option value="none">The project has no version number.</option>
+  </policy-definition>
+  <policy-definition id="release.version.bump" type="enum" default="manual">
+    <description>Who changes the version number.</description>
+    <option value="manual">The owner. The agent never edits version files and states the bump it expects.</option>
+    <option value="agent">The agent, in a release demand, from the commits since the last version.</option>
+    <option value="pipeline">A release tool in the pipeline. The agent never edits version files.</option>
+  </policy-definition>
+  <policy-definition id="release.changelog.update" type="enum" default="never">
+    <description>When the agent writes the changelog.</description>
+    <option value="never">The agent does not touch the changelog.</option>
+    <option value="per-demand">Every demand that changes behaviour adds an entry under the unreleased section.</option>
+    <option value="per-release">Entries are written in the release demand, from the delivered demands.</option>
+  </policy-definition>
+  <policy-definition id="release.sbom.required" type="boolean" default="false">
+    <description>A release demand produces a software bill of materials and stores it with the release evidence.</description>
+  </policy-definition>
+  <policy-definition id="release.artifacts.signing-required" type="boolean" default="false">
+    <description>An artifact without a signature or a provenance attestation is not published, whoever publishes it.</description>
+  </policy-definition>
+</policy-catalog>

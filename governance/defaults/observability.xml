@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="observability" version="1.0">
+  <title>Observability</title>
+  <description>What a change must emit so that its failures can be diagnosed in production.</description>
+
+  <policy-definition id="observability.acceptance-criteria.required" type="enum" default="by-risk">
+    <description>When the master specification carries acceptance criteria about logs, metrics and alerts.</description>
+    <option value="never">Observability is not part of the acceptance criteria.</option>
+    <option value="by-risk">Required when the demand adds or changes a critical operation: payment, authentication, data change or external integration.</option>
+    <option value="always">Required for every demand with a master specification.</option>
+  </policy-definition>
+  <policy-definition id="observability.logging.structured-required" type="boolean" default="false">
+    <description>New code logs through the structured logger of the project, with the correlation identifier when the project has one. Review rejects direct writes to standard output.</description>
+  </policy-definition>
+  <policy-definition id="observability.logs.sensitive-data-blocked" type="boolean" default="true" protected="true">
+    <description>Review checks every log statement the demand adds for secrets and personal data. A finding blocks delivery.</description>
+  </policy-definition>
+  <policy-definition id="observability.metrics.required-for" type="enum" default="none">
+    <description>Which operations must emit metrics when a demand adds or changes them.</description>
+    <option value="none">Metrics are optional.</option>
+    <option value="critical-operations">Operations whose failure affects money, access or stored data.</option>
+    <option value="all-operations">Every operation exposed to users or to other systems.</option>
+  </policy-definition>
+  <policy-definition id="observability.tracing.required" type="boolean" default="false">
+    <description>A demand that adds a call between services propagates the trace context of the project through it.</description>
+  </policy-definition>
+  <policy-definition id="observability.audit-log.required-for" type="enum" default="none">
+    <description>Which operations must write an audit record of who did what and when.</description>
+    <option value="none">No audit record is required.</option>
+    <option value="sensitive-operations">Operations that change permissions, credentials, personal data or money.</option>
+  </policy-definition>
+  <policy-definition id="observability.alerts.agent-editable" type="boolean" default="false" protected="true">
+    <description>The agent may create or change alerts and dashboards in the monitoring systems of the project. When false, it writes the proposal into the delivery.</description>
+  </policy-definition>
+</policy-catalog>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="pull-request" version="1.0">
+  <title>Pull request</title>
+  <description>How a change is proposed, checked, reviewed and integrated. Opening a pull request follows the push policy. Merging follows the merge policy.</description>
+
+  <policy-definition id="pull-request.required" type="boolean" default="false">
+    <description>Changes reach the base branch only through a pull request. The delivery of a demand then includes opening one, when the agent may push.</description>
+  </policy-definition>
+  <policy-definition id="pull-request.required-approvals" type="integer" default="1" minimum="0" maximum="10">
+    <description>Approving reviews of people that the approval gate waits for before a merge. Zero means no human approval is required.</description>
+  </policy-definition>
+  <policy-definition id="pull-request.head" type="enum" default="same-repository">
+    <description>Where the branch of the pull request lives.</description>
+    <option value="same-repository">A branch of the repository that receives the change.</option>
+    <option value="fork">A branch of the fork of the contributor. The agent pushes only to the fork.</option>
+  </policy-definition>
+  <policy-definition id="pull-request.draft" type="enum" default="never">
+    <description>Whether the agent opens the pull request as a draft.</description>
+    <option value="never">Opened ready for review, after local verification.</option>
+    <option value="until-checks-pass">Opened as a draft and marked ready when the remote checks pass.</option>
+    <option value="always">Opened as a draft. The owner marks it ready.</option>
+  </policy-definition>
+  <policy-definition id="pull-request.labels.strategy" type="enum" default="none">
+    <description>Whether the agent labels the pull request.</description>
+    <option value="none">No label is added.</option>
+    <option value="by-demand-type">The label mapped to the type of the demand is added when the repository has it. The agent never creates labels.</option>
+  </policy-definition>
+  <policy-definition id="pull-request.checks.wait" type="enum" default="required">
+    <description>Which remote checks the checks gate waits for.</description>
+    <option value="required">The checks the provider marks as required. When none is marked, all of them.</option>
+    <option value="all">Every check that runs for the revision.</option>
+  </policy-definition>
+  <policy-definition id="pull-request.review-comments.resolution" type="enum" default="agent-within-scope">
+    <description>What the agent does with review comments.</description>
+    <option value="agent-within-scope">The agent addresses comments that stay inside the approved scope, verifies again and updates the pull request. A request outside the scope goes to the owner as a change.</option>
+    <option value="ask">The agent summarizes the comments and waits for the owner before changing anything.</option>
+  </policy-definition>
+  <policy-definition id="pull-request.merge.strategy" type="enum" default="squash">
+    <description>How the change is integrated when the agent merges, and what the cleanup gate expects to find in the target branch.</description>
+    <option value="squash">One commit for the whole pull request.</option>
+    <option value="merge-commit">A merge commit that keeps every commit of the branch.</option>
+    <option value="rebase">The commits of the branch are replayed on the target branch.</option>
+  </policy-definition>
+  <policy-definition id="pull-request.delete-branch-after-merge" type="boolean" default="false" protected="true">
+    <description>The agent may delete the remote branch after a confirmed merge. When false, the branch is left to the provider or to the owner.</description>
+  </policy-definition>
+  <policy-definition id="pull-request.size.warning-lines" type="integer" default="400" minimum="0" maximum="10000">
+    <description>Changed lines above which planning proposes to split the delivery and the pull request carries a size warning. It never blocks. Zero turns the warning off.</description>
+  </policy-definition>
+</policy-catalog>

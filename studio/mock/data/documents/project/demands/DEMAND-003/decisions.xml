@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<decision-register demand="DEMAND-003" version="1.0">
+
+  <decision id="DEC-001" domain="data" severity="critical" status="unresolved" authority="user">
+    <title>Storage of the calculation history</title>
+    <context>The history must survive a restart. The fixture has no persistence layer and no dependency besides the standard library.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Append only JSON lines file</name>
+        <benefit>No dependency, readable with any tool, one write per calculation.</benefit>
+        <trade-off>No index: listing reads the whole file, and a torn write must be detected by hand.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Embedded SQLite database</name>
+        <benefit>Atomic writes, queries by date and a schema that can evolve.</benefit>
+        <trade-off>Adds the first external dependency of the module and a migration to keep.</trade-off>
+      </alternative>
+      <alternative id="C">
+        <name>Embedded key value store</name>
+        <benefit>Atomic writes without SQL.</benefit>
+        <trade-off>Binary format that only the library reads, and a dependency as well.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A" provisional="true"/>
+    <justification>The history is small and append only, and the corrupted record criterion is met with a checksum per line.</justification>
+    <affects><policy-ref>dependencies.new.approval</policy-ref></affects>
+  </decision>
+
+  <decision id="DEC-002" domain="product" severity="medium" status="unresolved" authority="user">
+    <title>How many calculations the history keeps</title>
+    <context>An unbounded history grows forever on a tool that runs in a loop.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Keep the last 1000 entries</name>
+        <benefit>Bounded file and bounded listing time.</benefit>
+        <trade-off>Older calculations are lost without notice.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Keep everything</name>
+        <benefit>Nothing is lost.</benefit>
+        <trade-off>The file and the listing grow without limit.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A" provisional="true"/>
+    <justification>The objective only asks for the last results.</justification>
+  </decision>
+
+  <decision id="DEC-003" domain="architecture" severity="low" status="delegated" authority="agent">
+    <title>Location of the history file</title>
+    <context>The file needs a place that survives a restart and does not pollute the working directory.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>User state directory of the operating system</name>
+        <benefit>Standard location, survives a new checkout.</benefit>
+        <trade-off>One more path to document.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Next to the binary</name>
+        <benefit>Easy to find.</benefit>
+        <trade-off>Fails on a read only installation.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>Delegated to the agent: os.UserConfigDir is the convention of the standard library.</justification>
+  </decision>
+
+</decision-register>

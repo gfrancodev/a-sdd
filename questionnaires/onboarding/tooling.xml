@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.tooling" version="1.0" scope="onboarding" domain="resources">
+  <title>Tooling and dependencies</title>
+  <description>What the agent may install, add or reconfigure when the project lacks something. Discovery lists the tools and the dependencies. These questions decide who may change them.</description>
+
+  <question id="GOV-TOOL-001" policy="resources.provisioning.automatic" severity="high" persistence="global" authority="user">
+    <title>May the agent install a missing tool without asking?</title>
+    <context>A control only runs when its tool exists. When a tool is missing the agent first looks for another one that does the same job. If none exists, it either installs one or stops to ask. An installation changes the project or the machine.</context>
+    <discovery>
+      <inspect>machine.tools</inspect>
+      <inspect>machine.package-managers</inspect>
+      <inspect>project.tooling</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="ask" value="false">
+        <label>Ask before every installation</label>
+        <benefit>Nothing is installed without the owner seeing the command.</benefit>
+        <trade-off>A demand stops when a tool is missing.</trade-off>
+      </option>
+      <option id="automatic" value="true">
+        <label>Install inside the allowed scope and report</label>
+        <benefit>A missing tool does not interrupt the demand.</benefit>
+        <trade-off>Tools appear without a decision of the owner. Each one is recorded.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="ask">Ask. After the first demands of a project a missing tool is rare, so the cost of asking is small.</recommendation>
+    <impact>
+      <policy-ref>resources.provisioning.automatic</policy-ref>
+      <policy-ref>resources.provisioning.scope</policy-ref>
+      <policy-ref>quality.missing-tool</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-TOOL-002"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-TOOL-002" policy="resources.provisioning.scope" severity="medium" persistence="global" authority="user">
+    <title>Where may tools be installed?</title>
+    <context>A tool can live inside the project, in the home directory of the user or system wide. The wider the place, the more projects it affects and the harder it is to remove. The answer limits installations whether they are asked or automatic.</context>
+    <discovery>
+      <inspect>machine.package-managers</inspect>
+      <inspect>machine.privileges</inspect>
+      <inspect>project.tooling</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="project" value="project">
+        <label>Inside the project only</label>
+        <benefit>The tool is versioned with the project and every developer gets the same one.</benefit>
+        <trade-off>Tools that cannot be installed locally stay missing.</trade-off>
+      </option>
+      <option id="user" value="user">
+        <label>Also in the home directory</label>
+        <benefit>Tools shared by several projects are installed once.</benefit>
+        <trade-off>The machine changes in a way the project does not record.</trade-off>
+      </option>
+      <option id="system" value="system">
+        <label>Also system wide</label>
+        <benefit>Any tool can be provisioned.</benefit>
+        <trade-off>System packages affect every user and project of the machine.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="project">Keep tools inside the project. A tool that needs a wider place is better installed by the owner.</recommendation>
+    <impact>
+      <policy-ref>resources.provisioning.scope</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-TOOL-003" policy="quality.missing-tool" severity="medium" persistence="repository" authority="owner">
+    <title>What happens when an enabled control has no tool in the project?</title>
+    <context>A project without a linter cannot run the lint control. The control can be skipped and recorded, the owner can be asked, or work can stop until a tool exists. Skipping keeps work moving and leaves a gap in the evidence.</context>
+    <discovery>
+      <inspect>quality.lint</inspect>
+      <inspect>quality.format</inspect>
+      <inspect>quality.typecheck</inspect>
+      <inspect>testing.frameworks</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="skip-with-record" value="skip-with-record">
+        <label>Skip the control and record the gap</label>
+        <benefit>Work continues and the missing tool is visible in every delivery.</benefit>
+        <trade-off>Changes are delivered without that control.</trade-off>
+      </option>
+      <option id="ask" value="ask">
+        <label>Ask whether to provision a tool</label>
+        <benefit>The owner decides each gap when it appears.</benefit>
+        <trade-off>The first demands of a project are interrupted more often.</trade-off>
+      </option>
+      <option id="block" value="block">
+        <label>Block until a tool exists</label>
+        <benefit>No change is delivered without every enabled control.</benefit>
+        <trade-off>Nothing moves in a project that lacks a tool.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="skip-with-record">Recommended for an existing project, where a missing tool is a fact to record. For a new project choose ask, so the tools are set up from the start.</recommendation>
+    <impact>
+      <policy-ref>quality.missing-tool</policy-ref>
+      <policy-ref>resources.provisioning.automatic</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-TOOL-004" policy="dependencies.add.production" severity="high" persistence="repository" authority="owner">
+    <title>May the agent add a dependency that ships with the product?</title>
+    <context>A new dependency brings its license, its vulnerabilities, its transitive packages and its maintenance risk into the product. The agent evaluates each one before proposing it. The question is who decides.</context>
+    <discovery>
+      <inspect>dependencies.manifests</inspect>
+      <inspect>dependencies.lockfiles</inspect>
+      <inspect>dependencies.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="specified" value="specified">
+        <label>When the approved specification names it</label>
+        <benefit>The owner sees every new dependency once, together with the specification.</benefit>
+        <trade-off>A dependency found necessary during implementation becomes a question.</trade-off>
+      </option>
+      <option id="ask" value="ask">
+        <label>Ask every time</label>
+        <benefit>Each dependency gets its own decision.</benefit>
+        <trade-off>More interruptions, also for dependencies the specification already listed.</trade-off>
+      </option>
+      <option id="allow" value="allow">
+        <label>Whenever a task needs it</label>
+        <benefit>No interruption.</benefit>
+        <trade-off>Dependencies enter the product without anyone approving them one by one.</trade-off>
+      </option>
+      <option id="deny" value="deny">
+        <label>Never</label>
+        <benefit>The set of dependencies stays frozen.</benefit>
+        <trade-off>A task that needs a library is blocked.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="specified">Approve dependencies with the specification. The evaluation of each one is part of what the owner reads.</recommendation>
+    <impact>
+      <policy-ref>dependencies.add.production</policy-ref>
+      <policy-ref>dependencies.evaluation.required</policy-ref>
+      <policy-ref>dependencies.license.policy</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-TOOL-005" policy="dependencies.update.automatic" severity="medium" persistence="repository" authority="owner">
+    <title>Which version updates may the agent apply on its own?</title>
+    <context>Fixing a vulnerability or finishing a task can need a newer version of a dependency. A patch release rarely changes behaviour. A major release often breaks the code that calls it.</context>
+    <discovery>
+      <inspect>dependencies.manifests</inspect>
+      <inspect>dependencies.update-automation</inspect>
+      <inspect>security.dependency-scan</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="patch" value="patch">
+        <label>Patch releases</label>
+        <benefit>Most vulnerability fixes are applied without a pause.</benefit>
+        <trade-off>A fix that exists only in a newer minor release waits for the owner.</trade-off>
+      </option>
+      <option id="minor" value="minor">
+        <label>Patch and minor releases</label>
+        <benefit>Almost every fix is applied without a pause.</benefit>
+        <trade-off>Minor releases sometimes change behaviour in spite of their number.</trade-off>
+      </option>
+      <option id="major" value="major">
+        <label>Any release</label>
+        <benefit>The agent is never blocked by a version.</benefit>
+        <trade-off>A breaking release can enlarge a demand far beyond its scope.</trade-off>
+      </option>
+      <option id="none" value="none">
+        <label>None</label>
+        <benefit>Every version change is a decision of the owner.</benefit>
+        <trade-off>Known vulnerabilities stay until someone answers.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="patch">Allow patch releases. The suite runs after every update, and anything larger becomes a decision with its changelog attached.</recommendation>
+    <impact>
+      <policy-ref>dependencies.update.automatic</policy-ref>
+      <policy-ref>dependencies.lockfile.changes</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-TOOL-006" policy="engineering.control-configuration.changes" severity="high" persistence="repository" authority="owner">
+    <title>May the agent change the configuration of the tools that verify its work?</title>
+    <context>Lint rules, compiler strictness, test settings and coverage thresholds decide what passes. An agent that edits them can make a failing change pass. Weakening a control is forbidden under every answer. The question is whether other edits, such as adding a rule or a path, need the owner.</context>
+    <discovery>
+      <inspect>quality.lint</inspect>
+      <inspect>quality.typecheck</inspect>
+      <inspect>testing.configuration</inspect>
+      <inspect>ci.checks</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="ask" value="ask">
+        <label>Propose and wait</label>
+        <benefit>Every change to what counts as passing is seen by a person.</benefit>
+        <trade-off>A task that needs a new rule or path stops for an answer.</trade-off>
+      </option>
+      <option id="specified" value="specified">
+        <label>When the approved specification names the change</label>
+        <benefit>Planned changes, such as adding a tool, run without a pause.</benefit>
+        <trade-off>The owner has to notice the configuration change inside the specification.</trade-off>
+      </option>
+      <option id="deny" value="deny">
+        <label>Never</label>
+        <benefit>The controls cannot be touched by what they control.</benefit>
+        <trade-off>A demand that legitimately needs a configuration change is blocked.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="ask">Propose and wait. These files change rarely, and each change alters what every later demand must satisfy.</recommendation>
+    <impact>
+      <policy-ref>engineering.control-configuration.changes</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

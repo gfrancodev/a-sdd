@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="git-providers" version="1.0" scope="project" domain="git">
+
+  <detector id="git-executable">
+    <description>Git command line.</description>
+    <match mode="all">
+      <executable name="git" version-argument="--version" version-pattern="git version (\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="git.tool.git" confidence="high" strategy="adopt">Git is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-lfs-executable">
+    <description>Git LFS extension.</description>
+    <match mode="all">
+      <executable name="git-lfs" version-argument="--version" version-pattern="git-lfs/(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="git.tool.git-lfs" confidence="high" strategy="adopt">Git LFS is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-repository">
+    <description>Repository metadata at the project root.</description>
+    <match mode="any">
+      <directory path=".git"/>
+      <file path=".git"/>
+    </match>
+    <yields>
+      <finding id="git.repository.present" confidence="high" strategy="none">The project root is a Git working tree.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-linked-worktree">
+    <description>Working tree whose metadata lives elsewhere.</description>
+    <match mode="all">
+      <file path=".git"/>
+    </match>
+    <yields>
+      <finding id="git.repository.linked-worktree" confidence="high" strategy="none">The project root is a linked worktree or a submodule. Repository configuration lives outside this directory, so detectors that read the .git directory do not match here.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-remote-origin">
+    <description>Origin remote in the repository configuration.</description>
+    <match mode="all">
+      <text-match path=".git/config" pattern="\[remote &quot;origin&quot;\]"/>
+    </match>
+    <yields>
+      <finding id="git.remotes.origin" confidence="high" strategy="adopt">The repository has an origin remote.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-ignore-rules">
+    <description>Ignore rules at the project root.</description>
+    <match mode="all">
+      <file path=".gitignore"/>
+    </match>
+    <yields>
+      <finding id="git.ignore-rules.present" confidence="high" strategy="complement">The project has ignore rules. A missing rule is appended. Existing rules are kept.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-worktrees-linked">
+    <description>Linked worktrees registered in the repository metadata.</description>
+    <match mode="all">
+      <glob pattern=".git/worktrees/*/HEAD"/>
+    </match>
+    <yields>
+      <finding id="git.worktrees.linked" confidence="high" strategy="none">Linked worktrees already exist for this repository. They may belong to work in progress and are never removed by discovery.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-lfs-tracked">
+    <description>Paths tracked with Git LFS.</description>
+    <match mode="all">
+      <text-match path=".gitattributes" pattern="filter=lfs"/>
+    </match>
+    <yields>
+      <finding id="git.storage.lfs" confidence="high" strategy="adopt">Files are tracked with Git LFS. A checkout or a new worktree needs the LFS extension.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-submodules">
+    <description>Submodule declarations.</description>
+    <match mode="all">
+      <file path=".gitmodules"/>
+    </match>
+    <yields>
+      <finding id="git.structure.submodules" confidence="high" strategy="adopt">The repository has submodules. A new worktree must initialize them.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-github">
+    <description>GitHub, from the address of the origin remote.</description>
+    <match mode="all">
+      <text-match path=".git/config" pattern="\[remote &quot;origin&quot;\][^\[]*\burl\s*=\s*\S*(?:://|@)[^/:\s@]*github[^/:\s@]*[:/]"/>
+    </match>
+    <yields>
+      <finding id="git.provider.github" confidence="high" strategy="adopt">The origin remote is hosted on GitHub.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-github-files">
+    <description>GitHub, inferred from files only that provider reads.</description>
+    <match mode="all">
+      <directory path=".github"/>
+    </match>
+    <yields>
+      <finding id="git.provider.github" confidence="medium" strategy="adopt">Files that GitHub reads exist in the repository. The provider is probably GitHub.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-gitlab">
+    <description>GitLab, from the address of the origin remote.</description>
+    <match mode="all">
+      <text-match path=".git/config" pattern="\[remote &quot;origin&quot;\][^\[]*\burl\s*=\s*\S*(?:://|@)[^/:\s@]*gitlab[^/:\s@]*[:/]"/>
+    </match>
+    <yields>
+      <finding id="git.provider.gitlab" confidence="high" strategy="adopt">The origin remote is hosted on GitLab.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-gitlab-files">
+    <description>GitLab, inferred from files only that provider reads.</description>
+    <match mode="any">
+      <file path=".gitlab-ci.yml"/>
+      <directory path=".gitlab"/>
+    </match>
+    <yields>
+      <finding id="git.provider.gitlab" confidence="medium" strategy="adopt">Files that GitLab reads exist in the repository. The provider is probably GitLab.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-bitbucket">
+    <description>Bitbucket, from the address of the origin remote.</description>
+    <match mode="all">
+      <text-match path=".git/config" pattern="\[remote &quot;origin&quot;\][^\[]*\burl\s*=\s*\S*(?:://|@)[^/:\s@]*bitbucket[^/:\s@]*[:/]"/>
+    </match>
+    <yields>
+      <finding id="git.provider.bitbucket" confidence="high" strategy="adopt">The origin remote is hosted on Bitbucket.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-bitbucket-files">
+    <description>Bitbucket, inferred from files only that provider reads.</description>
+    <match mode="all">
+      <file path="bitbucket-pipelines.yml"/>
+    </match>
+    <yields>
+      <finding id="git.provider.bitbucket" confidence="medium" strategy="adopt">Files that Bitbucket reads exist in the repository. The provider is probably Bitbucket.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-azure-devops">
+    <description>Azure DevOps, from the address of the origin remote.</description>
+    <match mode="all">
+      <text-match path=".git/config" pattern="\[remote &quot;origin&quot;\][^\[]*\burl\s*=\s*\S*(?:://|@)[^/:\s@]*(?:dev\.azure\.com|visualstudio\.com)[^/:\s@]*[:/]"/>
+    </match>
+    <yields>
+      <finding id="git.provider.azure-devops" confidence="high" strategy="adopt">The origin remote is hosted on Azure DevOps.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-provider-azure-devops-files">
+    <description>Azure DevOps, inferred from files only that provider reads.</description>
+    <match mode="any">
+      <file path="azure-pipelines.yml"/>
+      <directory path=".azuredevops"/>
+    </match>
+    <yields>
+      <finding id="git.provider.azure-devops" confidence="low" strategy="adopt">Files that Azure DevOps reads exist in the repository. The provider is probably Azure DevOps.</finding>
+    </yields>
+  </detector>
+
+  <detector id="github-cli">
+    <description>GitHub command line.</description>
+    <match mode="all">
+      <executable name="gh" version-argument="--version" version-pattern="gh version (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="git.tool.github-cli" confidence="high" strategy="adopt">The GitHub command line is installed. Whether it is authenticated is not known until a command runs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="gitlab-cli">
+    <description>GitLab command line.</description>
+    <match mode="all">
+      <executable name="glab" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="git.tool.gitlab-cli" confidence="high" strategy="adopt">The GitLab command line is installed. Whether it is authenticated is not known until a command runs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="github-pull-requests">
+    <description>Pull requests through the GitHub command line, when origin is on GitHub.</description>
+    <match mode="all">
+      <executable name="gh"/>
+      <text-match path=".git/config" pattern="\[remote &quot;origin&quot;\][^\[]*\burl\s*=\s*\S*(?:://|@)[^/:\s@]*github[^/:\s@]*[:/]"/>
+    </match>
+    <yields>
+      <finding id="pull-request.tooling.github-cli" confidence="high" strategy="adopt">Pull requests can be created and read with the GitHub command line.</finding>
+      <capability id="git.pr.create" confidence="high" priority="60">
+        <command><arg>gh</arg><arg>pr</arg><arg>create</arg><arg>--fill</arg></command>
+      </capability>
+      <capability id="git.pr.status" confidence="high" priority="60">
+        <command><arg>gh</arg><arg>pr</arg><arg>view</arg><arg>--json</arg><arg>state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,url</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="github-pull-requests-files">
+    <description>Pull requests through the GitHub command line, when only GitHub files prove the provider.</description>
+    <match mode="all">
+      <executable name="gh"/>
+      <directory path=".github"/>
+    </match>
+    <yields>
+      <capability id="git.pr.create" confidence="medium" priority="50">
+        <command><arg>gh</arg><arg>pr</arg><arg>create</arg><arg>--fill</arg></command>
+      </capability>
+      <capability id="git.pr.status" confidence="medium" priority="50">
+        <command><arg>gh</arg><arg>pr</arg><arg>view</arg><arg>--json</arg><arg>state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,url</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="gitlab-merge-requests">
+    <description>Merge requests through the GitLab command line, when origin is on GitLab.</description>
+    <match mode="all">
+      <executable name="glab"/>
+      <text-match path=".git/config" pattern="\[remote &quot;origin&quot;\][^\[]*\burl\s*=\s*\S*(?:://|@)[^/:\s@]*gitlab[^/:\s@]*[:/]"/>
+    </match>
+    <yields>
+      <finding id="pull-request.tooling.gitlab-cli" confidence="high" strategy="adopt">Merge requests can be created and read with the GitLab command line.</finding>
+      <capability id="git.pr.create" confidence="medium" priority="60">
+        <command><arg>glab</arg><arg>mr</arg><arg>create</arg><arg>--fill</arg><arg>--yes</arg></command>
+      </capability>
+      <capability id="git.pr.status" confidence="medium" priority="60">
+        <command><arg>glab</arg><arg>mr</arg><arg>view</arg><arg>--output</arg><arg>json</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="gitlab-merge-requests-files">
+    <description>Merge requests through the GitLab command line, when only GitLab files prove the provider.</description>
+    <match mode="all">
+      <executable name="glab"/>
+      <file path=".gitlab-ci.yml"/>
+    </match>
+    <yields>
+      <capability id="git.pr.create" confidence="medium" priority="50">
+        <command><arg>glab</arg><arg>mr</arg><arg>create</arg><arg>--fill</arg><arg>--yes</arg></command>
+      </capability>
+      <capability id="git.pr.status" confidence="medium" priority="50">
+        <command><arg>glab</arg><arg>mr</arg><arg>view</arg><arg>--output</arg><arg>json</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="github-token-environment">
+    <description>GitHub token in the environment. Only its presence is tested.</description>
+    <match mode="any">
+      <environment-variable name="GH_TOKEN"/>
+      <environment-variable name="GITHUB_TOKEN"/>
+    </match>
+    <yields>
+      <finding id="git.authentication.github-token" confidence="high" strategy="none">A GitHub token is set in the environment. Its value is never read or recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="gitlab-token-environment">
+    <description>GitLab token in the environment. Only its presence is tested.</description>
+    <match mode="any">
+      <environment-variable name="GITLAB_TOKEN"/>
+      <environment-variable name="GITLAB_ACCESS_TOKEN"/>
+    </match>
+    <yields>
+      <finding id="git.authentication.gitlab-token" confidence="high" strategy="none">A GitLab token is set in the environment. Its value is never read or recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="commitlint-configuration">
+    <description>commitlint configuration.</description>
+    <match mode="any">
+      <glob pattern="{commitlint.config.*,.commitlintrc,.commitlintrc.*}"/>
+      <json-value path="package.json" pointer="/commitlint"/>
+    </match>
+    <yields>
+      <finding id="git.commit-lint.commitlint" confidence="high" strategy="adopt">Commit messages are checked with commitlint.</finding>
+    </yields>
+  </detector>
+
+  <detector id="commit-convention-conventional">
+    <description>Conventional Commits preset in the commitlint configuration.</description>
+    <match mode="any">
+      <text-match path="commitlint.config.js" pattern="config-conventional|config-angular"/>
+      <text-match path="commitlint.config.cjs" pattern="config-conventional|config-angular"/>
+      <text-match path="commitlint.config.mjs" pattern="config-conventional|config-angular"/>
+      <text-match path="commitlint.config.ts" pattern="config-conventional|config-angular"/>
+      <text-match path="commitlint.config.cts" pattern="config-conventional|config-angular"/>
+      <text-match path="commitlint.config.mts" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc.json" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc.yaml" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc.yml" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc.js" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc.cjs" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc.mjs" pattern="config-conventional|config-angular"/>
+      <text-match path=".commitlintrc.ts" pattern="config-conventional|config-angular"/>
+      <json-value path="package.json" pointer="/commitlint/extends" pattern="config-conventional|config-angular"/>
+      <json-value path="package.json" pointer="/commitlint/extends/0" pattern="config-conventional|config-angular"/>
+    </match>
+    <yields>
+      <finding id="git.commit-convention.conventional" confidence="high" strategy="adopt">The project follows Conventional Commits.</finding>
+      <policy id="git.commits.convention" value="conventional" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="commit-convention-gitmoji">
+    <description>Gitmoji preset in the commitlint configuration.</description>
+    <match mode="any">
+      <text-match path="commitlint.config.js" pattern="gitmoji"/>
+      <text-match path="commitlint.config.cjs" pattern="gitmoji"/>
+      <text-match path="commitlint.config.mjs" pattern="gitmoji"/>
+      <text-match path="commitlint.config.ts" pattern="gitmoji"/>
+      <text-match path="commitlint.config.cts" pattern="gitmoji"/>
+      <text-match path="commitlint.config.mts" pattern="gitmoji"/>
+      <text-match path=".commitlintrc" pattern="gitmoji"/>
+      <text-match path=".commitlintrc.json" pattern="gitmoji"/>
+      <text-match path=".commitlintrc.yaml" pattern="gitmoji"/>
+      <text-match path=".commitlintrc.yml" pattern="gitmoji"/>
+      <text-match path=".commitlintrc.js" pattern="gitmoji"/>
+      <text-match path=".commitlintrc.cjs" pattern="gitmoji"/>
+      <text-match path=".commitlintrc.mjs" pattern="gitmoji"/>
+      <text-match path=".commitlintrc.ts" pattern="gitmoji"/>
+      <json-value path="package.json" pointer="/commitlint/extends" pattern="gitmoji"/>
+      <json-value path="package.json" pointer="/commitlint/extends/0" pattern="gitmoji"/>
+    </match>
+    <yields>
+      <finding id="git.commit-convention.gitmoji-conventional" confidence="high" strategy="adopt">The project follows Conventional Commits with a gitmoji in each message.</finding>
+      <policy id="git.commits.convention" value="gitmoji-conventional" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="commit-convention-commitizen">
+    <description>Commitizen adapter that writes Conventional Commits.</description>
+    <match mode="any">
+      <text-match path=".czrc" pattern="conventional"/>
+      <text-match path=".cz.json" pattern="conventional"/>
+      <text-match path=".cz.toml" pattern="cz_conventional_commits"/>
+      <text-match path="pyproject.toml" pattern="cz_conventional_commits"/>
+      <json-value path="package.json" pointer="/config/commitizen/path" pattern="conventional"/>
+    </match>
+    <yields>
+      <finding id="git.commit-convention.conventional" confidence="high" strategy="adopt">Commitizen is configured to write Conventional Commits.</finding>
+      <policy id="git.commits.convention" value="conventional" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="release-release-please">
+    <description>release-please configuration.</description>
+    <match mode="all">
+      <glob pattern="{release-please-config.json,.release-please-manifest.json}"/>
+    </match>
+    <yields>
+      <finding id="release.tooling.release-please" confidence="high" strategy="adopt">Releases are prepared with release-please. A message outside Conventional Commits is misread by the release tool.</finding>
+      <policy id="git.commits.convention" value="conventional" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="release-semantic-release">
+    <description>semantic-release configuration.</description>
+    <match mode="any">
+      <glob pattern="{.releaserc,.releaserc.*,release.config.*}"/>
+      <json-value path="package.json" pointer="/release"/>
+    </match>
+    <yields>
+      <finding id="release.tooling.semantic-release" confidence="high" strategy="adopt">Releases are prepared with semantic-release. A message outside Conventional Commits is misread by the release tool.</finding>
+      <policy id="git.commits.convention" value="conventional" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="release-git-cliff">
+    <description>git-cliff configuration.</description>
+    <match mode="all">
+      <text-match path="cliff.toml" pattern="conventional_commits\s*=\s*true"/>
+    </match>
+    <yields>
+      <finding id="release.tooling.git-cliff" confidence="high" strategy="adopt">Releases are prepared with git-cliff. A message outside Conventional Commits is misread by the release tool.</finding>
+      <policy id="git.commits.convention" value="conventional" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="release-standard-version">
+    <description>standard-version configuration.</description>
+    <match mode="all">
+      <glob pattern="{.versionrc,.versionrc.*}"/>
+    </match>
+    <yields>
+      <finding id="release.tooling.standard-version" confidence="high" strategy="adopt">Releases are prepared with standard-version. A message outside Conventional Commits is misread by the release tool.</finding>
+      <policy id="git.commits.convention" value="conventional" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="release-changesets">
+    <description>Changesets configuration.</description>
+    <match mode="all">
+      <file path=".changeset/config.json"/>
+    </match>
+    <yields>
+      <finding id="release.tooling.changesets" confidence="high" strategy="adopt">Releases are prepared with Changesets.</finding>
+    </yields>
+  </detector>
+
+  <detector id="release-goreleaser">
+    <description>GoReleaser configuration.</description>
+    <match mode="all">
+      <glob pattern="{.goreleaser.yaml,.goreleaser.yml,goreleaser.yaml,goreleaser.yml}"/>
+    </match>
+    <yields>
+      <finding id="release.tooling.goreleaser" confidence="high" strategy="adopt">Releases are prepared with GoReleaser.</finding>
+    </yields>
+  </detector>
+
+  <detector id="gitmoji-configuration">
+    <description>Gitmoji command line configuration.</description>
+    <match mode="any">
+      <file path=".gitmojirc.json"/>
+      <json-value path="package.json" pointer="/gitmoji"/>
+    </match>
+    <yields>
+      <finding id="git.commit-convention.gitmoji" confidence="medium" strategy="adopt">A gitmoji configuration exists. It does not say whether commit types are also used.</finding>
+    </yields>
+  </detector>
+
+  <detector id="commit-message-hook-husky">
+    <description>Commit message hook of husky that runs a message checker.</description>
+    <match mode="all">
+      <text-match path=".husky/commit-msg" pattern="commitlint|commitizen|conventional|gitlint|\bcz\b"/>
+    </match>
+    <yields>
+      <finding id="git.commit-lint.enforced-by-hook" confidence="high" strategy="adopt">A commit message hook already checks the convention. Reuse it. Do not add a second check.</finding>
+      <policy id="git.commits.convention-enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="commit-message-hook-lefthook">
+    <description>Commit message hook of lefthook that runs a message checker.</description>
+    <match mode="any">
+      <text-match path="lefthook.yml" pattern="(?s)commit-msg:.*(?:commitlint|commitizen|conventional|gitlint)"/>
+      <text-match path="lefthook.yaml" pattern="(?s)commit-msg:.*(?:commitlint|commitizen|conventional|gitlint)"/>
+      <text-match path=".lefthook.yml" pattern="(?s)commit-msg:.*(?:commitlint|commitizen|conventional|gitlint)"/>
+      <text-match path=".lefthook.yaml" pattern="(?s)commit-msg:.*(?:commitlint|commitizen|conventional|gitlint)"/>
+    </match>
+    <yields>
+      <finding id="git.commit-lint.enforced-by-hook" confidence="high" strategy="adopt">A commit message hook already checks the convention. Reuse it. Do not add a second check.</finding>
+      <policy id="git.commits.convention-enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="commit-message-hook-pre-commit">
+    <description>Commit message hook of the pre-commit framework.</description>
+    <match mode="all">
+      <text-match path=".pre-commit-config.yaml" pattern="conventional-pre-commit|commitizen|commitlint|gitlint"/>
+    </match>
+    <yields>
+      <finding id="git.commit-lint.enforced-by-hook" confidence="high" strategy="adopt">A commit message hook already checks the convention. Reuse it. Do not add a second check.</finding>
+      <policy id="git.commits.convention-enforced" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="commit-message-hook-local">
+    <description>Commit message hook installed by hand.</description>
+    <match mode="any">
+      <file path=".githooks/commit-msg"/>
+      <file path=".git/hooks/commit-msg"/>
+    </match>
+    <yields>
+      <finding id="git.commit-lint.local-hook" confidence="medium" strategy="adopt">A commit message hook is installed. What it checks is not known.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-hooks-husky">
+    <description>Hooks directory of husky.</description>
+    <match mode="all">
+      <directory path=".husky"/>
+    </match>
+    <yields>
+      <finding id="git.hooks.husky" confidence="high" strategy="complement">Git hooks are managed by husky. Add a hook through it. Never overwrite its files.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-hooks-lefthook">
+    <description>lefthook configuration.</description>
+    <match mode="all">
+      <glob pattern="{lefthook.yml,lefthook.yaml,.lefthook.yml,.lefthook.yaml,lefthook.toml,lefthook.json}"/>
+    </match>
+    <yields>
+      <finding id="git.hooks.lefthook" confidence="high" strategy="complement">Git hooks are managed by lefthook. Add a hook through it. Never overwrite its files.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-hooks-pre-commit">
+    <description>Configuration of the pre-commit framework.</description>
+    <match mode="all">
+      <file path=".pre-commit-config.yaml"/>
+    </match>
+    <yields>
+      <finding id="git.hooks.pre-commit" confidence="high" strategy="complement">Git hooks are managed by the pre-commit framework. Add a hook through it. Never overwrite its files.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-hooks-simple-git-hooks">
+    <description>simple-git-hooks key of the package manifest.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/simple-git-hooks"/>
+    </match>
+    <yields>
+      <finding id="git.hooks.simple-git-hooks" confidence="high" strategy="complement">Git hooks are managed by simple-git-hooks. Add a hook through it. Never overwrite its files.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-hooks-custom-path">
+    <description>Versioned hooks directory or a configured hooks path.</description>
+    <match mode="any">
+      <directory path=".githooks"/>
+      <text-match path=".git/config" pattern="(?mi)^\s*hooksPath\s*="/>
+    </match>
+    <yields>
+      <finding id="git.hooks.custom-path" confidence="medium" strategy="complement">Git hooks live in a custom directory. Add a hook there. Never overwrite an existing one.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-hooks-local">
+    <description>Hooks installed in the repository metadata.</description>
+    <match mode="all">
+      <glob pattern=".git/hooks/{pre-commit,commit-msg,pre-push,prepare-commit-msg,post-checkout,post-merge}"/>
+    </match>
+    <yields>
+      <finding id="git.hooks.local" confidence="high" strategy="complement">Git hooks are installed in the repository metadata. Never overwrite them. Chain a new check after the existing one.</finding>
+    </yields>
+  </detector>
+
+  <detector id="git-hooks-lint-staged">
+    <description>lint-staged configuration.</description>
+    <match mode="any">
+      <json-value path="package.json" pointer="/lint-staged"/>
+      <glob pattern="{.lintstagedrc,.lintstagedrc.*,lint-staged.config.*}"/>
+    </match>
+    <yields>
+      <finding id="git.hooks.lint-staged" confidence="high" strategy="adopt">Staged files are checked before a commit by lint-staged.</finding>
+    </yields>
+  </detector>
+
+  <detector id="code-owners">
+    <description>Code owners file.</description>
+    <match mode="all">
+      <glob pattern="{CODEOWNERS,.github/CODEOWNERS,docs/CODEOWNERS,.gitlab/CODEOWNERS}"/>
+    </match>
+    <yields>
+      <finding id="project.code-owners.present" confidence="high" strategy="adopt">Code owners are declared. A change to an owned path needs their review.</finding>
+      <policy id="pull-request.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="contribution-guide">
+    <description>Contribution guide.</description>
+    <match mode="all">
+      <glob pattern="{CONTRIBUTING.md,.github/CONTRIBUTING.md,docs/CONTRIBUTING.md,CONTRIBUTING.rst,CONTRIBUTING}"/>
+    </match>
+    <yields>
+      <finding id="project.contribution-guide.present" confidence="high" strategy="adopt">The project has a contribution guide. Its rules for branches, commits and reviews win over defaults.</finding>
+    </yields>
+  </detector>
+
+  <detector id="issue-templates-github">
+    <description>Issue templates of GitHub.</description>
+    <match mode="all">
+      <glob pattern="{.github/ISSUE_TEMPLATE/*,.github/ISSUE_TEMPLATE.md,.github/issue_template.md}"/>
+    </match>
+    <yields>
+      <finding id="project.issue-tracker.github-issues" confidence="medium" strategy="adopt">Issue templates exist for GitHub. The project probably tracks issues there.</finding>
+    </yields>
+  </detector>
+
+  <detector id="issue-templates-gitlab">
+    <description>Issue templates of GitLab.</description>
+    <match mode="all">
+      <glob pattern=".gitlab/issue_templates/*.md"/>
+    </match>
+    <yields>
+      <finding id="project.issue-tracker.gitlab-issues" confidence="medium" strategy="adopt">Issue templates exist for GitLab. The project probably tracks issues there.</finding>
+    </yields>
+  </detector>
+
+  <detector id="pull-request-template">
+    <description>Pull request or merge request template.</description>
+    <match mode="any">
+      <glob pattern="{.github/pull_request_template.md,.github/PULL_REQUEST_TEMPLATE.md,.github/PULL_REQUEST_TEMPLATE/*.md,pull_request_template.md,PULL_REQUEST_TEMPLATE.md,docs/pull_request_template.md,docs/PULL_REQUEST_TEMPLATE.md}"/>
+      <glob pattern=".gitlab/merge_request_templates/*.md"/>
+      <glob pattern="{.azuredevops/pull_request_template.md,.azuredevops/pull_request_template/*.md,.vsts/pull_request_template.md}"/>
+    </match>
+    <yields>
+      <finding id="pull-request.template.present" confidence="high" strategy="adopt">A pull request template exists. Fill it when a pull request is created.</finding>
+      <policy id="pull-request.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="default-branch-main">
+    <description>Default branch of origin recorded as main.</description>
+    <match mode="all">
+      <text-match path=".git/refs/remotes/origin/HEAD" pattern="^ref: refs/remotes/origin/main\s*$"/>
+    </match>
+    <yields>
+      <finding id="git.default-branch.main" confidence="high" strategy="adopt">The default branch of origin is main.</finding>
+    </yields>
+  </detector>
+
+  <detector id="default-branch-master">
+    <description>Default branch of origin recorded as master.</description>
+    <match mode="all">
+      <text-match path=".git/refs/remotes/origin/HEAD" pattern="^ref: refs/remotes/origin/master\s*$"/>
+    </match>
+    <yields>
+      <finding id="git.default-branch.master" confidence="high" strategy="adopt">The default branch of origin is master.</finding>
+    </yields>
+  </detector>
+
+  <detector id="default-branch-develop">
+    <description>Default branch of origin recorded as develop.</description>
+    <match mode="all">
+      <text-match path=".git/refs/remotes/origin/HEAD" pattern="^ref: refs/remotes/origin/develop\s*$"/>
+    </match>
+    <yields>
+      <finding id="git.default-branch.develop" confidence="high" strategy="adopt">The default branch of origin is develop.</finding>
+    </yields>
+  </detector>
+
+  <detector id="branching-gitflow">
+    <description>git-flow configuration in the repository.</description>
+    <match mode="all">
+      <text-match path=".git/config" pattern="(?m)^\[gitflow\b"/>
+    </match>
+    <yields>
+      <finding id="git.branching.gitflow" confidence="high" strategy="adopt">The repository is initialized for git-flow. Branch names and merge targets follow it.</finding>
+    </yields>
+  </detector>
+
+  <detector id="branching-develop">
+    <description>A develop branch, local or on origin.</description>
+    <match mode="any">
+      <file path=".git/refs/heads/develop"/>
+      <file path=".git/refs/remotes/origin/develop"/>
+      <text-match path=".git/packed-refs" pattern="(?m) refs/(?:heads|remotes/origin)/develop$"/>
+    </match>
+    <yields>
+      <finding id="git.branching.develop-branch" confidence="medium" strategy="adopt">A develop branch exists. The project may integrate work there before the default branch.</finding>
+    </yields>
+  </detector>
+
+  <detector id="branch-naming-type-prefix">
+    <description>Branches named with a type prefix.</description>
+    <match mode="any">
+      <glob pattern=".git/refs/heads/{feature,feat,fix,bugfix,hotfix,chore,release}/**/*"/>
+      <glob pattern=".git/refs/remotes/origin/{feature,feat,fix,bugfix,hotfix,chore,release}/**/*"/>
+      <text-match path=".git/packed-refs" pattern="refs/(?:heads|remotes/origin)/(?:feature|feat|fix|bugfix|hotfix|chore|release)/"/>
+    </match>
+    <yields>
+      <finding id="git.branches.type-prefix" confidence="medium" strategy="adopt">Branches are named with a type prefix followed by a slash. New branches follow the same shape.</finding>
+    </yields>
+  </detector>
+
+  <detector id="commit-signing">
+    <description>Commit signing turned on in the repository configuration.</description>
+    <match mode="all">
+      <text-match path=".git/config" pattern="(?mi)^\s*gpgsign\s*=\s*true"/>
+    </match>
+    <yields>
+      <finding id="git.commits.signed" confidence="high" strategy="adopt">Commits are signed in this repository. Signing is never turned off to make a commit succeed.</finding>
+    </yields>
+  </detector>
+
+</detectors>

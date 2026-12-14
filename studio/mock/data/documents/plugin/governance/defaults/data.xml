@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="data" version="1.0">
+  <title>Data</title>
+  <description>What the agent may do with schemas and stored data. A migration that ran is not proof that the data stayed intact.</description>
+
+  <policy-definition id="data.migrations.creation" type="enum" default="specified">
+    <description>Whether the agent may write a schema or data migration.</description>
+    <option value="specified">The agent writes it when the approved master specification includes the change.</option>
+    <option value="ask">Each migration waits for the owner.</option>
+    <option value="deny">The agent never writes migrations. A task that needs one is blocked.</option>
+  </policy-definition>
+  <policy-definition id="data.migrations.execution" type="enum" default="local" protected="true">
+    <description>Where the agent may run migrations.</description>
+    <option value="never">Nowhere. The owner runs every migration.</option>
+    <option value="local">Databases that exist only on this machine or inside the test run.</option>
+    <option value="non-production">Local and shared environments that are not production.</option>
+    <option value="all">Every environment, production included, when the deployment policy also allows it.</option>
+  </policy-definition>
+  <policy-definition id="data.migrations.reversible-required" type="boolean" default="true">
+    <description>A migration without a way back, as a down step or as a written recovery procedure, fails the verification of its task.</description>
+  </policy-definition>
+  <policy-definition id="data.migrations.backward-compatible-required" type="boolean" default="false">
+    <description>A schema change must keep the previous version of the application working, so old and new versions can run together. A change that cannot is split into expand and contract steps.</description>
+  </policy-definition>
+  <policy-definition id="data.destructive-changes.approval" type="enum" default="owner" protected="true">
+    <description>Who authorizes a change that discards stored data: dropping a column or a table, deleting rows, narrowing a type.</description>
+    <option value="owner">Each destructive change is a critical decision that the owner resolves.</option>
+    <option value="specification">The agent applies it when the approved master specification names it.</option>
+  </policy-definition>
+  <policy-definition id="data.production.agent-access" type="enum" default="none" protected="true">
+    <description>Whether the agent may connect to production data stores.</description>
+    <option value="none">No connection. Diagnosis uses what the owner provides.</option>
+    <option value="read-only">Queries that read, through a credential that cannot write.</option>
+    <option value="read-write">Reads and writes, each write still under the deployment and migration policies.</option>
+  </policy-definition>
+  <policy-definition id="data.test-data.source" type="enum" default="synthetic" protected="true">
+    <description>Which data the agent may use in tests, fixtures and seeds.</description>
+    <option value="synthetic">Only data the agent or the project generates.</option>
+    <option value="anonymized">Real data after the anonymization procedure of the project.</option>
+    <option value="production-copy">A copy of real data, in an environment the owner names.</option>
+  </policy-definition>
+  <policy-definition id="data.personal-data.review-required" type="boolean" default="true">
+    <description>A demand that adds or changes the processing of personal data is treated as security sensitive, and its master specification states the fields, the purpose and the retention.</description>
+  </policy-definition>
+</policy-catalog>

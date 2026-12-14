@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Schema catalog: selects the schema of a document from its root element and an optional discriminating attribute.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:element name="schema-catalog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="schema" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="root" type="xs:NCName" use="required"/>
+            <xs:attribute name="path" type="RelativePath" use="required"/>
+            <xs:attribute name="attribute" type="xs:NCName"/>
+            <xs:attribute name="value" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

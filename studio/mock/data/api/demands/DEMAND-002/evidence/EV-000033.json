@@ -1,0 +1,19 @@
+{
+ "id": "EV-000033",
+ "type": "command",
+ "status": "passed",
+ "task": "TASK-001",
+ "event": "task.verify",
+ "hook": "task-build",
+ "capability": "build.compile",
+ "command": [
+  "go",
+  "build",
+  "./..."
+ ],
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:47:10Z",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "tree_state": "dirty",
+ "summary": "exit code 0"
+}

@@ -1,0 +1,514 @@
+{
+ "demand": "DEMAND-004",
+ "open_tasks": 24,
+ "workable_tasks": [
+  {
+   "id": "TASK-007",
+   "title": "Write the questionnaire catalog",
+   "state": "rework-required",
+   "priority": "high",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-006"
+   ],
+   "write_scope": [
+    "questionnaires/"
+   ]
+  },
+  {
+   "id": "TASK-009",
+   "title": "Write the templates",
+   "state": "ready",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-002"
+   ],
+   "write_scope": [
+    "templates/"
+   ]
+  },
+  {
+   "id": "TASK-010",
+   "title": "Write the specialized skill library",
+   "state": "implementing",
+   "priority": "high",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-005"
+   ],
+   "write_scope": [
+    "skills/"
+   ]
+  },
+  {
+   "id": "TASK-012",
+   "title": "Semantic query engine",
+   "state": "verified",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-011"
+   ],
+   "write_scope": [
+    "runtime/internal/semantic/"
+   ]
+  },
+  {
+   "id": "TASK-013",
+   "title": "State, demands and tasks",
+   "state": "implementing",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-011",
+    "TASK-004"
+   ],
+   "write_scope": [
+    "runtime/internal/domain/demand/",
+    "runtime/internal/domain/task/",
+    "runtime/internal/infrastructure/state/"
+   ]
+  },
+  {
+   "id": "TASK-014",
+   "title": "Governance compiler",
+   "state": "implementing",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-011",
+    "TASK-006"
+   ],
+   "write_scope": [
+    "runtime/internal/domain/governance/",
+    "runtime/internal/application/governance/"
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "TASK-001",
+   "title": "Scaffold the repository",
+   "state": "completed",
+   "priority": "high",
+   "required": true,
+   "milestone": "M1",
+   "dependencies": [],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-002",
+   "title": "Write the XML schemas",
+   "state": "completed",
+   "priority": "high",
+   "required": true,
+   "milestone": "M1",
+   "dependencies": [
+    "TASK-001"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-003",
+   "title": "Write the semantic glossary",
+   "state": "completed",
+   "priority": "high",
+   "required": true,
+   "milestone": "M1",
+   "dependencies": [
+    "TASK-002"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-004",
+   "title": "Write the protocol",
+   "state": "completed",
+   "priority": "high",
+   "required": true,
+   "milestone": "M1",
+   "dependencies": [
+    "TASK-002"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-005",
+   "title": "Write the central skill and the orchestrator agent",
+   "state": "completed",
+   "priority": "high",
+   "required": true,
+   "milestone": "M1",
+   "dependencies": [
+    "TASK-003",
+    "TASK-004"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-006",
+   "title": "Write the governance model",
+   "state": "completed",
+   "priority": "high",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-002"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-007",
+   "title": "Write the questionnaire catalog",
+   "state": "rework-required",
+   "priority": "high",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-006"
+   ],
+   "write_scope": [
+    "questionnaires/"
+   ]
+  },
+  {
+   "id": "TASK-008",
+   "title": "Write the discovery detectors",
+   "state": "blocked",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-002"
+   ],
+   "write_scope": [
+    "discovery/"
+   ]
+  },
+  {
+   "id": "TASK-009",
+   "title": "Write the templates",
+   "state": "ready",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-002"
+   ],
+   "write_scope": [
+    "templates/"
+   ]
+  },
+  {
+   "id": "TASK-010",
+   "title": "Write the specialized skill library",
+   "state": "implementing",
+   "priority": "high",
+   "required": true,
+   "milestone": "M2",
+   "dependencies": [
+    "TASK-005"
+   ],
+   "write_scope": [
+    "skills/"
+   ]
+  },
+  {
+   "id": "TASK-011",
+   "title": "Runtime foundation",
+   "state": "completed",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-002"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-012",
+   "title": "Semantic query engine",
+   "state": "verified",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-011"
+   ],
+   "write_scope": [
+    "runtime/internal/semantic/"
+   ]
+  },
+  {
+   "id": "TASK-013",
+   "title": "State, demands and tasks",
+   "state": "implementing",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-011",
+    "TASK-004"
+   ],
+   "write_scope": [
+    "runtime/internal/domain/demand/",
+    "runtime/internal/domain/task/",
+    "runtime/internal/infrastructure/state/"
+   ]
+  },
+  {
+   "id": "TASK-014",
+   "title": "Governance compiler",
+   "state": "implementing",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-011",
+    "TASK-006"
+   ],
+   "write_scope": [
+    "runtime/internal/domain/governance/",
+    "runtime/internal/application/governance/"
+   ]
+  },
+  {
+   "id": "TASK-015",
+   "title": "Hooks, gates, capabilities and evidence",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-013",
+    "TASK-014"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-016",
+   "title": "CLI and MCP server",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M3",
+   "dependencies": [
+    "TASK-015",
+    "TASK-012"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-017",
+   "title": "Discovery engine and doctor",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M4",
+   "dependencies": [
+    "TASK-015",
+    "TASK-008"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-018",
+   "title": "Questionnaire engine",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M4",
+   "dependencies": [
+    "TASK-014",
+    "TASK-007"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-019",
+   "title": "Workspace and Git lifecycle",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M4",
+   "dependencies": [
+    "TASK-015"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-020",
+   "title": "Hook scripts and templates",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M4",
+   "dependencies": [
+    "TASK-015"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-021",
+   "title": "Adapter contract, packaging and installation",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M5",
+   "dependencies": [
+    "TASK-016"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-022",
+   "title": "Adapters for Claude Code, Codex, Copilot and Cursor",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M5",
+   "dependencies": [
+    "TASK-021"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-023",
+   "title": "Adapters for Grok Build, OpenCode, OpenClaw and ZeroClaw",
+   "state": "pending",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M5",
+   "dependencies": [
+    "TASK-021"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-024",
+   "title": "Native event dispatch and guards",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M5",
+   "dependencies": [
+    "TASK-021"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-025",
+   "title": "Agent discovery, routing and concurrency",
+   "state": "pending",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M6",
+   "dependencies": [
+    "TASK-017"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-026",
+   "title": "Studio server",
+   "state": "pending",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M7",
+   "dependencies": [
+    "TASK-016"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-027",
+   "title": "Studio interface",
+   "state": "pending",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M7",
+   "dependencies": [
+    "TASK-026"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-028",
+   "title": "Context, cost and audit",
+   "state": "pending",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M8",
+   "dependencies": [
+    "TASK-016"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-029",
+   "title": "Evaluations",
+   "state": "pending",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M8",
+   "dependencies": [
+    "TASK-016"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-030",
+   "title": "Fixtures and end to end tests",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M9",
+   "dependencies": [
+    "TASK-019",
+    "TASK-018",
+    "TASK-017"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-031",
+   "title": "Installers, pipelines and documentation",
+   "state": "pending",
+   "priority": "medium",
+   "required": true,
+   "milestone": "M9",
+   "dependencies": [
+    "TASK-021"
+   ],
+   "write_scope": []
+  },
+  {
+   "id": "TASK-032",
+   "title": "Final validation",
+   "state": "pending",
+   "priority": "high",
+   "required": true,
+   "milestone": "M9",
+   "dependencies": [
+    "TASK-030",
+    "TASK-031",
+    "TASK-027",
+    "TASK-029",
+    "TASK-024",
+    "TASK-025",
+    "TASK-023",
+    "TASK-022",
+    "TASK-020",
+    "TASK-010"
+   ],
+   "write_scope": []
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<state-machine id="task" version="1.0" entity="task">
+  <description>Lifecycle of a task. There is no transition from implementing to completed.</description>
+  <states>
+    <state id="pending" initial="true">Waiting for its dependencies.</state>
+    <state id="ready">Every dependency is verified.</state>
+    <state id="specifying">The task specification is being written.</state>
+    <state id="specified">The task specification is valid.</state>
+    <state id="implementing">The task is being implemented under a lease.</state>
+    <state id="verifying">Verification hooks and acceptance criteria are being checked.</state>
+    <state id="verified">Every acceptance criterion has evidence.</state>
+    <state id="completed" terminal="true">The definition of done of the task is satisfied.</state>
+    <state id="rework-required" exceptional="true">Verification failed and the implementation must change.</state>
+    <state id="blocked" exceptional="true">Something outside the task stops it.</state>
+    <state id="failed" exceptional="true">The task failed beyond the retry policy.</state>
+    <state id="skipped" terminal="true" exceptional="true">The owner removed the task from the scope.</state>
+  </states>
+  <transitions>
+    <transition id="make-ready" from="pending" to="ready" authority="runtime">
+      <gate ref="task.dependencies-verified"/>
+    </transition>
+    <transition id="start-specification" from="ready" to="specifying"/>
+    <transition id="finish-specification" from="specifying" to="specified">
+      <gate ref="task-spec.valid"/>
+    </transition>
+    <transition id="start-implementation" from="specified rework-required" to="implementing">
+      <gate ref="task.ready"/>
+      <emit event="task.before-implementation"/>
+    </transition>
+    <transition id="start-direct-implementation" from="ready" to="implementing">
+      <gate ref="task.direct-implementation-allowed"/>
+      <emit event="task.before-implementation"/>
+    </transition>
+    <transition id="start-verification" from="implementing" to="verifying">
+      <emit event="task.verify"/>
+    </transition>
+    <transition id="pass-verification" from="verifying" to="verified">
+      <gate ref="task.verification"/>
+      <emit event="task.verified"/>
+    </transition>
+    <transition id="fail-verification" from="verifying" to="rework-required">
+      <emit event="task.verification.failed"/>
+    </transition>
+    <transition id="complete" from="verified" to="completed">
+      <gate ref="task.definition-of-done"/>
+      <emit event="task.completed"/>
+    </transition>
+    <transition id="block" from="pending ready specifying specified implementing verifying rework-required" to="blocked">
+      <emit event="task.blocked"/>
+    </transition>
+    <transition id="unblock" from="blocked" to="ready"/>
+    <transition id="fail" from="implementing verifying rework-required" to="failed">
+      <emit event="task.failed"/>
+    </transition>
+    <transition id="retry" from="failed" to="ready"/>
+    <transition id="skip" from="pending ready blocked failed" to="skipped" authority="user">
+      <gate ref="task.skip-authorized"/>
+    </transition>
+  </transitions>
+</state-machine>

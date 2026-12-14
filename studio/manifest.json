@@ -1,0 +1,13 @@
+{
+  "name": "A-SDD Studio",
+  "short_name": "A-SDD Studio",
+  "description": "Local control room of a project governed by A-SDD: demands, gates, tasks, evidence, governance and costs.",
+  "start_url": "./#/overview",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef4f4",
+  "theme_color": "#f9fcfc",
+  "icons": [
+    { "src": "assets/icons/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

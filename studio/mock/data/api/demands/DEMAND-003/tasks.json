@@ -1,0 +1,9 @@
+{
+ "error": {
+  "identifier": "TASK_GRAPH_MISSING",
+  "code": 2001,
+  "message": "The demand has no task graph.",
+  "detail": "the demand DEMAND-003 has no task graph yet",
+  "severity": "M"
+ }
+}

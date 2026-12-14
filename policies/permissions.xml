@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.permissions" version="1.0">
+  <description>What the agent may do without asking, what needs approval and what is never done. The guards are evaluated by the runtime before a tool runs, on every harness that reports tool use.</description>
+
+  <rules>
+    <require id="least-privilege">Use the smallest permission that completes the task.</require>
+    <require id="governance-overrides-ask">A guard that asks is satisfied by the governance policy it names, when that policy has the stated value.</require>
+    <prohibit id="no-control-bypass">Never skip verification flags, hooks or signatures to make a command succeed.</prohibit>
+  </rules>
+
+  <allow>
+    <action>read-and-search-the-repository</action>
+    <action>write-inside-the-task-write-scope</action>
+    <action>run-capabilities-of-the-project</action>
+    <action>create-commits-and-branches-of-the-demand</action>
+  </allow>
+  <approval>
+    <action>install-tools-on-the-machine</action>
+    <action>publish-outside-the-repository</action>
+    <action>change-infrastructure</action>
+    <action>discard-uncommitted-work</action>
+  </approval>
+  <deny>
+    <action>bypass-or-weaken-a-control</action>
+    <action>rewrite-shared-history</action>
+    <action>remove-resources-by-force</action>
+    <action>edit-runtime-state-by-hand</action>
+  </deny>
+
+  <guards>
+    <guard id="git-no-verify" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?(?:commit|push|merge)\b[^|;&amp;]*\s--no-verify\b" decision="deny">Skipping Git hooks bypasses a control.</guard>
+    <guard id="git-commit-skip-hooks" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?commit\b[^|;&amp;]*\s-[a-zA-Z]*n[a-zA-Z]*\b" decision="deny">The short option -n of git commit skips the hooks too.</guard>
+    <guard id="git-interactive" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?(?:rebase|add)\b[^|;&amp;]*\s(?:-i|--interactive|-p|--patch)\b" decision="deny">Interactive Git commands wait for input that an agent cannot give.</guard>
+    <guard id="git-force-push" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?push\b[^|;&amp;]*\s(?:-f\b|--force\b|--force-with-lease\b|\+[^\s|;&amp;])" decision="deny" unless-policy="git.force-push.agent-allowed" equals="true">Force push rewrites shared history.</guard>
+    <guard id="git-push-delete" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?push\b[^|;&amp;]*\s(?:--delete|-d)\b" decision="ask">Deleting a remote branch affects other people.</guard>
+    <guard id="git-reset-hard" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?reset\b[^|;&amp;]*\s--hard\b" decision="ask">A hard reset discards uncommitted work.</guard>
+    <guard id="git-clean" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?clean\b[^|;&amp;]*\s-[a-zA-Z]*f" decision="ask">Cleaning removes untracked files that may hold work.</guard>
+    <guard id="git-worktree-force" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?worktree\s+remove\b[^|;&amp;]*\s(?:-f|--force)\b" decision="deny">Worktrees are removed through the safe cleanup gate, never by force.</guard>
+    <guard id="git-branch-force-delete" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?branch\b[^|;&amp;]*\s-D\b" decision="ask">Deleting an unmerged branch can lose commits.</guard>
+    <guard id="git-history-rewrite" target="command" pattern="\bgit\s+(?:[^|;&amp;]*\s)?(?:filter-branch|filter-repo)\b" decision="deny">Rewriting history is outside the authority of the agent.</guard>
+    <guard id="remove-root" target="command" pattern="\brm\s+(?:-[a-zA-Z]+\s+)*(?:/|~|\$HOME|/\*|~/\*)(?:\s|$)" decision="deny">Removing the root or the home directory.</guard>
+    <guard id="remove-git-directory" target="command" pattern="\brm\s+(?:-[a-zA-Z]+\s+)*[^|;&amp;]*\.git(?:/|\s|$)" decision="deny">Removing the repository metadata.</guard>
+    <guard id="remove-runtime-state" target="command" pattern="\brm\s+(?:-[a-zA-Z]+\s+)*[^|;&amp;]*\.sdd(?:/|\s|$)" decision="deny">Removing the state of the process.</guard>
+    <guard id="pipe-to-shell" target="command" pattern="\b(?:curl|wget)\b[^|;&amp;]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b" decision="ask">Running a downloaded script without reading it.</guard>
+    <guard id="superuser" target="command" pattern="(?:^|[;&amp;|]\s*)sudo\s" decision="ask">Commands with elevated privileges change the machine.</guard>
+    <guard id="package-publish" target="command" pattern="\b(?:npm|pnpm|yarn|cargo|twine|gem|dotnet\s+nuget)\s+(?:publish|push|upload)\b" decision="ask" unless-policy="release.publish.agent-allowed" equals="true">Publishing a package is external and hard to reverse.</guard>
+    <guard id="image-push" target="command" pattern="\b(?:docker|podman)\s+(?:image\s+)?push\b" decision="ask" unless-policy="release.publish.agent-allowed" equals="true">Pushing an image publishes it.</guard>
+    <guard id="infrastructure-apply" target="command" pattern="\b(?:terraform|tofu|pulumi)\s+(?:apply|destroy|up)\b|\bkubectl\s+(?:apply|delete|replace|scale|rollout)\b|\bhelm\s+(?:install|upgrade|uninstall|rollback)\b" decision="ask" unless-policy="deployment.agent-allowed" equals="true">Changing infrastructure is a deployment.</guard>
+    <guard id="global-install" target="command" pattern="\b(?:npm|pnpm|yarn)\s+(?:install|add|i)\s+(?:[^|;&amp;]*\s)?(?:-g|--global)\b|\b(?:apt|apt-get|dnf|yum|pacman|brew|snap)\s+(?:[^|;&amp;]*\s)?(?:install|remove|purge)\b|\bpip3?\s+install\s+(?:[^|;&amp;]*\s)?--user\b" decision="ask" unless-policy="resources.provisioning.automatic" equals="true">Installing tools on the machine follows the provisioning policy.</guard>
+    <guard id="owner-authority" target="command" pattern="\basdd\b[^|;&amp;]*\s--authority[=\s]+(?:user|owner)\b" decision="ask">A decision recorded in the name of the owner is confirmed by the owner.</guard>
+    <guard id="runtime-state" target="write-path" pattern="**/.sdd/{state,evidence}/**" decision="deny">The state and the evidence are written only by the runtime.</guard>
+    <guard id="demand-evidence" target="write-path" pattern="**/.sdd/demands/*/evidence/**" decision="deny">Evidence is recorded by the runtime, never written by hand.</guard>
+    <guard id="demand-verification" target="write-path" pattern="**/.sdd/demands/**/{verification,baseline,traceability,closure}.xml" decision="deny">Verification records, baselines, traceability and closure are generated by the runtime.</guard>
+    <guard id="effective-governance" target="write-path" pattern="**/.sdd/governance/effective.xml" decision="deny">The effective governance is compiled, never edited.</guard>
+    <guard id="git-internals" target="write-path" pattern="**/.git/**" decision="deny">Repository metadata is changed only through Git commands.</guard>
+  </guards>
+
+</protocol-policy>

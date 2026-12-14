@@ -1,0 +1,1443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="quality-tools" version="1.0" scope="project" domain="quality">
+
+  <detector id="gofmt">
+    <description>Go module formatted with gofmt. With the diff option a recent gofmt exits non zero when a file differs. An older gofmt only prints the difference.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="gofmt"/>
+    </match>
+    <yields>
+      <finding id="quality.format.gofmt" confidence="high" strategy="adopt">Go code is formatted with gofmt.</finding>
+      <capability id="quality.format" confidence="medium" priority="50">
+        <command><arg>gofmt</arg><arg>-d</arg><arg>.</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="go-vet">
+    <description>Go module checked with go vet.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="go"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.go-vet" confidence="high" strategy="adopt">The Go toolchain checks the code with go vet.</finding>
+      <capability id="quality.lint" confidence="high" priority="50">
+        <command><arg>go</arg><arg>vet</arg><arg>./...</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="golangci-lint-configuration">
+    <description>golangci-lint configuration.</description>
+    <match mode="all">
+      <glob pattern="{.golangci.yml,.golangci.yaml,.golangci.toml,.golangci.json}"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.golangci-lint" confidence="high" strategy="adopt">The project configures golangci-lint. Its enabled linters and exclusions are kept.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="golangci-lint">
+    <description>golangci-lint with the configuration of the project.</description>
+    <match mode="all">
+      <glob pattern="{.golangci.yml,.golangci.yaml,.golangci.toml,.golangci.json}"/>
+      <executable name="golangci-lint"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="high" priority="60">
+        <command><arg>golangci-lint</arg><arg>run</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="staticcheck">
+    <description>staticcheck with the configuration of the project.</description>
+    <match mode="all">
+      <file path="staticcheck.conf"/>
+      <file path="go.mod"/>
+      <executable name="staticcheck"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.staticcheck" confidence="high" strategy="adopt">The project configures staticcheck.</finding>
+      <capability id="quality.lint" confidence="high" priority="55">
+        <command><arg>staticcheck</arg><arg>./...</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="go-build">
+    <description>Go module built with the standard toolchain.</description>
+    <match mode="all">
+      <file path="go.mod"/>
+      <executable name="go"/>
+    </match>
+    <yields>
+      <finding id="quality.build.go-build" confidence="high" strategy="adopt">The project builds with the Go toolchain.</finding>
+      <capability id="build.compile" confidence="high" priority="50">
+        <command><arg>go</arg><arg>build</arg><arg>./...</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="rustfmt">
+    <description>Rust crate formatted with rustfmt.</description>
+    <match mode="all">
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+      <executable name="rustfmt"/>
+    </match>
+    <yields>
+      <finding id="quality.format.rustfmt" confidence="high" strategy="adopt">Rust code is formatted with rustfmt.</finding>
+      <capability id="quality.format" confidence="high" priority="50">
+        <command><arg>cargo</arg><arg>fmt</arg><arg>--all</arg><arg>--</arg><arg>--check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="rustfmt-configuration">
+    <description>rustfmt configuration.</description>
+    <match mode="all">
+      <glob pattern="{rustfmt.toml,.rustfmt.toml}"/>
+    </match>
+    <yields>
+      <finding id="quality.format.rustfmt" confidence="high" strategy="adopt">The project configures rustfmt.</finding>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="clippy">
+    <description>Rust crate checked with Clippy. Warnings do not fail the command.</description>
+    <match mode="all">
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+      <executable name="cargo-clippy"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.clippy" confidence="high" strategy="adopt">Rust code is checked with Clippy.</finding>
+      <capability id="quality.lint" confidence="high" priority="50">
+        <command><arg>cargo</arg><arg>clippy</arg><arg>--all-targets</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="clippy-configuration">
+    <description>Clippy configuration or lint levels in the manifest.</description>
+    <match mode="any">
+      <glob pattern="{clippy.toml,.clippy.toml}"/>
+      <text-match path="Cargo.toml" pattern="(?m)^\[(?:workspace\.)?lints"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.clippy" confidence="high" strategy="adopt">The project configures its lint levels.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="cargo-check">
+    <description>Rust crate type checked without producing binaries.</description>
+    <match mode="all">
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.cargo-check" confidence="high" strategy="adopt">Rust code is type checked with cargo check.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="50">
+        <command><arg>cargo</arg><arg>check</arg><arg>--all-targets</arg><arg>--quiet</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="cargo-build">
+    <description>Rust crate built with cargo.</description>
+    <match mode="all">
+      <file path="Cargo.toml"/>
+      <executable name="cargo"/>
+    </match>
+    <yields>
+      <finding id="quality.build.cargo-build" confidence="high" strategy="adopt">The project builds with cargo.</finding>
+      <capability id="build.compile" confidence="high" priority="50">
+        <command><arg>cargo</arg><arg>build</arg><arg>--quiet</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="eslint-configuration">
+    <description>ESLint configuration.</description>
+    <match mode="any">
+      <glob pattern="{eslint.config.*,.eslintrc,.eslintrc.*}"/>
+      <json-value path="package.json" pointer="/eslintConfig"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.eslint" confidence="high" strategy="adopt">The project configures ESLint. Its rules are kept.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="eslint">
+    <description>ESLint run through the package runner, when no script is preferred.</description>
+    <match mode="all">
+      <glob pattern="{eslint.config.*,.eslintrc,.eslintrc.*}"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>eslint</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="prettier-configuration">
+    <description>Prettier configuration.</description>
+    <match mode="any">
+      <glob pattern="{.prettierrc,.prettierrc.*,prettier.config.*}"/>
+      <json-value path="package.json" pointer="/prettier"/>
+    </match>
+    <yields>
+      <finding id="quality.format.prettier" confidence="high" strategy="adopt">The project formats with Prettier. Its options are kept.</finding>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="prettier">
+    <description>Prettier in check mode through the package runner, when no script is preferred.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/devDependencies/prettier"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="quality.format" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>prettier</arg><arg>--check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="biome-configuration">
+    <description>Biome configuration.</description>
+    <match mode="all">
+      <glob pattern="{biome.json,biome.jsonc}"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.biome" confidence="high" strategy="adopt">The project lints with Biome.</finding>
+      <finding id="quality.format.biome" confidence="high" strategy="adopt">The project formats with Biome.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="biome">
+    <description>Biome through the package runner, when no script is preferred.</description>
+    <match mode="all">
+      <glob pattern="{biome.json,biome.jsonc}"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>biome</arg><arg>lint</arg><arg>.</arg></command>
+      </capability>
+      <capability id="quality.format" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>biome</arg><arg>format</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="typescript-configuration">
+    <description>TypeScript configuration.</description>
+    <match mode="all">
+      <file path="tsconfig.json"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.typescript" confidence="high" strategy="adopt">The project is type checked by the TypeScript compiler.</finding>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="typescript-compiler">
+    <description>TypeScript compiler without output, through the package runner.</description>
+    <match mode="all">
+      <file path="tsconfig.json"/>
+      <json-value path="package.json" pointer="/devDependencies/typescript"/>
+      <executable name="npx"/>
+    </match>
+    <yields>
+      <capability id="quality.typecheck" confidence="medium" priority="30">
+        <command><arg>npx</arg><arg>--no-install</arg><arg>tsc</arg><arg>--noEmit</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="deno-quality">
+    <description>Deno project checked with the built in linter and formatter.</description>
+    <match mode="all">
+      <glob pattern="{deno.json,deno.jsonc}"/>
+      <executable name="deno"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.deno-lint" confidence="high" strategy="adopt">The project lints with the Deno linter.</finding>
+      <finding id="quality.format.deno-fmt" confidence="high" strategy="adopt">The project formats with the Deno formatter.</finding>
+      <capability id="quality.lint" confidence="high" priority="50">
+        <command><arg>deno</arg><arg>lint</arg></command>
+      </capability>
+      <capability id="quality.format" confidence="high" priority="50">
+        <command><arg>deno</arg><arg>fmt</arg><arg>--check</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+      <policy id="quality.format.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="node-lint-script">
+    <description>Lint script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/lint" pattern=".+" not-pattern="--fix\b|--write\b"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.package-script" confidence="high" strategy="adopt">The package manifest declares a lint script.</finding>
+      <capability id="quality.lint" confidence="high" priority="40">
+        <command><arg>npm</arg><arg>run</arg><arg>lint</arg><arg>--silent</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-check-script">
+    <description>Format check script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format:check" pattern=".+"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="42">
+        <command><arg>npm</arg><arg>run</arg><arg>format:check</arg><arg>--silent</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-typecheck-script">
+    <description>Type check script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/typecheck" pattern=".+"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="40">
+        <command><arg>npm</arg><arg>run</arg><arg>typecheck</arg><arg>--silent</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-type-check-script">
+    <description>Type check script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/type-check" pattern=".+"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="40">
+        <command><arg>npm</arg><arg>run</arg><arg>type-check</arg><arg>--silent</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-build-script">
+    <description>Build script of the package manifest, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/build" pattern=".+"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="quality.build.package-script" confidence="high" strategy="adopt">The package manifest declares a build script.</finding>
+      <capability id="build.compile" confidence="high" priority="40">
+        <command><arg>npm</arg><arg>run</arg><arg>build</arg><arg>--silent</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-script">
+    <description>Format script of the package manifest that only checks, run with npm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format" pattern="--check\b|--list-different\b"/>
+      <executable name="npm"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="40">
+        <command><arg>npm</arg><arg>run</arg><arg>format</arg><arg>--silent</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-lint-script-pnpm">
+    <description>Lint script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/lint" pattern=".+" not-pattern="--fix\b|--write\b"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.package-script" confidence="high" strategy="adopt">The package manifest declares a lint script.</finding>
+      <capability id="quality.lint" confidence="high" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>lint</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-check-script-pnpm">
+    <description>Format check script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format:check" pattern=".+"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="47">
+        <command><arg>pnpm</arg><arg>run</arg><arg>format:check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-typecheck-script-pnpm">
+    <description>Type check script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/typecheck" pattern=".+"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>typecheck</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-type-check-script-pnpm">
+    <description>Type check script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/type-check" pattern=".+"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>type-check</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-build-script-pnpm">
+    <description>Build script of the package manifest, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/build" pattern=".+"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="quality.build.package-script" confidence="high" strategy="adopt">The package manifest declares a build script.</finding>
+      <capability id="build.compile" confidence="high" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>build</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-script-pnpm">
+    <description>Format script of the package manifest that only checks, run with pnpm.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format" pattern="--check\b|--list-different\b"/>
+      <file path="pnpm-lock.yaml"/>
+      <executable name="pnpm"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="45">
+        <command><arg>pnpm</arg><arg>run</arg><arg>format</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-lint-script-yarn">
+    <description>Lint script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/lint" pattern=".+" not-pattern="--fix\b|--write\b"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.package-script" confidence="high" strategy="adopt">The package manifest declares a lint script.</finding>
+      <capability id="quality.lint" confidence="high" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>lint</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-check-script-yarn">
+    <description>Format check script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format:check" pattern=".+"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="47">
+        <command><arg>yarn</arg><arg>run</arg><arg>format:check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-typecheck-script-yarn">
+    <description>Type check script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/typecheck" pattern=".+"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>typecheck</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-type-check-script-yarn">
+    <description>Type check script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/type-check" pattern=".+"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>type-check</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-build-script-yarn">
+    <description>Build script of the package manifest, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/build" pattern=".+"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="quality.build.package-script" confidence="high" strategy="adopt">The package manifest declares a build script.</finding>
+      <capability id="build.compile" confidence="high" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>build</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-script-yarn">
+    <description>Format script of the package manifest that only checks, run with yarn.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format" pattern="--check\b|--list-different\b"/>
+      <file path="yarn.lock"/>
+      <executable name="yarn"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="45">
+        <command><arg>yarn</arg><arg>run</arg><arg>format</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-lint-script-bun">
+    <description>Lint script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/lint" pattern=".+" not-pattern="--fix\b|--write\b"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.package-script" confidence="high" strategy="adopt">The package manifest declares a lint script.</finding>
+      <capability id="quality.lint" confidence="high" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>lint</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-check-script-bun">
+    <description>Format check script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format:check" pattern=".+"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="47">
+        <command><arg>bun</arg><arg>run</arg><arg>format:check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-typecheck-script-bun">
+    <description>Type check script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/typecheck" pattern=".+"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>typecheck</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-type-check-script-bun">
+    <description>Type check script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/type-check" pattern=".+"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.package-script" confidence="high" strategy="adopt">The package manifest declares a type check script.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>type-check</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-build-script-bun">
+    <description>Build script of the package manifest, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/build" pattern=".+"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="quality.build.package-script" confidence="high" strategy="adopt">The package manifest declares a build script.</finding>
+      <capability id="build.compile" confidence="high" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>build</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-script-bun">
+    <description>Format script of the package manifest that only checks, run with bun.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format" pattern="--check\b|--list-different\b"/>
+      <glob pattern="{bun.lock,bun.lockb}"/>
+      <executable name="bun"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script" confidence="high" strategy="adopt">The package manifest declares a script that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="45">
+        <command><arg>bun</arg><arg>run</arg><arg>format</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-format-script-writes">
+    <description>Format script of the package manifest that rewrites files.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/format" pattern=".+" not-pattern="--check\b|--list-different\b"/>
+    </match>
+    <yields>
+      <finding id="quality.format.package-script-writes" confidence="high" strategy="complement">The format script rewrites files. It stays for authors. The control needs the formatter in check mode.</finding>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="node-lint-script-writes">
+    <description>Lint script of the package manifest that rewrites files.</description>
+    <match mode="all">
+      <json-value path="package.json" pointer="/scripts/lint" pattern="--fix\b|--write\b"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.package-script-writes" confidence="high" strategy="complement">The lint script rewrites files. It stays for authors. The control needs the linter without the fix flag.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="ruff-configuration">
+    <description>Ruff configuration.</description>
+    <match mode="any">
+      <glob pattern="{ruff.toml,.ruff.toml}"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.ruff" confidence="high" strategy="adopt">The project lints with Ruff. Its selected rules are kept.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="ruff-lint-pyproject">
+    <description>Ruff with its configuration in the project manifest.</description>
+    <match mode="all">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff"/>
+      <executable name="ruff"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="high" priority="40">
+        <command><arg>ruff</arg><arg>check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ruff-lint-file">
+    <description>Ruff with its own configuration file.</description>
+    <match mode="all">
+      <glob pattern="{ruff.toml,.ruff.toml}"/>
+      <executable name="ruff"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="high" priority="40">
+        <command><arg>ruff</arg><arg>check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ruff-format-configuration">
+    <description>Ruff used as the formatter.</description>
+    <match mode="any">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff\.format\]"/>
+      <text-match path="ruff.toml" pattern="(?m)^\[format\]"/>
+      <text-match path=".ruff.toml" pattern="(?m)^\[format\]"/>
+      <text-match path=".pre-commit-config.yaml" pattern="ruff-format"/>
+    </match>
+    <yields>
+      <finding id="quality.format.ruff" confidence="high" strategy="adopt">The project formats with Ruff.</finding>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="ruff-format-pyproject">
+    <description>Ruff formatter in check mode, configured in the project manifest.</description>
+    <match mode="all">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff\.format\]"/>
+      <executable name="ruff"/>
+    </match>
+    <yields>
+      <capability id="quality.format" confidence="high" priority="40">
+        <command><arg>ruff</arg><arg>format</arg><arg>--check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ruff-format-pre-commit">
+    <description>Ruff formatter in check mode, declared as a pre-commit hook.</description>
+    <match mode="all">
+      <text-match path=".pre-commit-config.yaml" pattern="ruff-format"/>
+      <executable name="ruff"/>
+    </match>
+    <yields>
+      <capability id="quality.format" confidence="high" priority="40">
+        <command><arg>ruff</arg><arg>format</arg><arg>--check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="black-configuration">
+    <description>Black configuration.</description>
+    <match mode="any">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.black\]"/>
+      <text-match path=".pre-commit-config.yaml" pattern="psf/black|black-pre-commit"/>
+    </match>
+    <yields>
+      <finding id="quality.format.black" confidence="high" strategy="adopt">The project formats with Black.</finding>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="black">
+    <description>Black in check mode, configured in the project manifest.</description>
+    <match mode="all">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.black\]"/>
+      <executable name="black"/>
+    </match>
+    <yields>
+      <capability id="quality.format" confidence="high" priority="40">
+        <command><arg>black</arg><arg>--check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="mypy-configuration">
+    <description>mypy configuration.</description>
+    <match mode="any">
+      <glob pattern="{mypy.ini,.mypy.ini}"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.mypy\]"/>
+      <text-match path="setup.cfg" pattern="(?m)^\[mypy\]"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.mypy" confidence="high" strategy="adopt">The project is type checked with mypy.</finding>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="mypy-pyproject">
+    <description>mypy with its configuration in the project manifest.</description>
+    <match mode="all">
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.mypy\]"/>
+      <executable name="mypy"/>
+    </match>
+    <yields>
+      <capability id="quality.typecheck" confidence="high" priority="40">
+        <command><arg>mypy</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="mypy-file">
+    <description>mypy with its own configuration file.</description>
+    <match mode="all">
+      <glob pattern="{mypy.ini,.mypy.ini}"/>
+      <executable name="mypy"/>
+    </match>
+    <yields>
+      <capability id="quality.typecheck" confidence="high" priority="40">
+        <command><arg>mypy</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ruff-lint-uv">
+    <description>Ruff run inside the environment that uv manages.</description>
+    <match mode="all">
+      <file path="uv.lock"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff"/>
+      <executable name="uv"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="high" priority="45">
+        <command><arg>uv</arg><arg>run</arg><arg>ruff</arg><arg>check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ruff-format-uv">
+    <description>Ruff formatter in check mode inside the environment that uv manages.</description>
+    <match mode="all">
+      <file path="uv.lock"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff\.format\]"/>
+      <executable name="uv"/>
+    </match>
+    <yields>
+      <capability id="quality.format" confidence="high" priority="45">
+        <command><arg>uv</arg><arg>run</arg><arg>ruff</arg><arg>format</arg><arg>--check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="mypy-uv">
+    <description>mypy run inside the environment that uv manages.</description>
+    <match mode="all">
+      <file path="uv.lock"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.mypy\]"/>
+      <executable name="uv"/>
+    </match>
+    <yields>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>uv</arg><arg>run</arg><arg>mypy</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ruff-lint-poetry">
+    <description>Ruff run inside the environment that poetry manages.</description>
+    <match mode="all">
+      <file path="poetry.lock"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff"/>
+      <executable name="poetry"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="high" priority="45">
+        <command><arg>poetry</arg><arg>run</arg><arg>ruff</arg><arg>check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="ruff-format-poetry">
+    <description>Ruff formatter in check mode inside the environment that poetry manages.</description>
+    <match mode="all">
+      <file path="poetry.lock"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.ruff\.format\]"/>
+      <executable name="poetry"/>
+    </match>
+    <yields>
+      <capability id="quality.format" confidence="high" priority="45">
+        <command><arg>poetry</arg><arg>run</arg><arg>ruff</arg><arg>format</arg><arg>--check</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="mypy-poetry">
+    <description>mypy run inside the environment that poetry manages.</description>
+    <match mode="all">
+      <file path="poetry.lock"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.mypy\]"/>
+      <executable name="poetry"/>
+    </match>
+    <yields>
+      <capability id="quality.typecheck" confidence="high" priority="45">
+        <command><arg>poetry</arg><arg>run</arg><arg>mypy</arg><arg>.</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pyright-configuration">
+    <description>Pyright configuration.</description>
+    <match mode="any">
+      <file path="pyrightconfig.json"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.pyright\]"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.pyright" confidence="high" strategy="adopt">The project is type checked with Pyright.</finding>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="pyright">
+    <description>Pyright with its own configuration file.</description>
+    <match mode="all">
+      <file path="pyrightconfig.json"/>
+      <executable name="pyright"/>
+    </match>
+    <yields>
+      <capability id="quality.typecheck" confidence="high" priority="40">
+        <command><arg>pyright</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="flake8-configuration">
+    <description>Flake8 configuration.</description>
+    <match mode="any">
+      <file path=".flake8"/>
+      <text-match path="setup.cfg" pattern="(?m)^\[flake8\]"/>
+      <text-match path="tox.ini" pattern="(?m)^\[flake8\]"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.flake8" confidence="high" strategy="adopt">The project lints with Flake8.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="flake8">
+    <description>Flake8 with its own configuration file.</description>
+    <match mode="all">
+      <file path=".flake8"/>
+      <executable name="flake8"/>
+    </match>
+    <yields>
+      <capability id="quality.lint" confidence="high" priority="40">
+        <command><arg>flake8</arg></command>
+      </capability>
+    </yields>
+  </detector>
+
+  <detector id="pylint-configuration">
+    <description>Pylint configuration.</description>
+    <match mode="any">
+      <glob pattern="{.pylintrc,pylintrc}"/>
+      <text-match path="pyproject.toml" pattern="(?m)^\[tool\.pylint"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.pylint" confidence="high" strategy="adopt">The project lints with Pylint. No command is derived, because Pylint needs the package names of the project.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="maven-build">
+    <description>Maven project built with the installed Maven.</description>
+    <match mode="all">
+      <file path="pom.xml"/>
+      <executable name="mvn"/>
+    </match>
+    <yields>
+      <finding id="quality.build.maven" confidence="high" strategy="adopt">The project builds with Maven.</finding>
+      <capability id="build.compile" confidence="high" priority="50">
+        <command><arg>mvn</arg><arg>-B</arg><arg>-q</arg><arg>-DskipTests</arg><arg>package</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="maven-wrapper-build">
+    <description>Maven project built with its wrapper script, run through the shell so the executable bit is not needed.</description>
+    <match mode="all">
+      <file path="mvnw"/>
+      <file path="pom.xml"/>
+      <executable name="sh"/>
+    </match>
+    <yields>
+      <finding id="quality.build.maven" confidence="high" strategy="adopt">The project builds with Maven.</finding>
+      <capability id="build.compile" confidence="high" priority="55">
+        <command><arg>sh</arg><arg>mvnw</arg><arg>-B</arg><arg>-q</arg><arg>-DskipTests</arg><arg>package</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="maven-wrapper-windows-build">
+    <description>Maven project built with its wrapper script on Windows.</description>
+    <match mode="all">
+      <file path="mvnw.cmd"/>
+      <file path="pom.xml"/>
+      <executable name="cmd"/>
+    </match>
+    <yields>
+      <finding id="quality.build.maven" confidence="high" strategy="adopt">The project builds with Maven.</finding>
+      <capability id="build.compile" confidence="high" priority="54">
+        <command><arg>cmd</arg><arg>/c</arg><arg>mvnw.cmd</arg><arg>-B</arg><arg>-q</arg><arg>-DskipTests</arg><arg>package</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="gradle-build">
+    <description>Gradle project built with the installed Gradle.</description>
+    <match mode="all">
+      <glob pattern="{build.gradle,build.gradle.kts}"/>
+      <executable name="gradle"/>
+    </match>
+    <yields>
+      <finding id="quality.build.gradle" confidence="high" strategy="adopt">The project builds with Gradle.</finding>
+      <capability id="build.compile" confidence="high" priority="50">
+        <command><arg>gradle</arg><arg>-q</arg><arg>assemble</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="gradle-wrapper-build">
+    <description>Gradle project built with its wrapper script, run through the shell so the executable bit is not needed.</description>
+    <match mode="all">
+      <file path="gradlew"/>
+      <glob pattern="{build.gradle,build.gradle.kts}"/>
+      <executable name="sh"/>
+    </match>
+    <yields>
+      <finding id="quality.build.gradle" confidence="high" strategy="adopt">The project builds with Gradle.</finding>
+      <capability id="build.compile" confidence="high" priority="55">
+        <command><arg>sh</arg><arg>gradlew</arg><arg>-q</arg><arg>assemble</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="gradle-wrapper-windows-build">
+    <description>Gradle project built with its wrapper script on Windows.</description>
+    <match mode="all">
+      <file path="gradlew.bat"/>
+      <glob pattern="{build.gradle,build.gradle.kts}"/>
+      <executable name="cmd"/>
+    </match>
+    <yields>
+      <finding id="quality.build.gradle" confidence="high" strategy="adopt">The project builds with Gradle.</finding>
+      <capability id="build.compile" confidence="high" priority="54">
+        <command><arg>cmd</arg><arg>/c</arg><arg>gradlew.bat</arg><arg>-q</arg><arg>assemble</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="spotless">
+    <description>Spotless plugin in the build file.</description>
+    <match mode="any">
+      <text-match path="pom.xml" pattern="spotless-maven-plugin"/>
+      <text-match path="build.gradle" pattern="com\.diffplug\.spotless"/>
+      <text-match path="build.gradle.kts" pattern="com\.diffplug\.spotless"/>
+    </match>
+    <yields>
+      <finding id="quality.format.spotless" confidence="high" strategy="adopt">The project formats with Spotless. It runs as part of the build of the project. No separate command is derived.</finding>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="checkstyle">
+    <description>Checkstyle plugin or rule file.</description>
+    <match mode="any">
+      <text-match path="pom.xml" pattern="maven-checkstyle-plugin"/>
+      <file path="checkstyle.xml"/>
+      <file path="config/checkstyle/checkstyle.xml"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.checkstyle" confidence="high" strategy="adopt">The project lints with Checkstyle. It runs as part of the build of the project. No separate command is derived.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="kotlin-linter">
+    <description>detekt or ktlint in the build file.</description>
+    <match mode="any">
+      <glob pattern="{detekt.yml,config/detekt/detekt.yml}"/>
+      <text-match path="build.gradle.kts" pattern="detekt|ktlint"/>
+      <text-match path="build.gradle" pattern="detekt|ktlint"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.kotlin-linter" confidence="high" strategy="adopt">The project lints Kotlin with detekt or ktlint. It runs as part of the build of the project. No separate command is derived.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="dotnet-quality">
+    <description>.NET solution or project at the root, checked and built with the .NET command line.</description>
+    <match mode="all">
+      <glob pattern="{*.sln,*.slnx,*.csproj,*.fsproj,*.vbproj}"/>
+      <executable name="dotnet"/>
+    </match>
+    <yields>
+      <finding id="quality.format.dotnet-format" confidence="high" strategy="adopt">The .NET command line checks formatting against the editor configuration.</finding>
+      <finding id="quality.build.dotnet-build" confidence="high" strategy="adopt">The project builds with the .NET command line.</finding>
+      <capability id="quality.format" confidence="high" priority="50">
+        <command><arg>dotnet</arg><arg>format</arg><arg>--verify-no-changes</arg></command>
+      </capability>
+      <capability id="build.compile" confidence="high" priority="50">
+        <command><arg>dotnet</arg><arg>build</arg><arg>--nologo</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="medium"/>
+      <policy id="quality.build.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="php-cs-fixer">
+    <description>PHP CS Fixer installed by Composer, with its configuration. A dry run only checks.</description>
+    <match mode="all">
+      <glob pattern="{.php-cs-fixer.php,.php-cs-fixer.dist.php}"/>
+      <file path="vendor/bin/php-cs-fixer"/>
+      <executable name="php"/>
+    </match>
+    <yields>
+      <finding id="quality.format.php-cs-fixer" confidence="high" strategy="adopt">The project formats with PHP CS Fixer.</finding>
+      <capability id="quality.format" confidence="high" priority="50">
+        <command><arg>php</arg><arg>vendor/bin/php-cs-fixer</arg><arg>fix</arg><arg>--dry-run</arg><arg>--diff</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="pint">
+    <description>Laravel Pint installed by Composer. The test flag only checks.</description>
+    <match mode="all">
+      <file path="vendor/bin/pint"/>
+      <executable name="php"/>
+    </match>
+    <yields>
+      <finding id="quality.format.pint" confidence="high" strategy="adopt">The project formats with Laravel Pint.</finding>
+      <capability id="quality.format" confidence="high" priority="52">
+        <command><arg>php</arg><arg>vendor/bin/pint</arg><arg>--test</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="phpstan">
+    <description>PHPStan installed by Composer, with its configuration.</description>
+    <match mode="all">
+      <glob pattern="{phpstan.neon,phpstan.neon.dist,phpstan.dist.neon}"/>
+      <file path="vendor/bin/phpstan"/>
+      <executable name="php"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.phpstan" confidence="high" strategy="adopt">The project is analyzed with PHPStan. Its level and baseline are kept.</finding>
+      <capability id="quality.lint" confidence="high" priority="50">
+        <command><arg>php</arg><arg>vendor/bin/phpstan</arg><arg>analyse</arg><arg>--no-progress</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="composer-lint-script">
+    <description>Lint script of the Composer manifest.</description>
+    <match mode="all">
+      <json-value path="composer.json" pointer="/scripts/lint"/>
+      <executable name="composer"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.composer-script" confidence="high" strategy="adopt">The Composer manifest declares a lint script.</finding>
+      <capability id="quality.lint" confidence="high" priority="60">
+        <command><arg>composer</arg><arg>run-script</arg><arg>lint</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="rubocop">
+    <description>RuboCop run through Bundler, with its configuration.</description>
+    <match mode="all">
+      <file path=".rubocop.yml"/>
+      <file path="Gemfile"/>
+      <executable name="bundle"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.rubocop" confidence="high" strategy="adopt">The project lints with RuboCop.</finding>
+      <capability id="quality.lint" confidence="high" priority="50">
+        <command><arg>bundle</arg><arg>exec</arg><arg>rubocop</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="dart-quality">
+    <description>Dart package checked with the formatter and the analyzer of the toolchain.</description>
+    <match mode="all">
+      <file path="pubspec.yaml"/>
+      <executable name="dart"/>
+    </match>
+    <yields>
+      <finding id="quality.format.dart-format" confidence="high" strategy="adopt">Dart code is formatted with the Dart formatter.</finding>
+      <finding id="quality.lint.dart-analyze" confidence="high" strategy="adopt">Dart code is checked with the Dart analyzer.</finding>
+      <capability id="quality.format" confidence="high" priority="50">
+        <command><arg>dart</arg><arg>format</arg><arg>--output=none</arg><arg>--set-exit-if-changed</arg><arg>.</arg></command>
+      </capability>
+      <capability id="quality.lint" confidence="high" priority="50">
+        <command><arg>dart</arg><arg>analyze</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="medium"/>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="editorconfig">
+    <description>EditorConfig file.</description>
+    <match mode="all">
+      <file path=".editorconfig"/>
+    </match>
+    <yields>
+      <finding id="quality.conventions.editorconfig" confidence="high" strategy="adopt">Indentation, line endings and character set are declared. Every file written follows them.</finding>
+    </yields>
+  </detector>
+
+  <detector id="make-lint-target">
+    <description>Makefile target named lint.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^lint\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.make-target" confidence="high" strategy="adopt">The project declares a Makefile target that runs static analysis.</finding>
+      <capability id="quality.lint" confidence="high" priority="70">
+        <command><arg>make</arg><arg>lint</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="make-fmt-check-target">
+    <description>Makefile target named fmt-check.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^fmt-check\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="quality.format.make-target" confidence="high" strategy="adopt">The project declares a Makefile target that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="70">
+        <command><arg>make</arg><arg>fmt-check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="make-format-check-target">
+    <description>Makefile target named format-check.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^format-check\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="quality.format.make-target" confidence="high" strategy="adopt">The project declares a Makefile target that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="70">
+        <command><arg>make</arg><arg>format-check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="make-typecheck-target">
+    <description>Makefile target named typecheck.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^typecheck\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.make-target" confidence="high" strategy="adopt">The project declares a Makefile target that runs the type checker.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="70">
+        <command><arg>make</arg><arg>typecheck</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="make-build-target">
+    <description>Makefile target named build.</description>
+    <match mode="all">
+      <text-match path="Makefile" pattern="(?m)^build\s*:(?:[^=]|$)"/>
+      <executable name="make"/>
+    </match>
+    <yields>
+      <finding id="quality.build.make-target" confidence="high" strategy="adopt">The project declares a Makefile target that builds the project.</finding>
+      <capability id="build.compile" confidence="high" priority="70">
+        <command><arg>make</arg><arg>build</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="just-lint-target">
+    <description>justfile recipe named lint.</description>
+    <match mode="all">
+      <text-match path="justfile" pattern="(?m)^@?lint(?:\s[^:=\n]*)?:(?:[^=]|$)"/>
+      <executable name="just"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.just-target" confidence="high" strategy="adopt">The project declares a justfile recipe that runs static analysis.</finding>
+      <capability id="quality.lint" confidence="high" priority="70">
+        <command><arg>just</arg><arg>lint</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="just-fmt-check-target">
+    <description>justfile recipe named fmt-check.</description>
+    <match mode="all">
+      <text-match path="justfile" pattern="(?m)^@?fmt-check(?:\s[^:=\n]*)?:(?:[^=]|$)"/>
+      <executable name="just"/>
+    </match>
+    <yields>
+      <finding id="quality.format.just-target" confidence="high" strategy="adopt">The project declares a justfile recipe that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="70">
+        <command><arg>just</arg><arg>fmt-check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="just-typecheck-target">
+    <description>justfile recipe named typecheck.</description>
+    <match mode="all">
+      <text-match path="justfile" pattern="(?m)^@?typecheck(?:\s[^:=\n]*)?:(?:[^=]|$)"/>
+      <executable name="just"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.just-target" confidence="high" strategy="adopt">The project declares a justfile recipe that runs the type checker.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="70">
+        <command><arg>just</arg><arg>typecheck</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="just-build-target">
+    <description>justfile recipe named build.</description>
+    <match mode="all">
+      <text-match path="justfile" pattern="(?m)^@?build(?:\s[^:=\n]*)?:(?:[^=]|$)"/>
+      <executable name="just"/>
+    </match>
+    <yields>
+      <finding id="quality.build.just-target" confidence="high" strategy="adopt">The project declares a justfile recipe that builds the project.</finding>
+      <capability id="build.compile" confidence="high" priority="70">
+        <command><arg>just</arg><arg>build</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="task-lint-target">
+    <description>Taskfile task named lint.</description>
+    <match mode="all">
+      <text-match path="Taskfile.yml" pattern="(?m)^ {1,8}lint:\s*(?:#.*)?$"/>
+      <executable name="task"/>
+    </match>
+    <yields>
+      <finding id="quality.lint.task-target" confidence="high" strategy="adopt">The project declares a Taskfile task that runs static analysis.</finding>
+      <capability id="quality.lint" confidence="high" priority="70">
+        <command><arg>task</arg><arg>lint</arg></command>
+      </capability>
+      <policy id="quality.lint.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="task-fmt-check-target">
+    <description>Taskfile task named fmt-check.</description>
+    <match mode="all">
+      <text-match path="Taskfile.yml" pattern="(?m)^ {1,8}fmt-check:\s*(?:#.*)?$"/>
+      <executable name="task"/>
+    </match>
+    <yields>
+      <finding id="quality.format.task-target" confidence="high" strategy="adopt">The project declares a Taskfile task that checks formatting.</finding>
+      <capability id="quality.format" confidence="high" priority="70">
+        <command><arg>task</arg><arg>fmt-check</arg></command>
+      </capability>
+      <policy id="quality.format.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="task-typecheck-target">
+    <description>Taskfile task named typecheck.</description>
+    <match mode="all">
+      <text-match path="Taskfile.yml" pattern="(?m)^ {1,8}typecheck:\s*(?:#.*)?$"/>
+      <executable name="task"/>
+    </match>
+    <yields>
+      <finding id="quality.typecheck.task-target" confidence="high" strategy="adopt">The project declares a Taskfile task that runs the type checker.</finding>
+      <capability id="quality.typecheck" confidence="high" priority="70">
+        <command><arg>task</arg><arg>typecheck</arg></command>
+      </capability>
+      <policy id="quality.typecheck.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+  <detector id="task-build-target">
+    <description>Taskfile task named build.</description>
+    <match mode="all">
+      <text-match path="Taskfile.yml" pattern="(?m)^ {1,8}build:\s*(?:#.*)?$"/>
+      <executable name="task"/>
+    </match>
+    <yields>
+      <finding id="quality.build.task-target" confidence="high" strategy="adopt">The project declares a Taskfile task that builds the project.</finding>
+      <capability id="build.compile" confidence="high" priority="70">
+        <command><arg>task</arg><arg>build</arg></command>
+      </capability>
+      <policy id="quality.build.enabled" value="true" confidence="high"/>
+    </yields>
+  </detector>
+
+</detectors>

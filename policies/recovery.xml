@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.recovery" version="1.0">
+  <description>How the agent returns to a correct state after a failed control or an interrupted execution. The cause is fixed, attempts are bounded, progress is checkpointed, execution resumes from persisted state and an irreversible operation of unknown result is reconciled before it is repeated.</description>
+
+  <principles>
+    <principle id="no-bypass-recovery">The only way past a failed control is to make it pass by fixing what it reports.</principle>
+    <principle id="resumable-anywhere">The persisted state, not the conversation, says where the execution is.</principle>
+    <principle id="evidence-over-claim">A fix is proven by a new run of the control, never by reading the change.</principle>
+  </principles>
+
+  <rules>
+    <require id="diagnose-first">Read the failed evidence, its output and its exit code, and name the cause before changing anything.</require>
+    <require id="classify-the-failure">Decide which case holds: caused by the change, older than the change, caused by the environment, or caused by a wrong test or a wrong invocation.</require>
+    <require id="fix-the-cause">Change the implementation. Change a test only when it contradicts its acceptance criterion, and record why.</require>
+    <require id="one-cause-per-attempt">Record for each attempt the cause assumed and what was changed. Do not repeat an attempt that already failed.</require>
+    <require id="bounded-rework">Rework a failing control of a task at most as many times as the governance policy quality.max-rework-attempts states. After that the task fails and is escalated with the diagnosis.</require>
+    <require id="bounded-transient-retries">Repeat an operation that failed for a transient reason at most transient.max-retries times, waiting transient.backoff-seconds longer before each new try.</require>
+    <require id="verify-the-whole-event">After a fix run the whole verification event again. A change makes the earlier evidence stale.</require>
+    <require id="compare-with-baseline">A failure that the baseline already holds, with the same identity and cause, is not a regression. Record it as technical debt, keep the control active and leave the fix out of the demand unless governance states otherwise.</require>
+    <require id="checkpoint">Checkpoint after each verified task, at each milestone, before waiting for an authority, before an irreversible operation and before the context is compacted or the session ends.</require>
+    <require id="resume-from-state">When a session starts or resumes, read the state from the runtime and trust it over memory of the conversation.</require>
+    <require id="reconcile-before-resuming">Before continuing compare the persisted state with reality: the working tree against the revision of the last checkpoint, the leases, the open resources and the remote state of branch and pull request.</require>
+    <require id="preserve-unknown-changes">Preserve changes in the working tree that the checkpoint does not explain. Attribute them to the task in progress or to a person before touching them.</require>
+    <require id="record-intent-and-result">Record the intent before an operation with external or irreversible effect and its result after it, so that an unknown result is visible.</require>
+    <require id="reconcile-unknown-result">Before repeating a push, a pull request, a publication, a migration, a merge, a deployment or a deletion whose result is unknown, read the real state. Repeat it only when the state proves it did not happen.</require>
+    <require id="stop-when-undeterminable">When the real state cannot be determined, do not repeat the operation. Stop the affected work and escalate.</require>
+    <require id="undo-forward">Undo a wrong change of the task with a new change or by restoring the files of its write scope. History is not rewritten.</require>
+    <prohibit id="bypass-the-control">Disabling, skipping, narrowing or silencing the failing control.</prohibit>
+    <prohibit id="rerun-without-change">Running a deterministic control again without a change, hoping for another result.</prohibit>
+    <prohibit id="label-as-flaky">Calling a failure flaky to ignore it. A flaky control is recorded as technical debt and still has to pass.</prohibit>
+    <prohibit id="discard-work-to-recover">Resetting, cleaning or checking out over uncommitted work to return to a known state.</prohibit>
+    <prohibit id="blind-repeat">Repeating an irreversible or external operation without reading its real state.</prohibit>
+    <prohibit id="search-for-credentials">Looking for a missing credential in files, history or environment to get past a block.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="an irreversible operation has an unknown result" then="reconcile">Read the real state before anything else.</case>
+    <case when="the execution was interrupted" then="resume">Resume from the persisted state after reconciling it.</case>
+    <case when="the attempts are exhausted" then="block">The task fails. Escalate with every attempt and its evidence.</case>
+    <case when="a credential or a permission is missing" then="block">Record the block and escalate.</case>
+    <case when="an external service or check is unavailable" then="retry">Bounded retries, then block.</case>
+    <case when="the failure is in the baseline" then="record">Technical debt. The control stays active.</case>
+    <case when="a test contradicts its acceptance criterion" then="rework">Fix the test, record the reason and verify again.</case>
+    <case when="a test failed because of the change" then="rework">Fix the implementation.</case>
+    <case when="format or lint failed" then="rework">Fix the reported lines and verify again.</case>
+    <case when="the type checker failed" then="rework">Fix the types. Do not add ignore annotations or looser types.</case>
+    <case when="the build failed" then="rework">Inspect dependencies and configuration before the code.</case>
+    <case when="a remote check failed" then="rework">Read its log, reproduce it locally when a capability exists, fix and push again.</case>
+    <case when="the pull request has conflicts" then="rework">Synchronize the branch, resolve inside the authority of the agent and verify again.</case>
+    <default>Treat an unclassified failure as caused by the change.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="transient.max-retries" value="3">Times an operation is repeated after a transient failure.</parameter>
+    <parameter id="transient.backoff-seconds" value="30">Wait before the first retry. Each further retry waits this much longer.</parameter>
+    <parameter id="checkpoint.interval-minutes" value="30">Longest time of work without a checkpoint.</parameter>
+  </parameters>
+
+</protocol-policy>

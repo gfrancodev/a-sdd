@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<behavior id="a-sdd.behavior" version="1.0">
+
+  <entrypoint ref="orient"/>
+
+  <flow>
+
+    <step id="orient" title="Know where things stand" evaluation="deterministic">
+      <execute>asdd status --json</execute>
+      <route>
+        <case condition="bootstrap-required" next="bootstrap"/>
+        <case condition="governance-drifted" next="reconcile"/>
+        <default next="select-demand"/>
+      </route>
+      <next ref="bootstrap"/>
+      <next ref="reconcile"/>
+      <next ref="select-demand"/>
+    </step>
+
+    <step id="bootstrap" title="Make the project ready" evaluation="hybrid">
+      <execute>asdd init</execute>
+      <run-workflow ref="bootstrap"/>
+      <execute>asdd project next --json</execute>
+      <next ref="select-demand"/>
+    </step>
+
+    <step id="reconcile" title="Reconcile governance with a changed project" evaluation="hybrid">
+      <use-skill ref="governance-drift"/>
+      <execute>asdd discover</execute>
+      <next ref="select-demand"/>
+    </step>
+
+    <step id="select-demand" title="Resume the active demand or record a new one" evaluation="hybrid">
+      <action evaluation="cognitive">match-request-to-active-demand</action>
+      <unless condition="active-demand-matches">
+        <execute>asdd demand create --title TITLE --objective OBJECTIVE</execute>
+        <use-skill ref="classification"/>
+        <execute>asdd demand classify --type TYPE --complexity SIZE --risk LEVEL</execute>
+      </unless>
+      <next ref="advance"/>
+    </step>
+
+    <step id="advance" title="Follow the runtime until the demand is closed" evaluation="hybrid">
+      <repeat until="demand-closed-or-blocked">
+        <execute>asdd demand next --json</execute>
+        <action evaluation="cognitive">perform-the-instructions-of-the-current-phase</action>
+        <execute>asdd demand advance</execute>
+      </repeat>
+      <route>
+        <case condition="demand-blocked" next="escalate"/>
+        <default next="report"/>
+      </route>
+      <next ref="escalate"/>
+      <next ref="report"/>
+    </step>
+
+    <step id="escalate" title="Ask only what the owner must decide" evaluation="cognitive">
+      <action>state-the-block-with-evidence-and-alternatives</action>
+      <question ref="blocking-decision"/>
+      <next ref="advance"/>
+    </step>
+
+    <step id="report" title="Report with evidence" evaluation="hybrid">
+      <execute>asdd demand report</execute>
+      <action evaluation="cognitive">summarize-what-was-done-what-was-not-and-the-remaining-risk</action>
+      <complete/>
+    </step>
+
+  </flow>
+
+</behavior>

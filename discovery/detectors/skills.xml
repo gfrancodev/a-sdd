@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="skills" version="1.0" scope="harness" domain="skills">
+
+  <detector id="skills-shared-agents-directory">
+    <description>Skills in the directory several harnesses share.</description>
+    <match mode="all">
+      <glob pattern=".agents/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.shared-agents-directory" confidence="high" strategy="adopt">Skills are installed in the shared agents directory of the user. Codex, Copilot CLI, Cursor, Grok Build, OpenCode and OpenClaw read it.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-claude-code">
+    <description>Skills installed for Claude Code in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".claude/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.claude-code" confidence="high" strategy="adopt">Skills are installed for Claude Code at user level. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-codex">
+    <description>Skills installed for Codex in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".codex/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.codex" confidence="high" strategy="improve">Skills are installed in the Codex skills directory, which Codex deprecated. They still load. The shared agents directory is the current location.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-copilot">
+    <description>Skills installed for Copilot CLI in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".copilot/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.copilot" confidence="high" strategy="adopt">Skills are installed for Copilot CLI at user level. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-cursor">
+    <description>Skills installed for Cursor in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".cursor/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.cursor" confidence="high" strategy="adopt">Skills are installed for Cursor at user level. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-grok-build">
+    <description>Skills installed for Grok Build in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".grok/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.grok-build" confidence="high" strategy="adopt">Skills are installed for Grok Build at user level. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-opencode">
+    <description>Skills installed for OpenCode in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".config/opencode/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.opencode" confidence="high" strategy="adopt">Skills are installed for OpenCode at user level. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-openclaw">
+    <description>Skills installed for OpenClaw in the user directory.</description>
+    <match mode="any">
+      <glob pattern=".openclaw/skills/**/SKILL.md"/>
+      <glob pattern=".openclaw/workspace/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.openclaw" confidence="high" strategy="adopt">Skills are installed for OpenClaw. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-zeroclaw">
+    <description>Skills installed for ZeroClaw in the user directory.</description>
+    <match mode="any">
+      <glob pattern=".zeroclaw/shared/skills/**/{SKILL.md,SKILL.toml}"/>
+      <glob pattern=".zeroclaw/data/skills/**/{SKILL.md,SKILL.toml}"/>
+      <glob pattern=".zeroclaw/agents/*/workspace/skills/**/{SKILL.md,SKILL.toml}"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.zeroclaw" confidence="high" strategy="adopt">Skills are installed for ZeroClaw. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-claude-code-commands">
+    <description>Custom commands of Claude Code in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".claude/commands/**/*.md"/>
+    </match>
+    <yields>
+      <finding id="skills.commands.claude-code" confidence="high" strategy="adopt">Custom commands exist for Claude Code at user level. A command may already do what a demand needs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-cursor-commands">
+    <description>Custom commands of Cursor in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".cursor/commands/**/*"/>
+    </match>
+    <yields>
+      <finding id="skills.commands.cursor" confidence="high" strategy="adopt">Custom commands exist for Cursor at user level. A command may already do what a demand needs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-opencode-commands">
+    <description>Custom commands of OpenCode in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".config/opencode/commands/*.md"/>
+    </match>
+    <yields>
+      <finding id="skills.commands.opencode" confidence="high" strategy="adopt">Custom commands exist for OpenCode at user level. A command may already do what a demand needs.</finding>
+    </yields>
+  </detector>
+
+</detectors>

@@ -1,0 +1,13 @@
+{
+ "id": "EV-000008",
+ "type": "attestation",
+ "status": "passed",
+ "task": "TASK-001",
+ "subject": "AC-001",
+ "authority": "agent",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:46:09Z",
+ "revision": "b78a097a8470c470aa4ecfbff60e6bdbb21e2324",
+ "tree_state": "dirty",
+ "summary": "Ran go test -run TestSubtract -v: Subtract(5, 3) returned 2, the test passed"
+}

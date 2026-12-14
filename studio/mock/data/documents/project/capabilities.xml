@@ -1,0 +1,6 @@
+<capabilities id="project.capabilities" version="1.0">
+<capability id="test.unit" category="test" evidence="true"><provider type="command" origin="project" priority="50" confidence="high"><command><arg>go</arg><arg>test</arg><arg>./...</arg></command></provider></capability>
+<capability id="test.all" category="test" evidence="true"><provider type="command" origin="project" priority="50" confidence="high"><command><arg>go</arg><arg>test</arg><arg>./...</arg></command></provider></capability>
+<capability id="build.compile" category="build" evidence="true"><provider type="command" origin="project" priority="50" confidence="high"><command><arg>go</arg><arg>build</arg><arg>./...</arg></command></provider></capability>
+<capability id="quality.lint" category="quality" evidence="true"><provider type="command" origin="project" priority="50" confidence="high"><command><arg>go</arg><arg>vet</arg><arg>./...</arg></command></provider></capability>
+</capabilities>

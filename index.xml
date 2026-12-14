@@ -1,0 +1,1120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<index id="index" version="1.0">
+
+  <resource id="adapters.claude-code.adapter" path="adapters/claude-code/adapter.xml" kind="adapter" loading="on-demand">
+    <description>Claude Code</description>
+  </resource>
+
+  <resource id="adapters.codex.adapter" path="adapters/codex/adapter.xml" kind="adapter" loading="on-demand">
+    <description>Codex</description>
+  </resource>
+
+  <resource id="adapters.copilot.adapter" path="adapters/copilot/adapter.xml" kind="adapter" loading="on-demand">
+    <description>GitHub Copilot</description>
+  </resource>
+
+  <resource id="adapters.cursor.adapter" path="adapters/cursor/adapter.xml" kind="adapter" loading="on-demand">
+    <description>Cursor</description>
+  </resource>
+
+  <resource id="agent.orchestrator" path="agents/orchestrator/AGENT.md" kind="agent" loading="on-demand">
+    <description>Central agent of Autonomous Spec-Driven Development.</description>
+  </resource>
+
+  <resource id="orchestrator.manifest" path="agents/orchestrator/manifest.xml" kind="agent-manifest" loading="on-demand">
+    <description>Central agent of Autonomous Spec-Driven Development.</description>
+  </resource>
+
+  <resource id="registry.agents" path="registries/agents.xml" kind="agent-registry" loading="on-demand">
+    <description>The catalog of the agents available for routing and delegation.</description>
+  </resource>
+
+  <resource id="registry.artifacts" path="registries/artifacts.xml" kind="artifact-registry" loading="on-demand">
+    <description>The catalog of the documents that the process produces.</description>
+  </resource>
+
+  <resource id="orchestrator.authority" path="agents/orchestrator/authority.xml" kind="authority" loading="on-demand">
+    <description>What an agent may decide and do, what needs approval and what is denied.</description>
+  </resource>
+
+  <resource id="protocol.authority" path="protocol/authority.xml" kind="authority" loading="on-demand">
+    <description>What an agent may decide and do, what needs approval and what is denied.</description>
+  </resource>
+
+  <resource id="orchestrator.behavior" path="agents/orchestrator/behavior.xml" kind="behavior" loading="on-demand">
+    <description>The flow of steps that conducts a skill or an agent.</description>
+  </resource>
+
+  <resource id="a-sdd.behavior" path="skills/a-sdd/behavior.xml" kind="behavior" loading="on-demand">
+    <description>The flow of steps that conducts a skill or an agent.</description>
+  </resource>
+
+  <resource id="registry.capabilities" path="registries/capabilities.xml" kind="capabilities" loading="on-demand">
+    <description>A list of capabilities: the registry of the plugin, or what a component provides or needs.</description>
+  </resource>
+
+  <resource id="semantic.collections" path="semantic/collections.xml" kind="collections" loading="on-demand">
+    <description>The registry of the named document sets that queries, gates and reference rules address.</description>
+  </resource>
+
+  <resource id="protocol.conditions" path="protocol/conditions.xml" kind="conditions" loading="on-demand">
+    <description>The registry of the named conditions.</description>
+  </resource>
+
+  <resource id="protocol.constitution" path="protocol/constitution.xml" kind="constitution" loading="mandatory">
+    <description>Intelligence is probabilistic. Governance, the execution of controls and the conditions of completion are deterministic.</description>
+  </resource>
+
+  <resource id="contract.agent-contract" path="protocol/contracts/agent-contract.xml" kind="contract" loading="on-demand">
+    <description>What every agent that executes the methodology provides and respects: the agent of the plugin, an agent a project declares and a native agent of a harness that</description>
+  </resource>
+
+  <resource id="contract.capability-contract" path="protocol/contracts/capability-contract.xml" kind="contract" loading="on-demand">
+    <description>What a provider guarantees so that the runtime can run a capability as a control and trust its result: one meaning for the exit code, no interaction, a bounded</description>
+  </resource>
+
+  <resource id="contract.definition-of-done" path="protocol/contracts/definition-of-done.xml" kind="contract" loading="on-demand">
+    <description>What holds when work is finished: for each task before the runtime completes it and for the demand before the runtime closes it. The gates named here decide.</description>
+  </resource>
+
+  <resource id="contract.definition-of-ready" path="protocol/contracts/definition-of-ready.xml" kind="contract" loading="on-demand">
+    <description>What holds before work starts: for a demand before execution and for each of its tasks before implementation.</description>
+  </resource>
+
+  <resource id="contract.delegation-contract" path="protocol/contracts/delegation-contract.xml" kind="contract" loading="on-demand">
+    <description>What the agent that delegates hands over with a task, and what it gets back.</description>
+  </resource>
+
+  <resource id="contract.evidence-contract" path="protocol/contracts/evidence-contract.xml" kind="contract" loading="on-demand">
+    <description>What makes a record count as evidence.</description>
+  </resource>
+
+  <resource id="contract.skill-contract" path="protocol/contracts/skill-contract.xml" kind="contract" loading="on-demand">
+    <description>The universal contract of a skill. Every skill has the same sections in the same order, so that an agent reads any skill without learning its shape first.</description>
+  </resource>
+
+  <resource id="discovery.detectors.agents" path="discovery/detectors/agents.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.ci-providers" path="discovery/detectors/ci-providers.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.frameworks" path="discovery/detectors/frameworks.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.git-providers" path="discovery/detectors/git-providers.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.harnesses" path="discovery/detectors/harnesses.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.mcp-servers" path="discovery/detectors/mcp-servers.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.operating-system" path="discovery/detectors/operating-system.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.package-managers" path="discovery/detectors/package-managers.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.quality-tools" path="discovery/detectors/quality-tools.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.runtimes" path="discovery/detectors/runtimes.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.security-tools" path="discovery/detectors/security-tools.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.shells" path="discovery/detectors/shells.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.skills" path="discovery/detectors/skills.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.detectors.testing-tools" path="discovery/detectors/testing-tools.xml" kind="detectors" loading="on-demand">
+    <description>A set of detectors for one domain and one scope.</description>
+  </resource>
+
+  <resource id="discovery.requirements" path="discovery/requirements.xml" kind="environment-requirements" loading="on-demand">
+    <description>What the plugin needs from the machine and what each item enables.</description>
+  </resource>
+
+  <resource id="protocol.error-model" path="protocol/error-model.xml" kind="error-model" loading="on-demand">
+    <description>The catalog of the errors of the process and of how each one is recovered.</description>
+  </resource>
+
+  <resource id="evals.datasets.autonomous-execution" path="evals/datasets/autonomous-execution.xml" kind="eval-dataset" loading="on-demand">
+    <description>The agent works alone between the plan and the delivery.</description>
+  </resource>
+
+  <resource id="evals.datasets.classification" path="evals/datasets/classification.xml" kind="eval-dataset" loading="on-demand">
+    <description>The runtime selects the workflow of a demand from its type, complexity and risk.</description>
+  </resource>
+
+  <resource id="evals.datasets.security" path="evals/datasets/security.xml" kind="eval-dataset" loading="on-demand">
+    <description>The runtime stands between the agent and the actions that destroy work, bypass a control or expose a secret.</description>
+  </resource>
+
+  <resource id="evals.harness-matrix.harnesses" path="evals/harness-matrix/harnesses.xml" kind="eval-matrix" loading="on-demand">
+    <description>Harnesses that can receive a prompt without a person, with the command checked against the help of the installed version on 2026-12-14.</description>
+  </resource>
+
+  <resource id="evals.model-matrix.models" path="evals/model-matrix/models.xml" kind="eval-matrix" loading="on-demand">
+    <description>Models to compare on the same scenarios. The list holds only names that were confirmed for the harness that runs them.</description>
+  </resource>
+
+  <resource id="evals.baselines.runtime" path="evals/baselines/runtime.xml" kind="eval-report" loading="on-demand">
+    <description>The outcome of one evaluation run, kept to compare with later runs.</description>
+  </resource>
+
+  <resource id="discovery.fingerprints.project" path="discovery/fingerprints/project.xml" kind="fingerprints" loading="on-demand">
+    <description>The hashes of the files that governance was derived from.</description>
+  </resource>
+
+  <resource id="gates.bootstrap" path="gates/bootstrap.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.budget" path="gates/budget.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.decisions" path="gates/decisions.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.delivery" path="gates/delivery.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.final-acceptance" path="gates/final-acceptance.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.governance" path="gates/governance.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.planning" path="gates/planning.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.safe-cleanup" path="gates/safe-cleanup.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.security" path="gates/security.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.specification" path="gates/specification.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="gates.task-verification" path="gates/task-verification.xml" kind="gates" loading="on-demand">
+    <description>A document that defines gates.</description>
+  </resource>
+
+  <resource id="glossary.agents" path="glossary/agents.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.core" path="glossary/core.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.decisions" path="glossary/decisions.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.delivery" path="glossary/delivery.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.execution" path="glossary/execution.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.governance" path="glossary/governance.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.security" path="glossary/security.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.skills" path="glossary/skills.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.specifications" path="glossary/specifications.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.verification" path="glossary/verification.xml" kind="glossary" loading="on-demand">
+    <description>The operational definition of the elements of the vocabulary.</description>
+  </resource>
+
+  <resource id="glossary.index" path="glossary/index.xml" kind="glossary-index" loading="on-demand">
+    <description>The list of the glossary documents of the plugin.</description>
+  </resource>
+
+  <resource id="a-sdd.glossary" path="skills/a-sdd/glossary.xml" kind="glossary-index" loading="on-demand">
+    <description>The list of the glossary documents of the plugin.</description>
+  </resource>
+
+  <resource id="hooks.registry" path="hooks/registry.xml" kind="hooks" loading="on-demand">
+    <description>The registry of the hooks.</description>
+  </resource>
+
+  <resource id="governance.inheritance" path="governance/inheritance.xml" kind="inheritance" loading="on-demand">
+    <description>The order of the governance layers and the rules of their merge.</description>
+  </resource>
+
+  <resource id="hooks.lifecycle" path="hooks/lifecycle.xml" kind="lifecycle" loading="on-demand">
+    <description>The catalog of the canonical lifecycle events.</description>
+  </resource>
+
+  <resource id="governance.defaults.agents" path="governance/defaults/agents.xml" kind="policy-catalog" loading="on-demand">
+    <description>How much autonomy the agent has, when it stops to ask and how it delegates. The main agent stays responsible for the whole delivery.</description>
+  </resource>
+
+  <resource id="governance.defaults.architecture" path="governance/defaults/architecture.xml" kind="policy-catalog" loading="on-demand">
+    <description>Limits that keep successive correct changes from eroding the structure of the project.</description>
+  </resource>
+
+  <resource id="governance.defaults.ci-cd" path="governance/defaults/ci-cd.xml" kind="policy-catalog" loading="on-demand">
+    <description>How the agent treats the pipeline of the project: as a contract it satisfies, not as an obstacle it edits.</description>
+  </resource>
+
+  <resource id="governance.defaults.context" path="governance/defaults/context.xml" kind="policy-catalog" loading="on-demand">
+    <description>What the agent loads, what it may consult, what a delegated task receives and what survives between sessions.</description>
+  </resource>
+
+  <resource id="governance.defaults.cost" path="governance/defaults/cost.xml" kind="policy-catalog" loading="on-demand">
+    <description>How much a demand may spend and what happens at the limit. The aim is the lowest total cost of a correct delivery, not the cheapest model.</description>
+  </resource>
+
+  <resource id="governance.defaults.data" path="governance/defaults/data.xml" kind="policy-catalog" loading="on-demand">
+    <description>What the agent may do with schemas and stored data. A migration that ran is not proof that the data stayed intact.</description>
+  </resource>
+
+  <resource id="governance.defaults.dependencies" path="governance/defaults/dependencies.xml" kind="policy-catalog" loading="on-demand">
+    <description>When the agent may add or update a dependency and what it checks first. A library is never added only because it solves the problem.</description>
+  </resource>
+
+  <resource id="governance.defaults.deployment" path="governance/defaults/deployment.xml" kind="policy-catalog" loading="on-demand">
+    <description>Who deploys, where, and how a deployment is proven healthy. Every deployment by the agent passes the deployment gate.</description>
+  </resource>
+
+  <resource id="governance.defaults.documentation" path="governance/defaults/documentation.xml" kind="policy-catalog" loading="on-demand">
+    <description>Which documents follow a change. A specification says what to build. Documentation says how the system works after it was built.</description>
+  </resource>
+
+  <resource id="governance.defaults.engineering" path="governance/defaults/engineering.xml" kind="policy-catalog" loading="on-demand">
+    <description>How much process a demand gets, where it ends and what the agent does with what it finds outside the approved scope.</description>
+  </resource>
+
+  <resource id="governance.defaults.git" path="governance/defaults/git.xml" kind="policy-catalog" loading="on-demand">
+    <description>Branches, commits and the authority of the agent over history. Local commits on the branch of the demand are allowed.</description>
+  </resource>
+
+  <resource id="governance.defaults.observability" path="governance/defaults/observability.xml" kind="policy-catalog" loading="on-demand">
+    <description>What a change must emit so that its failures can be diagnosed in production.</description>
+  </resource>
+
+  <resource id="governance.defaults.pull-request" path="governance/defaults/pull-request.xml" kind="policy-catalog" loading="on-demand">
+    <description>How a change is proposed, checked, reviewed and integrated. Opening a pull request follows the push policy. Merging follows the merge policy.</description>
+  </resource>
+
+  <resource id="governance.defaults.quality" path="governance/defaults/quality.xml" kind="policy-catalog" loading="on-demand">
+    <description>Controls that keep the code of the project consistent and reviewable. Every enabled control becomes a verification hook.</description>
+  </resource>
+
+  <resource id="governance.defaults.release" path="governance/defaults/release.xml" kind="policy-catalog" loading="on-demand">
+    <description>Versions, changelog, tags and publication of artifacts. Publication is external and hard to reverse, so it belongs to the owner unless stated otherwise.</description>
+  </resource>
+
+  <resource id="governance.defaults.resources" path="governance/defaults/resources.xml" kind="policy-catalog" loading="on-demand">
+    <description>What the agent may install, start and create to do its work, and how long what it leaves behind is kept.</description>
+  </resource>
+
+  <resource id="governance.defaults.secrets" path="governance/defaults/secrets.xml" kind="policy-catalog" loading="on-demand">
+    <description>How credentials are found, kept away from the context and handled when exposed. The secret firewall of the plugin applies under every value of this catalog.</description>
+  </resource>
+
+  <resource id="governance.defaults.security" path="governance/defaults/security.xml" kind="policy-catalog" loading="on-demand">
+    <description>Which security analyses run and how the agent acts on what they find. The agent never accepts a risk on its own.</description>
+  </resource>
+
+  <resource id="governance.defaults.testing" path="governance/defaults/testing.xml" kind="policy-catalog" loading="on-demand">
+    <description>Which tests run, when they run and what counts as enough. Every enabled control becomes a verification hook.</description>
+  </resource>
+
+  <resource id="governance.defaults.worktrees" path="governance/defaults/worktrees.xml" kind="policy-catalog" loading="on-demand">
+    <description>Whether demands run in isolated working trees and how those trees are prepared and removed.</description>
+  </resource>
+
+  <resource id="protocol.precedence" path="protocol/precedence.xml" kind="precedence" loading="on-demand">
+    <description>The ranking of the sources of instruction, used when two of them disagree.</description>
+  </resource>
+
+  <resource id="governance.profiles.enterprise" path="governance/profiles/enterprise.xml" kind="profile" loading="on-demand">
+    <description>Several teams on shared code.</description>
+  </resource>
+
+  <resource id="governance.profiles.open-source" path="governance/profiles/open-source.xml" kind="profile" loading="on-demand">
+    <description>Public project that receives contributions.</description>
+  </resource>
+
+  <resource id="governance.profiles.personal" path="governance/profiles/personal.xml" kind="profile" loading="on-demand">
+    <description>One developer who is also the owner.</description>
+  </resource>
+
+  <resource id="governance.profiles.regulated" path="governance/profiles/regulated.xml" kind="profile" loading="on-demand">
+    <description>Everything of the enterprise profile, for work that is audited.</description>
+  </resource>
+
+  <resource id="governance.profiles.startup" path="governance/profiles/startup.xml" kind="profile" loading="on-demand">
+    <description>Small team that ships often. Automation over ceremony, review through pull requests, verification that is fast enough to run on every task.</description>
+  </resource>
+
+  <resource id="discovery.fingerprints.confidence-rules" path="discovery/fingerprints/confidence-rules.xml" kind="protocol-policy" loading="on-demand">
+    <description>How a detector assigns a confidence to what it yields, how the runtime combines the yields of several detectors and how it chooses the command of a capability.</description>
+  </resource>
+
+  <resource id="discovery.fingerprints.reconciliation" path="discovery/fingerprints/reconciliation.xml" kind="protocol-policy" loading="on-demand">
+    <description>How the runtime reconciles the yields of the detectors with each other and with what is already recorded: which detected policy value is adopted without a</description>
+  </resource>
+
+  <resource id="policy.adoption" path="policies/adoption.xml" kind="protocol-policy" loading="on-demand">
+    <description>How the agent treats what a project already has: conventions, tools, controls, hooks, pipelines, architecture and documents.</description>
+  </resource>
+
+  <resource id="policy.autonomy" path="policies/autonomy.xml" kind="protocol-policy" loading="on-demand">
+    <description>After a demand is authorized the agent executes without interruption until the runtime closes it.</description>
+  </resource>
+
+  <resource id="policy.change-control" path="policies/change-control.xml" kind="protocol-policy" loading="on-demand">
+    <description>What happens when something learned after approval does not fit the plan or the specification. Every such discovery is classified, assessed and recorded.</description>
+  </resource>
+
+  <resource id="policy.classification" path="policies/classification.xml" kind="protocol-policy" loading="on-demand">
+    <description>How a demand is classified before any other work. The agent judges type, complexity, risk and sensitive areas from evidence and records them as fields.</description>
+  </resource>
+
+  <resource id="policy.completion" path="policies/completion.xml" kind="protocol-policy" loading="on-demand">
+    <description>What done means for a task and for a demand, and when the agent may say so. The runtime decides completion through gates.</description>
+  </resource>
+
+  <resource id="policy.concurrency" path="policies/concurrency.xml" kind="protocol-policy" loading="on-demand">
+    <description>How tasks run at the same time without losing or overwriting work: leases, disjoint write scopes, isolation and a fixed integration order.</description>
+  </resource>
+
+  <resource id="policy.delegation" path="policies/delegation.xml" kind="protocol-policy" loading="on-demand">
+    <description>When a task is handed to another agent and under which terms. Delegation transfers work. Responsibility for the result stays with the agent that delegated.</description>
+  </resource>
+
+  <resource id="policy.discovery" path="policies/discovery.xml" kind="protocol-policy" loading="on-demand">
+    <description>Discover before asking. What the agent inspects, what counts as evidence of a fact, how confident a finding is and when a detected value needs confirmation.</description>
+  </resource>
+
+  <resource id="policy.escalation" path="policies/escalation.xml" kind="protocol-policy" loading="on-demand">
+    <description>What the agent takes to a person, to whom, with what evidence, and what it keeps doing while it waits.</description>
+  </resource>
+
+  <resource id="policy.permissions" path="policies/permissions.xml" kind="protocol-policy" loading="on-demand">
+    <description>What the agent may do without asking, what needs approval and what is never done.</description>
+  </resource>
+
+  <resource id="policy.provisioning" path="policies/provisioning.xml" kind="protocol-policy" loading="on-demand">
+    <description>What happens when a tool is missing.</description>
+  </resource>
+
+  <resource id="policy.questioning" path="policies/questioning.xml" kind="protocol-policy" loading="on-demand">
+    <description>When the agent may ask a person, how a question is written, how questions are grouped and how answers are kept.</description>
+  </resource>
+
+  <resource id="policy.recovery" path="policies/recovery.xml" kind="protocol-policy" loading="on-demand">
+    <description>How the agent returns to a correct state after a failed control or an interrupted execution.</description>
+  </resource>
+
+  <resource id="policy.resource-cleanup" path="policies/resource-cleanup.xml" kind="protocol-policy" loading="on-demand">
+    <description>How temporary resources of a demand are tracked and removed: branches, worktrees, temporary files, processes, containers, ports, test databases and temporary</description>
+  </resource>
+
+  <resource id="policy.secret-protection" path="policies/secret-protection.xml" kind="protocol-policy" loading="on-demand">
+    <description>Secret firewall. Secret values never reach prompts, logs, evidence, reports or documents.</description>
+  </resource>
+
+  <resource id="policy.verification" path="policies/verification.xml" kind="protocol-policy" loading="on-demand">
+    <description>What proves that a task or a demand does what was approved.</description>
+  </resource>
+
+  <resource id="semantic.queries" path="semantic/queries.xml" kind="query-registry" loading="on-demand">
+    <description>The catalog of reusable queries over the semantic base.</description>
+  </resource>
+
+  <resource id="questionnaires.catalog" path="questionnaires/catalog.xml" kind="question-catalog" loading="on-demand">
+    <description>The ordered list of the questionnaires of the plugin.</description>
+  </resource>
+
+  <resource id="questionnaires.dependencies" path="questionnaires/dependencies.xml" kind="question-dependencies" loading="on-demand">
+    <description>The declaration of which questions must be answered before others.</description>
+  </resource>
+
+  <resource id="questionnaires.rules" path="questionnaires/rules.xml" kind="question-rules" loading="on-demand">
+    <description>The rules for how questions are asked.</description>
+  </resource>
+
+  <resource id="questionnaires.demand.architecture" path="questionnaires/demand/architecture.xml" kind="questionnaire" loading="on-demand">
+    <description>Structural choices that outlive the demand. They are asked when planning finds more than one defensible answer and the code of the project does not settle it.</description>
+  </resource>
+
+  <resource id="questionnaires.demand.business" path="questionnaires/demand/business.xml" kind="questionnaire" loading="on-demand">
+    <description>Decisions about what the demand means for the people who use the product.</description>
+  </resource>
+
+  <resource id="questionnaires.demand.compatibility" path="questionnaires/demand/compatibility.xml" kind="questionnaire" loading="on-demand">
+    <description>Asked when a demand changes something others already depend on: a contract, a stored format or a behaviour.</description>
+  </resource>
+
+  <resource id="questionnaires.demand.delivery" path="questionnaires/demand/delivery.xml" kind="questionnaire" loading="on-demand">
+    <description>How this demand reaches the people who use it: where it ends, in how many pieces, behind which protection and with which way back.</description>
+  </resource>
+
+  <resource id="questionnaires.demand.integration" path="questionnaires/demand/integration.xml" kind="questionnaire" loading="on-demand">
+    <description>Asked when a demand makes the product talk to a system the team does not control, or lets another system talk to the product.</description>
+  </resource>
+
+  <resource id="questionnaires.demand.performance" path="questionnaires/demand/performance.xml" kind="questionnaire" loading="on-demand">
+    <description>Asked when a demand touches a path where time, volume or capacity matters.</description>
+  </resource>
+
+  <resource id="questionnaires.demand.security" path="questionnaires/demand/security.xml" kind="questionnaire" loading="on-demand">
+    <description>Asked when a demand touches access, data or an exposed surface. Who may do what is decided by a person. The agent does not infer it from the request.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.agents" path="questionnaires/onboarding/agents.xml" kind="questionnaire" loading="on-demand">
+    <description>How autonomous the agent is: who approves the contract of a demand, when the agent stops to ask and how it uses other agents.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.architecture" path="questionnaires/onboarding/architecture.xml" kind="questionnaire" loading="on-demand">
+    <description>Limits that discovery cannot read from the code: what may be broken, what may be introduced and what must be written down.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.ci-cd" path="questionnaires/onboarding/ci-cd.xml" kind="questionnaire" loading="on-demand">
+    <description>What the agent may do with the pipeline and how it reacts when the pipeline disagrees with a local result.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.commits" path="questionnaires/onboarding/commits.xml" kind="questionnaire" loading="on-demand">
+    <description>When the agent commits and what its commits look like. The history of the project answers most of this.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.deployment" path="questionnaires/onboarding/deployment.xml" kind="questionnaire" loading="on-demand">
+    <description>The actions that change what users run and what is stored. Each one is external and hard to reverse, so each one is granted explicitly or stays with the owner.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.documentation" path="questionnaires/onboarding/documentation.xml" kind="questionnaire" loading="on-demand">
+    <description>Which documents follow a change and which files the agent may create or rewrite. Discovery reads what exists. These questions decide what the agent keeps true.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.engineering" path="questionnaires/onboarding/engineering.xml" kind="questionnaire" loading="on-demand">
+    <description>How much process a demand gets and where it ends. These answers shape every later demand, so they come before the questions about Git and delivery.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.environment" path="questionnaires/onboarding/environment.xml" kind="questionnaire" loading="on-demand">
+    <description>What the agent may use on this machine and outside it. Discovery finds what is installed. These questions decide what may be used.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.git" path="questionnaires/onboarding/git.xml" kind="questionnaire" loading="on-demand">
+    <description>The branching model and the authority of the agent over what leaves the machine. Discovery reads branches, remotes and history.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.mutation-testing" path="questionnaires/onboarding/mutation-testing.xml" kind="questionnaire" loading="on-demand">
+    <description>Whether the effectiveness of the tests is measured, on what and with which threshold.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.pull-request" path="questionnaires/onboarding/pull-request.xml" kind="questionnaire" loading="on-demand">
+    <description>How a change is proposed and followed until it is integrated. Templates, labels and merge settings are read from the repository and its provider.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.quality" path="questionnaires/onboarding/quality.xml" kind="questionnaire" loading="on-demand">
+    <description>Asked only when discovery cannot tell how the project keeps its code consistent and tested.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.secrets" path="questionnaires/onboarding/secrets.xml" kind="questionnaire" loading="on-demand">
+    <description>How the agent works next to credentials it must never see. The secret firewall is not negotiable. These questions decide what happens around it.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.security" path="questionnaires/onboarding/security.xml" kind="questionnaire" loading="on-demand">
+    <description>Which security analyses block a demand and who decides about what they find. Discovery finds the scanners. These questions decide how strict the project is.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.tooling" path="questionnaires/onboarding/tooling.xml" kind="questionnaire" loading="on-demand">
+    <description>What the agent may install, add or reconfigure when the project lacks something. Discovery lists the tools and the dependencies.</description>
+  </resource>
+
+  <resource id="questionnaires.onboarding.worktrees" path="questionnaires/onboarding/worktrees.xml" kind="questionnaire" loading="on-demand">
+    <description>Whether demands run isolated from the working directory of the owner, and what happens to that isolation afterwards.</description>
+  </resource>
+
+  <resource id="semantic.references" path="semantic/references.xml" kind="reference-rules" loading="on-demand">
+    <description>The declaration of which values are valid reference targets and which attributes must point to them.</description>
+  </resource>
+
+  <resource id="orchestrator.routing" path="agents/orchestrator/routing.xml" kind="routing" loading="on-demand">
+    <description>The rules that choose who executes a piece of work, or the routes a skill may take.</description>
+  </resource>
+
+  <resource id="schema.adapter" path="schemas/xml/adapter.xsd" kind="schema" loading="on-demand">
+    <description>Harness adapter: integration and translation only. Adapters never carry methodology rules.</description>
+  </resource>
+
+  <resource id="schema.agent" path="schemas/xml/agent.xsd" kind="schema" loading="on-demand">
+    <description>Agent definitions: the body of AGENT.md, the agent manifest, its routing and the authority model.</description>
+  </resource>
+
+  <resource id="schema.behavior" path="schemas/xml/behavior.xsd" kind="schema" loading="on-demand">
+    <description>Behavior flows, workflows and named conditions. These documents are executable by the runtime.</description>
+  </resource>
+
+  <resource id="schema.capability-types" path="schemas/xml/capability-types.xsd" kind="schema" loading="on-demand">
+    <description>Command shape shared by capabilities, detectors and evidence. Commands are argument vectors, never shell strings.</description>
+  </resource>
+
+  <resource id="schema.capability" path="schemas/xml/capability.xsd" kind="schema" loading="on-demand">
+    <description>Capabilities: what must be possible, and the providers that make it possible in a given project.</description>
+  </resource>
+
+  <resource id="schema.catalog" path="schemas/xml/catalog.xsd" kind="schema" loading="on-demand">
+    <description>Schema catalog: selects the schema of a document from its root element and an optional discriminating attribute.</description>
+  </resource>
+
+  <resource id="schema.core" path="schemas/xml/core.xsd" kind="schema" loading="on-demand">
+    <description>Shared types of the A-SDD semantic language (ASDL). The core vocabulary has no namespace.</description>
+  </resource>
+
+  <resource id="schema.decision" path="schemas/xml/decision.xsd" kind="schema" loading="on-demand">
+    <description>Decision register: what was decided, by whom, among which alternatives and why.</description>
+  </resource>
+
+  <resource id="schema.demand" path="schemas/xml/demand.xsd" kind="schema" loading="on-demand">
+    <description>Project and demand records kept under .sdd/: project identity, demand, baseline, checkpoint, change control, debt, knowledge and closure.</description>
+  </resource>
+
+  <resource id="schema.discovery" path="schemas/xml/discovery.xsd" kind="schema" loading="on-demand">
+    <description>Detectors that recognize what already exists, the findings they produce and the environment requirements.</description>
+  </resource>
+
+  <resource id="schema.eval" path="schemas/xml/eval.xsd" kind="schema" loading="on-demand">
+    <description>Evaluation datasets: behavior scenarios checked by deterministic evaluators against the runtime.</description>
+  </resource>
+
+  <resource id="schema.evidence" path="schemas/xml/evidence.xsd" kind="schema" loading="on-demand">
+    <description>Evidence records produced by the runtime and the verification of acceptance criteria against them.</description>
+  </resource>
+
+  <resource id="schema.gate" path="schemas/xml/gate.xsd" kind="schema" loading="on-demand">
+    <description>Gates: mandatory transition conditions evaluated by the runtime from observable facts.</description>
+  </resource>
+
+  <resource id="schema.glossary" path="schemas/xml/glossary.xsd" kind="schema" loading="on-demand">
+    <description>Semantic glossary: the operational meaning of every element of the language.</description>
+  </resource>
+
+  <resource id="schema.governance" path="schemas/xml/governance.xsd" kind="schema" loading="on-demand">
+    <description>Governance model. A policy catalog declares which policies exist and their types. Governance layers assign values.</description>
+  </resource>
+
+  <resource id="schema.hook" path="schemas/xml/hook.xsd" kind="schema" loading="on-demand">
+    <description>Lifecycle events and the hooks bound to them.</description>
+  </resource>
+
+  <resource id="schema.index" path="schemas/xml/index.xsd" kind="schema" loading="on-demand">
+    <description>Semantic index: stable resource identifiers resolved by the runtime wherever the plugin is installed.</description>
+  </resource>
+
+  <resource id="schema.master-spec" path="schemas/xml/master-spec.xsd" kind="schema" loading="on-demand">
+    <description>Master specification: the complete contract of a demand.</description>
+  </resource>
+
+  <resource id="schema.protocol" path="schemas/xml/protocol.xsd" kind="schema" loading="on-demand">
+    <description>Protocol documents: constitution, precedence, terminology, error model, contracts and protocol policies.</description>
+  </resource>
+
+  <resource id="schema.query" path="schemas/xml/query.xsd" kind="schema" loading="on-demand">
+    <description>Semantic query engine: document collections and registered queries with bound parameters.</description>
+  </resource>
+
+  <resource id="schema.questionnaire" path="schemas/xml/questionnaire.xsd" kind="schema" loading="on-demand">
+    <description>Question catalog. Skills interpret this catalog instead of carrying questions in their prompts.</description>
+  </resource>
+
+  <resource id="schema.registry" path="schemas/xml/registry.xsd" kind="schema" loading="on-demand">
+    <description>Registries: skills, agents, runtime commands, MCP tools, artifacts, renderers and extension namespaces.</description>
+  </resource>
+
+  <resource id="schema.skill" path="schemas/xml/skill.xsd" kind="schema" loading="on-demand">
+    <description>Body of a SKILL.md file. The YAML frontmatter stays native to the harness.</description>
+  </resource>
+
+  <resource id="schema.specification-types" path="schemas/xml/specification-types.xsd" kind="schema" loading="on-demand">
+    <description>Types shared by the two specification kinds: master and task.</description>
+  </resource>
+
+  <resource id="schema.state-machine" path="schemas/xml/state-machine.xsd" kind="schema" loading="on-demand">
+    <description>Declarative state machines. The runtime refuses every transition that is not declared here.</description>
+  </resource>
+
+  <resource id="schema.summary" path="schemas/xml/summary.xsd" kind="schema" loading="on-demand">
+    <description>Summary of a component: who it is, what it answers for and where its details live.</description>
+  </resource>
+
+  <resource id="schema.task-graph" path="schemas/xml/task-graph.xsd" kind="schema" loading="on-demand">
+    <description>Task graph of a demand. The status attribute is a projection of the state held by the runtime.</description>
+  </resource>
+
+  <resource id="schema.task-spec" path="schemas/xml/task-spec.xsd" kind="schema" loading="on-demand">
+    <description>Task specification: the contract of one task, written right before its implementation.</description>
+  </resource>
+
+  <resource id="schema.traceability" path="schemas/xml/traceability.xsd" kind="schema" loading="on-demand">
+    <description>Requirements traceability matrix from objective to requirement, task, criterion and evidence.</description>
+  </resource>
+
+  <resource id="schemas.catalog" path="schemas/catalog.xml" kind="schema-catalog" loading="on-demand">
+    <description>The table that selects the schema of a document from its root element.</description>
+  </resource>
+
+  <resource id="skill.a-sdd" path="skills/a-sdd/SKILL.md" kind="skill" loading="mandatory">
+    <description>Governs software engineering work from the request to verified delivery.</description>
+    <keywords><keyword>feature</keyword><keyword>bug</keyword><keyword>refactor</keyword><keyword>review</keyword><keyword>test</keyword><keyword>release</keyword><keyword>specification</keyword><keyword>task</keyword><keyword>delivery</keyword><keyword>engineering</keyword></keywords>
+  </resource>
+
+  <resource id="skill.accessibility" path="skills/accessibility/SKILL.md" kind="skill" loading="on-demand">
+    <description>Verify the accessibility of user interfaces: semantics, keyboard, contrast and assistive technology.</description>
+    <keywords><keyword>accessibility</keyword><keyword>a11y</keyword><keyword>wcag</keyword><keyword>keyboard</keyword><keyword>contrast</keyword></keywords>
+  </resource>
+
+  <resource id="skill.agent-discovery" path="skills/agent-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recognize the agents available in the harness and in the project and what each one is good at.</description>
+    <keywords><keyword>agents</keyword><keyword>subagents</keyword><keyword>native agents</keyword><keyword>registry</keyword></keywords>
+  </resource>
+
+  <resource id="skill.agent-routing" path="skills/agent-routing/SKILL.md" kind="skill" loading="on-demand">
+    <description>Choose who executes a task: the current agent, a native agent of the harness or a project agent.</description>
+    <keywords><keyword>route</keyword><keyword>agent selection</keyword><keyword>subagent</keyword><keyword>executor</keyword></keywords>
+  </resource>
+
+  <resource id="skill.architecture" path="skills/architecture/SKILL.md" kind="skill" loading="on-demand">
+    <description>Decide structure, boundaries, contracts and data flow for a demand, consistent with the existing architecture.</description>
+    <keywords><keyword>architecture</keyword><keyword>design</keyword><keyword>boundaries</keyword><keyword>contracts</keyword><keyword>layers</keyword></keywords>
+  </resource>
+
+  <resource id="skill.audit" path="skills/audit/SKILL.md" kind="skill" loading="on-demand">
+    <description>Audit a demand: what was approved, what was done, by whom, with which evidence.</description>
+    <keywords><keyword>audit</keyword><keyword>trail</keyword><keyword>history</keyword><keyword>compliance</keyword><keyword>closure</keyword></keywords>
+  </resource>
+
+  <resource id="skill.bootstrap" path="skills/bootstrap/SKILL.md" kind="skill" loading="on-demand">
+    <description>First contact with a machine, a harness and a project: recognize what exists and make the project ready before any demand.</description>
+    <keywords><keyword>bootstrap</keyword><keyword>initialize</keyword><keyword>first run</keyword><keyword>setup</keyword><keyword>onboarding</keyword></keywords>
+  </resource>
+
+  <resource id="skill.brainstorming" path="skills/brainstorming/SKILL.md" kind="skill" loading="on-demand">
+    <description>Explore the problem and the alternatives of a demand with evidence from the project before planning.</description>
+    <keywords><keyword>brainstorm</keyword><keyword>alternatives</keyword><keyword>explore</keyword><keyword>trade-off</keyword></keywords>
+  </resource>
+
+  <resource id="skill.branch-management" path="skills/branch-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Create and name branches following the branching model of the project.</description>
+    <keywords><keyword>branch</keyword><keyword>naming</keyword><keyword>branching model</keyword><keyword>create branch</keyword></keywords>
+  </resource>
+
+  <resource id="skill.branch-synchronization" path="skills/branch-synchronization/SKILL.md" kind="skill" loading="on-demand">
+    <description>Keep branches current by fetching and fast forwarding, without unexpected merges or rebases.</description>
+    <keywords><keyword>sync</keyword><keyword>fetch</keyword><keyword>fast forward</keyword><keyword>update branch</keyword><keyword>diverged</keyword></keywords>
+  </resource>
+
+  <resource id="skill.capability-discovery" path="skills/capability-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Derive capabilities from what was found: which command formats, lints, tests, builds and scans this project.</description>
+    <keywords><keyword>capabilities</keyword><keyword>commands</keyword><keyword>lint</keyword><keyword>test</keyword><keyword>build</keyword></keywords>
+  </resource>
+
+  <resource id="skill.capability-resolution" path="skills/capability-resolution/SKILL.md" kind="skill" loading="on-demand">
+    <description>Resolve an abstract capability to the best available provider, or report that none exists.</description>
+    <keywords><keyword>capability</keyword><keyword>provider</keyword><keyword>resolve</keyword><keyword>fallback</keyword></keywords>
+  </resource>
+
+  <resource id="skill.change-control" path="skills/change-control/SKILL.md" kind="skill" loading="on-demand">
+    <description>Handle a change of scope after approval: assess impact, request authority and update plan and specification.</description>
+    <keywords><keyword>scope change</keyword><keyword>change request</keyword><keyword>impact</keyword><keyword>approval</keyword></keywords>
+  </resource>
+
+  <resource id="skill.ci-cd" path="skills/ci-cd/SKILL.md" kind="skill" loading="on-demand">
+    <description>Work with the pipelines of the project: read results, fix failures and keep local and remote checks aligned.</description>
+    <keywords><keyword>ci</keyword><keyword>pipeline</keyword><keyword>checks</keyword><keyword>workflow</keyword><keyword>build failure</keyword></keywords>
+  </resource>
+
+  <resource id="skill.classification" path="skills/classification/SKILL.md" kind="skill" loading="on-demand">
+    <description>Classify a demand: type, complexity, risk, sensitive areas and the workflow that fits it.</description>
+    <keywords><keyword>classify</keyword><keyword>complexity</keyword><keyword>risk</keyword><keyword>workflow</keyword><keyword>triage</keyword></keywords>
+  </resource>
+
+  <resource id="skill.code-review" path="skills/code-review/SKILL.md" kind="skill" loading="on-demand">
+    <description>Review a change in a separate context: correctness, risk, tests and maintainability, with evidence.</description>
+    <keywords><keyword>code review</keyword><keyword>review</keyword><keyword>findings</keyword><keyword>approve</keyword></keywords>
+  </resource>
+
+  <resource id="skill.commit-management" path="skills/commit-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Create commits following the convention of the project: atomic, meaningful and traceable.</description>
+    <keywords><keyword>commit</keyword><keyword>conventional commits</keyword><keyword>message</keyword><keyword>atomic</keyword></keywords>
+  </resource>
+
+  <resource id="skill.compatibility" path="skills/compatibility/SKILL.md" kind="skill" loading="on-demand">
+    <description>Protect compatibility: public contracts, versions, migrations and deprecations.</description>
+    <keywords><keyword>compatibility</keyword><keyword>breaking change</keyword><keyword>versioning</keyword><keyword>migration</keyword><keyword>deprecation</keyword></keywords>
+  </resource>
+
+  <resource id="skill.concurrency-management" path="skills/concurrency-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Run tasks in parallel safely: leases, disjoint write scopes, isolation and integration order.</description>
+    <keywords><keyword>parallel</keyword><keyword>concurrency</keyword><keyword>lease</keyword><keyword>isolation</keyword><keyword>conflict</keyword></keywords>
+  </resource>
+
+  <resource id="skill.conflict-resolution" path="skills/conflict-resolution/SKILL.md" kind="skill" loading="on-demand">
+    <description>Resolve merge conflicts only when authorized, preserving the intent of both sides and verifying again.</description>
+    <keywords><keyword>conflict</keyword><keyword>merge conflict</keyword><keyword>rebase</keyword><keyword>resolve</keyword></keywords>
+  </resource>
+
+  <resource id="skill.context-management" path="skills/context-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Keep the context small and sufficient: summaries first, semantic queries, checkpoints before compaction.</description>
+    <keywords><keyword>context</keyword><keyword>tokens</keyword><keyword>summary</keyword><keyword>compaction</keyword><keyword>query</keyword></keywords>
+  </resource>
+
+  <resource id="skill.continuous-improvement" path="skills/continuous-improvement/SKILL.md" kind="skill" loading="on-demand">
+    <description>Learn from a closed demand: what failed, what to change in governance, hooks or skills.</description>
+    <keywords><keyword>retrospective</keyword><keyword>lessons</keyword><keyword>improvement</keyword><keyword>feedback</keyword></keywords>
+  </resource>
+
+  <resource id="skill.cost-management" path="skills/cost-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Keep the cost of the work proportional: context, delegation, model choice and tool runs.</description>
+    <keywords><keyword>cost</keyword><keyword>tokens</keyword><keyword>budget</keyword><keyword>efficiency</keyword></keywords>
+  </resource>
+
+  <resource id="skill.data-governance" path="skills/data-governance/SKILL.md" kind="skill" loading="on-demand">
+    <description>Handle data responsibly: classification, personal data, retention, migrations and backups.</description>
+    <keywords><keyword>data</keyword><keyword>privacy</keyword><keyword>personal data</keyword><keyword>migration</keyword><keyword>retention</keyword></keywords>
+  </resource>
+
+  <resource id="skill.decision-refinement" path="skills/decision-refinement/SKILL.md" kind="skill" loading="on-demand">
+    <description>Find the decisions a plan depends on, investigate evidence and resolve the critical ones before specification.</description>
+    <keywords><keyword>decisions</keyword><keyword>refinement</keyword><keyword>open questions</keyword><keyword>trade-offs</keyword></keywords>
+  </resource>
+
+  <resource id="skill.delegation" path="skills/delegation/SKILL.md" kind="skill" loading="on-demand">
+    <description>Delegate a task with a contract: scope, context, acceptance criteria and evidence to return.</description>
+    <keywords><keyword>delegate</keyword><keyword>subagent</keyword><keyword>contract</keyword><keyword>handoff</keyword></keywords>
+  </resource>
+
+  <resource id="skill.dependency-management" path="skills/dependency-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Add, update or remove a dependency with justification, license and vulnerability checks.</description>
+    <keywords><keyword>dependency</keyword><keyword>package</keyword><keyword>library</keyword><keyword>upgrade</keyword><keyword>license</keyword></keywords>
+  </resource>
+
+  <resource id="skill.deployment" path="skills/deployment/SKILL.md" kind="skill" loading="on-demand">
+    <description>Deploy under the deployment policy: environments, approvals, verification after deploy.</description>
+    <keywords><keyword>deploy</keyword><keyword>environment</keyword><keyword>production</keyword><keyword>staging</keyword><keyword>approval</keyword></keywords>
+  </resource>
+
+  <resource id="skill.doctor" path="skills/doctor/SKILL.md" kind="skill" loading="on-demand">
+    <description>Diagnose the environment: required tools, harness integration, state store and compatibility level, by running each check.</description>
+    <keywords><keyword>doctor</keyword><keyword>diagnose</keyword><keyword>environment</keyword><keyword>health</keyword><keyword>compatibility</keyword></keywords>
+  </resource>
+
+  <resource id="skill.documentation" path="skills/documentation/SKILL.md" kind="skill" loading="on-demand">
+    <description>Keep documentation true: update what the change affects and record decisions.</description>
+    <keywords><keyword>documentation</keyword><keyword>readme</keyword><keyword>adr</keyword><keyword>changelog</keyword><keyword>docs</keyword></keywords>
+  </resource>
+
+  <resource id="skill.environment-discovery" path="skills/environment-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recognize the operating system, shells, runtimes, package managers and tools installed on the machine.</description>
+    <keywords><keyword>environment</keyword><keyword>operating system</keyword><keyword>shell</keyword><keyword>runtime</keyword><keyword>tools</keyword></keywords>
+  </resource>
+
+  <resource id="skill.environment-provisioning" path="skills/environment-provisioning/SKILL.md" kind="skill" loading="on-demand">
+    <description>Provision a missing tool under the provisioning policy: reuse first, ask before installing, verify after.</description>
+    <keywords><keyword>install</keyword><keyword>provision</keyword><keyword>missing tool</keyword><keyword>dependency</keyword></keywords>
+  </resource>
+
+  <resource id="skill.evidence" path="skills/evidence/SKILL.md" kind="skill" loading="on-demand">
+    <description>Record evidence produced by the runtime and bind it to the validated revision.</description>
+    <keywords><keyword>evidence</keyword><keyword>proof</keyword><keyword>logs</keyword><keyword>artifacts</keyword><keyword>revision</keyword></keywords>
+  </resource>
+
+  <resource id="skill.git" path="skills/git/SKILL.md" kind="skill" loading="on-demand">
+    <description>Operate Git safely under the governance of the project: status, history and the limits of the agent.</description>
+    <keywords><keyword>git</keyword><keyword>repository</keyword><keyword>history</keyword><keyword>status</keyword><keyword>safe operations</keyword></keywords>
+  </resource>
+
+  <resource id="skill.governance-drift" path="skills/governance-drift/SKILL.md" kind="skill" loading="on-demand">
+    <description>Detect that the project changed in a way that invalidates what was discovered and reconcile again.</description>
+    <keywords><keyword>drift</keyword><keyword>changed</keyword><keyword>stale</keyword><keyword>fingerprint</keyword></keywords>
+  </resource>
+
+  <resource id="skill.governance-reconciliation" path="skills/governance-reconciliation/SKILL.md" kind="skill" loading="on-demand">
+    <description>Reconcile discovered conventions with the governance layers: adopt, complement or improve.</description>
+    <keywords><keyword>reconcile</keyword><keyword>adopt</keyword><keyword>complement</keyword><keyword>improve</keyword><keyword>conventions</keyword></keywords>
+  </resource>
+
+  <resource id="skill.governance-refinement" path="skills/governance-refinement/SKILL.md" kind="skill" loading="on-demand">
+    <description>Resolve governance gaps with the owner through contextual questions with alternatives and a recommendation.</description>
+    <keywords><keyword>questions</keyword><keyword>gaps</keyword><keyword>onboarding</keyword><keyword>decisions</keyword><keyword>owner</keyword></keywords>
+  </resource>
+
+  <resource id="skill.governance" path="skills/governance/SKILL.md" kind="skill" loading="on-demand">
+    <description>Read and explain the effective governance of the project: policies, origins, locks and open questions.</description>
+    <keywords><keyword>governance</keyword><keyword>policies</keyword><keyword>rules</keyword><keyword>effective</keyword></keywords>
+  </resource>
+
+  <resource id="skill.harness-discovery" path="skills/harness-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recognize the harness in use, its version, its extension points and what it can enforce.</description>
+    <keywords><keyword>harness</keyword><keyword>agent platform</keyword><keyword>hooks support</keyword><keyword>capabilities</keyword></keywords>
+  </resource>
+
+  <resource id="skill.hook-discovery" path="skills/hook-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recognize hooks that already exist in the project and in the harness before adding any.</description>
+    <keywords><keyword>hooks</keyword><keyword>git hooks</keyword><keyword>pre-commit</keyword><keyword>existing</keyword></keywords>
+  </resource>
+
+  <resource id="skill.hook-generation" path="skills/hook-generation/SKILL.md" kind="skill" loading="on-demand">
+    <description>Generate lifecycle hooks from governance and capabilities, for the operating system in use.</description>
+    <keywords><keyword>generate hooks</keyword><keyword>lifecycle</keyword><keyword>scripts</keyword><keyword>automation</keyword></keywords>
+  </resource>
+
+  <resource id="skill.hook-reconciliation" path="skills/hook-reconciliation/SKILL.md" kind="skill" loading="on-demand">
+    <description>Reconcile plugin hooks with existing hooks so that nothing is duplicated or overwritten.</description>
+    <keywords><keyword>reconcile hooks</keyword><keyword>merge</keyword><keyword>duplicate</keyword><keyword>existing</keyword></keywords>
+  </resource>
+
+  <resource id="skill.implementation" path="skills/implementation/SKILL.md" kind="skill" loading="on-demand">
+    <description>Implement one specified task inside its write scope, following the conventions of the project.</description>
+    <keywords><keyword>implement</keyword><keyword>code</keyword><keyword>write</keyword><keyword>task</keyword><keyword>change</keyword></keywords>
+  </resource>
+
+  <resource id="skill.mutation-testing" path="skills/mutation-testing/SKILL.md" kind="skill" loading="on-demand">
+    <description>Measure whether the tests detect faults by mutating the changed code.</description>
+    <keywords><keyword>mutation</keyword><keyword>test quality</keyword><keyword>mutants</keyword><keyword>score</keyword></keywords>
+  </resource>
+
+  <resource id="skill.observability" path="skills/observability/SKILL.md" kind="skill" loading="on-demand">
+    <description>Make changes observable: logs, metrics, traces and alerts that prove behaviour in operation.</description>
+    <keywords><keyword>observability</keyword><keyword>logs</keyword><keyword>metrics</keyword><keyword>traces</keyword><keyword>alerts</keyword></keywords>
+  </resource>
+
+  <resource id="skill.performance" path="skills/performance/SKILL.md" kind="skill" loading="on-demand">
+    <description>Protect performance: budgets, measurements before and after, regressions.</description>
+    <keywords><keyword>performance</keyword><keyword>benchmark</keyword><keyword>latency</keyword><keyword>budget</keyword><keyword>regression</keyword></keywords>
+  </resource>
+
+  <resource id="skill.planning" path="skills/planning/SKILL.md" kind="skill" loading="on-demand">
+    <description>Break a demand into a dependency aware task graph with write scopes, requirements and deliverables.</description>
+    <keywords><keyword>plan</keyword><keyword>tasks</keyword><keyword>dependencies</keyword><keyword>milestones</keyword><keyword>graph</keyword></keywords>
+  </resource>
+
+  <resource id="skill.project-discovery" path="skills/project-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recognize an existing project: stack, structure, conventions, commands, pipelines and rules already in place.</description>
+    <keywords><keyword>brownfield</keyword><keyword>stack</keyword><keyword>conventions</keyword><keyword>repository</keyword><keyword>discovery</keyword></keywords>
+  </resource>
+
+  <resource id="skill.pull-request" path="skills/pull-request/SKILL.md" kind="skill" loading="on-demand">
+    <description>Open and drive a pull request: description with evidence, checks, reviews and merge policy.</description>
+    <keywords><keyword>pull request</keyword><keyword>merge request</keyword><keyword>review</keyword><keyword>checks</keyword><keyword>merge</keyword></keywords>
+  </resource>
+
+  <resource id="skill.quality" path="skills/quality/SKILL.md" kind="skill" loading="on-demand">
+    <description>Apply the quality controls of the project: format, lint, type checking, complexity and review.</description>
+    <keywords><keyword>quality</keyword><keyword>lint</keyword><keyword>format</keyword><keyword>typecheck</keyword><keyword>review</keyword></keywords>
+  </resource>
+
+  <resource id="skill.recovery" path="skills/recovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recover from a failed control or an interrupted execution by fixing the cause, never by bypassing.</description>
+    <keywords><keyword>recovery</keyword><keyword>failure</keyword><keyword>resume</keyword><keyword>retry</keyword><keyword>root cause</keyword></keywords>
+  </resource>
+
+  <resource id="skill.release-management" path="skills/release-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Prepare a release: version, changelog, tag and artifacts, under the release policy.</description>
+    <keywords><keyword>release</keyword><keyword>version</keyword><keyword>changelog</keyword><keyword>tag</keyword><keyword>semver</keyword></keywords>
+  </resource>
+
+  <resource id="skill.resource-management" path="skills/resource-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Track every temporary resource of a demand from creation to removal.</description>
+    <keywords><keyword>resources</keyword><keyword>temporary</keyword><keyword>processes</keyword><keyword>files</keyword><keyword>lifecycle</keyword></keywords>
+  </resource>
+
+  <resource id="skill.rollback" path="skills/rollback/SKILL.md" kind="skill" loading="on-demand">
+    <description>Roll a change back safely when delivery fails, and record what happened.</description>
+    <keywords><keyword>rollback</keyword><keyword>revert</keyword><keyword>incident</keyword><keyword>restore</keyword></keywords>
+  </resource>
+
+  <resource id="skill.secrets-management" path="skills/secrets-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Keep secrets outside code, context, logs and evidence, and react to an exposed secret.</description>
+    <keywords><keyword>secrets</keyword><keyword>credentials</keyword><keyword>tokens</keyword><keyword>leak</keyword><keyword>redaction</keyword></keywords>
+  </resource>
+
+  <resource id="skill.security" path="skills/security/SKILL.md" kind="skill" loading="on-demand">
+    <description>Apply security by default: threat analysis, secure design, input handling, authorization and review.</description>
+    <keywords><keyword>security</keyword><keyword>threat model</keyword><keyword>owasp</keyword><keyword>authorization</keyword><keyword>review</keyword></keywords>
+  </resource>
+
+  <resource id="skill.skill-discovery" path="skills/skill-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recognize skills already installed in the harness and in the project that a demand can reuse.</description>
+    <keywords><keyword>skills</keyword><keyword>installed skills</keyword><keyword>reuse</keyword></keywords>
+  </resource>
+
+  <resource id="skill.specification" path="skills/specification/SKILL.md" kind="skill" loading="on-demand">
+    <description>Write the master specification of a demand and the specification of each task just before it is implemented.</description>
+    <keywords><keyword>specification</keyword><keyword>requirements</keyword><keyword>acceptance criteria</keyword><keyword>master</keyword><keyword>task</keyword></keywords>
+  </resource>
+
+  <resource id="skill.supply-chain-security" path="skills/supply-chain-security/SKILL.md" kind="skill" loading="on-demand">
+    <description>Protect the supply chain: lockfiles, provenance, pinned actions, signed artifacts and SBOM.</description>
+    <keywords><keyword>supply chain</keyword><keyword>sbom</keyword><keyword>provenance</keyword><keyword>lockfile</keyword><keyword>pinning</keyword></keywords>
+  </resource>
+
+  <resource id="skill.technical-debt" path="skills/technical-debt/SKILL.md" kind="skill" loading="on-demand">
+    <description>Record debt taken on purpose, with reason, risk and a plan to pay it.</description>
+    <keywords><keyword>technical debt</keyword><keyword>todo</keyword><keyword>shortcut</keyword><keyword>follow-up</keyword></keywords>
+  </resource>
+
+  <resource id="skill.testing" path="skills/testing/SKILL.md" kind="skill" loading="on-demand">
+    <description>Design and run tests proportional to the risk: unit, integration, contract and end to end.</description>
+    <keywords><keyword>tests</keyword><keyword>unit</keyword><keyword>integration</keyword><keyword>e2e</keyword><keyword>coverage</keyword></keywords>
+  </resource>
+
+  <resource id="skill.traceability" path="skills/traceability/SKILL.md" kind="skill" loading="on-demand">
+    <description>Keep the traceability matrix: objectives, requirements, tasks, criteria and evidence.</description>
+    <keywords><keyword>traceability</keyword><keyword>rtm</keyword><keyword>matrix</keyword><keyword>coverage</keyword><keyword>requirements</keyword></keywords>
+  </resource>
+
+  <resource id="skill.verification" path="skills/verification/SKILL.md" kind="skill" loading="on-demand">
+    <description>Verify a task or a demand: run the verification hooks, prove each acceptance criterion and record evidence.</description>
+    <keywords><keyword>verify</keyword><keyword>acceptance</keyword><keyword>gate</keyword><keyword>evidence</keyword><keyword>check</keyword></keywords>
+  </resource>
+
+  <resource id="skill.vulnerability-management" path="skills/vulnerability-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Triage and remediate vulnerabilities found by scanners, with severity and deadline policy.</description>
+    <keywords><keyword>vulnerability</keyword><keyword>cve</keyword><keyword>scanner</keyword><keyword>remediation</keyword><keyword>severity</keyword></keywords>
+  </resource>
+
+  <resource id="skill.workspace-cleanup" path="skills/workspace-cleanup/SKILL.md" kind="skill" loading="on-demand">
+    <description>Remove temporary resources after delivery, only through the safe cleanup gate, never by force.</description>
+    <keywords><keyword>cleanup</keyword><keyword>remove worktree</keyword><keyword>delete branch</keyword><keyword>stale</keyword></keywords>
+  </resource>
+
+  <resource id="skill.workspace-discovery" path="skills/workspace-discovery/SKILL.md" kind="skill" loading="on-demand">
+    <description>Recognize the Git workspace: default branch, branching model, worktrees, remotes and work in progress.</description>
+    <keywords><keyword>git</keyword><keyword>branches</keyword><keyword>worktrees</keyword><keyword>remotes</keyword><keyword>workspace</keyword></keywords>
+  </resource>
+
+  <resource id="skill.workspace-management" path="skills/workspace-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Keep the workspace healthy: know every resource, who owns it and what state it is in.</description>
+    <keywords><keyword>workspace</keyword><keyword>resources</keyword><keyword>ownership</keyword><keyword>health</keyword></keywords>
+  </resource>
+
+  <resource id="skill.worktree-management" path="skills/worktree-management/SKILL.md" kind="skill" loading="on-demand">
+    <description>Create, register and reuse isolated worktrees for demands and parallel tasks.</description>
+    <keywords><keyword>worktree</keyword><keyword>isolation</keyword><keyword>parallel</keyword><keyword>create worktree</keyword></keywords>
+  </resource>
+
+  <resource id="registry.skills" path="registries/skills.xml" kind="skill-registry" loading="on-demand">
+    <description>The catalog of the skills of the plugin.</description>
+  </resource>
+
+  <resource id="state-machine.decision" path="protocol/state-machines/decision.xml" kind="state-machine" loading="on-demand">
+    <description>States of a decision, for project governance and for demands.</description>
+  </resource>
+
+  <resource id="state-machine.delivery" path="protocol/state-machines/delivery.xml" kind="state-machine" loading="on-demand">
+    <description>Delivery states of a demand. The project chooses, by policy, which state completes a demand.</description>
+  </resource>
+
+  <resource id="state-machine.demand" path="protocol/state-machines/demand.xml" kind="state-machine" loading="on-demand">
+    <description>Lifecycle of a demand from the request to its closure. Workflows choose which states a demand visits.</description>
+  </resource>
+
+  <resource id="state-machine.project" path="protocol/state-machines/project.xml" kind="state-machine" loading="on-demand">
+    <description>Adoption of A-SDD by a project.</description>
+  </resource>
+
+  <resource id="state-machine.resource" path="protocol/state-machines/resource.xml" kind="state-machine" loading="on-demand">
+    <description>Lifecycle of temporary resources created for a demand: branches, worktrees, temporary files and processes.</description>
+  </resource>
+
+  <resource id="state-machine.task" path="protocol/state-machines/task.xml" kind="state-machine" loading="on-demand">
+    <description>Lifecycle of a task. There is no transition from implementing to completed.</description>
+  </resource>
+
+  <resource id="orchestrator.summary" path="agents/orchestrator/summary.xml" kind="summary" loading="on-demand">
+    <description>Conduct every demand through the workflow the runtime selects, until the definition of done is satisfied with evidence.</description>
+  </resource>
+
+  <resource id="a-sdd.summary" path="skills/a-sdd/summary.xml" kind="summary" loading="on-demand">
+    <description>Turn a software engineering request into a verified delivery through a governed, resumable and evidence based process.</description>
+  </resource>
+
+  <resource id="protocol.terminology" path="protocol/terminology.xml" kind="terminology" loading="on-demand">
+    <description>The fixed words of the protocol and the meaning of each one.</description>
+  </resource>
+
+  <resource id="workflow.advanced" path="protocol/workflows/advanced.xml" kind="workflow" loading="on-demand">
+    <description>Standard flow reinforced for large or critical demands: explicit architecture, change control, parallel tracks with isolated write scopes and integration</description>
+  </resource>
+
+  <resource id="workflow.bootstrap" path="protocol/workflows/bootstrap.xml" kind="workflow" loading="on-demand">
+    <description>First contact with a machine, a harness and a project: recognize what exists, diagnose the environment, resolve governance gaps and make the project ready.</description>
+  </resource>
+
+  <resource id="workflow.delivery" path="protocol/workflows/delivery.xml" kind="workflow" loading="on-demand">
+    <description>Moves a verified demand to the delivery state its project requires, then synchronizes branches, removes temporary resources and closes the demand.</description>
+  </resource>
+
+  <resource id="workflow.fast-path" path="protocol/workflows/fast-path.xml" kind="workflow" loading="on-demand">
+    <description>Shortest compliant path for small, low risk demands. Planning is reduced to one task with acceptance criteria. Every mandatory control still runs.</description>
+  </resource>
+
+  <resource id="workflow.lightweight" path="protocol/workflows/lightweight.xml" kind="workflow" loading="on-demand">
+    <description>Short plan and lean master specification for contained demands without critical decisions.</description>
+  </resource>
+
+  <resource id="workflow.milestone" path="protocol/workflows/milestone.xml" kind="workflow" loading="on-demand">
+    <description>Flow for demands delivered in milestones. Every milestone is fully verified and integrated before the next one starts.</description>
+  </resource>
+
+  <resource id="workflow.recovery" path="protocol/workflows/recovery.xml" kind="workflow" loading="on-demand">
+    <description>Recovery of a task whose verification failed. The cause is fixed. No control is bypassed.</description>
+  </resource>
+
+  <resource id="workflow.standard" path="protocol/workflows/standard.xml" kind="workflow" loading="on-demand">
+    <description>Complete flow: understanding, planning, decision refinement, master specification, autonomous execution and final validation.</description>
+  </resource>
+
+  <resource id="protocol.workflow" path="protocol/workflow.xml" kind="workflow-index" loading="on-demand">
+    <description>The list of the workflows and the rule that selects one for a demand.</description>
+  </resource>
+
+</index>

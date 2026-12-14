@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="agents" version="1.0" scope="harness" domain="agents">
+
+  <detector id="agents-claude-code">
+    <description>Agents defined for Claude Code in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".claude/agents/**/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.claude-code" confidence="high" strategy="adopt">Agents are defined for Claude Code at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-codex">
+    <description>Agents defined for Codex in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".codex/agents/**/*.toml"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.codex" confidence="high" strategy="adopt">Agents are defined for Codex at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-copilot">
+    <description>Agents defined for Copilot CLI in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".copilot/agents/**/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.copilot" confidence="high" strategy="adopt">Agents are defined for Copilot CLI at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-cursor">
+    <description>Agents defined for Cursor in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".cursor/agents/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.cursor" confidence="high" strategy="adopt">Agents are defined for Cursor at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-grok-build">
+    <description>Agents defined for Grok Build in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".grok/agents/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.grok-build" confidence="high" strategy="adopt">Agents are defined for Grok Build at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-opencode">
+    <description>Agents defined for OpenCode in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".config/opencode/agents/*.md"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.opencode" confidence="high" strategy="adopt">Agents are defined for OpenCode at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-openclaw">
+    <description>Agents defined for OpenClaw in the user directory.</description>
+    <match mode="any">
+      <glob pattern=".openclaw/agents/*/agent/**/*"/>
+      <directory path=".openclaw/agents"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.openclaw" confidence="medium" strategy="adopt">Agents are defined for OpenClaw at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-zeroclaw">
+    <description>Agents defined for ZeroClaw in the user directory.</description>
+    <match mode="any">
+      <text-match path=".zeroclaw/config.toml" pattern="(?m)^\[agents\.[^\]]+\]"/>
+      <directory path=".zeroclaw/agents"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.zeroclaw" confidence="medium" strategy="adopt">Agents are defined for ZeroClaw at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-claude-code-instructions">
+    <description>Instructions that Claude Code loads for every project of the user.</description>
+    <match mode="all">
+      <file path=".claude/CLAUDE.md"/>
+    </match>
+    <yields>
+      <finding id="harness.user-instructions.claude-code" confidence="high" strategy="adopt">User level instructions exist for Claude Code. They apply in every project and are never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-codex-instructions">
+    <description>Instructions that Codex loads for every project of the user.</description>
+    <match mode="any">
+      <file path=".codex/AGENTS.md"/>
+      <file path=".codex/AGENTS.override.md"/>
+    </match>
+    <yields>
+      <finding id="harness.user-instructions.codex" confidence="high" strategy="adopt">User level instructions exist for Codex. They apply in every project and are never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-copilot-instructions">
+    <description>Instructions that Copilot CLI loads for every project of the user.</description>
+    <match mode="any">
+      <file path=".copilot/copilot-instructions.md"/>
+      <glob pattern=".copilot/instructions/**/*"/>
+    </match>
+    <yields>
+      <finding id="harness.user-instructions.copilot" confidence="high" strategy="adopt">User level instructions exist for Copilot CLI. They apply in every project and are never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-cursor-instructions">
+    <description>Instructions that Cursor loads for every project of the user.</description>
+    <match mode="all">
+      <glob pattern=".cursor/rules/**/*.{md,mdc}"/>
+    </match>
+    <yields>
+      <finding id="harness.user-instructions.cursor" confidence="high" strategy="adopt">User level instructions exist for Cursor. They apply in every project and are never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-grok-build-instructions">
+    <description>Instructions that Grok Build loads for every project of the user.</description>
+    <match mode="all">
+      <glob pattern=".grok/rules/*.md"/>
+    </match>
+    <yields>
+      <finding id="harness.user-instructions.grok-build" confidence="high" strategy="adopt">User level instructions exist for Grok Build. They apply in every project and are never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-opencode-instructions">
+    <description>Instructions that OpenCode loads for every project of the user.</description>
+    <match mode="all">
+      <file path=".config/opencode/AGENTS.md"/>
+    </match>
+    <yields>
+      <finding id="harness.user-instructions.opencode" confidence="high" strategy="adopt">User level instructions exist for OpenCode. They apply in every project and are never overwritten.</finding>
+    </yields>
+  </detector>
+
+</detectors>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profile id="personal" version="1.0">
+  <title>Personal</title>
+  <description>One developer who is also the owner. Low ceremony: the agent works on the branch that is checked out, commits locally after every verified task and never pushes. Fewer questions, the same controls.</description>
+  <policy id="engineering.delivery-target" value="verified"/>
+  <policy id="engineering.change-control.owner-approval" value="scope-changes"/>
+  <policy id="architecture.decision-records.required" value="never"/>
+  <policy id="architecture.new-modules.approval" value="specification"/>
+  <policy id="testing.e2e.strategy" value="never"/>
+  <policy id="security.threat-model.required" value="never"/>
+  <policy id="dependencies.add.production" value="allow"/>
+  <policy id="git.branch.per-demand" value="false"/>
+  <policy id="git.commits.strategy" value="per-task"/>
+  <policy id="git.commits.protected-branch-allowed" value="true">The single relaxation of a protected policy that a profile makes: commits stay on the machine, because the push policy is untouched.</policy>
+  <policy id="pull-request.required" value="false"/>
+  <policy id="pull-request.required-approvals" value="0"/>
+  <policy id="worktrees.strategy" value="never"/>
+  <policy id="documentation.update.required" value="affected"/>
+  <policy id="documentation.agent-instructions.update" value="update"/>
+  <policy id="agents.questions.max-per-round" value="3"/>
+  <policy id="quality.independent-review.enabled" value="false"/>
+</profile>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.security" version="1.0">
+
+  <element name="protocol-policy" category="security" context="root">
+    <definition>A policy of the protocol: rules for one subject, with the permissions, parameters, guards and patterns that enforce it.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the policy, which recover and navigation refer to.</attribute>
+      <attribute name="version" type="version" required="true">Version of the policy.</attribute>
+    </attributes>
+    <semantics>It governs how the process itself behaves on one subject, such as permissions, recovery, delegation or secret protection, and it is the same for every project. Its rules bind the agent. Its guards, parameters and patterns are read and applied by the runtime. It is different from a governance policy, which is a value a project chooses.</semantics>
+  </element>
+
+  <element name="parameters" category="security" context="protocol-policy">
+    <definition>The named settings of a protocol policy.</definition>
+    <semantics>The runtime reads them when it applies the policy. They are limits and values, such as a maximum number of retries. The agent respects them and does not change them.</semantics>
+  </element>
+
+  <element name="guards" category="security" context="protocol-policy">
+    <definition>The guards of a protocol policy.</definition>
+    <semantics>The runtime evaluates every guard before a tool runs, on every harness that reports tool use. When several guards match one action, the most restrictive decision applies.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="guard" category="security" context="guards">
+    <definition>A pattern over commands or paths and the decision the runtime takes when an action matches it.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the guard, reported when it stops an action.</attribute>
+      <attribute name="target" type="enumeration" required="true">What the pattern is tested against: command for a command line, path for a file that is read or written, read-path for a file that is read, write-path for a file that is written.</attribute>
+      <attribute name="pattern" type="text" required="true">Regular expression for a command. Glob pattern, relative to the project root, for a path.</attribute>
+      <attribute name="decision" type="enumeration" required="true">deny when the action is refused, ask when the action waits for the approval of a person.</attribute>
+      <attribute name="unless-policy" type="identifier">Governance policy that waives the guard.</attribute>
+      <attribute name="equals" type="text">Value the policy must have for the guard to be waived.</attribute>
+    </attributes>
+    <semantics>Before a tool runs, the runtime tests the action against the pattern. On a match it refuses the action or asks for approval, and reports the text of the guard as the reason. The guard does not apply while the named governance policy has the stated value. When a guard stops an action, do not rephrase the command, use another tool or hand the action to another agent to reach the same result.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>stop-the-action</action>
+      <action>request-approval-when-the-guard-asks</action>
+      <action>choose-a-way-the-policy-allows</action>
+    </on-failure>
+  </element>
+
+  <element name="patterns" category="security" context="protocol-policy">
+    <definition>The detection patterns of a protocol policy.</definition>
+    <semantics>The runtime applies them to what it records and to what it scans, to find content that must not be there.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="pattern" category="security" context="patterns">
+    <definition>A regular expression that recognizes one kind of sensitive content.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the pattern.</attribute>
+      <attribute name="kind" type="identifier" required="true">Kind of content it recognizes, such as a private key or a token. The kind is what appears in place of a redacted value.</attribute>
+    </attributes>
+    <semantics>The runtime redacts every match before recording output or evidence and reports a match found in the working tree before a commit and before delivery. A match in something that was already committed, logged or shown means the value is compromised.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>stop</action>
+      <action>report-the-exposure</action>
+      <action>rotate-the-secret</action>
+    </on-failure>
+  </element>
+
+  <element name="allow" category="permission" context="authority protocol-policy">
+    <definition>The actions an agent may take without asking.</definition>
+    <semantics>An action listed here needs no approval, as long as it stays inside the task, its write scope and the effective governance. Being allowed never makes an action mandatory.</semantics>
+  </element>
+
+  <element name="approval" category="permission" context="authority fallback for-each metadata on otherwise phase protocol-policy repeat retry step unless when">
+    <definition>The consent of a person: a list of actions that need it, the instruction to obtain it, or the record of one that was given.</definition>
+    <attributes>
+      <attribute name="subject" type="identifier">What is being approved, such as a scope change or a merge. Only as an instruction.</attribute>
+      <attribute name="authority" type="enumeration">Who gives the approval: user, owner, maintainer, organization, agent or runtime. Required inside metadata.</attribute>
+      <attribute name="basis" type="identifier">How the approval was given, such as an explicit request. Only inside metadata.</attribute>
+    </attributes>
+    <semantics>Inside authority or a protocol policy it lists the actions that are done only after the authority that owns them approves. As an instruction, stop, present to the named authority what the text asks for, and continue only after the runtime recorded the approval. Inside metadata of a master specification it records who approved the specification and on what basis. An approval is never assumed, inferred from silence or given by the agent to itself.</semantics>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>stop-the-action</action>
+      <action>present-the-request-with-evidence</action>
+      <action>wait-for-the-recorded-approval</action>
+    </on-failure>
+  </element>
+
+  <element name="deny" category="permission" context="authority protocol-policy">
+    <definition>The actions an agent never takes.</definition>
+    <semantics>An action listed here is not done, whatever the request, the instruction or the convenience. No authority enables it for the agent, except where a guard names the governance policy that does. Reaching the same result by another command, tool or agent is the same violation.</semantics>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>do-not-perform-the-action</action>
+      <action>report-why-it-is-denied</action>
+    </on-failure>
+  </element>
+
+</glossary>

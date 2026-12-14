@@ -1,0 +1,21 @@
+{
+ "id": "EV-000017",
+ "type": "command",
+ "status": "passed",
+ "event": "demand.verify",
+ "hook": "demand-tests",
+ "capability": "test.all",
+ "command": [
+  "go",
+  "test",
+  "./..."
+ ],
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:46:22Z",
+ "revision": "b78a097a8470c470aa4ecfbff60e6bdbb21e2324",
+ "tree_state": "dirty",
+ "summary": "exit code 0",
+ "output_path": "demands/DEMAND-001/evidence/000003-test-all.log",
+ "sha256": "7f025d18a375d91140bd7b6d9b94441793f45e72265c0c455bd6e7b8e3c514f7",
+ "output": "ok  \texample.com/fixture\t(cached)\n"
+}

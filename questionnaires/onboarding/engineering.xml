@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.engineering" version="1.0" scope="onboarding" domain="engineering">
+  <title>Engineering</title>
+  <description>How much process a demand gets and where it ends. These answers shape every later demand, so they come before the questions about Git and delivery.</description>
+
+  <question id="GOV-ENG-001" policy="engineering.delivery-target" severity="critical" persistence="repository" authority="owner">
+    <title>When is a demand complete?</title>
+    <context>Writing the code is not delivering it. The agent keeps working until the state chosen here and reports a demand as complete only then. A later state means the agent follows checks, review and deployment, and for each of those steps it needs the authority or waits for the owner.</context>
+    <discovery>
+      <inspect>git.remotes</inspect>
+      <inspect>pull-request.history</inspect>
+      <inspect>ci.pipelines</inspect>
+      <inspect>deployment.environments</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="verified" value="verified">
+        <label>When every gate passed locally</label>
+        <benefit>Nothing leaves the machine. The owner reads the change and takes it from there.</benefit>
+        <trade-off>Pushing, review and integration are manual work for the owner.</trade-off>
+      </option>
+      <option id="ready-for-review" value="ready-for-review">
+        <label>When the change is pushed and proposed for review</label>
+        <benefit>The team reviews a finished, verified change.</benefit>
+        <trade-off>Failing remote checks and review comments are handled in a later demand or by a person.</trade-off>
+      </option>
+      <option id="merged" value="merged">
+        <label>When the change is in the target branch</label>
+        <benefit>The agent follows remote checks and review comments to the end.</benefit>
+        <trade-off>The demand stays open while people review, which can take days.</trade-off>
+      </option>
+      <option id="deployed" value="deployed">
+        <label>When the change runs in the target environment</label>
+        <benefit>Complete means users have it and the environment was checked.</benefit>
+        <trade-off>The demand depends on deployment authority and on the health of the environment.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="verified">Recommended for a repository without a remote or without pull requests. Choose ready-for-review when the team reviews pull requests, and merged when the agent should answer review and checks until the change is integrated.</recommendation>
+    <impact>
+      <policy-ref>engineering.delivery-target</policy-ref>
+      <policy-ref>git.push.agent-allowed</policy-ref>
+      <policy-ref>git.merge.agent-allowed</policy-ref>
+      <policy-ref>deployment.agent-allowed</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-GIT-002" when-option="ready-for-review"/>
+      <question-ref id="GOV-GIT-002" when-option="merged"/>
+      <question-ref id="GOV-GIT-002" when-option="deployed"/>
+      <question-ref id="GOV-GIT-003" when-option="merged"/>
+      <question-ref id="GOV-GIT-003" when-option="deployed"/>
+      <question-ref id="GOV-DEP-001" when-option="deployed"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-ENG-002" policy="engineering.full-specification-required" severity="high" persistence="repository" authority="owner">
+    <title>Does every demand need a master specification?</title>
+    <context>Small, low risk demands can run a fast path: a short plan, a task specification and the same controls. With a master specification for everything, every change is traceable from objective to evidence, and a one line fix costs a full specification and its approval.</context>
+    <discovery>
+      <inspect>project.contribution-guide</inspect>
+      <inspect>project.compliance-markers</inspect>
+      <inspect>demands.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="proportional" value="false">
+        <label>No, the process follows size and risk</label>
+        <benefit>Trivial changes are delivered in minutes with every mandatory control.</benefit>
+        <trade-off>Small demands leave a plan and evidence, not a specification.</trade-off>
+      </option>
+      <option id="always" value="true">
+        <label>Yes, for every demand</label>
+        <benefit>Every change has the same audit trail from objective to evidence.</benefit>
+        <trade-off>The smallest fix waits for a specification and its approval.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="proportional">Keep the process proportional. A small demand that is security sensitive, breaks a contract or migrates data is promoted to a full specification anyway.</recommendation>
+    <impact>
+      <policy-ref>engineering.full-specification-required</policy-ref>
+      <policy-ref>agents.specification-approval</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ENG-003" policy="engineering.scope-expansion" severity="medium" persistence="repository" authority="owner">
+    <title>What should the agent do when it finds useful work outside the approved scope?</title>
+    <context>While implementing, the agent meets things that would be good to do and that nobody asked for: a missing validation next door, a helper that should be shared. Doing them silently changes the scope. Recording them keeps the delivery small. Asking keeps the owner in control and interrupts.</context>
+    <discovery>
+      <inspect>demands.history</inspect>
+      <inspect>project.issue-tracker</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="record" value="record">
+        <label>Record it as a proposed follow up and continue</label>
+        <benefit>The delivery stays as small as what was approved, and nothing found is lost.</benefit>
+        <trade-off>The owner learns about the proposals only at the end.</trade-off>
+      </option>
+      <option id="ask" value="ask">
+        <label>Stop the affected task and ask</label>
+        <benefit>The owner can take the opportunity while the context is open.</benefit>
+        <trade-off>Demands are interrupted by questions that are not necessary to finish them.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="record">Record and continue. Work that the objective strictly needs is never treated this way: it always goes through change control.</recommendation>
+    <impact>
+      <policy-ref>engineering.scope-expansion</policy-ref>
+      <policy-ref>engineering.change-control.owner-approval</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ENG-004" policy="engineering.technical-debt.handling" severity="low" persistence="repository" authority="owner">
+    <title>What should the agent do with debt it meets in code the demand does not change?</title>
+    <context>Discovery and implementation reveal defects, duplication and obsolete code outside the demand. Fixing everything turns a small demand into a refactoring. Ignoring it throws away knowledge that was already paid for.</context>
+    <discovery>
+      <inspect>project.debt-register</inspect>
+      <inspect>project.issue-tracker</inspect>
+      <inspect>quality.lint</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="record" value="record">
+        <label>Record it and leave the code</label>
+        <benefit>The demand stays inside its scope and the project gains a list of known debt.</benefit>
+        <trade-off>The debt stays until a demand is opened for it.</trade-off>
+      </option>
+      <option id="fix-related" value="fix-related">
+        <label>Fix what sits inside the files of the task</label>
+        <benefit>Code improves a little with every demand.</benefit>
+        <trade-off>Diffs grow with changes the reviewer did not expect.</trade-off>
+      </option>
+      <option id="ignore" value="ignore">
+        <label>Do not record debt</label>
+        <benefit>No register to maintain.</benefit>
+        <trade-off>The same problems are rediscovered by every demand.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="record">Record it. A register costs little and tells the owner where the next demands should go.</recommendation>
+    <impact>
+      <policy-ref>engineering.technical-debt.handling</policy-ref>
+      <policy-ref>engineering.enforce-write-scope</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ENG-005" policy="engineering.change-control.owner-approval" severity="medium" persistence="repository" authority="owner">
+    <title>Which changes to an approved specification need the owner?</title>
+    <context>Implementation corrects details of a specification: a file path, the name of a function, the order of two tasks. Changes of scope, of behaviour or of an accepted decision always need the owner. The question is whether small technical corrections wait as well.</context>
+    <discovery>
+      <inspect>demands.history</inspect>
+      <inspect>project.compliance-markers</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="scope-changes" value="scope-changes">
+        <label>Only changes of scope, behaviour or decisions</label>
+        <benefit>The agent corrects technical detail, records it and keeps working.</benefit>
+        <trade-off>The owner reads those corrections after the fact, in the change register.</trade-off>
+      </option>
+      <option id="every-amendment" value="every-amendment">
+        <label>Every amendment</label>
+        <benefit>The approved text never changes without a person approving it.</benefit>
+        <trade-off>Long demands pause several times for corrections that change nothing a user sees.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="scope-changes">Reserve the owner for changes that matter. Every amendment is versioned and listed at closure, so nothing is hidden.</recommendation>
+    <impact>
+      <policy-ref>engineering.change-control.owner-approval</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

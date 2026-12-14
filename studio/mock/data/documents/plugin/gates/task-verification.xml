@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="task-verification" version="1.0">
+  <gate id="task.verification" scope="task" evaluation="deterministic" enforcement="blocking">
+    <title>Task verification</title>
+    <description>The verification hooks passed on the current revision and every acceptance criterion has passing evidence.</description>
+    <checks>
+      <hooks-passed id="verification-hooks" event="task.verify">Every blocking hook of task.verify passed on the current revision.</hooks-passed>
+      <evidence-complete id="criteria-proven">Every acceptance criterion of the task has passing evidence.</evidence-complete>
+    </checks>
+    <on-failure>
+      <action>require-rework</action>
+      <action>apply-recovery-policy</action>
+    </on-failure>
+  </gate>
+  <gate id="task.definition-of-done" scope="task" evaluation="deterministic" enforcement="blocking">
+    <title>Task definition of done</title>
+    <description>The task is verified and its verification record has no open criterion.</description>
+    <checks>
+      <state id="task-verified" entity="task" in="verified">The task is verified.</state>
+      <document-valid id="verification-recorded" collection="task.verification">The verification record of the task is valid.</document-valid>
+      <assert id="no-open-criterion" collection="task.verification" test="not(//criterion[@status != 'passed'])">No acceptance criterion is open.</assert>
+    </checks>
+  </gate>
+</gates>

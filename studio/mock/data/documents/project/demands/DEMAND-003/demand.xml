@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<demand id="DEMAND-003" version="1.0" state="blocked" delivery="not-started" delivery-target="ready-for-review" created-at="2026-12-14T12:47:20Z" updated-at="2026-12-14T12:47:57Z">
+  <title>Persist the calculation history</title>
+  <request>Keep the last results across runs so the tool can show a history.</request>
+  <classification type="feature-development" complexity="M" risk="medium" workflow="lightweight">
+    <field id="security-sensitive" value="false"/>
+    <rationale>New persistence boundary and a storage decision that is not made yet</rationale>
+  </classification>
+  <objective>Each calculation is appended to a history store that survives a restart</objective>
+  <acceptance-criteria>
+    <criterion id="AC-001">A calculation made before a restart is listed after it</criterion>
+    <criterion id="AC-002">The history store rejects a corrupted record instead of loading it</criterion>
+  </acceptance-criteria>
+</demand>

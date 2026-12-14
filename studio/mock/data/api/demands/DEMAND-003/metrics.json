@@ -1,0 +1,53 @@
+{
+ "demand": "DEMAND-003",
+ "state": "blocked",
+ "phases": [
+  {
+   "state": "created",
+   "seconds": 0,
+   "visits": 1
+  },
+  {
+   "state": "classified",
+   "seconds": 4,
+   "visits": 1
+  },
+  {
+   "state": "planning",
+   "seconds": 33,
+   "visits": 1
+  },
+  {
+   "state": "blocked",
+   "seconds": 680,
+   "visits": 1
+  }
+ ],
+ "tasks": {
+  "total": 0,
+  "done": 0,
+  "verified": 0,
+  "first_pass_verified": 0,
+  "reworks": 0,
+  "failed": 0,
+  "blocked": 0
+ },
+ "evidence": {
+  "passed": 0,
+  "failed": 0,
+  "not_verified": 0,
+  "command_seconds": 0
+ },
+ "human_interventions": 0,
+ "blocks": 1,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "budget": {
+  "enforced": false,
+  "limit_usd": 25,
+  "spent_usd": 0,
+  "percent": 0,
+  "state": "within"
+ },
+ "blocked_by_budget": false
+}

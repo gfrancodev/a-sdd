@@ -1,0 +1,13 @@
+{
+ "id": "EV-000064",
+ "type": "attestation",
+ "status": "passed",
+ "task": "TASK-004",
+ "subject": "AC-001",
+ "authority": "agent",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:50:03Z",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "tree_state": "dirty",
+ "summary": "asdd validate walks the protocol: every workflow state is reachable and every gate reference resolves"
+}

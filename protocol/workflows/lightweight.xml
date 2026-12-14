@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow id="lightweight" version="1.0" entity="demand" enters-from="classified" continues-with="delivery">
+  <description>Short plan and lean master specification for contained demands without critical decisions.</description>
+  <applicability condition="lightweight-eligible"/>
+  <phase id="planning" state="planning">
+    <use-skill ref="project-discovery"/>
+    <use-skill ref="planning"/>
+    <produce artifact="task-graph"/>
+    <gate ref="planning.complete"/>
+    <gate ref="decisions.resolved"/>
+  </phase>
+  <phase id="specification" state="specification">
+    <use-skill ref="specification"/>
+    <produce artifact="master-specification"/>
+    <gate ref="master-spec.valid"/>
+    <gate ref="demand.definition-of-ready"/>
+    <gate ref="demand.authorized"/>
+  </phase>
+  <phase id="execution" state="execution">
+    <for-each source="eligible-tasks" strategy="dependency-aware">
+      <use-skill ref="specification"/>
+      <produce artifact="task-specification"/>
+      <gate ref="task-spec.valid"/>
+      <use-skill ref="implementation"/>
+      <execute/>
+      <emit event="task.verify"/>
+      <use-skill ref="verification"/>
+      <gate ref="task.verification"/>
+      <gate ref="task.definition-of-done"/>
+      <checkpoint/>
+    </for-each>
+    <gate ref="all-required-tasks-verified"/>
+  </phase>
+  <phase id="verification" state="verification">
+    <emit event="demand.verify"/>
+    <use-skill ref="traceability"/>
+    <gate ref="all-original-objectives-validated"/>
+    <gate ref="security.clean"/>
+  </phase>
+</workflow>

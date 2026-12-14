@@ -1,0 +1,6 @@
+# {{ plugin.display_name }} central agent for {{ harness.name }}.
+# A Codex plugin cannot carry agents: copy this file to .codex/agents/ of the project or
+# to ~/.codex/agents/.
+name = {{ agent.name|quoted }}
+description = {{ agent.description|quoted }}
+developer_instructions = {{ agent.body|quoted }}

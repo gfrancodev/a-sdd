@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="architecture" version="1.0">
+  <title>Architecture</title>
+  <description>Limits that keep successive correct changes from eroding the structure of the project.</description>
+
+  <policy-definition id="architecture.fitness-tests.required" type="boolean" default="false">
+    <description>Run the architecture tests of the project, such as dependency rules between layers and modules, during demand verification. A violation sends the demand to rework.</description>
+  </policy-definition>
+  <policy-definition id="architecture.circular-dependencies" type="enum" default="block-new">
+    <description>How a dependency cycle between modules is treated when the project has a tool that detects it.</description>
+    <option value="block-new">A cycle introduced by the demand fails verification. Cycles that existed before are recorded as debt.</option>
+    <option value="record">Every cycle is recorded as debt and nothing is blocked.</option>
+  </policy-definition>
+  <policy-definition id="architecture.decision-records.required" type="enum" default="significant">
+    <description>When the agent writes an architecture decision record, in the format and place the project already uses.</description>
+    <option value="never">No decision record is written. Decisions stay in the decision register of the demand.</option>
+    <option value="significant">A record is written when the demand adds a module, a dependency, a pattern or a public contract, or replaces one.</option>
+    <option value="always">Every demand with a master specification produces a record.</option>
+  </policy-definition>
+  <policy-definition id="architecture.new-modules.approval" type="enum" default="specification">
+    <description>Who authorizes a new module, package or service.</description>
+    <option value="specification">The agent creates it when the approved master specification names it.</option>
+    <option value="owner">Each new module is a critical decision that the owner resolves before specification.</option>
+  </policy-definition>
+  <policy-definition id="architecture.patterns.introduction" type="enum" default="decision-required">
+    <description>Whether the agent may bring a design pattern, a layer or a framework idiom that the project does not use yet.</description>
+    <option value="decision-required">The agent follows the patterns in the project. A new one becomes a decision with alternatives for the owner.</option>
+    <option value="allowed">The agent may introduce a pattern when it records the reason in the task specification.</option>
+  </policy-definition>
+  <policy-definition id="architecture.reuse.search-required" type="boolean" default="true">
+    <description>Before creating a component, a helper or a type, the agent searches the project for an existing one and records the result of the search in the task specification.</description>
+  </policy-definition>
+  <policy-definition id="architecture.limits.enforced" type="boolean" default="false">
+    <description>Fail task verification when changed code exceeds the complexity limit of this catalog. Code that the task did not touch is not measured.</description>
+  </policy-definition>
+  <policy-definition id="architecture.limits.cyclomatic-complexity" type="integer" default="15" minimum="1" maximum="100">
+    <description>Highest cyclomatic complexity accepted for a function the task changed, when limits are enforced.</description>
+  </policy-definition>
+  <policy-definition id="architecture.contracts.breaking-change" type="enum" default="owner-approval">
+    <description>What happens when a demand would break a public contract: an interface, an event, a schema or a command line.</description>
+    <option value="owner-approval">The break is a critical decision. The demand does not reach specification until the owner resolves it.</option>
+    <option value="versioned">The agent keeps the old contract working and adds the new one beside it as a new version.</option>
+    <option value="forbidden">The demand is blocked. The objective has to be reached without the break.</option>
+  </policy-definition>
+</policy-catalog>

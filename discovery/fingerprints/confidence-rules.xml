@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="discovery.confidence-rules" version="1.0">
+  <description>How a detector assigns a confidence to what it yields, how the runtime combines the yields of several detectors and how it chooses the command of a capability. Refines the confidence criteria of policy.discovery for declarative detectors.</description>
+
+  <rules>
+    <require id="confidence-states-evidence">The confidence of a yield states how directly the matched facts prove it. It says nothing about how desirable the value is.</require>
+    <require id="high-needs-a-declaring-fact">Yield high only when a matched fact declares the value: a configuration file that the tool itself reads, a key of a manifest, a lockfile, a hook that runs the tool or an executable resolved on the path.</require>
+    <require id="medium-for-indirect-evidence">Yield medium when the value follows indirectly from what matched: a toolchain that ships the control, a pattern found in the text of a pipeline, a key that may be empty or a file that only one provider reads.</require>
+    <require id="low-for-a-weak-clue">Yield low when a single weak clue supports the value, or when the command cannot fulfil the whole contract of the capability.</require>
+    <require id="status-follows-confidence">Record a yield of high confidence with status detected and a yield of medium or low confidence with status inferred. Only a recorded decision of the authority makes a value confirmed.</require>
+    <require id="one-record-per-finding">Merge the findings that share an identifier into one record. It takes the highest confidence, names the first detector in document order that reached it and lists the source of every detector that matched.</require>
+    <require id="corroboration-across-domains">Raise a policy value from medium to high only when detectors of two different domains yield the same value at medium. Detectors of one domain read the same evidence and do not corroborate each other.</require>
+    <require id="low-never-raises">A yield of low confidence never raises another yield and is never raised.</require>
+    <require id="policy-from-project-scope">Only a detector of project scope yields a policy value. Machine and harness detectors state what is available, never what the project requires.</require>
+    <require id="capability-is-a-candidate">Treat a capability yielded by a detector as a candidate provider. It becomes available under the proof that policy.discovery requires.</require>
+    <require id="capability-confidence-states-fit">The confidence of a capability states how well its command fits the contract. High: the command belongs to the project or to its toolchain and exits non zero when the control fails. Medium: the command is generic, needs the network or may fail for a reason the project accepts. Low: the command reports without failing.</require>
+    <require id="priority-chooses-the-command">Among the candidates of a capability the highest priority wins. On a tie the higher confidence wins, then the first detector in document order.</require>
+    <require id="priority-follows-specificity">Give a capability the priority of the band that describes its evidence, plus at most four points to order variants inside the band. More specific evidence gets the higher band.</require>
+    <require id="commands-only-check">A command yielded for a quality, test, build or security capability checks and reports. A formatter runs in check mode and a linter runs without its fix option.</require>
+    <require id="bootstrap-respects-lockfile">A command yielded for workspace.bootstrap installs what the lockfile pins and never rewrites the lockfile.</require>
+    <require id="version-from-first-probe">The first executable matcher of a detector, in document order, that carries a version pattern supplies the version of the finding.</require>
+    <require id="presence-only-for-secrets">For a token in the environment or a file that can hold credentials, match only that it exists. Never match its value.</require>
+    <prohibit id="absence-as-evidence">Deriving a value from a detector that did not match. A missing file or tool proves nothing about what the project requires.</prohibit>
+    <prohibit id="value-that-weakens">Yielding a policy value that turns a control off or makes it less strict.</prohibit>
+  </rules>
+
+  <parameters>
+    <parameter id="priority.builtin-fallback" value="10">Provider built into the plugin. Every detected command outranks it.</parameter>
+    <parameter id="priority.remote-rules" value="20">Tool on the machine that fetches its rules from the network when it runs, with no configuration in the project.</parameter>
+    <parameter id="priority.package-runner" value="30">Tool named in the manifest and started through the package runner, when no script of the project runs it.</parameter>
+    <parameter id="priority.manifest-script" value="40">Script of the manifest run with the default package manager, or a tool of the project invoked directly.</parameter>
+    <parameter id="priority.lockfile-manager" value="45">The same script or tool, run with the package manager that owns the lockfile.</parameter>
+    <parameter id="priority.native-toolchain" value="50">Command of the toolchain of the language, or a scanner that needs no configuration.</parameter>
+    <parameter id="priority.project-wrapper" value="55">Wrapper script that the project versions, or a tool that the project installs for this purpose.</parameter>
+    <parameter id="priority.project-configuration" value="60">Tool with its own configuration in the project.</parameter>
+    <parameter id="priority.task-runner" value="70">Target of the task runner of the project. The project chose it as the entry point.</parameter>
+    <parameter id="priority.band-width" value="4">Most points a detector adds inside a band.</parameter>
+  </parameters>
+
+</protocol-policy>

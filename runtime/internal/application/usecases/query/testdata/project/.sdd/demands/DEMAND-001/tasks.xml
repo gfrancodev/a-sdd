@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<task-graph demand="DEMAND-001" specification="SPEC-001" version="1.0">
+
+  <milestone id="M1" title="Semantic core">
+    <task id="TASK-001" status="completed" priority="high">
+      <title>Scaffold the repository</title>
+      <objective>Root files, module and directory layout of the canonical structure.</objective>
+      <requirements><requirement-ref id="NFR-001"/></requirements>
+      <write-scope><path>go.mod</path><path>Makefile</path></write-scope>
+      <deliverables><deliverable>Buildable empty module</deliverable></deliverables>
+    </task>
+    <task id="TASK-002" status="implementing" priority="high">
+      <title>Write the core schemas</title>
+      <objective>Schemas of the core vocabulary with their catalog.</objective>
+      <dependencies><task-ref id="TASK-001"/></dependencies>
+      <requirements><requirement-ref id="REQ-001"/></requirements>
+      <write-scope><path>schemas/xml/**</path><path>schemas/catalog.xml</path><path>glossary/**</path></write-scope>
+      <deliverables><deliverable>Schemas that compile</deliverable></deliverables>
+    </task>
+    <task id="TASK-003" status="pending" priority="medium">
+      <title>Write the glossary</title>
+      <objective>Every element of the vocabulary defined once.</objective>
+      <dependencies><task-ref id="TASK-001"/></dependencies>
+      <requirements><requirement-ref id="REQ-002"/></requirements>
+      <deliverables><deliverable>Glossary files</deliverable></deliverables>
+    </task>
+  </milestone>
+
+  <milestone id="M2" title="Runtime">
+    <task id="TASK-004" status="pending" priority="medium">
+      <title>Query engine</title>
+      <objective>Bounded read only queries over declared collections.</objective>
+      <dependencies><task-ref id="TASK-002"/><task-ref id="TASK-003"/></dependencies>
+      <requirements><requirement-ref id="REQ-006"/></requirements>
+      <deliverables><deliverable>Query commands</deliverable></deliverables>
+    </task>
+    <task id="TASK-005" status="ready" priority="low">
+      <title>Document the commands</title>
+      <objective>Usage of every command.</objective>
+      <deliverables><deliverable>Command reference</deliverable></deliverables>
+    </task>
+    <task id="TASK-006" status="blocked" priority="low">
+      <title>Package the distributions</title>
+      <objective>One distribution per harness.</objective>
+      <deliverables><deliverable>Distribution archives</deliverable></deliverables>
+    </task>
+  </milestone>
+
+</task-graph>

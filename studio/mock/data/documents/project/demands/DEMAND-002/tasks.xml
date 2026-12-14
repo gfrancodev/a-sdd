@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<task-graph demand="DEMAND-002" version="1.0">
+  <task id="TASK-001" status="rework-required" priority="medium">
+    <title>Add Multiply with an overflow guard</title>
+    <objective>Multiply(a, b) returns the product and reports an overflow instead of wrapping</objective>
+    <deliverables>
+      <deliverable>Multiply(a, b) returns the product and reports an overflow instead of wrapping</deliverable>
+    </deliverables>
+  </task>
+</task-graph>

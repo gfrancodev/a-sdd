@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="worktrees" version="1.0">
+  <title>Worktrees</title>
+  <description>Whether demands run in isolated working trees and how those trees are prepared and removed. Removal always goes through the safe cleanup gate and is never forced.</description>
+
+  <policy-definition id="worktrees.strategy" type="enum" default="never">
+    <description>When the runtime creates a worktree.</description>
+    <option value="never">Work happens in the working tree that is checked out.</option>
+    <option value="per-demand">Every demand gets its own worktree.</option>
+    <option value="always">Every demand gets a worktree, and so does every task that runs in parallel with another.</option>
+  </policy-definition>
+  <policy-definition id="worktrees.root" type="string" default=".worktrees">
+    <description>Directory where the runtime creates worktrees, relative to the repository root unless absolute. The runtime keeps it out of version control.</description>
+  </policy-definition>
+  <policy-definition id="worktrees.max-concurrent" type="integer" default="4" minimum="1" maximum="32">
+    <description>How many worktrees the runtime keeps at the same time. At the limit a new demand waits or reuses the current working tree.</description>
+  </policy-definition>
+  <policy-definition id="worktrees.bootstrap.automatic" type="boolean" default="true">
+    <description>Run the bootstrap capability of the project in a new worktree before its first task, so dependencies are installed.</description>
+  </policy-definition>
+  <policy-definition id="worktrees.environment-files.copy" type="boolean" default="false">
+    <description>The runtime copies the untracked environment files of the main working tree into a new worktree, without showing their content to the agent. When false, the owner provides them.</description>
+  </policy-definition>
+  <policy-definition id="worktrees.cleanup.automatic" type="boolean" default="true">
+    <description>Remove the worktree of a demand when the demand reaches its delivery target and the safe cleanup gate passes. When false, worktrees stay until the owner removes them.</description>
+  </policy-definition>
+  <policy-definition id="worktrees.cleanup.delete-merged-branches" type="boolean" default="true">
+    <description>After a worktree is removed, delete its local branch when the integration of every commit is confirmed.</description>
+  </policy-definition>
+  <policy-definition id="worktrees.stale.after-days" type="integer" default="7" minimum="1" maximum="90">
+    <description>Days without activity after which a worktree created by the runtime is reported as stale.</description>
+  </policy-definition>
+  <policy-definition id="worktrees.stale.action" type="enum" default="report">
+    <description>What happens to a stale worktree.</description>
+    <option value="report">It is listed in the workspace health report and kept.</option>
+    <option value="ask">The owner is asked whether to remove it.</option>
+    <option value="remove-when-safe">It is removed when the safe cleanup gate passes, kept and reported otherwise.</option>
+  </policy-definition>
+</policy-catalog>

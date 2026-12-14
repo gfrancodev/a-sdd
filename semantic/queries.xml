@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<query-registry id="queries" version="1.0">
+
+  <query id="tasks.pending" collection="demand.tasks" scope="demand" limit="50" tags="tasks demand">
+    <description>Tasks of the demand that have not started.</description>
+    <expression>//task[@status = 'pending']</expression>
+  </query>
+
+  <query id="tasks.workable" collection="demand.tasks" scope="demand" limit="50" tags="tasks demand">
+    <description>Tasks an executor can act on now, in graph order: ready, being specified, implemented or verified, or sent back for rework.</description>
+    <expression>//task[@status = ('ready', 'specifying', 'specified', 'implementing', 'verifying', 'verified', 'rework-required')]</expression>
+  </query>
+
+  <query id="tasks.unblocked" collection="demand.tasks" scope="demand" limit="50" tags="tasks demand">
+    <description>Pending tasks whose dependencies are all verified, completed or skipped. They become ready next.</description>
+    <expression>//task[@status = 'pending'][every $dependency in dependencies/task-ref/@id satisfies //task[@id = $dependency]/@status = ('verified', 'completed', 'skipped')]</expression>
+  </query>
+
+  <query id="tasks.by-status" collection="demand.tasks" scope="demand" limit="50" tags="tasks demand">
+    <description>Tasks of the demand in one state.</description>
+    <parameter name="status" type="identifier" required="true" pattern="pending|ready|specifying|specified|implementing|verifying|verified|completed|blocked|failed|rework-required|skipped">State of the task state machine.</parameter>
+    <expression>//task[@status = $status]</expression>
+  </query>
+
+  <query id="tasks.count-by-status" collection="demand.tasks" scope="demand" limit="20" tags="tasks demand count">
+    <description>Number of tasks of the demand in each state, as state=count.</description>
+    <expression>for $status in distinct-values(//task/@status) return concat($status, '=', count(//task[@status = $status]))</expression>
+  </query>
+
+  <query id="task.get" collection="demand.tasks" scope="demand" limit="1" tags="tasks demand reference">
+    <description>One task of the task graph: title, objective, dependencies, requirements, write scope and deliverables.</description>
+    <parameter name="task" type="record" required="true">Identifier of the task.</parameter>
+    <expression>//task[@id = $task]</expression>
+  </query>
+
+  <query id="task.write-scope" collection="demand.tasks" scope="demand" limit="100" tags="tasks demand scope">
+    <description>Paths one task may write, as the task graph declares them.</description>
+    <parameter name="task" type="record" required="true">Identifier of the task.</parameter>
+    <expression>//task[@id = $task]/write-scope/path</expression>
+  </query>
+
+  <query id="task.dependencies" collection="demand.tasks" scope="demand" limit="50" tags="tasks demand">
+    <description>Tasks one task depends on, with their state.</description>
+    <parameter name="task" type="record" required="true">Identifier of the task.</parameter>
+    <expression>//task[@id = //task[@id = $task]/dependencies/task-ref/@id]</expression>
+  </query>
+
+  <query id="task.acceptance-criteria" collection="demand.task-specifications" scope="demand" limit="50" tags="tasks demand criteria specification">
+    <description>Acceptance criteria of one task, from its task specification.</description>
+    <parameter name="task" type="record" required="true">Identifier of the task.</parameter>
+    <expression>/specification[@task = $task]/acceptance-criteria/criterion</expression>
+  </query>
+
+  <query id="task.files" collection="demand.task-specifications" scope="demand" limit="100" tags="tasks demand scope specification">
+    <description>Files the specification of one task creates, modifies or deletes.</description>
+    <parameter name="task" type="record" required="true">Identifier of the task.</parameter>
+    <expression>/specification[@task = $task]/implementation/files/file</expression>
+  </query>
+
+  <query id="decisions.open-critical" collection="demand.decisions" scope="demand" limit="50" tags="decisions demand">
+    <description>Critical decisions that are unresolved, conflicting or only inferred. The gate decisions.resolved fails while one exists.</description>
+    <expression>/decision-register/decision[@severity = 'critical'][@status = ('unresolved', 'conflicting', 'inferred')]</expression>
+  </query>
+
+  <query id="decisions.open" collection="demand.decisions" scope="demand" limit="50" tags="decisions demand">
+    <description>Decisions of any severity that are unresolved or conflicting.</description>
+    <expression>/decision-register/decision[@status = ('unresolved', 'conflicting')]</expression>
+  </query>
+
+  <query id="decisions.for-task" collection="demand.decisions" scope="demand" limit="50" tags="decisions demand tasks">
+    <description>Decisions that affect one task.</description>
+    <parameter name="task" type="record" required="true">Identifier of the task.</parameter>
+    <expression>/decision-register/decision[affects/task-ref/@id = $task]</expression>
+  </query>
+
+  <query id="decision.get" collection="demand.decisions" scope="demand" limit="1" tags="decisions demand reference">
+    <description>One decision of the register with its alternatives, selection and justification.</description>
+    <parameter name="id" type="record" required="true">Identifier of the decision.</parameter>
+    <expression>/decision-register/decision[@id = $id]</expression>
+  </query>
+
+  <query id="master.objectives" collection="demand.master" scope="demand" limit="50" tags="specification demand">
+    <description>Objectives of the master specification.</description>
+    <expression>/specification/objectives/objective</expression>
+  </query>
+
+  <query id="master.requirements" collection="demand.master" scope="demand" limit="100" tags="specification demand requirements">
+    <description>Functional and non functional requirements of the master specification.</description>
+    <expression>/specification/requirements/*/requirement</expression>
+  </query>
+
+  <query id="master.acceptance-criteria" collection="demand.master" scope="demand" limit="100" tags="specification demand criteria">
+    <description>Acceptance criteria of the demand, from the master specification.</description>
+    <expression>/specification/acceptance-criteria/criterion</expression>
+  </query>
+
+  <query id="requirement.get" collection="demand.master" scope="demand" limit="1" tags="specification demand requirements reference">
+    <description>One requirement of the master specification.</description>
+    <parameter name="id" type="record" required="true">Identifier of the requirement.</parameter>
+    <expression>/specification/requirements/*/requirement[@id = $id]</expression>
+  </query>
+
+  <query id="criterion.get" collection="demand.master" scope="demand" limit="1" tags="specification demand criteria reference">
+    <description>One acceptance criterion of the master specification.</description>
+    <parameter name="id" type="record" required="true">Identifier of the criterion.</parameter>
+    <expression>/specification/acceptance-criteria/criterion[@id = $id]</expression>
+  </query>
+
+  <query id="criterion.task" collection="demand.task-specifications" scope="demand" limit="5" tags="specification demand criteria reference">
+    <description>One acceptance criterion of a task specification.</description>
+    <parameter name="id" type="record" required="true">Identifier of the criterion.</parameter>
+    <expression>/specification/acceptance-criteria/criterion[@id = $id]</expression>
+  </query>
+
+  <query id="criteria.unproven" collection="demand.task-specifications" scope="demand" limit="100" tags="criteria demand verification evidence">
+    <description>Acceptance criteria of the task specifications without a passing verification that cites evidence.</description>
+    <bind variable="verifications" collection="demand.verifications"/>
+    <expression>for $specification in /specification return $specification/acceptance-criteria/criterion[not(@id = $verifications/verification[@task = $specification/@task]/criterion[@status = 'passed'][evidence]/@id)]</expression>
+  </query>
+
+  <query id="verification.open" collection="demand.verifications" scope="demand" limit="100" tags="criteria demand verification evidence">
+    <description>Criteria of the verification records that did not pass or that cite no evidence.</description>
+    <expression>/verification/criterion[@status != 'passed' or not(evidence)]</expression>
+  </query>
+
+  <query id="traceability.unverified" collection="demand.traceability" scope="demand" limit="100" tags="traceability demand requirements">
+    <description>Requirements whose trace is pending, uncovered or failed.</description>
+    <expression>/traceability/trace[@status != 'verified']</expression>
+  </query>
+
+  <query id="evidence.failed" collection="demand.evidence" scope="demand" limit="50" tags="evidence demand">
+    <description>Evidence records of the demand whose control failed.</description>
+    <expression>/evidence-register/evidence[@status = 'failed']</expression>
+  </query>
+
+  <query id="policy.get" collection="governance.defaults" scope="plugin" limit="1" tags="governance policy reference">
+    <description>One governance policy by identifier: type, default, options and description.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the policy, such as quality.lint.enabled.</parameter>
+    <expression>/policy-catalog/policy-definition[@id = $id]</expression>
+  </query>
+
+  <query id="policy.protocol" collection="protocol.policies" scope="plugin" limit="1" tags="protocol policy reference">
+    <description>One protocol policy by identifier, with its principles, rules, guards and parameters.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the protocol policy, such as policy.recovery.</parameter>
+    <expression>/protocol-policy[@id = $id]</expression>
+  </query>
+
+  <query id="policy.domain" collection="governance.defaults" scope="plugin" limit="100" tags="governance policy">
+    <description>Identifiers of the governance policies of one domain.</description>
+    <parameter name="domain" type="identifier" required="true">Domain of the policy catalog, such as quality or git.</parameter>
+    <expression>/policy-catalog[@domain = $domain]/policy-definition/@id</expression>
+  </query>
+
+  <query id="policy.rules" collection="protocol.policies" scope="plugin" limit="100" tags="protocol policy rules">
+    <description>Rules of one protocol policy, without its principles, guards and parameters.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the protocol policy, such as policy.recovery.</parameter>
+    <expression>/protocol-policy[@id = $id]/rules/*</expression>
+  </query>
+
+  <query id="governance.effective" collection="project.governance" scope="project" limit="5" tags="governance project policy">
+    <description>Value of one policy in the effective governance of the project, with its origin and lock.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the policy.</parameter>
+    <expression>/governance[@layer = 'effective']/domain/policy[@id = $id]</expression>
+  </query>
+
+  <query id="hooks.by-event" collection="protocol.hooks" scope="plugin" limit="50" tags="hooks events">
+    <description>Default hooks of the plugin that run on one lifecycle event, in registry order.</description>
+    <parameter name="event" type="identifier" required="true">Identifier of the lifecycle event, such as task.verify.</parameter>
+    <expression>/hooks/hook[@event = $event]</expression>
+  </query>
+
+  <query id="hooks.project" collection="project.hooks" scope="project" limit="50" tags="hooks events project">
+    <description>Hooks the project declares for one lifecycle event.</description>
+    <parameter name="event" type="identifier" required="true">Identifier of the lifecycle event, such as task.verify.</parameter>
+    <expression>/hooks/hook[@event = $event]</expression>
+  </query>
+
+  <query id="hook.get" collection="protocol.hooks" scope="plugin" limit="1" tags="hooks reference">
+    <description>One default hook of the plugin by identifier.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the hook.</parameter>
+    <expression>/hooks/hook[@id = $id]</expression>
+  </query>
+
+  <query id="event.get" collection="protocol.lifecycle" scope="plugin" limit="1" tags="events reference">
+    <description>One lifecycle event by identifier.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the event.</parameter>
+    <expression>/lifecycle/event[@id = $id]</expression>
+  </query>
+
+  <query id="gates.by-phase" collection="protocol.gates" scope="plugin" limit="50" tags="gates workflows">
+    <description>Gates one phase of a workflow names, with their checks.</description>
+    <parameter name="workflow" type="identifier" required="true">Identifier of the workflow, such as standard.</parameter>
+    <parameter name="phase" type="identifier" required="true">Identifier of the phase, such as execution.</parameter>
+    <bind variable="workflows" collection="protocol.workflows"/>
+    <expression>/gates/gate[@id = $workflows/workflow[@id = $workflow]/phase[@id = $phase]//gate/@ref]</expression>
+  </query>
+
+  <query id="gate.get" collection="protocol.gates" scope="plugin" limit="1" tags="gates reference">
+    <description>One gate by identifier, with its checks and what happens on failure.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the gate, such as task.verification.</parameter>
+    <expression>/gates/gate[@id = $id]</expression>
+  </query>
+
+  <query id="workflow.phases" collection="protocol.workflows" scope="plugin" limit="30" tags="workflows">
+    <description>Phases of one workflow in order, each with its state and instructions.</description>
+    <parameter name="workflow" type="identifier" required="true">Identifier of the workflow, such as standard.</parameter>
+    <expression>/workflow[@id = $workflow]/phase</expression>
+  </query>
+
+  <query id="workflow.get" collection="protocol.workflows" scope="plugin" limit="1" tags="workflows reference">
+    <description>One workflow by identifier.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the workflow.</parameter>
+    <expression>/workflow[@id = $id]</expression>
+  </query>
+
+  <query id="transitions.from" collection="protocol.state-machines" scope="plugin" limit="30" tags="state-machines">
+    <description>Transitions that leave one state of an entity, with the gates and events of each.</description>
+    <parameter name="entity" type="identifier" required="true">Entity of the state machine: project, demand, task, decision, delivery or resource.</parameter>
+    <parameter name="state" type="identifier" required="true">State the entity is in.</parameter>
+    <expression>/state-machine[@entity = $entity]/transitions/transition[tokenize(@from, '\s+') = $state]</expression>
+  </query>
+
+  <query id="condition.get" collection="protocol.conditions" scope="plugin" limit="1" tags="conditions reference">
+    <description>One named condition by identifier.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the condition.</parameter>
+    <expression>/conditions/condition[@id = $id]</expression>
+  </query>
+
+  <query id="principle.get" collection="protocol.constitution" scope="plugin" limit="1" tags="constitution reference">
+    <description>One principle of the constitution by identifier.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the principle.</parameter>
+    <expression>/constitution/principle[@id = $id]</expression>
+  </query>
+
+  <query id="capability.get" collection="registry.capabilities" scope="plugin" limit="1" tags="capabilities reference">
+    <description>One capability of the registry with its providers.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the capability, such as quality.lint.</parameter>
+    <expression>/capabilities/capability[@id = $id]</expression>
+  </query>
+
+  <query id="question.get" collection="questionnaires" scope="plugin" limit="1" tags="questionnaires reference">
+    <description>One question of a questionnaire with its alternatives and recommendation.</description>
+    <parameter name="id" type="record" required="true">Identifier of the question, such as GOV-QA-001.</parameter>
+    <expression>/questionnaire/question[@id = $id]</expression>
+  </query>
+
+  <query id="skill.entry" collection="registry.skills" scope="plugin" limit="1" tags="skills reference">
+    <description>Registry entry of one skill: path, category, description and keywords.</description>
+    <parameter name="id" type="identifier" required="true">Identifier of the skill.</parameter>
+    <expression>/skill-registry/skill[@id = $id]</expression>
+  </query>
+
+  <query id="skill.summary" collection="skills" scope="plugin" limit="2" tags="skills summary">
+    <description>Identity and purpose of one skill.</description>
+    <parameter name="skill" type="identifier" required="true">Identifier of the skill.</parameter>
+    <expression>/skill[@id = $skill]/(identity | purpose)</expression>
+  </query>
+
+  <query id="skill.rules" collection="skills" scope="plugin" limit="60" tags="skills rules">
+    <description>Mandatory rules of one skill: what it requires and what it prohibits.</description>
+    <parameter name="skill" type="identifier" required="true">Identifier of the skill.</parameter>
+    <expression>/skill[@id = $skill]/(rules | prohibitions)/*</expression>
+  </query>
+
+  <query id="skills.by-category" collection="registry.skills" scope="plugin" limit="40" tags="skills">
+    <description>Skills of one category, with description and keywords.</description>
+    <parameter name="category" type="identifier" required="true">Category of the skill registry, such as verification or git.</parameter>
+    <expression>/skill-registry/skill[@category = $category]</expression>
+  </query>
+
+  <query id="skills.categories" collection="registry.skills" scope="plugin" limit="40" tags="skills count">
+    <description>Number of skills in each category, as category=count.</description>
+    <expression>for $category in distinct-values(/skill-registry/skill/@category) return concat($category, '=', count(/skill-registry/skill[@category = $category]))</expression>
+  </query>
+
+  <query id="glossary.term" collection="glossary" scope="plugin" limit="3" tags="glossary reference">
+    <description>Definition of one element or concept of the vocabulary: attributes, semantics, evaluation and enforcement.</description>
+    <parameter name="term" type="name" required="true">Name of the element or identifier of the concept.</parameter>
+    <expression>/glossary/element[@name = $term] | /glossary/concept[@id = $term]</expression>
+  </query>
+
+  <query id="index.kinds" collection="plugin.index" scope="plugin" limit="80" tags="index count">
+    <description>Number of resources of the plugin of each kind, as kind=count.</description>
+    <expression>for $kind in distinct-values(/index/resource/@kind) return concat($kind, '=', count(/index/resource[@kind = $kind]))</expression>
+  </query>
+
+  <query id="index.by-kind" collection="plugin.index" scope="plugin" limit="80" tags="index">
+    <description>Resources of the plugin of one kind, with identifier, path and description.</description>
+    <parameter name="kind" type="identifier" required="true">Kind of the resource, such as skill, workflow or gates.</parameter>
+    <expression>/index/resource[@kind = $kind]</expression>
+  </query>
+
+</query-registry>

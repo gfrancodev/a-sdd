@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="safe-cleanup" version="1.0">
+  <gate id="workspace.safe" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Safe cleanup</title>
+    <description>Nothing of value is lost when the temporary resources of the demand are removed. Removal is never forced.</description>
+    <checks>
+      <workspace-check id="owned-by-runtime" probe="resources-owned-by-runtime">Every resource to remove was created or adopted by the runtime.</workspace-check>
+      <workspace-check id="no-active-lease" probe="no-active-leases">No task of any demand holds a lease on the resources.</workspace-check>
+      <workspace-check id="no-uncommitted-work" probe="worktrees-clean">No worktree has uncommitted changes or relevant untracked files.</workspace-check>
+      <workspace-check id="no-lost-commits" probe="commits-integrated">Every commit is integrated in the target branch or preserved, with the pull request state as the source of truth for squash merges.</workspace-check>
+      <workspace-check id="evidence-preserved" probe="evidence-preserved">The evidence of the demand is stored outside the resources to remove.</workspace-check>
+      <workspace-check id="not-locked" probe="worktrees-unlocked">No worktree is locked.</workspace-check>
+      <policy id="cleanup-allowed" ref="worktrees.cleanup.automatic" resolved="true">Governance states whether automatic cleanup is allowed.</policy>
+    </checks>
+    <on-failure>
+      <action>preserve-resource</action>
+      <action>report-preserved-resource</action>
+    </on-failure>
+  </gate>
+</gates>

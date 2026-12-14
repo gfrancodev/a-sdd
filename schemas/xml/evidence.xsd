@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Evidence records produced by the runtime and the verification of acceptance criteria against them.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+  <xs:include schemaLocation="capability-types.xsd"/>
+
+  <xs:simpleType name="Outcome">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="passed"/>
+      <xs:enumeration value="failed"/>
+      <xs:enumeration value="skipped"/>
+      <xs:enumeration value="not-verified"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="evidence-register">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="evidence" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="command" type="Command" minOccurs="0"/>
+              <xs:element name="summary" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="type" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="command"/>
+                  <xs:enumeration value="attestation"/>
+                  <xs:enumeration value="gate"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="status" type="Outcome" use="required"/>
+            <xs:attribute name="task" type="RecordIdentifier"/>
+            <xs:attribute name="event" type="Identifier"/>
+            <xs:attribute name="hook" type="Identifier"/>
+            <xs:attribute name="capability" type="Identifier"/>
+            <xs:attribute name="subject" type="Reference"/>
+            <xs:attribute name="authority" type="Authority"/>
+            <xs:attribute name="exit-code" type="xs:integer"/>
+            <xs:attribute name="attempt" type="xs:positiveInteger"/>
+            <xs:attribute name="started-at" type="xs:string" use="required"/>
+            <xs:attribute name="duration-ms" type="xs:nonNegativeInteger"/>
+            <xs:attribute name="revision" type="xs:string" use="required"/>
+            <xs:attribute name="tree-state" type="xs:string" use="required"/>
+            <xs:attribute name="output" type="xs:string"/>
+            <xs:attribute name="sha256" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+    </xs:complexType>
+    <xs:unique name="UniqueEvidence">
+      <xs:selector xpath="evidence"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="verification">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="criterion" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="method" type="xs:string"/>
+              <xs:element name="evidence" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="ref" type="RecordIdentifier" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="notes" type="xs:string" minOccurs="0"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="RecordIdentifier" use="required"/>
+            <xs:attribute name="status" type="Outcome" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="demand" type="RecordIdentifier" use="required"/>
+      <xs:attribute name="task" type="RecordIdentifier"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="revision" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

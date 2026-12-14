@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="mcp-servers" version="1.0" scope="harness" domain="mcp">
+
+  <detector id="mcp-claude-code">
+    <description>MCP servers of Claude Code at user scope, in its state file.</description>
+    <match mode="all">
+      <json-value path=".claude.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.claude-code" confidence="medium" strategy="adopt">Claude Code declares MCP servers at user scope. The key may be empty. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-codex">
+    <description>MCP servers of Codex, as tables of its configuration file.</description>
+    <match mode="all">
+      <text-match path=".codex/config.toml" pattern="(?m)^\[mcp_servers\."/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.codex" confidence="high" strategy="adopt">Codex has MCP servers configured. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-copilot">
+    <description>MCP servers of Copilot CLI.</description>
+    <match mode="all">
+      <json-value path=".copilot/mcp-config.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.copilot" confidence="medium" strategy="adopt">Copilot CLI declares MCP servers. The key may be empty. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-cursor">
+    <description>MCP servers of Cursor.</description>
+    <match mode="all">
+      <json-value path=".cursor/mcp.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.cursor" confidence="medium" strategy="adopt">Cursor declares MCP servers. The key may be empty. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-grok-build">
+    <description>MCP servers of Grok Build, as tables of its configuration file.</description>
+    <match mode="all">
+      <text-match path=".grok/config.toml" pattern="(?m)^\[mcp_servers\."/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.grok-build" confidence="high" strategy="adopt">Grok Build has MCP servers configured. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-opencode">
+    <description>MCP servers of OpenCode, in its global configuration file.</description>
+    <match mode="any">
+      <json-value path=".config/opencode/opencode.json" pointer="/mcp"/>
+      <text-match path=".config/opencode/opencode.jsonc" pattern="&quot;mcp&quot;\s*:"/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.opencode" confidence="medium" strategy="adopt">OpenCode declares MCP servers. The key may be empty. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-openclaw">
+    <description>MCP servers of OpenClaw, in its operator configuration.</description>
+    <match mode="all">
+      <json-value path=".openclaw/openclaw.json" pointer="/mcp/servers"/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.openclaw" confidence="medium" strategy="adopt">OpenClaw declares MCP servers. The key may be empty. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-zeroclaw">
+    <description>MCP servers of ZeroClaw, as tables of its configuration file.</description>
+    <match mode="all">
+      <text-match path=".zeroclaw/config.toml" pattern="(?m)^\[\[mcp\.servers\]\]"/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.zeroclaw" confidence="high" strategy="adopt">ZeroClaw has MCP servers configured. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
+  <detector id="mcp-claude-code-managed">
+    <description>MCP servers of Claude Code imposed by an organization.</description>
+    <match mode="any">
+      <file path="/etc/claude-code/managed-mcp.json"/>
+      <file path="/Library/Application Support/ClaudeCode/managed-mcp.json"/>
+      <file path="C:/Program Files/ClaudeCode/managed-mcp.json"/>
+    </match>
+    <yields>
+      <finding id="mcp.managed.claude-code" confidence="high" strategy="none">An organization manages the MCP servers of Claude Code. Servers outside the managed list may be refused.</finding>
+    </yields>
+  </detector>
+
+</detectors>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="deployment" version="1.0">
+  <title>Deployment</title>
+  <description>Who deploys, where, and how a deployment is proven healthy. Every deployment by the agent passes the deployment gate.</description>
+
+  <policy-definition id="deployment.agent-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may deploy and apply infrastructure changes. When false, the guard asks on every such command and the deployment gate waits for the owner.</description>
+  </policy-definition>
+  <policy-definition id="deployment.agent-scope" type="enum" default="development" protected="true">
+    <description>The highest environment the agent may deploy to when deployment by the agent is allowed.</description>
+    <option value="development">Development environments only.</option>
+    <option value="staging">Development and staging.</option>
+    <option value="production">Every environment.</option>
+  </policy-definition>
+  <policy-definition id="deployment.target-environment" type="string" default="production">
+    <description>The environment a change must run in for the delivery state deployed to be reached.</description>
+  </policy-definition>
+  <policy-definition id="deployment.smoke-tests.required" type="boolean" default="true">
+    <description>After a deployment the runtime runs the smoke tests or the health check of the project. Without a passing result the delivery does not reach the state deployed.</description>
+  </policy-definition>
+  <policy-definition id="deployment.observation-minutes" type="integer" default="10" minimum="0" maximum="1440">
+    <description>How long the runtime keeps checking the health signals after a deployment before the delivery reaches the state deployed.</description>
+  </policy-definition>
+  <policy-definition id="deployment.rollback.automatic" type="boolean" default="false" protected="true">
+    <description>The agent may roll back a deployment it made when the checks after deployment fail. When false, it reports the failure and waits.</description>
+  </policy-definition>
+  <policy-definition id="deployment.infrastructure.changes" type="enum" default="ask" protected="true">
+    <description>Whether the agent may edit infrastructure definitions: container files, orchestration manifests and infrastructure as code. Applying them is a deployment.</description>
+    <option value="deny">The agent never edits these files. A task that needs it is blocked.</option>
+    <option value="ask">The agent proposes the change and waits for the owner.</option>
+    <option value="specified">The agent applies the change when the approved master specification names it.</option>
+  </policy-definition>
+</policy-catalog>

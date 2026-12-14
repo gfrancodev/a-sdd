@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<conditions id="conditions" version="1.0">
+
+  <condition id="bootstrap-required" evaluation="deterministic">
+    <description>The project has never been initialized or its protocol version is older than the plugin.</description>
+    <any>
+      <equals field="project.initialized" value="false"/>
+      <equals field="project.protocol-current" value="false"/>
+    </any>
+  </condition>
+
+  <condition id="git-repository" evaluation="deterministic">
+    <description>The project is inside a Git repository.</description>
+    <equals field="project.vcs" value="git"/>
+  </condition>
+
+  <condition id="governance-drifted" evaluation="deterministic">
+    <description>Project files that governance was derived from changed since the last discovery.</description>
+    <equals field="project.fingerprint-current" value="false"/>
+  </condition>
+
+  <condition id="critical-governance-gap" evaluation="deterministic">
+    <description>At least one critical governance question is unresolved.</description>
+    <greater-than field="project.unresolved-critical-questions" value="0"/>
+  </condition>
+
+  <condition id="critical-governance-resolved" evaluation="deterministic">
+    <description>No critical governance question is unresolved.</description>
+    <equals field="project.unresolved-critical-questions" value="0"/>
+  </condition>
+
+  <condition id="specification-approval-by-owner" evaluation="deterministic">
+    <description>Governance reserves the approval of the master specification to the owner.</description>
+    <equals field="governance.agents.specification-approval" value="owner"/>
+  </condition>
+
+  <condition id="merge-needs-owner" evaluation="deterministic">
+    <description>Governance does not let the agent merge.</description>
+    <equals field="governance.git.merge.agent-allowed" value="false"/>
+  </condition>
+
+  <condition id="deploy-needs-owner" evaluation="deterministic">
+    <description>Governance does not let the agent deploy.</description>
+    <equals field="governance.deployment.agent-allowed" value="false"/>
+  </condition>
+
+  <condition id="traceability-required" evaluation="deterministic">
+    <description>The demand has a master specification, so the traceability matrix is mandatory.</description>
+    <not>
+      <condition-ref ref="workflow-is-fast-path"/>
+    </not>
+  </condition>
+
+  <condition id="fast-path-eligible" evaluation="deterministic">
+    <description>Small, low risk demand without critical decisions or breaking changes, in a project that does not demand a full specification.</description>
+    <all>
+      <in field="demand.complexity" values="XS S"/>
+      <equals field="demand.risk" value="low"/>
+      <equals field="demand.critical-decisions" value="0"/>
+      <equals field="demand.breaking-change" value="false"/>
+      <equals field="demand.security-sensitive" value="false"/>
+      <equals field="demand.data-migration" value="false"/>
+      <equals field="governance.engineering.full-specification-required" value="false"/>
+    </all>
+  </condition>
+
+  <condition id="lightweight-eligible" evaluation="deterministic">
+    <description>Contained demand that needs a short plan and a lean master specification, without decision refinement.</description>
+    <all>
+      <in field="demand.complexity" values="XS S M"/>
+      <in field="demand.risk" values="low medium"/>
+      <equals field="demand.critical-decisions" value="0"/>
+      <equals field="demand.breaking-change" value="false"/>
+      <equals field="demand.data-migration" value="false"/>
+      <equals field="governance.engineering.full-specification-required" value="false"/>
+    </all>
+  </condition>
+
+  <condition id="advanced-required" evaluation="deterministic">
+    <description>Demand whose size or risk requires architecture work, parallel tracks and integration gates.</description>
+    <any>
+      <equals field="demand.complexity" value="XL"/>
+      <equals field="demand.risk" value="critical"/>
+      <all>
+        <equals field="demand.complexity" value="L"/>
+        <equals field="demand.risk" value="high"/>
+      </all>
+    </any>
+  </condition>
+
+  <condition id="milestone-required" evaluation="deterministic">
+    <description>Demand delivered in milestones, each one verified and integrated before the next.</description>
+    <equals field="demand.milestones" value="true"/>
+  </condition>
+
+  <condition id="standard-required" evaluation="deterministic">
+    <description>Every demand that is not eligible for a shorter workflow and does not require a larger one.</description>
+    <not>
+      <any>
+        <condition-ref ref="fast-path-eligible"/>
+        <condition-ref ref="lightweight-eligible"/>
+        <condition-ref ref="advanced-required"/>
+        <condition-ref ref="milestone-required"/>
+      </any>
+    </not>
+  </condition>
+
+  <condition id="workflow-is-fast-path" evaluation="deterministic">
+    <description>The demand runs the fast path workflow.</description>
+    <equals field="demand.workflow" value="fast-path"/>
+  </condition>
+
+  <condition id="critical-decisions-resolved" evaluation="deterministic">
+    <description>No critical decision of the demand is unresolved or conflicting.</description>
+    <equals field="demand.unresolved-critical-decisions" value="0"/>
+  </condition>
+
+  <condition id="security-sensitive" evaluation="deterministic">
+    <description>The demand touches authentication, authorization, secrets, cryptography, input handling or dependencies.</description>
+    <equals field="demand.security-sensitive" value="true"/>
+  </condition>
+
+  <condition id="user-interface-affected" evaluation="deterministic">
+    <description>The demand changes a user interface.</description>
+    <equals field="demand.user-interface" value="true"/>
+  </condition>
+
+  <condition id="delegation-beneficial" evaluation="cognitive">
+    <description>The work is independent, has a clear contract and costs less to delegate than to keep in the main context.</description>
+  </condition>
+
+  <condition id="all-eligible-tasks-processed" evaluation="deterministic">
+    <description>No task of the demand is waiting to be executed.</description>
+    <equals field="demand.open-tasks" value="0"/>
+  </condition>
+
+  <condition id="worktree-isolation-enabled" evaluation="deterministic">
+    <description>Governance asks for an isolated worktree for this demand.</description>
+    <in field="governance.worktrees.strategy" values="always per-demand"/>
+  </condition>
+
+  <condition id="pull-request-required" evaluation="deterministic">
+    <description>Governance delivers through pull requests.</description>
+    <equals field="governance.pull-request.required" value="true"/>
+  </condition>
+
+  <condition id="policy-already-confirmed" evaluation="deterministic">
+    <description>The policy a question would set is already confirmed or delegated.</description>
+    <in field="question.policy-status" values="confirmed delegated"/>
+  </condition>
+
+  <condition id="policy-inherited-and-locked" evaluation="deterministic">
+    <description>A higher governance layer locked the policy.</description>
+    <equals field="question.policy-locked" value="true"/>
+  </condition>
+
+  <condition id="policy-detected-with-high-confidence" evaluation="deterministic">
+    <description>Discovery detected the policy value with high confidence.</description>
+    <all>
+      <equals field="question.policy-status" value="detected"/>
+      <equals field="question.policy-confidence" value="high"/>
+    </all>
+  </condition>
+
+  <condition id="active-demand-matches" evaluation="cognitive">
+    <description>The request continues the demand that is already active in this project.</description>
+  </condition>
+
+  <condition id="demand-closed" evaluation="deterministic">
+    <description>The demand reached a terminal state.</description>
+    <in field="demand.state" values="closed cancelled"/>
+  </condition>
+
+  <condition id="demand-blocked" evaluation="deterministic">
+    <description>The demand is blocked and needs its authority.</description>
+    <equals field="demand.state" value="blocked"/>
+  </condition>
+
+  <condition id="demand-closed-or-blocked" evaluation="deterministic">
+    <description>Nothing can advance without the owner or nothing is left to do.</description>
+    <in field="demand.state" values="closed cancelled blocked"/>
+  </condition>
+
+  <condition id="verification-failed" evaluation="deterministic">
+    <description>The last verification of the task failed.</description>
+    <equals field="task.state" value="rework-required"/>
+  </condition>
+
+</conditions>

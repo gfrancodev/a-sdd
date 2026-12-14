@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.provisioning" version="1.0">
+  <description>What happens when a tool is missing. Reuse first, install inside the project before the machine, ask before changing the machine, verify after installing and record what was installed.</description>
+
+  <principles>
+    <principle id="reuse-before-install">A need is a capability. Any installed tool that provides it is used before a new one is installed.</principle>
+    <principle id="discover-before-create">Look for a provider in the project, in the harness and on the machine before proposing an installation.</principle>
+  </principles>
+
+  <rules>
+    <require id="resolve-before-install">Resolve the capability against the providers already recorded and against the tools already installed. Install only when no provider exists.</require>
+    <require id="narrowest-scope-first">Prefer, in this order: a provider that exists, a development dependency of the project installed with its own package manager, an installation private to the plugin, an installation on the machine.</require>
+    <require id="ask-before-the-machine">Ask the owner before each installation on the machine: global packages, system packages and anything that needs elevated privileges. The governance policy resources.provisioning.automatic removes the question only for installations that need no elevated privileges.</require>
+    <require id="project-install-is-a-change">An installation inside the project changes its manifest and its lockfile. It happens inside the write scope of a task and follows the dependency rules of the project.</require>
+    <require id="production-dependency-in-specification">Add a production dependency only when the approved specification contains it. Otherwise open a change request.</require>
+    <require id="trusted-source">Install only from the registry the project already uses or from the official distribution of the vendor, at a pinned version, checking the published checksum or signature when one exists.</require>
+    <require id="verify-after-install">After installing, run the tool for real, resolve the capability again and record it as available only when it ran.</require>
+    <require id="record-installation">Record every installation through the runtime: tool, version, scope, source, who approved and when. An installation made only for the demand is a tracked resource.</require>
+    <require id="manual-instruction-when-denied">When installation is not authorized, give the exact manual instruction and record that the capability has no provider.</require>
+    <require id="missing-tool-never-passes">A control whose tool is missing is skipped with a record, asked or blocked as governance states. It is never recorded as passed.</require>
+    <prohibit id="unauthorized-install">Installing on the machine without the approval this policy requires.</prohibit>
+    <prohibit id="duplicate-tool">Installing a second tool for a capability the project already provides.</prohibit>
+    <prohibit id="silent-upgrade">Upgrading or replacing an installed tool to fit the demand. Propose the upgrade or isolate another version inside the project.</prohibit>
+    <prohibit id="change-user-shell">Editing shell profiles, the search path or any global configuration of the user.</prohibit>
+    <prohibit id="run-unread-installer">Piping a downloaded script into a shell.</prohibit>
+    <prohibit id="install-outside-local">Installing anything in a shared, remote or production environment.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="the tool is installed and runs" then="reuse">Record it as the provider.</case>
+    <case when="another installed tool provides the same capability" then="reuse">Check that it covers what the control needs, then record it as the provider.</case>
+    <case when="the environment forbids installation or the approval was denied" then="instruct">Give the manual instruction and apply the missing tool rule.</case>
+    <case when="the installed version is incompatible" then="propose">Propose the upgrade, or install the needed version inside the project.</case>
+    <case when="an optional tool is missing" then="recommend">Recommend it only when it changes the result of the demand. Do not install it.</case>
+    <case when="the installation needs elevated privileges" then="ask">A specific approval for that command, every time.</case>
+    <case when="a mandatory tool is missing and can be a development dependency of the project" then="install-in-project">Inside the write scope of a task, with the package manager of the project.</case>
+    <case when="a mandatory tool is missing and only the machine can hold it" then="ask">Present the tool, the version, the source, the scope and the command.</case>
+    <default>Do not install.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="verification.timeout-seconds" value="60">Time allowed for the run that proves an installed tool works.</parameter>
+  </parameters>
+
+</protocol-policy>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification demand="DEMAND-004" task="TASK-006" version="1.0" revision="c5d88b877a583f15b46aee2d9ffca892f9840856">
+  <criterion id="AC-001" status="passed">
+    <method>attestation</method>
+    <evidence ref="EV-000066"></evidence>
+    <notes>asdd governance compile produces the effective governance from the default layers with a stable hash</notes>
+  </criterion>
+  <criterion id="AC-002" status="passed">
+    <method>test.unit</method>
+    <evidence ref="EV-000072"></evidence>
+    <notes>exit code 0</notes>
+  </criterion>
+</verification>

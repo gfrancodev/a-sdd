@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow id="advanced" version="1.0" entity="demand" enters-from="classified" continues-with="delivery">
+  <description>Standard flow reinforced for large or critical demands: explicit architecture, change control, parallel tracks with isolated write scopes and integration verification.</description>
+  <applicability condition="advanced-required"/>
+  <phase id="understanding" state="understanding">
+    <use-skill ref="project-discovery"/>
+    <use-skill ref="brainstorming"/>
+    <use-skill ref="context-management"/>
+  </phase>
+  <phase id="planning" state="planning">
+    <use-skill ref="planning"/>
+    <use-skill ref="architecture"/>
+    <use-skill ref="concurrency-management"/>
+    <produce artifact="task-graph"/>
+    <gate ref="planning.complete"/>
+  </phase>
+  <phase id="refinement" state="refinement">
+    <use-skill ref="decision-refinement"/>
+    <use-skill ref="security"/>
+    <use-skill ref="data-governance"/>
+    <repeat until="critical-decisions-resolved" max="20">
+      <action evaluation="cognitive">identify-unresolved-decisions</action>
+      <action evaluation="cognitive">investigate-evidence</action>
+      <question ref="demand-decisions"/>
+      <persist artifact="decision-register"/>
+      <action evaluation="cognitive">reconcile-plan</action>
+    </repeat>
+    <gate ref="decisions.resolved"/>
+  </phase>
+  <phase id="specification" state="specification">
+    <use-skill ref="specification"/>
+    <produce artifact="master-specification"/>
+    <gate ref="master-spec.valid"/>
+    <gate ref="demand.definition-of-ready"/>
+    <gate ref="demand.authorized"/>
+  </phase>
+  <phase id="execution" state="execution">
+    <for-each source="eligible-tasks" strategy="parallel-by-write-scope">
+      <use-skill ref="specification"/>
+      <produce artifact="task-specification"/>
+      <gate ref="task-spec.valid"/>
+      <resolve-capability ref="task.execution"/>
+      <use-skill ref="agent-routing"/>
+      <delegate when="delegation-beneficial">
+        <scope>One task and its declared write scope.</scope>
+        <isolation context="separate" workspace="worktree" write-scope="task"/>
+      </delegate>
+      <execute/>
+      <emit event="task.verify"/>
+      <use-skill ref="verification"/>
+      <gate ref="task.verification"/>
+      <gate ref="task.definition-of-done"/>
+      <checkpoint/>
+    </for-each>
+    <use-skill ref="change-control"/>
+    <gate ref="all-required-tasks-verified"/>
+  </phase>
+  <phase id="verification" state="verification">
+    <emit event="demand.verify"/>
+    <use-skill ref="testing"/>
+    <use-skill ref="security"/>
+    <use-skill ref="traceability"/>
+    <use-skill ref="audit"/>
+    <gate ref="all-original-objectives-validated"/>
+    <gate ref="security.clean"/>
+  </phase>
+</workflow>

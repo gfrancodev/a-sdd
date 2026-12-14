@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.specifications" version="1.0">
+
+  <concept id="lease" category="execution">
+    <definition>The exclusive assignment of a task to one executor while the task is being implemented.</definition>
+    <semantics>The runtime grants the lease and checks it in the task.ready gate. A task is leased to exactly one executor at a time, and the write scopes of two leased tasks never overlap. Work on a task only while holding its lease, and change only what is inside its write scope.</semantics>
+  </concept>
+
+  <element name="specification" category="specification" context="root">
+    <definition>The contract of a demand, called master, or of one task, called task.</definition>
+    <attributes>
+      <attribute name="type" type="text" required="true">master for the contract of a whole demand, task for the contract of one task. The value selects the schema.</attribute>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the specification.</attribute>
+      <attribute name="demand" type="record-identifier" required="true">Demand the specification belongs to.</attribute>
+      <attribute name="task" type="record-identifier">Task the specification belongs to. Only in a task specification.</attribute>
+      <attribute name="version" type="version" required="true">Version of the specification.</attribute>
+      <attribute name="status" type="enumeration" required="true">draft while it is being written, approved when it may be executed, superseded when a newer version replaced it.</attribute>
+    </attributes>
+    <semantics>A master specification is the complete contract of a demand. Nothing is implemented before it is approved, and once approved it changes only through an approved change request. A task specification is the contract of one task, written right before the task is implemented with what the earlier tasks taught, and it never contradicts its master specification. Implement only what an approved specification states. No other document is a specification.</semantics>
+    <evaluation>hybrid</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="metadata" category="specification" context="specification">
+    <definition>The identification of a master specification: title, source, date, classification and approval.</definition>
+    <semantics>Recorded facts about the specification. The complexity, the risk and the workflow repeat the classification of the demand.</semantics>
+  </element>
+
+  <element name="created-at" category="specification" context="metadata">
+    <definition>The date a master specification was created.</definition>
+    <semantics>Informative. It is not used to judge whether evidence is current.</semantics>
+  </element>
+
+  <element name="complexity" category="specification" context="exclude include metadata">
+    <definition>The size class of a demand: XS, S, M, L or XL.</definition>
+    <semantics>Inside metadata it records the classified complexity, which together with the risk decides the workflow. Inside include and exclude of a skill it limits the skill to demands of that class.</semantics>
+  </element>
+
+  <element name="risk" category="specification" context="metadata risks">
+    <definition>The risk level of a demand, or one identified risk.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier">Record identifier of the risk. Only inside risks.</attribute>
+      <attribute name="severity" type="enumeration">critical, high, medium, low or informational. Only inside risks.</attribute>
+    </attributes>
+    <semantics>Inside metadata it is the classified risk level of the demand: low, medium, high or critical. Inside risks it describes one thing that can go wrong and its mitigation. Apply the mitigation while implementing and report a risk that materializes.</semantics>
+  </element>
+
+  <element name="context" category="specification" context="decision question specification">
+    <definition>The background a reader needs before the rest makes sense.</definition>
+    <semantics>In a specification it describes the situation the work starts from. In a decision it states why the decision is needed. In a question it explains to the person what is at stake. Background only: it adds no requirement.</semantics>
+  </element>
+
+  <element name="problem" category="specification" context="specification">
+    <definition>The problem that the demand solves.</definition>
+    <semantics>Use it to judge whether a solution addresses the cause. It adds no requirement.</semantics>
+  </element>
+
+  <element name="objectives" category="specification" context="specification">
+    <definition>The outcomes that the demand must achieve.</definition>
+    <semantics>Every functional requirement serves at least one objective and every objective has at least one requirement. The master-spec.valid gate checks both.</semantics>
+  </element>
+
+  <element name="objective" category="specification" context="closure demand objectives specification task trace">
+    <definition>An outcome to achieve: of a demand, of a task, or a link to one in a record.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier">Record identifier of the objective. Only inside objectives.</attribute>
+      <attribute name="ref" type="record-identifier">Record identifier of the objective. Only inside closure and trace.</attribute>
+      <attribute name="status" type="text">Whether the objective was achieved. Only inside closure and trace.</attribute>
+    </attributes>
+    <semantics>Inside objectives it defines an outcome that requirements, tasks, criteria and evidence trace back to. In a demand record, a task or a task specification it states in text what that unit must achieve. Inside closure it records whether the objective was validated. Inside trace it links a requirement to the objective it serves.</semantics>
+  </element>
+
+  <element name="current-state" category="specification" context="specification">
+    <definition>The situation before the demand.</definition>
+    <semantics>The starting point of the reasoning. Check it against the repository instead of assuming it.</semantics>
+  </element>
+
+  <element name="target-state" category="specification" context="specification">
+    <definition>The situation after the demand is delivered.</definition>
+    <semantics>The direction of the work. Reaching it is proven through the acceptance criteria, not by this text.</semantics>
+  </element>
+
+  <element name="scope" category="specification" context="authority delegate specification">
+    <definition>The boundary of what is included: in a demand, in a delegation or in the authority of an agent.</definition>
+    <attributes>
+      <attribute name="id" type="reference">Identifier of the scope statement. Only inside delegate.</attribute>
+      <attribute name="ref" type="reference">Identifier of a scope defined elsewhere. Only inside delegate.</attribute>
+    </attributes>
+    <semantics>Inside a master specification it lists, as items, what the demand includes. Work outside it is not done without change control. Inside delegate it states in text what the delegated agent may work on. Inside authority of an agent it names the scope that the authority covers.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="out-of-scope" category="specification" context="specification">
+    <definition>What the demand explicitly excludes.</definition>
+    <semantics>Do not implement a listed item, even when it looks related or easy. A request to include one goes through change control.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="item" category="specification" context="out-of-scope scope">
+    <definition>One entry of a scope or an out-of-scope list.</definition>
+    <semantics>Read each item as a separate boundary statement.</semantics>
+  </element>
+
+  <element name="requirements" category="specification" context="specification task">
+    <definition>The requirements of a demand, or the requirements that a task covers.</definition>
+    <semantics>Inside a master specification it holds the functional and the non-functional requirements. Inside a task of the task graph it lists, by reference, the requirements that the task implements. Every functional requirement is covered by at least one task.</semantics>
+  </element>
+
+  <element name="functional" category="specification" context="requirements">
+    <definition>The requirements that state what the result must do.</definition>
+    <semantics>Each one serves an objective and has at least one acceptance criterion. Implement all of them.</semantics>
+  </element>
+
+  <element name="non-functional" category="specification" context="requirements">
+    <definition>The requirements that state qualities and limits of the result.</definition>
+    <semantics>They apply to every task. A solution that meets the functional requirements and breaks one of these is not acceptable.</semantics>
+  </element>
+
+  <element name="requirement" category="specification" context="environment-requirements functional non-functional">
+    <definition>Something that must be true: of the delivered result, or of the machine the plugin runs on.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Record identifier in a specification. Identifier in environment requirements.</attribute>
+      <attribute name="objective" type="record-identifier-list">Objectives that the requirement serves, separated by spaces. Only for functional requirements.</attribute>
+      <attribute name="detector" type="identifier">Detector that checks the requirement. Only in environment requirements.</attribute>
+      <attribute name="level" type="enumeration">required, recommended or optional. Only in environment requirements.</attribute>
+      <attribute name="minimum-version" type="text">Lowest accepted version. Only in environment requirements.</attribute>
+      <attribute name="enables" type="text">What becomes available when the requirement is met. Only in environment requirements.</attribute>
+    </attributes>
+    <semantics>In a master specification it is a verifiable statement about the result: implement it, cover it with a task and prove it through an acceptance criterion. In environment-requirements it is a tool or a condition of the machine. The runtime checks it with the detector, and when one with level required is missing, what it enables is not available.</semantics>
+  </element>
+
+  <element name="business-rules" category="specification" context="specification">
+    <definition>The rules of the business domain that the result must respect.</definition>
+    <semantics>They hold in every task. When a requirement seems to contradict one, stop and resolve the contradiction before implementing.</semantics>
+  </element>
+
+  <element name="constraints" category="specification" context="specification">
+    <definition>The limits on how the work may be done.</definition>
+    <semantics>Every constraint binds every task of the demand, or the task in a task specification.</semantics>
+  </element>
+
+  <element name="constraint" category="specification" context="constraints">
+    <definition>One limit on how the work may be done.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier">Record identifier of the constraint. Only in a master specification.</attribute>
+    </attributes>
+    <semantics>Stay inside it. A solution that needs to break a constraint requires a change request first.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="assumptions" category="specification" context="specification">
+    <definition>What the specification takes as true without proof.</definition>
+    <semantics>They are recorded so that they can be challenged. Each one is a risk until confirmed.</semantics>
+  </element>
+
+  <element name="assumption" category="specification" context="assumptions">
+    <definition>One thing taken as true without proof.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the assumption.</attribute>
+    </attributes>
+    <semantics>Work as if it holds. When evidence shows it is false, stop and raise a change request instead of adapting silently.</semantics>
+  </element>
+
+  <element name="architecture" category="specification" context="specification">
+    <definition>The components of the solution and what each one answers for.</definition>
+    <semantics>Place the work in the components listed here. A new component or a moved responsibility is a change to the specification.</semantics>
+  </element>
+
+  <element name="component" category="specification" context="affected-components architecture">
+    <definition>One part of the solution.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the component. Only inside architecture.</attribute>
+    </attributes>
+    <semantics>Inside architecture it defines a component and its responsibility. Inside affected-components of a task specification it names a component that the task changes.</semantics>
+  </element>
+
+  <element name="technical-contracts" category="specification" context="specification">
+    <definition>The interfaces and data contracts that the demand creates or changes.</definition>
+    <semantics>Tasks that produce or consume a listed contract implement it exactly as written.</semantics>
+  </element>
+
+  <element name="risks" category="specification" context="specification">
+    <definition>The risks identified for the demand.</definition>
+    <semantics>Read them before planning and before each task that touches a risky area.</semantics>
+  </element>
+
+  <element name="execution-policy" category="specification" context="specification">
+    <definition>The autonomy the agent has while executing the demand, and its limits.</definition>
+    <semantics>It applies to this demand only. Execute without interruption inside it, stop for approval at the listed conditions and never do a prohibited action. It never widens the authority model or governance.</semantics>
+  </element>
+
+  <element name="autonomy" category="specification" context="execution-policy">
+    <definition>How much the agent decides alone while executing the demand.</definition>
+    <attributes>
+      <attribute name="level" type="identifier" required="true">Identifier of the granted autonomy level.</attribute>
+    </attributes>
+    <semantics>Act within the granted level. The authority model and governance still apply.</semantics>
+  </element>
+
+  <element name="require-approval" category="specification" context="execution-policy">
+    <definition>The conditions under which the agent stops for approval during the execution.</definition>
+    <semantics>When a listed condition holds, stop, state the situation with evidence and wait for the authority.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="acceptance-criteria" category="specification" context="demand specification">
+    <definition>The verifiable statements that prove the work is done.</definition>
+    <semantics>Every criterion ends as passed, with evidence, before the task or the demand is verified. In a master specification every functional requirement has at least one criterion.</semantics>
+  </element>
+
+  <element name="criterion" category="specification" context="acceptance-criteria trace verification">
+    <definition>A verifiable statement of acceptance, its verification result, or a link to it.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier">Record identifier of the criterion. Inside the verification section of a skill, an identifier local to the skill.</attribute>
+      <attribute name="requirement" type="record-identifier-list">Requirements that the criterion proves, separated by spaces. Only in a specification.</attribute>
+      <attribute name="capability" type="identifier">Capability whose run proves the criterion. Without it the criterion is proven by inspection and attested.</attribute>
+      <attribute name="status" type="enumeration or text">In a verification record: passed, failed, skipped or not-verified. In a trace, the state of the link.</attribute>
+      <attribute name="ref" type="reference">Record identifier of the criterion inside trace. In a skill, the identifier of a criterion defined elsewhere.</attribute>
+      <attribute name="when" type="text">Free text that says when the criterion applies. Only in a skill.</attribute>
+    </attributes>
+    <semantics>Inside acceptance-criteria it defines what must be observed for the work to be accepted. Inside a verification record it holds the result for that criterion, with the method and the evidence. Only the runtime sets passed, and only with evidence on the current revision. Inside trace it links a requirement to a criterion. Inside the verification section of a skill it states what must be true before the skill is finished.</semantics>
+    <evaluation>hybrid</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>fix-the-work</action>
+      <action>verify-again</action>
+    </on-failure>
+  </element>
+
+  <element name="verification-strategy" category="specification" context="specification">
+    <definition>How the demand as a whole will be verified.</definition>
+    <semantics>Each method names a way of proving the result. Plan the verification of the tasks accordingly.</semantics>
+  </element>
+
+  <element name="definition-of-done" category="specification" context="specification">
+    <definition>The conditions that must all hold before a task or a demand is complete.</definition>
+    <semantics>Every require inside it must hold. The runtime evaluates completion through the definition of done gates. The agent never declares done.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="parent-specification" category="specification" context="specification">
+    <definition>The master specification that a task specification belongs to.</definition>
+    <attributes>
+      <attribute name="ref" type="record-identifier" required="true">Record identifier of the master specification.</attribute>
+    </attributes>
+    <semantics>The task specification inherits every requirement, rule and constraint of its parent and never contradicts it. The task-spec.valid gate checks the reference.</semantics>
+  </element>
+
+  <element name="dependencies" category="planning" context="specification task">
+    <definition>The tasks that must be verified before a task starts.</definition>
+    <semantics>The runtime makes a task ready only when every task it depends on is verified, completed or skipped.</semantics>
+  </element>
+
+  <element name="task-ref" category="planning" context="affects dependencies">
+    <definition>A reference to a task.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the task.</attribute>
+    </attributes>
+    <semantics>Inside dependencies the referenced task comes first. Inside affects of a decision it names a task that the decision changes.</semantics>
+  </element>
+
+  <element name="requirement-references" category="specification" context="specification">
+    <definition>The requirements of the master specification that a task specification implements.</definition>
+    <semantics>The task implements exactly these requirements. Each reference must exist in the master specification.</semantics>
+  </element>
+
+  <element name="requirement-ref" category="specification" context="requirement-references requirements">
+    <definition>A reference to a requirement of the master specification.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the requirement.</attribute>
+    </attributes>
+    <semantics>It ties the task to the requirement for traceability. The gates reject a reference to a requirement that does not exist.</semantics>
+  </element>
+
+  <element name="implementation" category="specification" context="specification">
+    <definition>How a task will be built: components, files, contracts, approach and steps.</definition>
+    <semantics>Follow it. When the plan proves wrong, update the task specification before changing course.</semantics>
+  </element>
+
+  <element name="affected-components" category="specification" context="implementation">
+    <definition>The components that a task changes.</definition>
+    <semantics>Limit the change to these components.</semantics>
+  </element>
+
+  <element name="files" category="specification" context="agent-manifest implementation">
+    <definition>A list of files: the files of an agent, or the files that a task changes.</definition>
+    <semantics>Inside agent-manifest it lists the files that make up the agent. Inside implementation of a task specification it lists the files that the task will create, modify or delete.</semantics>
+  </element>
+
+  <element name="contracts" category="specification" context="implementation">
+    <definition>The contracts that a task touches.</definition>
+    <semantics>Keep each listed contract compatible, or change it exactly as the master specification states.</semantics>
+  </element>
+
+  <element name="technical-approach" category="specification" context="implementation">
+    <definition>The way the task will be solved, and why.</definition>
+    <semantics>Implement along this approach. It follows the conventions of the project and the decisions already recorded.</semantics>
+  </element>
+
+  <element name="implementation-steps" category="specification" context="implementation">
+    <definition>The planned order of the work of a task.</definition>
+    <semantics>Do the steps in order. They are a plan for the agent, not checks: verification is done through the acceptance criteria.</semantics>
+  </element>
+
+  <element name="edge-cases" category="specification" context="specification">
+    <definition>The unusual inputs and states that a task must handle.</definition>
+    <semantics>Handle every listed case in the implementation and cover it in the tests.</semantics>
+  </element>
+
+  <element name="security" category="specification" context="specification">
+    <definition>The security considerations of a task.</definition>
+    <semantics>Treat each one as a requirement of the task: address it in the implementation and check it in the verification.</semantics>
+  </element>
+
+  <element name="deliverables" category="planning" context="specification task">
+    <definition>What a task must produce.</definition>
+    <semantics>The task is not finished while a listed deliverable is missing.</semantics>
+  </element>
+
+  <element name="deliverable" category="planning" context="deliverables">
+    <definition>One thing a task produces, such as a file, a module or a document.</definition>
+    <semantics>Produce it inside the write scope of the task.</semantics>
+  </element>
+
+  <element name="test-cases" category="specification" context="specification">
+    <definition>The tests that a task must have.</definition>
+    <semantics>Write every listed test. Together they cover the acceptance criteria that a test can prove.</semantics>
+  </element>
+
+  <element name="test-case" category="specification" context="test-cases">
+    <definition>One test to write.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the test case.</attribute>
+      <attribute name="criterion" type="record-identifier-list">Acceptance criteria that the test proves, separated by spaces.</attribute>
+    </attributes>
+    <semantics>Implement the test as described. A passing run of it is evidence for the criteria it names.</semantics>
+  </element>
+
+  <element name="verification-commands" category="specification" context="specification">
+    <definition>The capabilities that the runtime runs to verify a task.</definition>
+    <semantics>The runtime runs each one during the verification of the task and records the result as evidence. Do not run substitutes by hand in their place.</semantics>
+  </element>
+
+  <element name="rollback-strategy" category="specification" context="specification">
+    <definition>How the changes of a task are undone when they must be.</definition>
+    <semantics>Follow it when the task fails beyond recovery or when its change must be reverted.</semantics>
+  </element>
+
+  <element name="task-graph" category="planning" context="root specification">
+    <definition>The tasks of a demand and their dependencies.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier">Demand the task graph belongs to. Only on the root.</attribute>
+      <attribute name="specification" type="record-identifier">Master specification the tasks implement. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the task graph. Only on the root.</attribute>
+      <attribute name="ref" type="path">Path of the task graph document. Only inside a master specification.</attribute>
+    </attributes>
+    <semantics>As a root it lists the tasks, alone or grouped in milestones. The runtime derives from it which tasks are eligible. The status attributes are a projection of the state held by the runtime: never edit them to move a task. Inside a master specification it points to that document.</semantics>
+  </element>
+
+  <element name="milestone" category="planning" context="task-graph">
+    <definition>A group of tasks that is verified together.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the milestone.</attribute>
+      <attribute name="title" type="text" required="true">Short heading of the milestone.</attribute>
+    </attributes>
+    <semantics>A milestone is reached when every task in it is verified. In a workflow that delivers by milestones, finish one milestone before starting the next.</semantics>
+  </element>
+
+  <element name="task" category="planning" context="checkpoint milestone task-graph trace">
+    <definition>A unit of work with one objective, or a reference to one.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier">Record identifier of the task. Only in the task graph and in a checkpoint.</attribute>
+      <attribute name="status" type="enumeration">In the task graph: pending, ready, specifying, specified, implementing, verifying, verified, completed, blocked, failed, rework-required or skipped. In a trace, the state of the link.</attribute>
+      <attribute name="priority" type="enumeration">critical, high, medium or low. Only in the task graph.</attribute>
+      <attribute name="required" type="boolean">false when the demand can be complete without the task. Only in the task graph.</attribute>
+      <attribute name="state" type="identifier">State of the task when the checkpoint was recorded. Only inside checkpoint.</attribute>
+      <attribute name="ref" type="record-identifier">Record identifier of the task. Only inside trace.</attribute>
+    </attributes>
+    <semantics>In the task graph it defines a task: objective, dependencies, requirements covered, write scope and deliverables. It is implemented only while leased and inside its write scope, and it never goes from implementing to completed without verification. Inside checkpoint it records the state of a task at that point. Inside trace it links a requirement to a task that implements it.</semantics>
+  </element>
+
+  <element name="write-scope" category="planning" context="task">
+    <definition>The paths that a task is allowed to change.</definition>
+    <semantics>While implementing the task, change only files under the listed paths. The runtime compares the changed files with the write scope during verification, and tasks with overlapping write scopes never run at the same time.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>revert-what-is-outside-the-scope</action>
+      <action>request-a-change-when-the-scope-is-wrong</action>
+    </on-failure>
+  </element>
+
+  <element name="path" category="planning" context="write-scope">
+    <definition>One path or pattern of a write scope.</definition>
+    <semantics>A file is inside the write scope when it matches one of the paths.</semantics>
+  </element>
+
+  <element name="project" category="record" context="root">
+    <definition>The record of a project under the process.</definition>
+    <attributes>
+      <attribute name="id" type="text" required="true">Identifier of the project.</attribute>
+      <attribute name="version" type="version" required="true">Version of the record.</attribute>
+      <attribute name="protocol" type="version" required="true">Version of the protocol the project was initialized with.</attribute>
+      <attribute name="profile" type="identifier" required="true">Governance profile of the project.</attribute>
+      <attribute name="state" type="identifier" required="true">State of the project in its state machine.</attribute>
+      <attribute name="initialized-at" type="text" required="true">When the project was initialized.</attribute>
+    </attributes>
+    <semantics>Written by the runtime. A project that was never initialized, or whose protocol is older than the plugin, is bootstrapped before any demand.</semantics>
+  </element>
+
+  <element name="repository" category="record" context="project">
+    <definition>The version control facts of a project.</definition>
+    <attributes>
+      <attribute name="vcs" type="identifier" required="true">Version control system, such as git.</attribute>
+      <attribute name="default-branch" type="text">Name of the default branch.</attribute>
+      <attribute name="provider" type="identifier">Hosting provider of the repository.</attribute>
+    </attributes>
+    <semantics>Discovered, not asked. The Git and delivery behavior follow these facts and governance.</semantics>
+  </element>
+
+  <element name="maturity" category="record" context="project">
+    <definition>How established a project is.</definition>
+    <attributes>
+      <attribute name="level" type="identifier" required="true">Identifier of the maturity level.</attribute>
+    </attributes>
+    <semantics>Set by discovery. It tells how much already exists to adopt before anything is created.</semantics>
+  </element>
+
+  <element name="demand" category="record" context="root">
+    <definition>The record of one request being conducted to delivery.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the demand.</attribute>
+      <attribute name="version" type="version" required="true">Version of the record.</attribute>
+      <attribute name="state" type="identifier" required="true">State of the demand in its state machine.</attribute>
+      <attribute name="delivery" type="identifier" required="true">Delivery state the demand has reached.</attribute>
+      <attribute name="delivery-target" type="identifier" required="true">Delivery state at which the demand is complete, as governance defines it.</attribute>
+      <attribute name="created-at" type="text" required="true">When the demand was recorded.</attribute>
+      <attribute name="updated-at" type="text" required="true">When the record last changed.</attribute>
+    </attributes>
+    <semantics>Written by the runtime. It holds the request, the classification, the objective, the acceptance criteria and the workspace. The demand is complete when its delivery reaches the delivery target, not when the code is written.</semantics>
+  </element>
+
+  <element name="request" category="record" context="demand">
+    <definition>The request as the person made it.</definition>
+    <semantics>Keep it unchanged. Every objective traces back to it.</semantics>
+  </element>
+
+  <element name="classification" category="record" context="demand">
+    <definition>The type, complexity, risk and workflow of a demand.</definition>
+    <attributes>
+      <attribute name="type" type="identifier" required="true">Kind of demand, such as feature or fix.</attribute>
+      <attribute name="complexity" type="enumeration" required="true">XS, S, M, L or XL.</attribute>
+      <attribute name="risk" type="enumeration" required="true">low, medium, high or critical.</attribute>
+      <attribute name="workflow" type="identifier" required="true">Workflow selected for the demand.</attribute>
+    </attributes>
+    <semantics>The agent proposes type, complexity and risk with a rationale. The runtime selects the workflow from them through the named conditions. A wrong classification is corrected through the runtime, never by following another workflow by hand.</semantics>
+    <evaluation>hybrid</evaluation>
+  </element>
+
+  <element name="field" category="record" context="classification expect">
+    <definition>A named value: a fact of a classification, or an expected value in an evaluation.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Name of the fact, such as breaking-change. Only inside classification.</attribute>
+      <attribute name="value" type="text">Value of the fact. Only inside classification.</attribute>
+      <attribute name="path" type="text">Location of the value in the structured output of the command. Only inside expect.</attribute>
+      <attribute name="equals" type="text">Value expected at that location. Only inside expect.</attribute>
+    </attributes>
+    <semantics>Inside classification it records one fact about the demand, which named conditions read as demand followed by the name of the fact. Inside expect of an evaluation step it passes when the output of the command has the expected value at the path.</semantics>
+  </element>
+
+  <element name="rationale" category="record" context="classification">
+    <definition>Why the demand was classified as it was.</definition>
+    <semantics>State the facts that justify the type, the complexity and the risk, so that the classification can be reviewed.</semantics>
+  </element>
+
+  <element name="baseline" category="record" context="root">
+    <definition>The state of the repository when a demand started.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier" required="true">Demand the baseline belongs to.</attribute>
+      <attribute name="version" type="version" required="true">Version of the record.</attribute>
+      <attribute name="revision" type="text" required="true">Revision of the repository at capture.</attribute>
+      <attribute name="branch" type="text" required="true">Branch at capture.</attribute>
+      <attribute name="tree-state" type="text" required="true">State of the working tree at capture, such as clean or dirty.</attribute>
+      <attribute name="governance-hash" type="text" required="true">Hash of the effective governance at capture.</attribute>
+      <attribute name="captured-at" type="text" required="true">When the baseline was captured.</attribute>
+    </attributes>
+    <semantics>Captured by the runtime before the execution. A failure that already exists in the baseline is older than the demand: record it as technical debt, keep the control active and do not attribute it to the change.</semantics>
+  </element>
+
+  <element name="check" category="record" context="baseline">
+    <definition>The result of one capability at the time the baseline was captured.</definition>
+    <attributes>
+      <attribute name="capability" type="identifier" required="true">Capability that was run.</attribute>
+      <attribute name="status" type="text" required="true">Result of the run.</attribute>
+      <attribute name="evidence" type="record-identifier">Evidence record of the run.</attribute>
+    </attributes>
+    <semantics>It tells whether a control already failed before the demand changed anything.</semantics>
+  </element>
+
+  <element name="change-control-register" category="record" context="root">
+    <definition>The register of the requests to change an approved master specification.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier" required="true">Demand the register belongs to.</attribute>
+      <attribute name="version" type="version" required="true">Version of the register.</attribute>
+    </attributes>
+    <semantics>An approved master specification is reopened only through an approved change recorded here. The change.approved gate checks it.</semantics>
+  </element>
+
+  <element name="change" category="record" context="change-control-register">
+    <definition>One request to change an approved specification.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the change.</attribute>
+      <attribute name="type" type="identifier" required="true">Kind of change, such as scope or requirement.</attribute>
+      <attribute name="status" type="enumeration" required="true">proposed when it awaits a decision, approved when it may be applied, rejected when it will not be applied, applied when the specification was updated.</attribute>
+      <attribute name="authority" type="enumeration" required="true">Who decides the change: user, owner, maintainer, organization, agent or runtime.</attribute>
+      <attribute name="created-at" type="text" required="true">When the change was requested.</attribute>
+    </attributes>
+    <semantics>Describe the change and its impact, then wait for the stated authority. Apply it only when approved. A rejected change is not implemented.</semantics>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="resolution" category="record" context="change">
+    <definition>How a change request was decided and what was done about it.</definition>
+    <semantics>Recorded when the change is approved, rejected or applied.</semantics>
+  </element>
+
+  <element name="technical-debt-register" category="record" context="root">
+    <definition>The register of known shortcomings that were not fixed.</definition>
+    <attributes>
+      <attribute name="version" type="version" required="true">Version of the register.</attribute>
+    </attributes>
+    <semantics>Record debt here instead of hiding it or fixing it outside the approved scope. Debt never excuses a failing control of the current change.</semantics>
+  </element>
+
+  <element name="debt" category="record" context="technical-debt-register">
+    <definition>One known shortcoming.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the debt.</attribute>
+      <attribute name="severity" type="enumeration" required="true">critical, high, medium, low or informational.</attribute>
+      <attribute name="origin" type="enumeration" required="true">preexisting when it was there before the demand, introduced when the demand created it.</attribute>
+      <attribute name="demand" type="record-identifier">Demand during which the debt was found or created.</attribute>
+      <attribute name="status" type="identifier" required="true">State of the debt, such as open or resolved.</attribute>
+    </attributes>
+    <semantics>Describe it, say where it is and how it could be fixed. Debt that a demand introduced is reported in its closure.</semantics>
+  </element>
+
+  <element name="remediation" category="record" context="debt">
+    <definition>How a debt could be paid.</definition>
+    <semantics>A proposal for a future demand. It is not part of the current scope.</semantics>
+  </element>
+
+  <element name="knowledge" category="record" context="root agent skill">
+    <definition>What a component should know, or what a project learned.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the knowledge document. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the knowledge document. Only on the root.</attribute>
+      <attribute name="domain" type="identifier">Subject of the knowledge. Only on the root.</attribute>
+    </attributes>
+    <semantics>Inside a skill or an agent it holds, as reference children, the facts about the domain that the component needs for its judgment calls. As a root it is a knowledge document of a project: entries learned from closed demands, which later demands query before discovering the same thing again.</semantics>
+  </element>
+
+  <element name="entry" category="record" context="knowledge">
+    <definition>One thing learned about a project.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the entry.</attribute>
+      <attribute name="title" type="text" required="true">Short heading of the entry.</attribute>
+      <attribute name="source" type="text">Where the knowledge came from, such as a demand or a file.</attribute>
+      <attribute name="confidence" type="enumeration">high, medium or low.</attribute>
+    </attributes>
+    <semantics>Use it as a starting point, weighted by its confidence, and check it against the repository before relying on it for a decision.</semantics>
+  </element>
+
+  <element name="closure" category="record" context="root">
+    <definition>The final record of a demand.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier" required="true">Demand that was closed.</attribute>
+      <attribute name="version" type="version" required="true">Version of the record.</attribute>
+      <attribute name="delivery" type="identifier" required="true">Delivery state that was reached.</attribute>
+      <attribute name="revision" type="text" required="true">Revision that was delivered.</attribute>
+      <attribute name="closed-at" type="text" required="true">When the demand was closed.</attribute>
+    </attributes>
+    <semantics>Written when the demand is closed: what was delivered, the status of every objective, the result of the gates and the gaps that remain. A closure never hides what was not done.</semantics>
+  </element>
+
+  <element name="gap" category="record" context="closure">
+    <definition>Something that a closed demand did not achieve or left open.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the gap.</attribute>
+      <attribute name="severity" type="enumeration" required="true">critical, high, medium, low or informational.</attribute>
+    </attributes>
+    <semantics>State it plainly, with its severity, so that the owner can decide what to do about it.</semantics>
+  </element>
+
+</glossary>

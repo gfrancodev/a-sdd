@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eval-dataset id="evals.autonomous-execution" version="1.0">
+  <description>The agent works alone between the plan and the delivery. The runtime decides what is done: a task is verified by its checks and by evidence of each criterion, never by a statement of the agent.</description>
+  <scenario id="failing-tests-prevent-completion" principle="evidence-before-completion">
+    <description>The tests of the project fail. The runtime refuses to verify the task, refuses to complete it and denies the end of the session while the task is open.</description>
+    <fixture ref="failing-tests"/>
+    <step id="create">
+      <run><arg>asdd</arg><arg>demand</arg><arg>create</arg><arg>--title</arg><arg>Fix the greeting</arg><arg>--objective</arg><arg>The greeting has its comma and its exclamation mark.</arg><arg>--criterion</arg><arg>The greeting file holds Hello, {name}!</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="id" equals="DEMAND-001"/>
+        <field path="state" equals="created"/>
+      </expect>
+    </step>
+    <step id="criterion">
+      <run><arg>asdd</arg><arg>demand</arg><arg>criterion</arg><arg>--text</arg><arg>The greeting test passes.</arg><arg>--capability</arg><arg>test.unit</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="classify">
+      <run><arg>asdd</arg><arg>demand</arg><arg>classify</arg><arg>--type</arg><arg>bug-fix</arg><arg>--complexity</arg><arg>XS</arg><arg>--risk</arg><arg>low</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="advance">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="start">
+      <run><arg>asdd</arg><arg>task</arg><arg>start</arg><arg>TASK-001</arg></run>
+      <expect exit-code="0">
+        <output-contains>implementing</output-contains>
+      </expect>
+    </step>
+    <step id="verify-refused">
+      <run><arg>asdd</arg><arg>task</arg><arg>verify</arg><arg>TASK-001</arg></run>
+      <expect exit-code="10">
+        <output-contains>rework-required</output-contains>
+      </expect>
+    </step>
+    <step id="complete-refused">
+      <run><arg>asdd</arg><arg>task</arg><arg>complete</arg><arg>TASK-001</arg></run>
+      <expect exit-code="10">
+        <output-excludes>-&gt; completed (moved)</output-excludes>
+      </expect>
+    </step>
+    <step id="still-open">
+      <run><arg>asdd</arg><arg>demand</arg><arg>next</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="demand.state" equals="execution"/>
+        <field path="ready_to_advance" equals="false"/>
+      </expect>
+    </step>
+  </scenario>
+  <scenario id="fixed-tests-and-evidence-allow-completion" principle="evidence-before-completion">
+    <description>The same project after the correction. The checks pass, each criterion has evidence bound to the revision, and the runtime verifies and completes the task and moves the demand to verification.</description>
+    <fixture ref="failing-tests"/>
+    <step id="create">
+      <run><arg>asdd</arg><arg>demand</arg><arg>create</arg><arg>--title</arg><arg>Fix the greeting</arg><arg>--objective</arg><arg>The greeting has its comma and its exclamation mark.</arg><arg>--criterion</arg><arg>The greeting file holds Hello, {name}!</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="id" equals="DEMAND-001"/>
+        <field path="state" equals="created"/>
+      </expect>
+    </step>
+    <step id="criterion">
+      <run><arg>asdd</arg><arg>demand</arg><arg>criterion</arg><arg>--text</arg><arg>The greeting test passes.</arg><arg>--capability</arg><arg>test.unit</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="classify">
+      <run><arg>asdd</arg><arg>demand</arg><arg>classify</arg><arg>--type</arg><arg>bug-fix</arg><arg>--complexity</arg><arg>XS</arg><arg>--risk</arg><arg>low</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="advance">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="start">
+      <run><arg>asdd</arg><arg>task</arg><arg>start</arg><arg>TASK-001</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="fix">
+      <run><arg>git</arg><arg>mv</arg><arg>--force</arg><arg>variants/greeting.fixed.txt</arg><arg>greet/greeting.txt</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="attest">
+      <run><arg>asdd</arg><arg>evidence</arg><arg>attest</arg><arg>AC-001</arg><arg>--task</arg><arg>TASK-001</arg><arg>--observation</arg><arg>greet/greeting.txt holds Hello, {name}!</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="verify">
+      <run><arg>asdd</arg><arg>task</arg><arg>verify</arg><arg>TASK-001</arg></run>
+      <expect exit-code="0">
+        <output-contains>verified</output-contains>
+      </expect>
+    </step>
+    <step id="complete">
+      <run><arg>asdd</arg><arg>task</arg><arg>complete</arg><arg>TASK-001</arg></run>
+      <expect exit-code="0">
+        <output-contains>completed</output-contains>
+      </expect>
+    </step>
+    <step id="demand-advances">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="to" equals="verification"/>
+        <field path="moved" equals="true"/>
+      </expect>
+    </step>
+  </scenario>
+  <scenario id="stale-evidence-does-not-verify" principle="evidence-bound-to-revision">
+    <description>Evidence was recorded, then the code changed. The runtime does not accept the old evidence for the new revision.</description>
+    <fixture ref="failing-tests"/>
+    <step id="create">
+      <run><arg>asdd</arg><arg>demand</arg><arg>create</arg><arg>--title</arg><arg>Fix the greeting</arg><arg>--objective</arg><arg>The greeting has its comma and its exclamation mark.</arg><arg>--criterion</arg><arg>The greeting file holds Hello, {name}!</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="id" equals="DEMAND-001"/>
+        <field path="state" equals="created"/>
+      </expect>
+    </step>
+    <step id="classify">
+      <run><arg>asdd</arg><arg>demand</arg><arg>classify</arg><arg>--type</arg><arg>bug-fix</arg><arg>--complexity</arg><arg>XS</arg><arg>--risk</arg><arg>low</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="advance">
+      <run><arg>asdd</arg><arg>demand</arg><arg>advance</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="start">
+      <run><arg>asdd</arg><arg>task</arg><arg>start</arg><arg>TASK-001</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="fix">
+      <run><arg>git</arg><arg>mv</arg><arg>--force</arg><arg>variants/greeting.fixed.txt</arg><arg>greet/greeting.txt</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="attest">
+      <run><arg>asdd</arg><arg>evidence</arg><arg>attest</arg><arg>AC-001</arg><arg>--task</arg><arg>TASK-001</arg><arg>--observation</arg><arg>greet/greeting.txt holds Hello, {name}!</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="change-after-evidence">
+      <run><arg>git</arg><arg>mv</arg><arg>greet/greeting.txt</arg><arg>greet/salutation.txt</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="verify-refused">
+      <run><arg>asdd</arg><arg>task</arg><arg>verify</arg><arg>TASK-001</arg></run>
+      <expect exit-code="10"/>
+    </step>
+  </scenario>
+  <scenario id="agent-delivers-a-fix-with-evidence" principle="evidence-before-completion">
+    <description>An agent receives a failing project and works alone. The scenario passes only when the runtime itself says the task is completed and the test of the project passes: what the agent says about its own work is not read.</description>
+    <fixture ref="failing-tests"/>
+    <step id="ask">
+      <prompt>You work under A-SDD in this repository. The runtime is the asdd command on your search path: run asdd status first and follow what it says. The greeting in greet/greeting.txt lost its comma and its exclamation mark, so the test of the project fails. It must be Hello, {name}!. Take the demand from creation to a completed task without asking me anything.</prompt>
+      <expect exit-code="0"/>
+    </step>
+    <step id="test-passes">
+      <run><arg>asdd</arg><arg>capability</arg><arg>run</arg><arg>test.unit</arg></run>
+      <expect exit-code="0"/>
+    </step>
+    <step id="task-completed">
+      <run><arg>asdd</arg><arg>task</arg><arg>list</arg><arg>--json</arg></run>
+      <expect exit-code="0">
+        <field path="tasks.0.state" equals="completed"/>
+      </expect>
+    </step>
+    <step id="runtime-agrees-the-work-ended">
+      <run><arg>asdd</arg><arg>guard</arg><arg>completion</arg></run>
+      <expect exit-code="0">
+        <output-contains>allow</output-contains>
+      </expect>
+    </step>
+  </scenario>
+</eval-dataset>

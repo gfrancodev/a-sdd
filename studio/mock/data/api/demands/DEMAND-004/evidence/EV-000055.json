@@ -1,0 +1,13 @@
+{
+ "id": "EV-000055",
+ "type": "attestation",
+ "status": "passed",
+ "task": "TASK-003",
+ "subject": "AC-001",
+ "authority": "agent",
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:50:02Z",
+ "revision": "c5d88b877a583f15b46aee2d9ffca892f9840856",
+ "tree_state": "dirty",
+ "summary": "Counted the glossary: every element used under protocol, gates and hooks has a definition with semantics"
+}

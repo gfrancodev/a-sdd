@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="operating-system" version="1.0" scope="machine" domain="operating-system">
+
+  <detector id="operating-system-linux">
+    <description>Linux, read from the kernel version file.</description>
+    <match mode="all">
+      <text-match path="/proc/version" pattern="^Linux version "/>
+    </match>
+    <yields>
+      <finding id="machine.operating-system.linux" confidence="high" strategy="none">The machine runs Linux.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-macos">
+    <description>macOS, read from the system version file.</description>
+    <match mode="all">
+      <file path="/System/Library/CoreServices/SystemVersion.plist"/>
+    </match>
+    <yields>
+      <finding id="machine.operating-system.macos" confidence="high" strategy="none">The machine runs macOS.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-windows">
+    <description>Windows, read from variables the system sets for every process.</description>
+    <match mode="all">
+      <environment-variable name="OS"/>
+      <environment-variable name="SystemRoot"/>
+    </match>
+    <yields>
+      <finding id="machine.operating-system.windows" confidence="high" strategy="none">The machine runs Windows.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-wsl">
+    <description>Linux inside the Windows Subsystem for Linux.</description>
+    <match mode="any">
+      <environment-variable name="WSL_DISTRO_NAME"/>
+      <environment-variable name="WSL_INTEROP"/>
+      <file path="/proc/sys/fs/binfmt_misc/WSLInterop"/>
+      <text-match path="/proc/version" pattern="(?i)microsoft"/>
+    </match>
+    <yields>
+      <finding id="machine.subsystem.wsl" confidence="high" strategy="none">Linux runs inside the Windows Subsystem for Linux. Windows paths and executables may be reachable.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-container">
+    <description>Process running inside a container.</description>
+    <match mode="any">
+      <file path="/.dockerenv"/>
+      <file path="/run/.containerenv"/>
+      <environment-variable name="KUBERNETES_SERVICE_HOST"/>
+    </match>
+    <yields>
+      <finding id="machine.isolation.container" confidence="medium" strategy="none">The runtime runs inside a container. Tools installed here may not persist.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-debian">
+    <description>Linux distribution of the Debian family, read from the release file.</description>
+    <match mode="all">
+      <text-match path="/etc/os-release" pattern="(?m)^ID(?:_LIKE)?=&quot;?[^&quot;\n]*\b(?:debian|ubuntu)\b"/>
+    </match>
+    <yields>
+      <finding id="machine.distribution.debian" confidence="high" strategy="none">The distribution belongs to the Debian family. System packages are installed with apt.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-redhat">
+    <description>Linux distribution of the Red Hat family, read from the release file.</description>
+    <match mode="all">
+      <text-match path="/etc/os-release" pattern="(?m)^ID(?:_LIKE)?=&quot;?[^&quot;\n]*\b(?:rhel|fedora|centos)\b"/>
+    </match>
+    <yields>
+      <finding id="machine.distribution.redhat" confidence="high" strategy="none">The distribution belongs to the Red Hat family. System packages are installed with dnf.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-arch">
+    <description>Linux distribution of the Arch family, read from the release file.</description>
+    <match mode="all">
+      <text-match path="/etc/os-release" pattern="(?m)^ID(?:_LIKE)?=&quot;?[^&quot;\n]*\b(?:arch|archlinux)\b"/>
+    </match>
+    <yields>
+      <finding id="machine.distribution.arch" confidence="high" strategy="none">The distribution belongs to the Arch family. System packages are installed with pacman.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-suse">
+    <description>Linux distribution of the SUSE family, read from the release file.</description>
+    <match mode="all">
+      <text-match path="/etc/os-release" pattern="(?m)^ID(?:_LIKE)?=&quot;?[^&quot;\n]*\b(?:suse|opensuse)\b"/>
+    </match>
+    <yields>
+      <finding id="machine.distribution.suse" confidence="high" strategy="none">The distribution belongs to the SUSE family. System packages are installed with zypper.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-alpine">
+    <description>Alpine distribution, read from the release file.</description>
+    <match mode="all">
+      <text-match path="/etc/os-release" pattern="(?m)^ID=&quot;?alpine\b"/>
+    </match>
+    <yields>
+      <finding id="machine.distribution.alpine" confidence="high" strategy="none">The distribution is Alpine. System packages are installed with apk.</finding>
+    </yields>
+  </detector>
+
+  <detector id="operating-system-nixos">
+    <description>NixOS distribution, read from the release file.</description>
+    <match mode="all">
+      <text-match path="/etc/os-release" pattern="(?m)^ID=&quot;?nixos\b"/>
+    </match>
+    <yields>
+      <finding id="machine.distribution.nixos" confidence="high" strategy="none">The distribution is NixOS. Packages are declared in configuration. Prefer a development shell over installing a tool.</finding>
+    </yields>
+  </detector>
+
+</detectors>

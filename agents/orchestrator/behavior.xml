@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<behavior id="orchestrator.behavior" version="1.0">
+
+  <entrypoint ref="orient"/>
+
+  <flow>
+
+    <step id="orient" title="Recover the state" evaluation="deterministic">
+      <execute>asdd status --json</execute>
+      <route>
+        <case condition="bootstrap-required" next="prepare"/>
+        <default next="conduct"/>
+      </route>
+      <next ref="prepare"/>
+      <next ref="conduct"/>
+    </step>
+
+    <step id="prepare" title="Make the project ready" evaluation="hybrid">
+      <run-workflow ref="bootstrap"/>
+      <next ref="conduct"/>
+    </step>
+
+    <step id="conduct" title="Perform the next action" evaluation="hybrid">
+      <execute>asdd demand next --json</execute>
+      <action evaluation="cognitive">load-the-skills-the-phase-names</action>
+      <route>
+        <case condition="delegation-beneficial" next="delegate"/>
+        <default next="perform"/>
+      </route>
+      <next ref="delegate"/>
+      <next ref="perform"/>
+    </step>
+
+    <step id="delegate" title="Delegate under contract" evaluation="hybrid">
+      <use-skill ref="agent-routing"/>
+      <use-skill ref="delegation"/>
+      <emit event="task.before-delegate"/>
+      <delegate capability="task.execution">
+        <scope>One task, its specification and its write scope.</scope>
+        <isolation context="separate" workspace="per-policy" write-scope="task"/>
+      </delegate>
+      <action evaluation="cognitive">review-and-integrate-the-result</action>
+      <next ref="advance"/>
+    </step>
+
+    <step id="perform" title="Do the work of the phase" evaluation="cognitive">
+      <action>perform-the-instructions-of-the-current-phase</action>
+      <next ref="advance"/>
+    </step>
+
+    <step id="advance" title="Let the runtime decide the transition" evaluation="deterministic">
+      <execute>asdd demand advance</execute>
+      <checkpoint/>
+      <route>
+        <case condition="demand-blocked" next="escalate"/>
+        <case condition="demand-closed" next="report"/>
+        <default next="conduct"/>
+      </route>
+      <next ref="escalate"/>
+      <next ref="report"/>
+      <next ref="conduct"/>
+    </step>
+
+    <step id="escalate" title="Take to the owner what belongs to the owner" evaluation="cognitive">
+      <action>state-the-block-with-evidence-and-alternatives</action>
+      <question ref="blocking-decision"/>
+      <next ref="conduct"/>
+    </step>
+
+    <step id="report" title="Report with evidence" evaluation="hybrid">
+      <execute>asdd demand report</execute>
+      <complete/>
+    </step>
+
+  </flow>
+
+</behavior>

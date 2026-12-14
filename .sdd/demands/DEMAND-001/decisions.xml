@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<decision-register demand="DEMAND-001" version="1.0">
+
+  <decision id="DEC-001" domain="architecture" severity="critical" status="confirmed" authority="agent">
+    <title>XML toolkit of the runtime</title>
+    <context>The runtime needs parsing, XPath 3.1, XSD and Schematron in pure Go to keep one static binary.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>lestrrat-go/helium v0.12.0</name>
+        <benefit>Secure by default, W3C conformance evidence committed, known maintainer, two small dependencies.</benefit>
+        <trade-off>Pre 1.0 API and requires a recent Go toolchain.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>knroy/go-xml v2</name>
+        <benefit>Adds XQuery 3.1.</benefit>
+        <trade-off>Four months old, single maintainer, 244 thousand lines and unsafe usage in the parser.</trade-off>
+      </alternative>
+      <alternative id="C">
+        <name>antchfx/xmlquery plus libxml2 through cgo</name>
+        <benefit>Mature libraries.</benefit>
+        <trade-off>cgo breaks the static cross platform binary and XPath stops at 2.0.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>Security first, then the static binary. The toolkit stays behind domain interfaces so it can be replaced.</justification>
+    <evidence>Proof of concept run on 2026-12-14: bound variables, cross document join, XSD include from a confined file system, Schematron and C14N.</evidence>
+  </decision>
+
+  <decision id="DEC-002" domain="architecture" severity="high" status="confirmed" authority="agent">
+    <title>XQuery support</title>
+    <context>Only one pure Go XQuery engine exists and it failed the maturity review of DEC-001.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Optional provider behind the build tag xquery</name>
+        <benefit>Default binary keeps the reviewed dependency set. XQuery stays available to whoever accepts the risk.</benefit>
+        <trade-off>Two build flavors.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Always link the XQuery engine</name>
+        <benefit>One build.</benefit>
+        <trade-off>Every user carries the unreviewed code.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>XPath 3.1 with documents bound to variables covers cross document retrieval and XSLT 3.0 covers result construction.</justification>
+  </decision>
+
+  <decision id="DEC-003" domain="architecture" severity="high" status="confirmed" authority="agent">
+    <title>Namespaces of the vocabulary</title>
+    <context>The plan wants custom tags through namespaces and shows queries without prefixes.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Core vocabulary without namespace, extensions always namespaced</name>
+        <benefit>Queries stay as short as in the plan and models make fewer prefix mistakes. Unknown core tags are rejected by the schema.</benefit>
+        <trade-off>Protocol version lives in the version attribute instead of the namespace.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Every document in a urn:asdd namespace</name>
+        <benefit>Classic XML modelling.</benefit>
+        <trade-off>Every query needs registered prefixes.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>Same extensibility with a lower error rate for agents.</justification>
+  </decision>
+
+  <decision id="DEC-004" domain="architecture" severity="high" status="confirmed" authority="agent">
+    <title>Shape of governance policies</title>
+    <context>The plan sketches governance as free element trees and also references policies by dotted paths.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Policy definitions with dotted identifiers and typed values</name>
+        <benefit>Strict validation, trivial layering, locks, origins and a direct link to the questionnaire.</benefit>
+        <trade-off>Raw XML is less narrative than the sketches. The Studio renders it.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Free element tree per domain</name>
+        <benefit>Reads like the examples of the plan.</benefit>
+        <trade-off>A misspelled policy is silently ignored, which is a governance hole.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>A governance engine cannot accept unknown policies.</justification>
+  </decision>
+
+  <decision id="DEC-005" domain="architecture" severity="high" status="confirmed" authority="agent">
+    <title>Build and packaging toolchain</title>
+    <context>The plan lists Python tooling for packaging "if necessary" and promises a runtime without Python.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>The Go runtime also validates, compiles and packages</name>
+        <benefit>One implementation of validators and renderers. Install works offline from the binary.</benefit>
+        <trade-off>Templates use the Jinja compatible subset of pongo2.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Python and Jinja2 tooling next to the runtime</name>
+        <benefit>Reference Jinja implementation.</benefit>
+        <trade-off>Two toolchains and duplicated validation logic.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>Same result with less to maintain.</justification>
+  </decision>
+
+  <decision id="DEC-006" domain="architecture" severity="medium" status="confirmed" authority="agent">
+    <title>Layout of the Go code</title>
+    <context>The plan lists flat internal packages per engine. The owner conventions require layers.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Module at the repository root, code under runtime/ in four layers</name>
+        <benefit>Canonical XML is embedded without copies and the engines become bounded contexts inside each layer.</benefit>
+        <trade-off>go.mod moves from runtime/ to the root.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>runtime/go.mod with flat engine packages</name>
+        <benefit>Matches the sketch literally.</benefit>
+        <trade-off>Assets must be copied before every build and the layering rule is broken.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>Owner conventions win over the sketch.</justification>
+  </decision>
+
+  <decision id="DEC-007" domain="data" severity="high" status="confirmed" authority="agent">
+    <title>Operational state</title>
+    <context>Parallel agents call the runtime at the same time and need leases and atomic transitions.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>SQLite as authority, status projected into the XML documents</name>
+        <benefit>Transactions across processes and queries of the plan still work on the XML.</benefit>
+        <trade-off>Projection must be reconciled when someone edits the status by hand.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>JSON files with file locks</name>
+        <benefit>No database.</benefit>
+        <trade-off>Fragile leases and history.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>Concurrency control is a requirement of the plan.</justification>
+  </decision>
+
+  <decision id="DEC-008" domain="architecture" severity="medium" status="confirmed" authority="agent">
+    <title>Visibility of the specialized skills</title>
+    <context>Harnesses list every skill of a plugin in the context of the model.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>One public skill, the others in a library resolved by the index</name>
+        <benefit>No manual skill selection and a small permanent context.</benefit>
+        <trade-off>Specialized skills cannot be invoked by slash command.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Every skill registered natively</name>
+        <benefit>Direct invocation.</benefit>
+        <trade-off>About seventy descriptions always in context.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>The plan defines a-sdd as the only public skill.</justification>
+  </decision>
+
+  <decision id="DEC-009" domain="scope" severity="high" status="unresolved" authority="owner">
+    <title>License of the repository</title>
+    <context>The plan lists a LICENSE file and does not choose one. Publishing under an open license cannot be undone.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>All rights reserved until the owner decides</name>
+        <benefit>Keeps every option open.</benefit>
+        <trade-off>Not usable by third parties yet.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>MIT or Apache 2.0 now</name>
+        <benefit>Ready for marketplaces.</benefit>
+        <trade-off>Irreversible for the published versions.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A" provisional="true"/>
+    <justification>Business decision that belongs to the owner. The conservative alternative is applied until the owner decides.</justification>
+  </decision>
+
+  <decision id="DEC-010" domain="security" severity="high" status="confirmed" authority="agent">
+    <title>Execution of project commands</title>
+    <context>Capabilities run commands discovered in project files, which are untrusted input.</context>
+    <alternatives>
+      <alternative id="A">
+        <name>Argument vector without a shell, shell only when the capability declares it</name>
+        <benefit>No injection through metacharacters.</benefit>
+        <trade-off>Pipelines need an explicit opt in.</trade-off>
+      </alternative>
+      <alternative id="B">
+        <name>Always through a shell</name>
+        <benefit>Any command line works.</benefit>
+        <trade-off>Command injection surface.</trade-off>
+      </alternative>
+    </alternatives>
+    <selected ref="A"/>
+    <justification>Security first.</justification>
+  </decision>
+
+</decision-register>

@@ -1,0 +1,138 @@
+-- .editorconfig --
+root = true
+-- .env.example --
+API_URL=
+-- .gitignore --
+node_modules
+-- .gitleaks.toml --
+title = 'x'
+-- .mcp.json --
+{"mcpServers": {}}
+-- .prettierrc --
+{}
+-- AGENTS.md --
+# Agents
+-- CLAUDE.md --
+# Claude
+-- CONTRIBUTING.md --
+# Contributing
+-- Dockerfile --
+FROM scratch
+-- Makefile --
+coverage := 80
+VAR ?= x
+
+test:
+	pnpm test
+
+test-unit: deps
+	pnpm test:unit
+
+lint:
+	pnpm lint
+
+build:
+	pnpm build
+
+fmt-check:
+	pnpm format:check
+-- README.md --
+# Fixture
+-- docker-compose.yml --
+services: {}
+-- eslint.config.mjs --
+export default [];
+-- package.json --
+{
+  "name": "fixture",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:unit": "vitest run unit",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "15.0.0",
+    "react": "19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.6.0",
+    "vitest": "2.0.0",
+    "eslint": "9.0.0",
+    "prettier": "3.0.0",
+    "@playwright/test": "1.48.0",
+    "husky": "9.0.0"
+  },
+  "lint-staged": {
+    "*.ts": "eslint"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  }
+}
+-- playwright.config.ts --
+export default {};
+-- pnpm-lock.yaml --
+lockfileVersion: '9.0'
+-- pnpm-workspace.yaml --
+packages:
+  - packages/*
+-- tsconfig.json --
+{}
+-- vitest.config.ts --
+export default { test: { coverage: { thresholds: { lines: 80 } } } };
+-- .claude/agents/reviewer.md --
+---
+name: reviewer
+---
+-- .claude/skills/deploy/SKILL.md --
+---
+name: deploy
+---
+-- .cursor/rules/style.mdc --
+rule
+-- .git/HEAD --
+ref: refs/heads/main
+-- .git/config --
+[core]
+	bare = false
+[remote "origin"]
+	url = git@github.com:owner/repo.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+[branch "main"]
+	remote = origin
+-- .git/packed-refs --
+# pack-refs with: peeled fully-peeled sorted
+abc refs/remotes/origin/feature/login
+abc refs/remotes/origin/main
+-- .git/refs/remotes/origin/HEAD --
+ref: refs/remotes/origin/main
+-- .github/CODEOWNERS --
+* @owner
+-- .github/dependabot.yml --
+version: 2
+-- .github/pull_request_template.md --
+## What
+-- .github/workflows/ci.yml --
+jobs:
+  check:
+    steps:
+      - run: pnpm lint
+      - run: pnpm test
+      - uses: gitleaks/gitleaks-action@v2
+-- .github/workflows/codeql.yml --
+jobs: {}
+-- .husky/commit-msg --
+npx --no -- commitlint --edit $1
+-- .husky/pre-commit --
+pnpm lint-staged
+gitleaks protect --staged

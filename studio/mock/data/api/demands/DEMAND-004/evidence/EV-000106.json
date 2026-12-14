@@ -1,0 +1,19 @@
+{
+ "id": "EV-000106",
+ "type": "command",
+ "status": "passed",
+ "task": "TASK-012",
+ "event": "task.verify",
+ "hook": "task-lint",
+ "capability": "quality.lint",
+ "command": [
+  "go",
+  "vet",
+  "./..."
+ ],
+ "exit_code": 0,
+ "started_at": "2026-12-14T12:50:54Z",
+ "revision": "6ed5d0d9db688fcd17fcd81f10a95890727c69e5",
+ "tree_state": "dirty",
+ "summary": "exit code 0"
+}

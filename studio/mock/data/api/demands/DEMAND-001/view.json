@@ -1,0 +1,72 @@
+{
+ "demand": {
+  "id": "DEMAND-001",
+  "title": "Add Subtract to the arithmetic package",
+  "state": "delivery",
+  "delivery": "verified",
+  "delivery_target": "ready-for-review",
+  "workflow": "fast-path",
+  "type": "feature-development",
+  "complexity": "XS",
+  "risk": "low",
+  "objective": "Subtract(a, b) returns a minus b and is covered by a unit test",
+  "criteria": [
+   {
+    "id": "AC-001",
+    "text": "Subtract(5, 3) returns 2"
+   },
+   {
+    "id": "AC-002",
+    "text": "The unit test suite passes",
+    "capability": "test.unit"
+   }
+  ]
+ },
+ "workflow": "delivery",
+ "phase": {
+  "id": "delivery",
+  "skills": [
+   "git",
+   "commit-management",
+   "pull-request",
+   "ci-cd",
+   "documentation"
+  ],
+  "instructions": "<use-skill ref=\"git\"/>\n    <use-skill ref=\"commit-management\"/>\n    <when condition=\"pull-request-required\">\n      <use-skill ref=\"pull-request\"/>\n      <use-skill ref=\"ci-cd\"/>\n    </when>\n    <use-skill ref=\"documentation\"/>\n    <gate ref=\"demand.delivery-satisfied\"/>"
+ },
+ "next_state": "cleanup",
+ "ready_to_advance": false,
+ "exit_gates": [
+  {
+   "id": "demand.delivery-satisfied",
+   "title": "Delivery satisfied",
+   "scope": "demand",
+   "enforcement": "blocking",
+   "status": "failed",
+   "passed": false,
+   "checks": [
+    {
+     "kind": "workspace-check",
+     "id": "delivery-target",
+     "status": "failed",
+     "message": "the delivery is verified and governance requires ready-for-review",
+     "description": "The delivery state required by governance is reached."
+    }
+   ]
+  }
+ ],
+ "open_tasks": 0,
+ "workable_tasks": [],
+ "tasks": [
+  {
+   "id": "TASK-001",
+   "title": "Add Subtract to the arithmetic package",
+   "state": "completed",
+   "priority": "medium",
+   "required": true,
+   "dependencies": [],
+   "write_scope": []
+  }
+ ],
+ "leases": []
+}

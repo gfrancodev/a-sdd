@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="context" version="1.0">
+  <title>Context</title>
+  <description>What the agent loads, what it may consult, what a delegated task receives and what survives between sessions.</description>
+
+  <policy-definition id="context.checkpoint.before-compaction" type="boolean" default="true">
+    <description>Before the harness compacts the conversation, the runtime writes a checkpoint with the active task, the approved decisions and the next step, so nothing approved is lost.</description>
+  </policy-definition>
+  <policy-definition id="context.task.isolation" type="enum" default="task-only">
+    <description>What a delegated task receives.</description>
+    <option value="task-only">Its specification, the requirements and decisions it references, the applicable policies and the results of its dependencies.</option>
+    <option value="demand">The whole record of the demand.</option>
+  </policy-definition>
+  <policy-definition id="context.stale-documentation" type="enum" default="trust-code-and-record">
+    <description>What the agent does when a document of the project contradicts the code.</description>
+    <option value="trust-code-and-record">The code is taken as the truth, and the contradiction is recorded as debt.</option>
+    <option value="ask">The owner is asked which one is right before the affected task starts.</option>
+  </policy-definition>
+  <policy-definition id="context.discovery.refresh" type="enum" default="on-drift">
+    <description>When discovery runs again for a project that was already discovered.</description>
+    <option value="on-drift">When the fingerprint of the files governance was derived from changed.</option>
+    <option value="every-demand">At the start of every demand.</option>
+    <option value="manual">Only when the owner asks.</option>
+  </policy-definition>
+  <policy-definition id="context.knowledge.capture" type="boolean" default="true">
+    <description>When a demand closes, the runtime stores what was learned about the project for later demands: commands that work, traps and decisions. Secrets and personal data are never stored.</description>
+  </policy-definition>
+  <policy-definition id="context.web-research.allowed" type="boolean" default="true">
+    <description>The agent may consult public documentation and search engines. A query never carries code, names or data of the project.</description>
+  </policy-definition>
+  <policy-definition id="context.cross-project.read-allowed" type="boolean" default="false" protected="true">
+    <description>The agent may read repositories outside the workspace of the demand to learn from them. When false, the tool guard denies paths outside the workspace.</description>
+  </policy-definition>
+</policy-catalog>

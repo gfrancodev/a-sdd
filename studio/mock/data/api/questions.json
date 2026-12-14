@@ -1,0 +1,6051 @@
+{
+ "ask_threshold": "critical",
+ "batch_limit": 5,
+ "open_critical_questions": 4,
+ "open_critical_decisions": 0,
+ "open_questions": [
+  "GOV-DEP-001",
+  "GOV-GIT-002",
+  "GOV-GIT-003",
+  "GOV-SECR-001"
+ ],
+ "open_decisions": [],
+ "governance_gaps": [],
+ "ask": [
+  {
+   "id": "GOV-DEP-001",
+   "questionnaire": "onboarding.deployment",
+   "state": "ask",
+   "reason": "critical questions are always asked",
+   "severity": "critical",
+   "policy": "deployment.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent deploy?",
+   "context": "A deployment changes what users run. With the authority, the agent deploys after the merge, checks the environment and reports. Without it, the agent stops at the merged change and every deployment command asks the owner.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-deploys",
+     "value": "false",
+     "label": "No, the owner deploys",
+     "benefits": [
+      "What users run changes only when a person decides."
+     ],
+     "trade_offs": [
+      "A demand whose target is a deployed change waits for the owner at the last step."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-deploys",
+     "value": "true",
+     "label": "Yes, up to the environment named next",
+     "benefits": [
+      "The agent delivers end to end and verifies the environment itself."
+     ],
+     "trade_offs": [
+      "A defect that passed every control reaches the environment without a person choosing the moment."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-deploys",
+    "strategy": "fixed",
+    "text": "Keep deployment with the owner at first. Most pipelines already deploy after a merge, which needs no authority of the agent.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-deploys",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "deployment.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "deployment.agent-scope",
+     "value": ""
+    },
+    {
+     "policy": "deployment.smoke-tests.required",
+     "value": ""
+    },
+    {
+     "policy": "engineering.delivery-target",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DEP-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-GIT-002",
+   "questionnaire": "onboarding.git",
+   "state": "ask",
+   "reason": "critical questions are always asked",
+   "severity": "critical",
+   "policy": "git.push.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent push the branch of a demand to the remote?",
+   "context": "A push makes the work visible to the team and starts the pipeline. It is also the first step that leaves the machine. Without it the agent stops at a verified local revision, and the owner pushes and opens the pull request.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "agent-pushes",
+     "value": "true",
+     "label": "Yes, the branch of the demand",
+     "benefits": [
+      "The delivery reaches review without manual steps."
+     ],
+     "trade_offs": [
+      "Work leaves the machine before the owner read it."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "owner-pushes",
+     "value": "false",
+     "label": "No, the owner pushes",
+     "benefits": [
+      "The owner inspects every revision before anyone else sees it."
+     ],
+     "trade_offs": [
+      "Every delivery waits for the owner, and remote checks start later."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "agent-pushes",
+    "strategy": "contextual",
+    "text": "Recommended when a demand is complete only after review or later. Protected branches stay closed to the agent, and every commit is scanned for secrets before the push. Choose the owner to inspect each revision first.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "agent-pushes",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "git.push.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "git.protected-branches",
+     "value": ""
+    },
+    {
+     "policy": "secrets.scan.before-push",
+     "value": ""
+    },
+    {
+     "policy": "engineering.delivery-target",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-GIT-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-GIT-003",
+   "questionnaire": "onboarding.git",
+   "state": "ask",
+   "reason": "critical questions are always asked",
+   "severity": "critical",
+   "policy": "git.merge.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent merge a change into its target branch?",
+   "context": "A merge puts the change in front of everyone and may trigger a deployment. The agent would merge only with passing checks and the required approvals. The question is whether a person presses the button.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-merges",
+     "value": "false",
+     "label": "No, a person merges",
+     "benefits": [
+      "Integration is always a human decision."
+     ],
+     "trade_offs": [
+      "Approved changes wait until someone merges them."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-merges",
+     "value": "true",
+     "label": "Yes, when checks and approvals are satisfied",
+     "benefits": [
+      "Approved changes are integrated at once."
+     ],
+     "trade_offs": [
+      "What the merge triggers, such as a deployment, starts without a person choosing the moment."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-merges",
+    "strategy": "fixed",
+    "text": "Keep the merge with a person until the team trusts the checks. The agent leaves the change ready and says so.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-merges",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "git.merge.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "pull-request.required-approvals",
+     "value": ""
+    },
+    {
+     "policy": "pull-request.merge.strategy",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-GIT-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-SECR-001",
+   "questionnaire": "onboarding.secrets",
+   "state": "ask",
+   "reason": "critical questions are always asked",
+   "severity": "critical",
+   "policy": "secrets.production.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent run commands that use production credentials?",
+   "context": "With a production credential, a wrong command changes real data or real money, and the credential itself can leak through a log or a tool result. Without it the agent cannot deploy, migrate or diagnose production, and those steps wait for the owner.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "deny",
+     "value": "false",
+     "label": "Never, the owner runs what touches production",
+     "benefits": [
+      "No mistake and no injected instruction can reach production through the agent."
+     ],
+     "trade_offs": [
+      "Every production step is manual work for the owner."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "allow",
+     "value": "true",
+     "label": "Yes, inside the deployment and data policies",
+     "benefits": [
+      "The agent can deliver to production and diagnose it."
+     ],
+     "trade_offs": [
+      "The damage of a wrong command is as large as the credential allows."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "deny",
+    "strategy": "fixed",
+    "text": "Keep production credentials away from the agent. Grant them later, for one environment, through a credential that can do only what deployment needs.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "deny",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "secrets.production.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "deployment.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "data.production.agent-access",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SECR-001 <option> --authority user"
+  }
+ ],
+ "later": [],
+ "delegated_by_threshold": [
+  {
+   "id": "GOV-AG-006",
+   "questionnaire": "onboarding.agents",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "agents.external-messages.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent write where other people read, outside the pull request of the demand?",
+   "context": "Through the tools of the harness, the agent can comment on issues, update tickets and post in channels. Those messages are read as if the owner wrote them and cannot always be deleted. Inside the pull request of its own demand the agent already writes.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-sends",
+     "value": "false",
+     "label": "No, the agent drafts and the owner sends",
+     "benefits": [
+      "Nothing is said in the name of the owner without the owner reading it."
+     ],
+     "trade_offs": [
+      "Tickets and issues are updated by hand."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-sends",
+     "value": "true",
+     "label": "Yes",
+     "benefits": [
+      "Issues and tickets follow the state of the demand without manual work."
+     ],
+     "trade_offs": [
+      "A wrong or badly worded message is public before anyone can stop it."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-sends",
+    "strategy": "fixed",
+    "text": "Let the owner send. The agent prepares the text, so the cost is one paste.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-sends",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "agents.external-messages.agent-allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-AG-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-ARCH-001",
+   "questionnaire": "onboarding.architecture",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "architecture.contracts.breaking-change",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What happens when a demand would break a public contract?",
+   "context": "A changed interface, event or schema can pass every local test and break the systems that consume it. The agent detects the break while planning. The question is what it may do next.",
+   "current_value": "owner-approval",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-approval",
+     "value": "owner-approval",
+     "label": "Stop and bring the break to the owner",
+     "benefits": [
+      "Every break is a decision taken with its consumers in view."
+     ],
+     "trade_offs": [
+      "The demand waits before specification."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "versioned",
+     "value": "versioned",
+     "label": "Keep the old contract and add a new version",
+     "benefits": [
+      "Consumers keep working and migrate when they can."
+     ],
+     "trade_offs": [
+      "Two versions to maintain until the old one is removed."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "forbidden",
+     "value": "forbidden",
+     "label": "Never break",
+     "benefits": [
+      "Consumers never need to change."
+     ],
+     "trade_offs": [
+      "Some objectives cannot be reached and old mistakes of the contract stay forever."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-approval",
+    "strategy": "contextual",
+    "text": "Recommended for most projects. Choose versioned when the contract has consumers outside the team that cannot be coordinated.",
+    "value": "owner-approval",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-approval",
+    "value": "owner-approval"
+   },
+   "impact": [
+    {
+     "policy": "architecture.contracts.breaking-change",
+     "value": ""
+    },
+    {
+     "policy": "release.versioning.scheme",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ARCH-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-CI-001",
+   "questionnaire": "onboarding.ci-cd",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "ci-cd.pipelines.changes",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent create or change pipeline definitions?",
+   "context": "The pipeline holds the checks every change must pass, and often has access to deployment credentials. A demand may need a new job or a changed step. An edited pipeline can also skip a check or expose a secret, so removing or weakening a check is forbidden under every answer.",
+   "current_value": "ask",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Propose and wait",
+     "benefits": [
+      "Every change to the pipeline is read by a person before it exists."
+     ],
+     "trade_offs": [
+      "A demand that needs a pipeline change stops for an answer."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "specified",
+     "value": "specified",
+     "label": "When the approved specification names the change",
+     "benefits": [
+      "Planned pipeline work runs without a pause."
+     ],
+     "trade_offs": [
+      "The owner has to notice the pipeline change inside the specification."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "deny",
+     "value": "deny",
+     "label": "Never",
+     "benefits": [
+      "The pipeline is changed only by people."
+     ],
+     "trade_offs": [
+      "A demand that needs a new job is blocked until someone writes it."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "ask",
+    "strategy": "fixed",
+    "text": "Propose and wait. Pipeline files change rarely, and a mistake in them affects every later delivery.",
+    "value": "ask",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "ask",
+    "value": "ask"
+   },
+   "impact": [
+    {
+     "policy": "ci-cd.pipelines.changes",
+     "value": ""
+    },
+    {
+     "policy": "ci-cd.settings.agent-editable",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-CI-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-COM-006",
+   "questionnaire": "onboarding.commits",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "git.commits.protected-branch-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent commit directly on a protected branch?",
+   "context": "A developer working alone often commits straight to the main branch. In a team, a direct commit skips review. The commits stay on the machine until someone pushes them, and pushing has its own policy.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "branch-first",
+     "value": "false",
+     "label": "No, always on a branch of the demand",
+     "benefits": [
+      "The main branch only changes through an explicit integration."
+     ],
+     "trade_offs": [
+      "Even a one line fix needs a branch and a merge."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "direct",
+     "value": "true",
+     "label": "Yes, local commits only",
+     "benefits": [
+      "No branch ceremony for a developer who works alone."
+     ],
+     "trade_offs": [
+      "A wrong commit sits on the main branch and has to be reverted there."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "branch-first",
+    "strategy": "contextual",
+    "text": "Recommended whenever more than one person uses the repository. Choose direct commits for a personal repository whose history already shows commits straight to the main branch.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "branch-first",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "git.commits.protected-branch-allowed",
+     "value": ""
+    },
+    {
+     "policy": "git.branch.per-demand",
+     "value": ""
+    },
+    {
+     "policy": "git.protected-branches",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-COM-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-DEP-002",
+   "questionnaire": "onboarding.deployment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "deployment.agent-scope",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Up to which environment may the agent deploy?",
+   "context": "A failed deployment to development costs a developer some minutes. The same failure in production costs users. The answer is the highest environment the agent reaches on its own. Above it, the owner deploys.",
+   "current_value": "development",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "development",
+     "value": "development",
+     "label": "Development",
+     "benefits": [
+      "The agent proves the change runs somewhere real, with no user at risk."
+     ],
+     "trade_offs": [
+      "Staging and production deployments wait for the owner."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "staging",
+     "value": "staging",
+     "label": "Development and staging",
+     "benefits": [
+      "The change is verified in an environment that resembles production."
+     ],
+     "trade_offs": [
+      "A broken staging blocks everyone who tests there."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "production",
+     "value": "production",
+     "label": "Every environment",
+     "benefits": [
+      "Demands end with users having the change."
+     ],
+     "trade_offs": [
+      "Mistakes reach users, and production credentials must also be allowed."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "development",
+    "strategy": "fixed",
+    "text": "Start with development. Raise the limit after the agent deployed there several times without incident.",
+    "value": "development",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "development",
+    "value": "development"
+   },
+   "impact": [
+    {
+     "policy": "deployment.agent-scope",
+     "value": ""
+    },
+    {
+     "policy": "deployment.target-environment",
+     "value": ""
+    },
+    {
+     "policy": "secrets.production.agent-allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DEP-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-DEP-003",
+   "questionnaire": "onboarding.deployment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "deployment.rollback.automatic",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent roll back its own deployment when the checks after it fail?",
+   "context": "When smoke tests or health signals fail after a deployment, every minute matters. A rollback restores the previous version fast. It can also discard data the new version wrote, or fail halfway when a migration is not reversible.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-decides",
+     "value": "false",
+     "label": "No, report and wait",
+     "benefits": [
+      "A person weighs the rollback against what it may destroy."
+     ],
+     "trade_offs": [
+      "The broken version stays live until the owner answers."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-rolls-back",
+     "value": "true",
+     "label": "Yes, at once",
+     "benefits": [
+      "A failed deployment is live for minutes, not hours."
+     ],
+     "trade_offs": [
+      "A rollback over a schema change can lose data or leave the system between two versions."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-decides",
+    "strategy": "contextual",
+    "text": "Recommended while migrations are not proven reversible. For services without state, an immediate rollback is the safer answer.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-decides",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "deployment.rollback.automatic",
+     "value": ""
+    },
+    {
+     "policy": "deployment.observation-minutes",
+     "value": ""
+    },
+    {
+     "policy": "data.migrations.reversible-required",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DEP-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-DEP-004",
+   "questionnaire": "onboarding.deployment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "release.publish.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent publish packages and images?",
+   "context": "A published version cannot be taken back: registries keep it, caches copy it and consumers install it. With the authority, the agent publishes in a release demand. Without it, the agent prepares the release and the owner publishes.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-publishes",
+     "value": "false",
+     "label": "No, the owner publishes",
+     "benefits": [
+      "Nothing becomes public without a person doing it."
+     ],
+     "trade_offs": [
+      "Releases wait for the owner even when everything is ready."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-publishes",
+     "value": "true",
+     "label": "Yes, in a release demand",
+     "benefits": [
+      "Releases are cut as soon as they are verified."
+     ],
+     "trade_offs": [
+      "A wrong version number or a wrong artifact is public forever."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-publishes",
+    "strategy": "fixed",
+    "text": "Keep publication with the owner or with the pipeline. The agent prepares everything up to the last command.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-publishes",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "release.publish.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "release.tags.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "release.artifacts.signing-required",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DEP-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-DEP-005",
+   "questionnaire": "onboarding.deployment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "data.migrations.execution",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Where may the agent run migrations?",
+   "context": "Tests need migrations applied to a local database. The same command against a shared or production database changes data other people depend on, and some of those changes cannot be undone.",
+   "current_value": "local",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "local",
+     "value": "local",
+     "label": "Local and test databases only",
+     "benefits": [
+      "The agent verifies its migrations, and no shared data is touched."
+     ],
+     "trade_offs": [
+      "Shared environments are migrated by the owner or by the pipeline."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "non-production",
+     "value": "non-production",
+     "label": "Also shared environments that are not production",
+     "benefits": [
+      "Staging follows the code without manual steps."
+     ],
+     "trade_offs": [
+      "A wrong migration breaks an environment other people use."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "all",
+     "value": "all",
+     "label": "Every environment",
+     "benefits": [
+      "Deployments with schema changes finish end to end."
+     ],
+     "trade_offs": [
+      "A wrong migration damages production data."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "never",
+     "value": "never",
+     "label": "Nowhere",
+     "benefits": [
+      "No database changes through the agent."
+     ],
+     "trade_offs": [
+      "Tests that need the new schema cannot run until the owner migrates."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "local",
+    "strategy": "fixed",
+    "text": "Local only. It is what verification needs and nothing more.",
+    "value": "local",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "local",
+    "value": "local"
+   },
+   "impact": [
+    {
+     "policy": "data.migrations.execution",
+     "value": ""
+    },
+    {
+     "policy": "data.migrations.reversible-required",
+     "value": ""
+    },
+    {
+     "policy": "data.destructive-changes.approval",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DEP-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENG-002",
+   "questionnaire": "onboarding.engineering",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "engineering.full-specification-required",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Does every demand need a master specification?",
+   "context": "Small, low risk demands can run a fast path: a short plan, a task specification and the same controls. With a master specification for everything, every change is traceable from objective to evidence, and a one line fix costs a full specification and its approval.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "proportional",
+     "value": "false",
+     "label": "No, the process follows size and risk",
+     "benefits": [
+      "Trivial changes are delivered in minutes with every mandatory control."
+     ],
+     "trade_offs": [
+      "Small demands leave a plan and evidence, not a specification."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "always",
+     "value": "true",
+     "label": "Yes, for every demand",
+     "benefits": [
+      "Every change has the same audit trail from objective to evidence."
+     ],
+     "trade_offs": [
+      "The smallest fix waits for a specification and its approval."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "proportional",
+    "strategy": "fixed",
+    "text": "Keep the process proportional. A small demand that is security sensitive, breaks a contract or migrates data is promoted to a full specification anyway.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "proportional",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "engineering.full-specification-required",
+     "value": ""
+    },
+    {
+     "policy": "agents.specification-approval",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENG-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENV-004",
+   "questionnaire": "onboarding.environment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "resources.cloud.provisioning.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent create resources on external services?",
+   "context": "A demand may need a database, a queue, a bucket or an account on an external service. Creating one costs money, outlives the demand and is rarely undone by deleting it.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-creates",
+     "value": "false",
+     "label": "No, the owner creates them",
+     "benefits": [
+      "Every resource and every cost is a decision of a person."
+     ],
+     "trade_offs": [
+      "A demand that needs a new resource waits for the owner."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-creates",
+     "value": "true",
+     "label": "Yes, the agent creates what a demand needs",
+     "benefits": [
+      "Demands that need infrastructure finish without a pause."
+     ],
+     "trade_offs": [
+      "Resources and their cost appear without a person creating them, and may be forgotten."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-creates",
+    "strategy": "fixed",
+    "text": "Keep creation with the owner. The agent states exactly what is needed, so the pause is short.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-creates",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "resources.cloud.provisioning.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "cost.paid-services.agent-allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENV-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-GIT-004",
+   "questionnaire": "onboarding.git",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "git.force-push.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent force push the branch of a demand?",
+   "context": "Rebasing or amending commits that were already pushed needs a force push. It rewrites the history of the branch for everyone who fetched it. Protected branches are never force pushed, whatever the answer.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "never",
+     "value": "false",
+     "label": "Never",
+     "benefits": [
+      "Pushed history is never rewritten, so reviewers never lose their place."
+     ],
+     "trade_offs": [
+      "Corrections appear as extra commits, and pushed commits cannot be rebased."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "own-branch",
+     "value": "true",
+     "label": "Only its own demand branch, with lease",
+     "benefits": [
+      "The branch can be rebased and kept tidy before the merge."
+     ],
+     "trade_offs": [
+      "Review comments can lose their anchor, and a colleague on the same branch has to reset."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "never",
+    "strategy": "fixed",
+    "text": "Do not force push. A squash at merge time gives the clean history without rewriting what reviewers saw.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "never",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "git.force-push.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "git.branch.update-strategy",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-GIT-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-QA-001",
+   "questionnaire": "onboarding.quality",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "quality.lint.enabled",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should static analysis block a task?",
+   "context": "A linter catches defects before review. When it blocks, every task ends lint clean. When it does not, findings accumulate.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "block",
+     "value": "true",
+     "label": "Block the task until lint passes",
+     "benefits": [
+      "Defects are fixed while the context is fresh."
+     ],
+     "trade_offs": [
+      "A noisy configuration slows every task down."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "off",
+     "value": "false",
+     "label": "Do not run lint as a control",
+     "benefits": [
+      "Nothing to configure."
+     ],
+     "trade_offs": [
+      "Findings reach review or production."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "block",
+    "strategy": "contextual",
+    "text": "Recommended when the project already has a linter configured. Without one, choose off and record the debt, or provision a linter first.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "block",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "quality.lint.enabled",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-QA-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-QA-006",
+   "questionnaire": "onboarding.quality",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "testing.pre-existing-failures",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What happens with tests that already fail before a demand starts?",
+   "context": "The agent records a baseline before it changes anything. Failures in the baseline were not caused by the demand. Treating them as regressions sends the agent to fix code outside its scope. Ignoring their identity hides a new failure behind an old one.",
+   "current_value": "baseline",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "baseline",
+     "value": "baseline",
+     "label": "Record them and block only on new or worse failures",
+     "benefits": [
+      "Work continues in a project that is not green, and regressions are still caught."
+     ],
+     "trade_offs": [
+      "The old failures stay until a demand is opened for them."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "fix-first",
+     "value": "fix-first",
+     "label": "Fix them in a first task",
+     "benefits": [
+      "Every demand leaves the suite green."
+     ],
+     "trade_offs": [
+      "The demand grows with work nobody asked for."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "block",
+     "value": "block",
+     "label": "Do not start until the suite is green",
+     "benefits": [
+      "A red suite is never accepted as normal."
+     ],
+     "trade_offs": [
+      "One broken test stops every demand."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "baseline",
+    "strategy": "fixed",
+    "text": "Use the baseline. Failures are compared by identity, so a new failure cannot hide behind an old one.",
+    "value": "baseline",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "baseline",
+    "value": "baseline"
+   },
+   "impact": [
+    {
+     "policy": "testing.pre-existing-failures",
+     "value": ""
+    },
+    {
+     "policy": "engineering.technical-debt.handling",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-QA-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-SEC-001",
+   "questionnaire": "onboarding.security",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "security.static-analysis.required",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should static security analysis block a demand?",
+   "context": "Static analysis finds injection, unsafe deserialization and similar defects in the code a demand wrote. When it blocks, a finding at or above the blocking severity is fixed before delivery. When it is off, the same findings appear in the pipeline or in production.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "block",
+     "value": "true",
+     "label": "Run it and block on findings",
+     "benefits": [
+      "Vulnerabilities are fixed by the demand that introduced them."
+     ],
+     "trade_offs": [
+      "Demand verification takes longer and false positives need handling."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "off",
+     "value": "false",
+     "label": "Do not run it as a control",
+     "benefits": [
+      "Nothing to configure."
+     ],
+     "trade_offs": [
+      "Findings reach the pipeline, review or production."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "block",
+    "strategy": "contextual",
+    "text": "Recommended when the project or its pipeline already runs a scanner. Without one, choose off and record the gap, or provision a scanner first.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "block",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "security.static-analysis.required",
+     "value": ""
+    },
+    {
+     "policy": "security.vulnerabilities.blocking-severity",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SEC-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-SEC-002",
+   "questionnaire": "onboarding.security",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "dependencies.vulnerability-scan.required",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should known vulnerabilities in dependencies block a demand?",
+   "context": "Most of a product is code written by other people. A scan compares the dependencies with public advisories. It reports what the demand added and what was already there, and the two are treated differently.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "block",
+     "value": "true",
+     "label": "Scan and block on findings",
+     "benefits": [
+      "No demand adds a dependency with a known vulnerability."
+     ],
+     "trade_offs": [
+      "A new advisory can block a demand that did not touch the dependency, depending on the next answers."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "off",
+     "value": "false",
+     "label": "Do not scan as a control",
+     "benefits": [
+      "Nothing to configure."
+     ],
+     "trade_offs": [
+      "Vulnerable versions are delivered until another process notices."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "block",
+    "strategy": "contextual",
+    "text": "Recommended when a scanner is available for the package manager of the project. Without one, choose off and record the gap.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "block",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "dependencies.vulnerability-scan.required",
+     "value": ""
+    },
+    {
+     "policy": "security.vulnerabilities.pre-existing",
+     "value": ""
+    },
+    {
+     "policy": "dependencies.update.automatic",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SEC-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-SEC-003",
+   "questionnaire": "onboarding.security",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "security.vulnerabilities.blocking-severity",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "From which severity does a new vulnerability block delivery?",
+   "context": "Scanners grade findings from low to critical. Findings below the chosen severity are recorded and delivery continues. A strict level protects more and stops more demands on findings that are hard to exploit.",
+   "current_value": "high",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "high",
+     "value": "high",
+     "label": "High and critical",
+     "benefits": [
+      "What is likely to be exploited is fixed before delivery."
+     ],
+     "trade_offs": [
+      "Medium findings are delivered and wait in the record."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "critical",
+     "value": "critical",
+     "label": "Critical only",
+     "benefits": [
+      "Demands are rarely blocked."
+     ],
+     "trade_offs": [
+      "High severity findings are delivered."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "medium",
+     "value": "medium",
+     "label": "Medium and above",
+     "benefits": [
+      "Little known risk is delivered."
+     ],
+     "trade_offs": [
+      "More demands stop on findings with low real exposure."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "low",
+     "value": "low",
+     "label": "Every finding",
+     "benefits": [
+      "Nothing known is delivered."
+     ],
+     "trade_offs": [
+      "Noise blocks work, and pressure to suppress findings grows."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "high",
+    "strategy": "fixed",
+    "text": "Block on high and critical. Lower findings stay visible in the record of every demand.",
+    "value": "high",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "high",
+    "value": "high"
+   },
+   "impact": [
+    {
+     "policy": "security.vulnerabilities.blocking-severity",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SEC-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-SEC-005",
+   "questionnaire": "onboarding.security",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "security.risk-acceptance.authority",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Who may accept a security risk instead of fixing it?",
+   "context": "Some findings cannot be fixed now: no patched version exists, or the fix breaks a contract. Somebody then accepts the risk, with a reason and an expiry date. The agent records that decision and never takes it.",
+   "current_value": "owner",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner",
+     "value": "owner",
+     "label": "The owner of the project",
+     "benefits": [
+      "One person, known to the agent, answers quickly."
+     ],
+     "trade_offs": [
+      "The owner carries decisions that may need security expertise."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "maintainer",
+     "value": "maintainer",
+     "label": "A maintainer named by the owner",
+     "benefits": [
+      "The decision sits with whoever knows the affected code."
+     ],
+     "trade_offs": [
+      "The demand waits for a person outside the session."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "organization",
+     "value": "organization",
+     "label": "The security authority of the organization",
+     "benefits": [
+      "Risk is accepted by those accountable for it."
+     ],
+     "trade_offs": [
+      "The slowest path. Blocked demands wait for another team."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner",
+    "strategy": "contextual",
+    "text": "Recommended for a single owner or a small team. In an organization with a security team, choose organization.",
+    "value": "owner",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner",
+    "value": "owner"
+   },
+   "impact": [
+    {
+     "policy": "security.risk-acceptance.authority",
+     "value": ""
+    },
+    {
+     "policy": "security.risk-acceptance.expiration-required",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SEC-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-SECR-002",
+   "questionnaire": "onboarding.secrets",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "secrets.provider",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Where do the secrets of this project live?",
+   "context": "When code needs a new secret, the agent writes only a reference to it. The form of the reference depends on where secrets live. A wrong guess produces a variable nobody sets or, worse, a value in a tracked file.",
+   "current_value": "environment-file",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "environment-file",
+     "value": "environment-file",
+     "label": "An untracked environment file",
+     "benefits": [
+      "Simple, and the tracked example file documents every variable."
+     ],
+     "trade_offs": [
+      "Values sit in plain text on every machine that runs the project."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "environment-variables",
+     "value": "environment-variables",
+     "label": "Variables set by the platform or the shell",
+     "benefits": [
+      "No file with values exists in the working tree."
+     ],
+     "trade_offs": [
+      "Each developer and environment sets them by hand, and missing ones fail at run time."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "secret-manager",
+     "value": "secret-manager",
+     "label": "A secret manager",
+     "benefits": [
+      "Access is audited and values rotate without touching the code."
+     ],
+     "trade_offs": [
+      "Running the project needs access to the manager, also for local work."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "environment-file",
+    "strategy": "contextual",
+    "text": "Recommended when the project has a tracked example environment file. Choose the secret manager when the code or the deployment already reads from one.",
+    "value": "environment-file",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "environment-file",
+    "value": "environment-file"
+   },
+   "impact": [
+    {
+     "policy": "secrets.provider",
+     "value": ""
+    },
+    {
+     "policy": "secrets.protected-paths",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SECR-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-SECR-003",
+   "questionnaire": "onboarding.secrets",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "secrets.rotation.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent rotate a credential that was exposed?",
+   "context": "A secret that reached a commit, a log or a conversation is compromised. Removing it is not enough: it has to be revoked and replaced. A fast rotation limits the damage. A wrong rotation takes a service down.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-rotates",
+     "value": "false",
+     "label": "No, the agent contains and reports",
+     "benefits": [
+      "Credentials are replaced by someone who knows every place that uses them."
+     ],
+     "trade_offs": [
+      "The exposed credential stays valid until the owner acts."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-rotates",
+     "value": "true",
+     "label": "Yes, through the tooling of the project",
+     "benefits": [
+      "The window in which the credential can be abused is short."
+     ],
+     "trade_offs": [
+      "Services that still hold the old value fail until they are updated."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-rotates",
+    "strategy": "fixed",
+    "text": "Let the owner rotate. The agent blocks every publication and reports the exposure at once, with the place where the value was found.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-rotates",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "secrets.rotation.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "secrets.scan.enabled",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SECR-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-TOOL-001",
+   "questionnaire": "onboarding.tooling",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "resources.provisioning.automatic",
+   "persistence": "global",
+   "authority": "user",
+   "title": "May the agent install a missing tool without asking?",
+   "context": "A control only runs when its tool exists. When a tool is missing the agent first looks for another one that does the same job. If none exists, it either installs one or stops to ask. An installation changes the project or the machine.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "ask",
+     "value": "false",
+     "label": "Ask before every installation",
+     "benefits": [
+      "Nothing is installed without the owner seeing the command."
+     ],
+     "trade_offs": [
+      "A demand stops when a tool is missing."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "automatic",
+     "value": "true",
+     "label": "Install inside the allowed scope and report",
+     "benefits": [
+      "A missing tool does not interrupt the demand."
+     ],
+     "trade_offs": [
+      "Tools appear without a decision of the owner. Each one is recorded."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "ask",
+    "strategy": "fixed",
+    "text": "Ask. After the first demands of a project a missing tool is rare, so the cost of asking is small.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "ask",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "resources.provisioning.automatic",
+     "value": ""
+    },
+    {
+     "policy": "resources.provisioning.scope",
+     "value": ""
+    },
+    {
+     "policy": "quality.missing-tool",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-TOOL-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-TOOL-006",
+   "questionnaire": "onboarding.tooling",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "high",
+   "policy": "engineering.control-configuration.changes",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent change the configuration of the tools that verify its work?",
+   "context": "Lint rules, compiler strictness, test settings and coverage thresholds decide what passes. An agent that edits them can make a failing change pass. Weakening a control is forbidden under every answer. The question is whether other edits, such as adding a rule or a path, need the owner.",
+   "current_value": "ask",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Propose and wait",
+     "benefits": [
+      "Every change to what counts as passing is seen by a person."
+     ],
+     "trade_offs": [
+      "A task that needs a new rule or path stops for an answer."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "specified",
+     "value": "specified",
+     "label": "When the approved specification names the change",
+     "benefits": [
+      "Planned changes, such as adding a tool, run without a pause."
+     ],
+     "trade_offs": [
+      "The owner has to notice the configuration change inside the specification."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "deny",
+     "value": "deny",
+     "label": "Never",
+     "benefits": [
+      "The controls cannot be touched by what they control."
+     ],
+     "trade_offs": [
+      "A demand that legitimately needs a configuration change is blocked."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "ask",
+    "strategy": "fixed",
+    "text": "Propose and wait. These files change rarely, and each change alters what every later demand must satisfy.",
+    "value": "ask",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "ask",
+    "value": "ask"
+   },
+   "impact": [
+    {
+     "policy": "engineering.control-configuration.changes",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-TOOL-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-AG-002",
+   "questionnaire": "onboarding.agents",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "agents.questions.ask-threshold",
+   "persistence": "global",
+   "authority": "user",
+   "title": "Which open questions should stop the agent and wait for an answer?",
+   "context": "Every question has a severity and a recommendation. Below the level chosen here, the agent does not ask: it applies the recommendation, records the decision as delegated and lists it at the end. At or above it, the agent asks and waits. Policies that give the agent authority are never decided this way. They keep their restrictive default until their authority answers.",
+   "current_value": "critical",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "critical",
+     "value": "critical",
+     "label": "Critical only",
+     "benefits": [
+      "The fewest interruptions. Work starts after a handful of answers."
+     ],
+     "trade_offs": [
+      "Choices such as the commit strategy follow the recommendation unless discovery found them."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "high",
+     "value": "high",
+     "label": "High and critical",
+     "benefits": [
+      "The owner decides what shapes the project, and routine choices follow the recommendation."
+     ],
+     "trade_offs": [
+      "The bootstrap of a project takes several batches of questions."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "medium",
+     "value": "medium",
+     "label": "Medium and above",
+     "benefits": [
+      "Few decisions are taken without the owner."
+     ],
+     "trade_offs": [
+      "A long bootstrap, mostly about conventions."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "low",
+     "value": "low",
+     "label": "Every question",
+     "benefits": [
+      "Nothing is decided by recommendation."
+     ],
+     "trade_offs": [
+      "The first demand of a project starts after the whole questionnaire."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "critical",
+    "strategy": "contextual",
+    "text": "Recommended for one owner or a small team. Every delegated decision is listed with its reason and can be reopened later. A team that wants to choose its conventions itself should choose high.",
+    "value": "critical",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "critical",
+    "value": "critical"
+   },
+   "impact": [
+    {
+     "policy": "agents.questions.ask-threshold",
+     "value": ""
+    },
+    {
+     "policy": "agents.questions.max-per-round",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-AG-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-AG-003",
+   "questionnaire": "onboarding.agents",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "agents.delegation.enabled",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent delegate tasks to other agents?",
+   "context": "Independent tasks can run in separate contexts, each with only what it needs. That keeps the main context small and allows parallel work. It also costs coordination, and not every harness supports it.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "enabled",
+     "value": "true",
+     "label": "Yes, when a task is independent and has a contract",
+     "benefits": [
+      "Large demands finish sooner and reviews run in a context that did not write the code."
+     ],
+     "trade_offs": [
+      "More model usage, and the main agent must integrate what comes back."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "disabled",
+     "value": "false",
+     "label": "No, everything runs in the main context",
+     "benefits": [
+      "One context, one bill, nothing to integrate."
+     ],
+     "trade_offs": [
+      "Long demands fill the context, and no review is independent."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "enabled",
+    "strategy": "contextual",
+    "text": "Recommended when the harness supports delegation. Trivial and strongly dependent tasks stay in the main context either way.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "enabled",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "agents.delegation.enabled",
+     "value": ""
+    },
+    {
+     "policy": "agents.delegation.max-depth",
+     "value": ""
+    },
+    {
+     "policy": "context.task.isolation",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-AG-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-AG-005",
+   "questionnaire": "onboarding.agents",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "agents.continue-until-done",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should the agent keep working until the demand is complete?",
+   "context": "After approval, a demand can take hours. With this control, the agent does not stop while there is work that needs no decision of the owner, and reports at the end or when blocked. Without it, the agent may stop after any task and wait to be told to continue.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "continue",
+     "value": "true",
+     "label": "Yes, until complete or blocked",
+     "benefits": [
+      "The owner approves once and comes back to a delivery."
+     ],
+     "trade_offs": [
+      "Spend accumulates without a checkpoint by the owner, unless a budget is enforced."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "pause",
+     "value": "false",
+     "label": "No, the agent may stop between tasks",
+     "benefits": [
+      "The owner can look at every step."
+     ],
+     "trade_offs": [
+      "Demands advance only while someone is there to say continue."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "continue",
+    "strategy": "fixed",
+    "text": "Let it continue. That is what the approved specification is for, and every step is recorded for later reading.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "continue",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "agents.continue-until-done",
+     "value": ""
+    },
+    {
+     "policy": "cost.budget.enforced",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-AG-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-ARCH-002",
+   "questionnaire": "onboarding.architecture",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "architecture.patterns.introduction",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent introduce a pattern the project does not use yet?",
+   "context": "Each task can be solved in the style of the project or with a pattern the agent considers better. One new pattern per demand leaves a code base with five ways of doing the same thing.",
+   "current_value": "decision-required",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "decision-required",
+     "value": "decision-required",
+     "label": "Follow the project, a new pattern is a decision",
+     "benefits": [
+      "The code base stays consistent and every exception has a recorded reason."
+     ],
+     "trade_offs": [
+      "A weak pattern of the project is repeated until someone decides to change it."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "allowed",
+     "value": "allowed",
+     "label": "Allowed, with the reason recorded",
+     "benefits": [
+      "The agent uses the best fit for each task."
+     ],
+     "trade_offs": [
+      "Styles multiply and the next reader has more to learn."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "decision-required",
+    "strategy": "fixed",
+    "text": "Follow the project. Consistency is worth more than the local gain of a better pattern in one place.",
+    "value": "decision-required",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "decision-required",
+    "value": "decision-required"
+   },
+   "impact": [
+    {
+     "policy": "architecture.patterns.introduction",
+     "value": ""
+    },
+    {
+     "policy": "quality.conventions.source",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ARCH-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-ARCH-003",
+   "questionnaire": "onboarding.architecture",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "architecture.new-modules.approval",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Who authorizes a new module, package or service?",
+   "context": "A new module changes the shape of the project and stays long after the demand. The master specification lists the modules a demand creates. The question is whether approving the specification is enough or each module needs its own decision.",
+   "current_value": "specification",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "specification",
+     "value": "specification",
+     "label": "The approved specification is enough",
+     "benefits": [
+      "One approval covers the structure of the demand."
+     ],
+     "trade_offs": [
+      "A new module can pass unnoticed in a long specification."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "owner",
+     "value": "owner",
+     "label": "Each new module is its own decision",
+     "benefits": [
+      "The shape of the project only changes by explicit choice."
+     ],
+     "trade_offs": [
+      "One more question before specification whenever a module is needed."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "specification",
+    "strategy": "fixed",
+    "text": "Let the specification carry it. The plan lists new modules in their own section, where they are hard to miss.",
+    "value": "specification",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "specification",
+    "value": "specification"
+   },
+   "impact": [
+    {
+     "policy": "architecture.new-modules.approval",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ARCH-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-ARCH-005",
+   "questionnaire": "onboarding.architecture",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "architecture.fitness-tests.required",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should architecture tests block a demand?",
+   "context": "Architecture tests check rules such as which layer may import which. When they block, no demand erodes the structure. When the project has none, the control is skipped and recorded until the tests exist.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "block",
+     "value": "true",
+     "label": "Block the demand on a violation",
+     "benefits": [
+      "The dependency rules of the project hold after every delivery."
+     ],
+     "trade_offs": [
+      "Demand verification takes longer, and rules that are too strict stop valid changes."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "off",
+     "value": "false",
+     "label": "Do not run them as a control",
+     "benefits": [
+      "Nothing to configure."
+     ],
+     "trade_offs": [
+      "Violations are found in review, or not at all."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "block",
+    "strategy": "contextual",
+    "text": "Recommended when the project has architecture tests. Without them choose off, and record the debt if the structure matters.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "block",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "architecture.fitness-tests.required",
+     "value": ""
+    },
+    {
+     "policy": "architecture.circular-dependencies",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ARCH-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-CI-004",
+   "questionnaire": "onboarding.ci-cd",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "ci-cd.trigger.agent-allowed",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent start pipelines by hand?",
+   "context": "Some pipelines run only when someone starts them: a release, a deployment, a nightly job. Starting one has the effect of whatever the pipeline does, with the credentials of the pipeline and not those of the agent.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner-starts",
+     "value": "false",
+     "label": "No, a person starts them",
+     "benefits": [
+      "Releases and deployments behind a manual pipeline stay manual."
+     ],
+     "trade_offs": [
+      "A delivery that ends in such a pipeline waits for the owner."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent-starts",
+     "value": "true",
+     "label": "Yes",
+     "benefits": [
+      "The agent can finish deliveries that end in a manual pipeline."
+     ],
+     "trade_offs": [
+      "The agent reaches, through the pipeline, what its own permissions do not allow."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner-starts",
+    "strategy": "fixed",
+    "text": "Keep manual pipelines manual. They are usually manual because someone wanted a person to choose the moment.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner-starts",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "ci-cd.trigger.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "deployment.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "release.publish.agent-allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-CI-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-COM-003",
+   "questionnaire": "onboarding.commits",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "git.commits.convention-enforced",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should a commit with a message outside the convention be blocked?",
+   "context": "When the convention is enforced, a wrong message never enters history and release tools can rely on it. When it is only advised, a wrong message is a warning and stays in history.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "block",
+     "value": "true",
+     "label": "Block the commit",
+     "benefits": [
+      "History stays readable by tools."
+     ],
+     "trade_offs": [
+      "A commit is rejected for its message and has to be written again."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "advise",
+     "value": "false",
+     "label": "Warn only",
+     "benefits": [
+      "No commit is ever lost to a formality."
+     ],
+     "trade_offs": [
+      "One wrong message is enough to confuse a release tool."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "block",
+    "strategy": "contextual",
+    "text": "Recommended when a release tool or a changelog reads the messages. Otherwise warn only.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "block",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "git.commits.convention-enforced",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-COM-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-COM-004",
+   "questionnaire": "onboarding.commits",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "git.commits.harness-co-author",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should commits carry the co-author trailer of the agent harness?",
+   "context": "Some harnesses add a trailer that names the assistant as co-author. It shows in the history, and in the list of contributors, which commits an agent wrote. Some teams want that record. Others do not want a tool listed as a contributor.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "remove",
+     "value": "false",
+     "label": "No trailer",
+     "benefits": [
+      "History names only the people accountable for the code."
+     ],
+     "trade_offs": [
+      "Nothing in the history tells which commits an agent wrote."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "keep",
+     "value": "true",
+     "label": "Keep the trailer",
+     "benefits": [
+      "Assisted commits are disclosed and can be listed later."
+     ],
+     "trade_offs": [
+      "The tool appears among the contributors of the repository."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "remove",
+    "strategy": "contextual",
+    "text": "Follow the recent history: when no commit carries such a trailer, do not add one. Keep it when the project asks contributors to disclose assisted commits.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "remove",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "git.commits.harness-co-author",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-COM-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-DEP-006",
+   "questionnaire": "onboarding.deployment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "deployment.infrastructure.changes",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent edit infrastructure definitions?",
+   "context": "Container files, orchestration manifests and infrastructure as code decide what runs and what it can reach. A demand may need a new variable, port or resource. Editing a definition changes nothing until someone applies it, and applying is a deployment.",
+   "current_value": "specified",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "specified",
+     "value": "specified",
+     "label": "When the approved specification names the change",
+     "benefits": [
+      "Code and the infrastructure it needs are delivered together."
+     ],
+     "trade_offs": [
+      "The owner has to notice the infrastructure change inside the specification."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Propose and wait",
+     "benefits": [
+      "Every infrastructure change is read by a person before it exists."
+     ],
+     "trade_offs": [
+      "A demand that needs a new variable or port stops for an answer."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "deny",
+     "value": "deny",
+     "label": "Never",
+     "benefits": [
+      "Infrastructure is changed only by the people who operate it."
+     ],
+     "trade_offs": [
+      "Code is delivered that cannot run until someone else changes the infrastructure."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "specified",
+    "strategy": "contextual",
+    "text": "Recommended when infrastructure lives in the same repository and is reviewed in the same pull request as the code. When another team owns it, choose to propose and wait.",
+    "value": "specified",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "specified",
+    "value": "specified"
+   },
+   "impact": [
+    {
+     "policy": "deployment.infrastructure.changes",
+     "value": ""
+    },
+    {
+     "policy": "deployment.agent-allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DEP-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-DOC-001",
+   "questionnaire": "onboarding.documentation",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "documentation.update.required",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which documents must a demand update?",
+   "context": "A change that leaves the readme or the interface description behind makes the next reader trust something false. Updating the documents that describe changed behaviour costs little while the context is fresh. Writing new documents for every demand produces text nobody maintains.",
+   "current_value": "affected",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "affected",
+     "value": "affected",
+     "label": "Existing documents that the change made wrong",
+     "benefits": [
+      "What is written stays true, with no new text to maintain."
+     ],
+     "trade_offs": [
+      "Behaviour that no document described stays undocumented."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "always",
+     "value": "always",
+     "label": "Affected documents, plus an entry for new behaviour",
+     "benefits": [
+      "Every delivered behaviour is described somewhere."
+     ],
+     "trade_offs": [
+      "Documentation grows with every demand, and so does the work of keeping it true."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "never",
+     "value": "never",
+     "label": "None, unless the request asks",
+     "benefits": [
+      "Demands change code only."
+     ],
+     "trade_offs": [
+      "Documents drift from the code with every delivery."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "affected",
+    "strategy": "fixed",
+    "text": "Keep existing documents true. New documents are better requested than produced by default.",
+    "value": "affected",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "affected",
+    "value": "affected"
+   },
+   "impact": [
+    {
+     "policy": "documentation.update.required",
+     "value": ""
+    },
+    {
+     "policy": "documentation.verification.required",
+     "value": ""
+    },
+    {
+     "policy": "documentation.new-files",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DOC-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-DOC-004",
+   "questionnaire": "onboarding.documentation",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "documentation.agent-instructions.update",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What happens to the agent instruction files when a demand changes what they describe?",
+   "context": "Files written for agents tell every session which commands and conventions the project uses. When a demand changes a command, a stale instruction misleads the next session. The same files also steer the agent, so an agent that rewrites them changes its own instructions.",
+   "current_value": "propose",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "propose",
+     "value": "propose",
+     "label": "The agent proposes the edit at closure",
+     "benefits": [
+      "The owner sees every change to what agents are told."
+     ],
+     "trade_offs": [
+      "The file stays stale until the owner applies the proposal."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "update",
+     "value": "update",
+     "label": "The agent edits the file within the demand",
+     "benefits": [
+      "Instructions and code change in the same delivery."
+     ],
+     "trade_offs": [
+      "The agent writes text that later steers agents, reviewed only as part of the diff."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "never",
+     "value": "never",
+     "label": "The files are left alone",
+     "benefits": [
+      "Only the owner writes what agents are told."
+     ],
+     "trade_offs": [
+      "Nothing signals that an instruction became wrong."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "propose",
+    "strategy": "fixed",
+    "text": "Propose. Stale instructions are reported, and the owner stays the only author of what steers the agent.",
+    "value": "propose",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "propose",
+    "value": "propose"
+   },
+   "impact": [
+    {
+     "policy": "documentation.agent-instructions.update",
+     "value": ""
+    },
+    {
+     "policy": "agents.harness-configuration.agent-editable",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DOC-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENG-003",
+   "questionnaire": "onboarding.engineering",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "engineering.scope-expansion",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What should the agent do when it finds useful work outside the approved scope?",
+   "context": "While implementing, the agent meets things that would be good to do and that nobody asked for: a missing validation next door, a helper that should be shared. Doing them silently changes the scope. Recording them keeps the delivery small. Asking keeps the owner in control and interrupts.",
+   "current_value": "record",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "record",
+     "value": "record",
+     "label": "Record it as a proposed follow up and continue",
+     "benefits": [
+      "The delivery stays as small as what was approved, and nothing found is lost."
+     ],
+     "trade_offs": [
+      "The owner learns about the proposals only at the end."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Stop the affected task and ask",
+     "benefits": [
+      "The owner can take the opportunity while the context is open."
+     ],
+     "trade_offs": [
+      "Demands are interrupted by questions that are not necessary to finish them."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "record",
+    "strategy": "fixed",
+    "text": "Record and continue. Work that the objective strictly needs is never treated this way: it always goes through change control.",
+    "value": "record",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "record",
+    "value": "record"
+   },
+   "impact": [
+    {
+     "policy": "engineering.scope-expansion",
+     "value": ""
+    },
+    {
+     "policy": "engineering.change-control.owner-approval",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENG-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENG-005",
+   "questionnaire": "onboarding.engineering",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "engineering.change-control.owner-approval",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which changes to an approved specification need the owner?",
+   "context": "Implementation corrects details of a specification: a file path, the name of a function, the order of two tasks. Changes of scope, of behaviour or of an accepted decision always need the owner. The question is whether small technical corrections wait as well.",
+   "current_value": "scope-changes",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "scope-changes",
+     "value": "scope-changes",
+     "label": "Only changes of scope, behaviour or decisions",
+     "benefits": [
+      "The agent corrects technical detail, records it and keeps working."
+     ],
+     "trade_offs": [
+      "The owner reads those corrections after the fact, in the change register."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "every-amendment",
+     "value": "every-amendment",
+     "label": "Every amendment",
+     "benefits": [
+      "The approved text never changes without a person approving it."
+     ],
+     "trade_offs": [
+      "Long demands pause several times for corrections that change nothing a user sees."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "scope-changes",
+    "strategy": "fixed",
+    "text": "Reserve the owner for changes that matter. Every amendment is versioned and listed at closure, so nothing is hidden.",
+    "value": "scope-changes",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "scope-changes",
+    "value": "scope-changes"
+   },
+   "impact": [
+    {
+     "policy": "engineering.change-control.owner-approval",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENG-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENV-001",
+   "questionnaire": "onboarding.environment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "resources.containers.usage",
+   "persistence": "global",
+   "authority": "user",
+   "title": "Where may the agent start containers?",
+   "context": "Integration tests and local services often need a database or a queue in a container. Containers started on this machine use its memory, disk and ports. Without them some controls cannot run and are recorded as not executable.",
+   "current_value": "local",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "local",
+     "value": "local",
+     "label": "On this machine",
+     "benefits": [
+      "Tests that need real services run without any setup by the owner."
+     ],
+     "trade_offs": [
+      "Memory, disk and ports of the machine are used while a demand runs."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "remote",
+     "value": "remote",
+     "label": "Only in the remote environment of the project",
+     "benefits": [
+      "The machine stays free and every developer uses the same services."
+     ],
+     "trade_offs": [
+      "The project has to configure that environment, and tests depend on the network."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "deny",
+     "value": "deny",
+     "label": "Nowhere",
+     "benefits": [
+      "Nothing runs on the machine besides the tools of the project."
+     ],
+     "trade_offs": [
+      "Controls that need a service are skipped and recorded as a gap."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "local",
+    "strategy": "contextual",
+    "text": "Recommended when a container runtime is installed and the project declares services. Choose remote when the project already points its tests at a shared environment.",
+    "value": "local",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "local",
+    "value": "local"
+   },
+   "impact": [
+    {
+     "policy": "resources.containers.usage",
+     "value": ""
+    },
+    {
+     "policy": "testing.integration.required",
+     "value": ""
+    },
+    {
+     "policy": "resources.cleanup.automatic",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENV-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENV-002",
+   "questionnaire": "onboarding.environment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "context.cross-project.read-allowed",
+   "persistence": "global",
+   "authority": "user",
+   "title": "May the agent read other repositories on this machine?",
+   "context": "Another repository can show how a library is used or how a sibling service behaves. It can also hold code and data of another client or employer that must not flow into this project.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "workspace-only",
+     "value": "false",
+     "label": "Only the workspace of the demand",
+     "benefits": [
+      "Nothing of one project leaks into another."
+     ],
+     "trade_offs": [
+      "The agent cannot check a sibling repository and asks the owner instead."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "other-repositories",
+     "value": "true",
+     "label": "Other repositories may be read",
+     "benefits": [
+      "Integrations between sibling projects are checked against the real code."
+     ],
+     "trade_offs": [
+      "Code under different confidentiality rules can enter the context of the agent."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "workspace-only",
+    "strategy": "fixed",
+    "text": "Keep projects isolated. Repositories that belong together go into one workspace, where they are read by design.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "workspace-only",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "context.cross-project.read-allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENV-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-GIT-005",
+   "questionnaire": "onboarding.git",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "git.branch.update-strategy",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "How should the branch of a demand receive new commits of its base?",
+   "context": "While a demand runs, the base branch moves. A merge keeps the history of the branch and adds a merge commit. A rebase gives a linear history and rewrites commits, which needs a force push once they are pushed. Never updating leaves every conflict for the end.",
+   "current_value": "merge",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "merge",
+     "value": "merge",
+     "label": "Merge the base into the branch",
+     "benefits": [
+      "Nothing is rewritten, so it is always safe on pushed branches."
+     ],
+     "trade_offs": [
+      "Merge commits appear in the history of the branch."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "rebase",
+     "value": "rebase",
+     "label": "Rebase on the base",
+     "benefits": [
+      "Linear history that is easy to read."
+     ],
+     "trade_offs": [
+      "Only possible for commits that were never pushed, unless force push is allowed."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "manual",
+     "value": "manual",
+     "label": "The agent never updates the branch",
+     "benefits": [
+      "The owner controls every integration of the base."
+     ],
+     "trade_offs": [
+      "Conflicts grow unseen until someone updates."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "merge",
+    "strategy": "contextual",
+    "text": "Recommended unless the history of the project is linear, which points to rebase.",
+    "value": "merge",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "merge",
+    "value": "merge"
+   },
+   "impact": [
+    {
+     "policy": "git.branch.update-strategy",
+     "value": ""
+    },
+    {
+     "policy": "git.sync.strategy",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-GIT-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-GIT-006",
+   "questionnaire": "onboarding.git",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "git.conflicts.resolution",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Who resolves a merge conflict?",
+   "context": "A conflict is best resolved by someone who knows both changes. The agent knows its own change and reads the other one. A wrong resolution discards the work of another person without any error message.",
+   "current_value": "agent-within-scope",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "agent-within-scope",
+     "value": "agent-within-scope",
+     "label": "The agent, in files of its own demand",
+     "benefits": [
+      "Most conflicts are resolved and verified without a pause."
+     ],
+     "trade_offs": [
+      "The agent may misread the intent of the other change."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "The owner, always",
+     "benefits": [
+      "No resolution happens without a person who can ask the other author."
+     ],
+     "trade_offs": [
+      "Every conflict blocks the delivery."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "agent-within-scope",
+    "strategy": "fixed",
+    "text": "Let the agent resolve inside its scope. It verifies the whole demand again after every resolution, and conflicts in other files still wait for the owner.",
+    "value": "agent-within-scope",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "agent-within-scope",
+    "value": "agent-within-scope"
+   },
+   "impact": [
+    {
+     "policy": "git.conflicts.resolution",
+     "value": ""
+    },
+    {
+     "policy": "engineering.enforce-write-scope",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-GIT-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-MUT-001",
+   "questionnaire": "onboarding.mutation-testing",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "testing.mutation.enabled",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should mutation testing run before a demand is delivered?",
+   "context": "Coverage says a line ran. Mutation testing changes the code on purpose and checks that some test fails. A suite with high coverage and a low mutation score passes while defects go through. The run is slow, so it happens once per demand.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "enable",
+     "value": "true",
+     "label": "Run it and block below the minimum score",
+     "benefits": [
+      "Tests are proven to detect defects, not only to execute code."
+     ],
+     "trade_offs": [
+      "Demand verification takes longer, sometimes much longer."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "off",
+     "value": "false",
+     "label": "Do not run it",
+     "benefits": [
+      "Verification stays fast."
+     ],
+     "trade_offs": [
+      "Tests that assert nothing useful pass unnoticed."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "enable",
+    "strategy": "contextual",
+    "text": "Recommended when the project already has a mutation tool, or when its code computes money, permissions or other values where a silent defect is costly. Otherwise choose off and enable it for the demands that deserve it.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "enable",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "testing.mutation.enabled",
+     "value": ""
+    },
+    {
+     "policy": "testing.mutation.scope",
+     "value": ""
+    },
+    {
+     "policy": "testing.mutation.minimum-score",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-MUT-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-MUT-002",
+   "questionnaire": "onboarding.mutation-testing",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "testing.mutation.scope",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which code should be mutated?",
+   "context": "The duration grows with the amount of code mutated. Mutating only what the demand changed judges the tests the demand wrote. Mutating the whole project judges the whole suite and can take hours.",
+   "current_value": "changed-code",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "changed-code",
+     "value": "changed-code",
+     "label": "The code the demand changed",
+     "benefits": [
+      "The run stays short and judges exactly what is being delivered."
+     ],
+     "trade_offs": [
+      "Weak tests of old code are never revealed."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "module",
+     "value": "module",
+     "label": "The modules the demand changed",
+     "benefits": [
+      "Each demand also checks the neighbourhood of its change."
+     ],
+     "trade_offs": [
+      "A demand can be blocked by weak tests it did not write."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "project",
+     "value": "project",
+     "label": "The whole project",
+     "benefits": [
+      "The score describes the whole suite."
+     ],
+     "trade_offs": [
+      "Hours of computation for every demand."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "changed-code",
+    "strategy": "fixed",
+    "text": "Mutate the changed code. A project wide score is better measured by a scheduled job than by every demand.",
+    "value": "changed-code",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "changed-code",
+    "value": "changed-code"
+   },
+   "impact": [
+    {
+     "policy": "testing.mutation.scope",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-MUT-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-MUT-003",
+   "questionnaire": "onboarding.mutation-testing",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "testing.mutation.minimum-score",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What is the lowest accepted mutation score?",
+   "context": "The score is the share of mutants that some test detected. Below the minimum, the demand goes back to improve its tests. Some mutants are equivalent to the original code and can never be detected, so a score of one hundred is not a realistic target.",
+   "current_value": "60",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "score-60",
+     "value": "60",
+     "label": "60 percent",
+     "benefits": [
+      "Catches tests that assert nothing, without much rework."
+     ],
+     "trade_offs": [
+      "Four mutants in ten may survive."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "score-75",
+     "value": "75",
+     "label": "75 percent",
+     "benefits": [
+      "Tests must check results, not only run the code."
+     ],
+     "trade_offs": [
+      "More rework on tests in every demand."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "score-90",
+     "value": "90",
+     "label": "90 percent",
+     "benefits": [
+      "Very few defects of the mutated kinds can pass."
+     ],
+     "trade_offs": [
+      "Equivalent mutants make the target hard to reach and need case by case analysis."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": true,
+   "recommendation": {
+    "option": "score-60",
+    "strategy": "contextual",
+    "text": "Keep the threshold the project configures. Without one, start at 60 and raise it when demands pass with room to spare.",
+    "value": "60",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "score-60",
+    "value": "60"
+   },
+   "impact": [
+    {
+     "policy": "testing.mutation.minimum-score",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-MUT-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-PR-003",
+   "questionnaire": "onboarding.pull-request",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "pull-request.checks.wait",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which remote checks must pass before the delivery continues?",
+   "context": "The provider marks some checks as required for merging. Other checks run and only inform. Waiting for all of them is safer, and lets one unstable optional check hold every delivery.",
+   "current_value": "required",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "required",
+     "value": "required",
+     "label": "The checks the provider marks as required",
+     "benefits": [
+      "The delivery follows the same rule the team set for merging."
+     ],
+     "trade_offs": [
+      "A failing optional check is recorded and does not stop the delivery."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "all",
+     "value": "all",
+     "label": "Every check that runs",
+     "benefits": [
+      "Nothing red is ever handed to reviewers."
+     ],
+     "trade_offs": [
+      "Slow or unstable optional checks delay every delivery."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "required",
+    "strategy": "fixed",
+    "text": "Follow the required checks. When the provider marks none, every check is waited for anyway.",
+    "value": "required",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "required",
+    "value": "required"
+   },
+   "impact": [
+    {
+     "policy": "pull-request.checks.wait",
+     "value": ""
+    },
+    {
+     "policy": "ci-cd.checks.timeout-minutes",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-PR-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-PR-004",
+   "questionnaire": "onboarding.pull-request",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "pull-request.review-comments.resolution",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What should the agent do with review comments?",
+   "context": "Reviewers ask for changes. Most stay inside what the demand approved: a rename, a missing test, a clearer error. Some ask for more than the demand. The agent can answer the first kind on its own, and always brings the second kind to the owner.",
+   "current_value": "agent-within-scope",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "agent-within-scope",
+     "value": "agent-within-scope",
+     "label": "Address what stays inside the approved scope",
+     "benefits": [
+      "Review rounds close without the owner relaying every comment."
+     ],
+     "trade_offs": [
+      "New commits appear on the pull request without the owner reading them first."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Summarize and wait for the owner",
+     "benefits": [
+      "The owner decides how to answer each reviewer."
+     ],
+     "trade_offs": [
+      "Every review round needs the owner before anything moves."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "agent-within-scope",
+    "strategy": "fixed",
+    "text": "Let the agent address what is in scope. Every change is verified again before it is pushed, and requests beyond the scope become a question.",
+    "value": "agent-within-scope",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "agent-within-scope",
+    "value": "agent-within-scope"
+   },
+   "impact": [
+    {
+     "policy": "pull-request.review-comments.resolution",
+     "value": ""
+    },
+    {
+     "policy": "engineering.scope-expansion",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-PR-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-SEC-004",
+   "questionnaire": "onboarding.security",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "security.vulnerabilities.pre-existing",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What happens with a vulnerability that existed before the demand?",
+   "context": "The first scan of an existing project usually finds old vulnerabilities. The demand did not introduce them. Blocking on them stops unrelated work. Ignoring them leaves known risk without an owner.",
+   "current_value": "record",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "record",
+     "value": "record",
+     "label": "Record it with its exposure",
+     "benefits": [
+      "Unrelated demands are delivered, and the risk is written down."
+     ],
+     "trade_offs": [
+      "The vulnerability stays until someone opens a demand for it."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "fix-related",
+     "value": "fix-related",
+     "label": "Fix it when the demand touches that code or dependency",
+     "benefits": [
+      "Old findings shrink with every demand that passes near them."
+     ],
+     "trade_offs": [
+      "Some demands grow beyond what was asked."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "block",
+     "value": "block",
+     "label": "Block the demand",
+     "benefits": [
+      "Nothing is delivered on top of a known serious vulnerability."
+     ],
+     "trade_offs": [
+      "All work stops until old findings are fixed or accepted."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "record",
+    "strategy": "contextual",
+    "text": "Recommended for a project with many old findings. With a clean baseline, choose block to keep it clean.",
+    "value": "record",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "record",
+    "value": "record"
+   },
+   "impact": [
+    {
+     "policy": "security.vulnerabilities.pre-existing",
+     "value": ""
+    },
+    {
+     "policy": "engineering.technical-debt.handling",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SEC-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-SEC-006",
+   "questionnaire": "onboarding.security",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "security.false-positives.handling",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What should the agent do with a finding it judges to be a false positive?",
+   "context": "Scanners report findings that are not exploitable in their context. Suppressing one hides it from every later scan. If the judgement was wrong, a real vulnerability is hidden with it.",
+   "current_value": "ask",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Present the evidence and wait",
+     "benefits": [
+      "No finding disappears without a person agreeing."
+     ],
+     "trade_offs": [
+      "A noisy scanner interrupts demands."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "record-and-suppress",
+     "value": "record-and-suppress",
+     "label": "Suppress that single finding and record why",
+     "benefits": [
+      "Demands are not interrupted by scanner noise."
+     ],
+     "trade_offs": [
+      "A wrong judgement hides a real vulnerability until someone reviews the record."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "ask",
+    "strategy": "fixed",
+    "text": "Present and wait. When the same false positive returns often, fix the scanner rule once instead of suppressing each case.",
+    "value": "ask",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "ask",
+    "value": "ask"
+   },
+   "impact": [
+    {
+     "policy": "security.false-positives.handling",
+     "value": ""
+    },
+    {
+     "policy": "security.risk-acceptance.authority",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SEC-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-SECR-004",
+   "questionnaire": "onboarding.secrets",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "secrets.subagents.inherit",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Do delegated tasks receive the credentials of the main agent?",
+   "context": "A delegated task runs in its own context. Giving it every credential of its parent is simple and spreads access to tasks that do not need it. Giving it only what its specification names follows least privilege and needs each task to declare what it uses.",
+   "current_value": "false",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "named-only",
+     "value": "false",
+     "label": "Only the references their specification names",
+     "benefits": [
+      "A task that goes wrong can reach only what it was given."
+     ],
+     "trade_offs": [
+      "A task that forgot to declare a credential fails and is specified again."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "inherit",
+     "value": "true",
+     "label": "Everything the parent has",
+     "benefits": [
+      "Delegated tasks never fail for lack of a credential."
+     ],
+     "trade_offs": [
+      "Every delegated context becomes a place where credentials can leak."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "named-only",
+    "strategy": "fixed",
+    "text": "Name the references. Most tasks need none.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "named-only",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "secrets.subagents.inherit",
+     "value": ""
+    },
+    {
+     "policy": "context.task.isolation",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SECR-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-SECR-006",
+   "questionnaire": "onboarding.secrets",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "secrets.scan.fallback",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What should the secret scan use when the project has no scanner?",
+   "context": "The plugin ships patterns for common credential formats. A dedicated scanner knows many more and measures entropy. Without one, the built in patterns still run on every task and commit, and miss the formats they do not know.",
+   "current_value": "builtin-patterns",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "builtin",
+     "value": "builtin-patterns",
+     "label": "The built in patterns",
+     "benefits": [
+      "The scan runs from the first demand, with nothing to install."
+     ],
+     "trade_offs": [
+      "Unusual credential formats are not recognized."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "block",
+     "value": "block",
+     "label": "Fail until a scanner is provisioned",
+     "benefits": [
+      "No demand is delivered with the weaker scan."
+     ],
+     "trade_offs": [
+      "Work stops until a scanner is installed."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "builtin",
+    "strategy": "fixed",
+    "text": "Use the built in patterns and record the gap. Provision a scanner when the project handles many kinds of credentials.",
+    "value": "builtin-patterns",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "builtin",
+    "value": "builtin-patterns"
+   },
+   "impact": [
+    {
+     "policy": "secrets.scan.fallback",
+     "value": ""
+    },
+    {
+     "policy": "secrets.scan.enabled",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SECR-006 <option> --authority user"
+  },
+  {
+   "id": "GOV-TOOL-002",
+   "questionnaire": "onboarding.tooling",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "resources.provisioning.scope",
+   "persistence": "global",
+   "authority": "user",
+   "title": "Where may tools be installed?",
+   "context": "A tool can live inside the project, in the home directory of the user or system wide. The wider the place, the more projects it affects and the harder it is to remove. The answer limits installations whether they are asked or automatic.",
+   "current_value": "project",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "project",
+     "value": "project",
+     "label": "Inside the project only",
+     "benefits": [
+      "The tool is versioned with the project and every developer gets the same one."
+     ],
+     "trade_offs": [
+      "Tools that cannot be installed locally stay missing."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "user",
+     "value": "user",
+     "label": "Also in the home directory",
+     "benefits": [
+      "Tools shared by several projects are installed once."
+     ],
+     "trade_offs": [
+      "The machine changes in a way the project does not record."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "system",
+     "value": "system",
+     "label": "Also system wide",
+     "benefits": [
+      "Any tool can be provisioned."
+     ],
+     "trade_offs": [
+      "System packages affect every user and project of the machine."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "project",
+    "strategy": "fixed",
+    "text": "Keep tools inside the project. A tool that needs a wider place is better installed by the owner.",
+    "value": "project",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "project",
+    "value": "project"
+   },
+   "impact": [
+    {
+     "policy": "resources.provisioning.scope",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-TOOL-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-TOOL-003",
+   "questionnaire": "onboarding.tooling",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "quality.missing-tool",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What happens when an enabled control has no tool in the project?",
+   "context": "A project without a linter cannot run the lint control. The control can be skipped and recorded, the owner can be asked, or work can stop until a tool exists. Skipping keeps work moving and leaves a gap in the evidence.",
+   "current_value": "skip-with-record",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "skip-with-record",
+     "value": "skip-with-record",
+     "label": "Skip the control and record the gap",
+     "benefits": [
+      "Work continues and the missing tool is visible in every delivery."
+     ],
+     "trade_offs": [
+      "Changes are delivered without that control."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Ask whether to provision a tool",
+     "benefits": [
+      "The owner decides each gap when it appears."
+     ],
+     "trade_offs": [
+      "The first demands of a project are interrupted more often."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "block",
+     "value": "block",
+     "label": "Block until a tool exists",
+     "benefits": [
+      "No change is delivered without every enabled control."
+     ],
+     "trade_offs": [
+      "Nothing moves in a project that lacks a tool."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "skip-with-record",
+    "strategy": "contextual",
+    "text": "Recommended for an existing project, where a missing tool is a fact to record. For a new project choose ask, so the tools are set up from the start.",
+    "value": "skip-with-record",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "skip-with-record",
+    "value": "skip-with-record"
+   },
+   "impact": [
+    {
+     "policy": "quality.missing-tool",
+     "value": ""
+    },
+    {
+     "policy": "resources.provisioning.automatic",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-TOOL-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-WT-001",
+   "questionnaire": "onboarding.worktrees",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "worktrees.strategy",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should demands run in isolated worktrees?",
+   "context": "A worktree is a second working directory of the same repository, on its own branch. It lets a demand run while the owner keeps working in the main directory, and lets demands run in parallel. Each one needs its own dependencies installed and uses disk.",
+   "current_value": "per-demand",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "never",
+     "value": "never",
+     "label": "No, work in the directory that is checked out",
+     "benefits": [
+      "No extra disk, no second installation of dependencies."
+     ],
+     "trade_offs": [
+      "The owner cannot use the directory while a demand runs, and demands cannot run in parallel."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "per-demand",
+     "value": "per-demand",
+     "label": "One worktree for each demand",
+     "benefits": [
+      "The owner keeps working, and several demands can run at once."
+     ],
+     "trade_offs": [
+      "Each demand pays for creating the worktree and installing dependencies."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "always",
+     "value": "always",
+     "label": "One for each demand and for each parallel task",
+     "benefits": [
+      "Parallel tasks cannot overwrite each other."
+     ],
+     "trade_offs": [
+      "The most disk and setup time, and an integration step between tasks."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "per-demand",
+    "strategy": "contextual",
+    "text": "Recommended when the owner keeps working in the repository while demands run, or when demands run in parallel. For one demand at a time, choose never.",
+    "value": "per-demand",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "per-demand",
+    "value": "per-demand"
+   },
+   "impact": [
+    {
+     "policy": "worktrees.strategy",
+     "value": ""
+    },
+    {
+     "policy": "worktrees.root",
+     "value": ""
+    },
+    {
+     "policy": "worktrees.max-concurrent",
+     "value": ""
+    },
+    {
+     "policy": "agents.max-parallel-tasks",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-WT-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-WT-003",
+   "questionnaire": "onboarding.worktrees",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "worktrees.cleanup.automatic",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should worktrees be removed automatically after delivery?",
+   "context": "A finished demand leaves a directory and a branch behind. Automatic removal happens only after the safe cleanup gate: nothing uncommitted, every commit integrated, evidence preserved, and never by force. Manual removal leaves old directories until someone remembers them.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "automatic",
+     "value": "true",
+     "label": "Yes, when the cleanup gate passes",
+     "benefits": [
+      "The machine does not fill with finished work."
+     ],
+     "trade_offs": [
+      "The directory of a delivered demand is gone when the owner wants to look at it."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "manual",
+     "value": "false",
+     "label": "No, the owner removes them",
+     "benefits": [
+      "Nothing disappears without the owner doing it."
+     ],
+     "trade_offs": [
+      "Directories, branches and installed dependencies accumulate."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "automatic",
+    "strategy": "fixed",
+    "text": "Remove automatically. The gate keeps anything that holds work, and reports what it kept and why.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "automatic",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "worktrees.cleanup.automatic",
+     "value": ""
+    },
+    {
+     "policy": "worktrees.cleanup.delete-merged-branches",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-WT-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-WT-004",
+   "questionnaire": "onboarding.worktrees",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "medium",
+   "policy": "worktrees.environment-files.copy",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "How does a new worktree get its untracked environment files?",
+   "context": "A new worktree holds only tracked files. Tests and local services often need an environment file that is not tracked. The runtime can copy it without showing its content to the agent, which puts a second copy of every value in it on disk.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "copy",
+     "value": "true",
+     "label": "The runtime copies them",
+     "benefits": [
+      "Tests and services run in the worktree without any manual step."
+     ],
+     "trade_offs": [
+      "Every value in those files exists once more on disk until cleanup."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "owner-provides",
+     "value": "false",
+     "label": "The owner provides them",
+     "benefits": [
+      "Secret files exist only where the owner put them."
+     ],
+     "trade_offs": [
+      "Controls that need the environment cannot run until the owner acts."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "copy",
+    "strategy": "contextual",
+    "text": "Recommended when the files hold values for local development only. With real credentials in them, let the owner provide them.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "copy",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "worktrees.environment-files.copy",
+     "value": ""
+    },
+    {
+     "policy": "secrets.provider",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-WT-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-CI-003",
+   "questionnaire": "onboarding.ci-cd",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "ci-cd.rerun.max-attempts",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "How many times may a failed check run again without a code change?",
+   "context": "Some checks fail for reasons unrelated to the change: a network error, a test that depends on timing. Running the check again may pass. Running it again many times hides a real defect behind luck and spends pipeline minutes.",
+   "current_value": "1",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "once",
+     "value": "1",
+     "label": "Once",
+     "benefits": [
+      "A passing second run separates an unstable check from a real failure."
+     ],
+     "trade_offs": [
+      "A check that fails randomly twice in a row is treated as a real failure."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "never",
+     "value": "0",
+     "label": "Never",
+     "benefits": [
+      "Every failure is investigated."
+     ],
+     "trade_offs": [
+      "Time is spent diagnosing failures that a second run would have cleared."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "twice",
+     "value": "2",
+     "label": "Twice",
+     "benefits": [
+      "Very unstable pipelines still let deliveries through."
+     ],
+     "trade_offs": [
+      "Instability is tolerated instead of fixed, and each failure costs three runs."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": true,
+   "recommendation": {
+    "option": "once",
+    "strategy": "fixed",
+    "text": "Run it again once. Every rerun is recorded, so a check that needs them often shows up as debt.",
+    "value": "1",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "once",
+    "value": "1"
+   },
+   "impact": [
+    {
+     "policy": "ci-cd.rerun.max-attempts",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-CI-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-DOC-002",
+   "questionnaire": "onboarding.documentation",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "documentation.language",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "In which language is the documentation written?",
+   "context": "A document written in a language different from the rest of the project is skipped by part of its readers. Discovery reads the existing documents. The question appears only when they disagree or do not exist.",
+   "current_value": "en",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "english",
+     "value": "en",
+     "label": "English",
+     "benefits": [
+      "Readable by any contributor."
+     ],
+     "trade_offs": [
+      "A team that works in another language reads and writes in a second language."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "portuguese",
+     "value": "pt-BR",
+     "label": "Brazilian Portuguese",
+     "benefits": [
+      "The team reads its documentation in its working language."
+     ],
+     "trade_offs": [
+      "Contributors from outside cannot read it."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": true,
+   "recommendation": {
+    "option": "english",
+    "strategy": "contextual",
+    "text": "Use the language of the existing documents. Choose English when the project is public or has no documents yet. Any other language code can be given as a custom answer.",
+    "value": "en",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "english",
+    "value": "en"
+   },
+   "impact": [
+    {
+     "policy": "documentation.language",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DOC-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-DOC-003",
+   "questionnaire": "onboarding.documentation",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "documentation.new-files",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent create documentation files on its own?",
+   "context": "Agents tend to leave summaries, notes and reports in the repository. Each one is one more file to maintain and to keep true. Limiting new files to what was asked keeps the repository clean, and may leave new behaviour described only in the code.",
+   "current_value": "specified",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "specified",
+     "value": "specified",
+     "label": "Only files the request or the specification asks for",
+     "benefits": [
+      "No document appears that nobody decided to maintain."
+     ],
+     "trade_offs": [
+      "A useful document has to be asked for."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "allowed",
+     "value": "allowed",
+     "label": "Yes, when no existing file fits",
+     "benefits": [
+      "New behaviour gets a place in the documentation at once."
+     ],
+     "trade_offs": [
+      "The set of documents grows by the judgement of the agent."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "specified",
+    "strategy": "fixed",
+    "text": "Create only what was asked. Reports of the work belong to the record of the demand, not to the repository.",
+    "value": "specified",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "specified",
+    "value": "specified"
+   },
+   "impact": [
+    {
+     "policy": "documentation.new-files",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-DOC-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENG-004",
+   "questionnaire": "onboarding.engineering",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "engineering.technical-debt.handling",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What should the agent do with debt it meets in code the demand does not change?",
+   "context": "Discovery and implementation reveal defects, duplication and obsolete code outside the demand. Fixing everything turns a small demand into a refactoring. Ignoring it throws away knowledge that was already paid for.",
+   "current_value": "record",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "record",
+     "value": "record",
+     "label": "Record it and leave the code",
+     "benefits": [
+      "The demand stays inside its scope and the project gains a list of known debt."
+     ],
+     "trade_offs": [
+      "The debt stays until a demand is opened for it."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "fix-related",
+     "value": "fix-related",
+     "label": "Fix what sits inside the files of the task",
+     "benefits": [
+      "Code improves a little with every demand."
+     ],
+     "trade_offs": [
+      "Diffs grow with changes the reviewer did not expect."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "ignore",
+     "value": "ignore",
+     "label": "Do not record debt",
+     "benefits": [
+      "No register to maintain."
+     ],
+     "trade_offs": [
+      "The same problems are rediscovered by every demand."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "record",
+    "strategy": "fixed",
+    "text": "Record it. A register costs little and tells the owner where the next demands should go.",
+    "value": "record",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "record",
+    "value": "record"
+   },
+   "impact": [
+    {
+     "policy": "engineering.technical-debt.handling",
+     "value": ""
+    },
+    {
+     "policy": "engineering.enforce-write-scope",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENG-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENV-003",
+   "questionnaire": "onboarding.environment",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "context.web-research.allowed",
+   "persistence": "global",
+   "authority": "user",
+   "title": "May the agent consult public documentation and search engines?",
+   "context": "Current documentation avoids code written against an interface that no longer exists. Every query leaves the machine, so it never carries code, names or data of the project.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "allow",
+     "value": "true",
+     "label": "Yes, with generic queries",
+     "benefits": [
+      "Decisions about libraries and tools rest on their current documentation."
+     ],
+     "trade_offs": [
+      "The subject of the work is visible to the services that answer the queries."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "deny",
+     "value": "false",
+     "label": "No, only what is on the machine",
+     "benefits": [
+      "Nothing about the work leaves the machine through research."
+     ],
+     "trade_offs": [
+      "The agent relies on what it remembers, which may be out of date."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "allow",
+    "strategy": "fixed",
+    "text": "Allow it. The rule that keeps project content out of queries holds under both answers.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "allow",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "context.web-research.allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENV-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-SECR-005",
+   "questionnaire": "onboarding.secrets",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "secrets.local-values.agent-generates",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent generate secret values for local development?",
+   "context": "A new feature may need a signing key or a random token before it runs locally. The agent can generate one with a command that writes straight into the untracked file and prints nothing, or leave a placeholder for the owner to fill.",
+   "current_value": "true",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "agent-generates",
+     "value": "true",
+     "label": "Yes, random values for local use",
+     "benefits": [
+      "Local verification runs without waiting for the owner."
+     ],
+     "trade_offs": [
+      "The owner has to know that a generated value must never be reused outside the machine."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "owner-provides",
+     "value": "false",
+     "label": "No, the owner fills every value",
+     "benefits": [
+      "Every secret value on the machine was put there by a person."
+     ],
+     "trade_offs": [
+      "Tasks that need the value to run are blocked until it exists."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "agent-generates",
+    "strategy": "contextual",
+    "text": "Recommended when local secrets live in an untracked environment file. With a secret manager, choose the owner.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "agent-generates",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "secrets.local-values.agent-generates",
+     "value": ""
+    },
+    {
+     "policy": "secrets.provider",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-SECR-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-WT-002",
+   "questionnaire": "onboarding.worktrees",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "worktrees.root",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Where should worktrees be created?",
+   "context": "Inside the repository they are easy to find, and must stay out of version control and out of the search of editors and tools. Outside it they never interfere with the project and are easy to forget.",
+   "current_value": ".worktrees",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "inside",
+     "value": ".worktrees",
+     "label": "A hidden directory inside the repository",
+     "benefits": [
+      "Everything of the project stays in one place and moves with it."
+     ],
+     "trade_offs": [
+      "Search and indexing tools must be told to ignore the directory."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "sibling",
+     "value": "../worktrees",
+     "label": "A directory next to the repository",
+     "benefits": [
+      "Tools that scan the repository never see a second copy of the code."
+     ],
+     "trade_offs": [
+      "The worktrees are out of sight and survive when the repository is moved or removed."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": true,
+   "recommendation": {
+    "option": "inside",
+    "strategy": "contextual",
+    "text": "Keep the directory the project already uses for worktrees. Without one, use the hidden directory inside the repository.",
+    "value": ".worktrees",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "inside",
+    "value": ".worktrees"
+   },
+   "impact": [
+    {
+     "policy": "worktrees.root",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-WT-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-WT-005",
+   "questionnaire": "onboarding.worktrees",
+   "state": "delegate",
+   "reason": "below the ask threshold, the agent applies the recommendation",
+   "severity": "low",
+   "policy": "worktrees.stale.action",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What happens to a worktree that nobody used for a while?",
+   "context": "A blocked or abandoned demand leaves its worktree behind. After some days without activity the runtime reports it as stale. Removing it frees disk. It may also hold work that somebody meant to resume.",
+   "current_value": "report",
+   "policy_status": "default",
+   "policy_layer": "plugin",
+   "protected": false,
+   "options": [
+    {
+     "id": "report",
+     "value": "report",
+     "label": "List it and keep it",
+     "benefits": [
+      "Nothing is removed without a decision."
+     ],
+     "trade_offs": [
+      "Stale worktrees stay until the owner acts on the report."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Ask the owner",
+     "benefits": [
+      "Each stale worktree gets an explicit decision."
+     ],
+     "trade_offs": [
+      "One more question at the start of some sessions."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "remove-when-safe",
+     "value": "remove-when-safe",
+     "label": "Remove it when the cleanup gate passes",
+     "benefits": [
+      "The machine cleans itself."
+     ],
+     "trade_offs": [
+      "A worktree kept on purpose, with everything committed and integrated, disappears."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "report",
+    "strategy": "fixed",
+    "text": "Report and keep. A stale worktree usually belongs to a blocked demand that still needs a decision.",
+    "value": "report",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "report",
+    "value": "report"
+   },
+   "impact": [
+    {
+     "policy": "worktrees.stale.action",
+     "value": ""
+    },
+    {
+     "policy": "worktrees.stale.after-days",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-WT-005 <option> --authority user"
+  }
+ ],
+ "deferred": [],
+ "waiting": [],
+ "others": [
+  {
+   "id": "GOV-AG-001",
+   "questionnaire": "onboarding.agents",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "critical",
+   "policy": "agents.specification-approval",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Who approves the master specification before implementation starts?",
+   "context": "The master specification is the contract of a demand. After approval, the agent executes without interruption inside it. When the owner approves, there is one pause per demand, at the point where a wrong direction is cheapest to correct. When the agent approves, there is none, and a misunderstanding is found only at delivery.",
+   "current_value": "owner",
+   "policy_status": "confirmed",
+   "policy_layer": "repository",
+   "protected": false,
+   "options": [
+    {
+     "id": "owner",
+     "value": "owner",
+     "label": "The owner",
+     "benefits": [
+      "What will be built is confirmed before any code is written."
+     ],
+     "trade_offs": [
+      "Every demand with a specification waits once for the owner."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "agent",
+     "value": "agent",
+     "label": "The agent, when the specification passes its gate",
+     "benefits": [
+      "A request turns into a delivery without any pause."
+     ],
+     "trade_offs": [
+      "A misread request is discovered after the work is done."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "owner",
+    "strategy": "fixed",
+    "text": "Keep the approval with the owner. Small, low risk demands run the fast path and have no master specification to approve.",
+    "value": "owner",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "owner",
+    "value": "owner"
+   },
+   "impact": [
+    {
+     "policy": "agents.specification-approval",
+     "value": ""
+    },
+    {
+     "policy": "engineering.full-specification-required",
+     "value": ""
+    },
+    {
+     "policy": "agents.continue-until-done",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-AG-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-ENG-001",
+   "questionnaire": "onboarding.engineering",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "critical",
+   "policy": "engineering.delivery-target",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "When is a demand complete?",
+   "context": "Writing the code is not delivering it. The agent keeps working until the state chosen here and reports a demand as complete only then. A later state means the agent follows checks, review and deployment, and for each of those steps it needs the authority or waits for the owner.",
+   "current_value": "ready-for-review",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "verified",
+     "value": "verified",
+     "label": "When every gate passed locally",
+     "benefits": [
+      "Nothing leaves the machine. The owner reads the change and takes it from there."
+     ],
+     "trade_offs": [
+      "Pushing, review and integration are manual work for the owner."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ready-for-review",
+     "value": "ready-for-review",
+     "label": "When the change is pushed and proposed for review",
+     "benefits": [
+      "The team reviews a finished, verified change."
+     ],
+     "trade_offs": [
+      "Failing remote checks and review comments are handled in a later demand or by a person."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "merged",
+     "value": "merged",
+     "label": "When the change is in the target branch",
+     "benefits": [
+      "The agent follows remote checks and review comments to the end."
+     ],
+     "trade_offs": [
+      "The demand stays open while people review, which can take days."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "deployed",
+     "value": "deployed",
+     "label": "When the change runs in the target environment",
+     "benefits": [
+      "Complete means users have it and the environment was checked."
+     ],
+     "trade_offs": [
+      "The demand depends on deployment authority and on the health of the environment."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "verified",
+    "strategy": "contextual",
+    "text": "Recommended for a repository without a remote or without pull requests. Choose ready-for-review when the team reviews pull requests, and merged when the agent should answer review and checks until the change is integrated.",
+    "value": "verified",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "verified",
+    "value": "verified"
+   },
+   "impact": [
+    {
+     "policy": "engineering.delivery-target",
+     "value": ""
+    },
+    {
+     "policy": "git.push.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "git.merge.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "deployment.agent-allowed",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ENG-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-COM-001",
+   "questionnaire": "onboarding.commits",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "high",
+   "policy": "git.commits.strategy",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "When should the agent commit?",
+   "context": "A commit per task gives small steps that are easy to review and to revert, and a history with many commits. A commit per demand gives one clean commit and loses the steps. With manual commits the owner reads the whole change before anything enters history.",
+   "current_value": "per-task",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "per-task",
+     "value": "per-task",
+     "label": "After each verified task",
+     "benefits": [
+      "Every step is a verified, revertible point, and an interrupted demand loses nothing."
+     ],
+     "trade_offs": [
+      "The branch has many commits unless the merge squashes them."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "per-demand",
+     "value": "per-demand",
+     "label": "Once, when the demand is verified",
+     "benefits": [
+      "One commit tells the whole story."
+     ],
+     "trade_offs": [
+      "Until the end, all work sits uncommitted in the working tree."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "manual",
+     "value": "manual",
+     "label": "Never, the owner commits",
+     "benefits": [
+      "Nothing enters history that the owner did not read."
+     ],
+     "trade_offs": [
+      "The delivery stops at a verified working tree, and pushing or opening a pull request stays manual."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "per-task",
+    "strategy": "contextual",
+    "text": "Recommended in most cases, and always when pull requests are squashed. Choose manual to read every change before it is committed.",
+    "value": "per-task",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "per-task",
+    "value": "per-task"
+   },
+   "impact": [
+    {
+     "policy": "git.commits.strategy",
+     "value": ""
+    },
+    {
+     "policy": "git.commits.convention",
+     "value": ""
+    },
+    {
+     "policy": "pull-request.merge.strategy",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-COM-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-GIT-001",
+   "questionnaire": "onboarding.git",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "high",
+   "policy": "git.workflow",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which branching model does the project follow?",
+   "context": "The model decides where a demand starts and where it is delivered. A branch cut from the wrong base carries commits that are not ready or misses commits it needs, and its pull request targets the wrong branch.",
+   "current_value": "github-flow",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "github-flow",
+     "value": "github-flow",
+     "label": "Short branches from the main branch",
+     "benefits": [
+      "One base, one target, nothing to synchronize between long lived branches."
+     ],
+     "trade_offs": [
+      "The main branch must always be releasable."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "gitflow",
+     "value": "gitflow",
+     "label": "Feature branches from a development branch, with release branches",
+     "benefits": [
+      "Releases are prepared apart from daily work."
+     ],
+     "trade_offs": [
+      "More branches to keep in sync, and fixes are merged in two directions."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "trunk-based",
+     "value": "trunk-based",
+     "label": "Very short branches, integrated at least daily",
+     "benefits": [
+      "Integration problems appear within hours."
+     ],
+     "trade_offs": [
+      "Unfinished work must be hidden behind switches."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "custom",
+     "value": "custom",
+     "label": "A model of its own",
+     "benefits": [
+      "The project keeps exactly what it does today."
+     ],
+     "trade_offs": [
+      "The base branch and the branch pattern have to be stated by hand."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "github-flow",
+    "strategy": "contextual",
+    "text": "Recommended when the history shows short branches merged into one main branch. A long lived development branch points to gitflow.",
+    "value": "github-flow",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "github-flow",
+    "value": "github-flow"
+   },
+   "impact": [
+    {
+     "policy": "git.workflow",
+     "value": ""
+    },
+    {
+     "policy": "git.branch.base",
+     "value": ""
+    },
+    {
+     "policy": "git.branch.pattern",
+     "value": ""
+    },
+    {
+     "policy": "git.protected-branches",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-GIT-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-PR-001",
+   "questionnaire": "onboarding.pull-request",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "high",
+   "policy": "pull-request.required",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Do changes reach the base branch only through a pull request?",
+   "context": "A pull request is where checks run and people review. When it is required, delivering a demand includes opening one. When it is not, a verified branch is integrated directly by whoever has the authority to do it.",
+   "current_value": "true",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "required",
+     "value": "true",
+     "label": "Yes, always through a pull request",
+     "benefits": [
+      "Every change is checked remotely and can be reviewed before it is integrated."
+     ],
+     "trade_offs": [
+      "Even trivial changes wait for checks and for a reviewer."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "optional",
+     "value": "false",
+     "label": "No, a verified branch may be integrated directly",
+     "benefits": [
+      "The shortest path from verified to integrated."
+     ],
+     "trade_offs": [
+      "Nobody but the owner sees the change before it lands."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "required",
+    "strategy": "contextual",
+    "text": "Recommended when the repository has a remote with more than one contributor or a protected main branch. A personal repository can stay without it.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "required",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "pull-request.required",
+     "value": ""
+    },
+    {
+     "policy": "pull-request.required-approvals",
+     "value": ""
+    },
+    {
+     "policy": "engineering.delivery-target",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-PR-001 <option> --authority user"
+  },
+  {
+   "id": "GOV-QA-003",
+   "questionnaire": "onboarding.quality",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "high",
+   "policy": "testing.task-scope",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which tests should run after each task?",
+   "context": "The duration of the suite decides the cost. Running everything after each task finds regressions early and multiplies that duration by the number of tasks. Running only the affected tests is fast and leaves the rest to the end of the demand, where the whole suite runs.",
+   "current_value": "affected",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "affected",
+     "value": "affected",
+     "label": "Tests affected by the task",
+     "benefits": [
+      "Each task is verified in seconds or a few minutes."
+     ],
+     "trade_offs": [
+      "A regression far from the change appears only at the end of the demand."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "module",
+     "value": "module",
+     "label": "Every test of the changed modules",
+     "benefits": [
+      "Regressions inside a module appear at once, without the cost of the whole suite."
+     ],
+     "trade_offs": [
+      "Slower than affected tests, and blind to other modules until the end."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "all",
+     "value": "all",
+     "label": "The whole suite",
+     "benefits": [
+      "Every regression is found in the task that caused it."
+     ],
+     "trade_offs": [
+      "The duration of the suite is paid once per task."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "affected",
+    "strategy": "contextual",
+    "text": "Recommended when the whole suite takes more than a few minutes. With a suite that runs in seconds, choose all.",
+    "value": "affected",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "affected",
+    "value": "affected"
+   },
+   "impact": [
+    {
+     "policy": "testing.task-scope",
+     "value": ""
+    },
+    {
+     "policy": "testing.unit.required",
+     "value": ""
+    },
+    {
+     "policy": "testing.suite.required",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-QA-003 <option> --authority user"
+  },
+  {
+   "id": "GOV-TOOL-004",
+   "questionnaire": "onboarding.tooling",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "high",
+   "policy": "dependencies.add.production",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "May the agent add a dependency that ships with the product?",
+   "context": "A new dependency brings its license, its vulnerabilities, its transitive packages and its maintenance risk into the product. The agent evaluates each one before proposing it. The question is who decides.",
+   "current_value": "specified",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "specified",
+     "value": "specified",
+     "label": "When the approved specification names it",
+     "benefits": [
+      "The owner sees every new dependency once, together with the specification."
+     ],
+     "trade_offs": [
+      "A dependency found necessary during implementation becomes a question."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "ask",
+     "value": "ask",
+     "label": "Ask every time",
+     "benefits": [
+      "Each dependency gets its own decision."
+     ],
+     "trade_offs": [
+      "More interruptions, also for dependencies the specification already listed."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "allow",
+     "value": "allow",
+     "label": "Whenever a task needs it",
+     "benefits": [
+      "No interruption."
+     ],
+     "trade_offs": [
+      "Dependencies enter the product without anyone approving them one by one."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "deny",
+     "value": "deny",
+     "label": "Never",
+     "benefits": [
+      "The set of dependencies stays frozen."
+     ],
+     "trade_offs": [
+      "A task that needs a library is blocked."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "specified",
+    "strategy": "fixed",
+    "text": "Approve dependencies with the specification. The evaluation of each one is part of what the owner reads.",
+    "value": "specified",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "specified",
+    "value": "specified"
+   },
+   "impact": [
+    {
+     "policy": "dependencies.add.production",
+     "value": ""
+    },
+    {
+     "policy": "dependencies.evaluation.required",
+     "value": ""
+    },
+    {
+     "policy": "dependencies.license.policy",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-TOOL-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-AG-004",
+   "questionnaire": "onboarding.agents",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "agents.max-parallel-tasks",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "How many tasks may run at the same time?",
+   "context": "Parallel tasks finish a large demand sooner and multiply the spend per minute. Tasks that look independent in the plan can still collide on files, ports or a database. The runtime only starts together tasks whose write scopes and resources do not overlap.",
+   "current_value": "2",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "sequential",
+     "value": "1",
+     "label": "One at a time",
+     "benefits": [
+      "No collisions, and the simplest history to follow."
+     ],
+     "trade_offs": [
+      "Independent tasks wait for each other."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "two",
+     "value": "2",
+     "label": "Two",
+     "benefits": [
+      "Typical splits, such as interface and service, progress together."
+     ],
+     "trade_offs": [
+      "Twice the spend per minute, and an integration step."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "four",
+     "value": "4",
+     "label": "Four",
+     "benefits": [
+      "Large demands with many independent tasks finish much sooner."
+     ],
+     "trade_offs": [
+      "Needs isolated worktrees and a machine that can run four tool chains at once."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": true,
+   "recommendation": {
+    "option": "sequential",
+    "strategy": "contextual",
+    "text": "Start with one. Raise it when demands are large and worktrees isolate the tasks.",
+    "value": "1",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "sequential",
+    "value": "1"
+   },
+   "impact": [
+    {
+     "policy": "agents.max-parallel-tasks",
+     "value": ""
+    },
+    {
+     "policy": "worktrees.strategy",
+     "value": ""
+    },
+    {
+     "policy": "cost.budget.enforced",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-AG-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-ARCH-004",
+   "questionnaire": "onboarding.architecture",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "architecture.decision-records.required",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "When should the agent write an architecture decision record?",
+   "context": "The decision register of a demand stays with the demand. A decision record lives in the repository, where the next developer finds why a module, a dependency or a contract exists. A record for every demand produces documents nobody reads.",
+   "current_value": "significant",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "significant",
+     "value": "significant",
+     "label": "For significant decisions",
+     "benefits": [
+      "The repository explains its own structure without noise."
+     ],
+     "trade_offs": [
+      "What counts as significant is a judgement of the agent."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "always",
+     "value": "always",
+     "label": "For every demand with a master specification",
+     "benefits": [
+      "No decision depends on a judgement of relevance."
+     ],
+     "trade_offs": [
+      "Many records say nothing a reader needs."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "never",
+     "value": "never",
+     "label": "Never",
+     "benefits": [
+      "No documents to maintain."
+     ],
+     "trade_offs": [
+      "The reasons stay in demand records that few people open."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "significant",
+    "strategy": "contextual",
+    "text": "Recommended when the project already keeps decision records. Without that habit, choose never and rely on the decision register of each demand.",
+    "value": "significant",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "significant",
+    "value": "significant"
+   },
+   "impact": [
+    {
+     "policy": "architecture.decision-records.required",
+     "value": ""
+    },
+    {
+     "policy": "documentation.new-files",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-ARCH-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-CI-002",
+   "questionnaire": "onboarding.ci-cd",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "ci-cd.failures.handling",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What should the agent do when a remote check fails?",
+   "context": "The pipeline runs in an environment the local machine does not reproduce exactly, so a verified change can still fail there. The agent can read the logs, fix the cause and push again, or stop and report. Fixing is faster. It also means new commits appear on the pull request without anyone asking for them.",
+   "current_value": "fix-and-resubmit",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "fix-and-resubmit",
+     "value": "fix-and-resubmit",
+     "label": "Fix the cause and push again",
+     "benefits": [
+      "Most pipeline failures are resolved without the owner."
+     ],
+     "trade_offs": [
+      "Each attempt spends pipeline time, and the branch gains correction commits."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "report",
+     "value": "report",
+     "label": "Record the failure and wait",
+     "benefits": [
+      "The owner sees every pipeline failure before anything changes."
+     ],
+     "trade_offs": [
+      "Deliveries stall on failures the agent could have fixed in minutes."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "fix-and-resubmit",
+    "strategy": "fixed",
+    "text": "Let the agent fix and resubmit. The fix stays inside the approved scope, is verified locally first and stops at the rework limit of the project.",
+    "value": "fix-and-resubmit",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "fix-and-resubmit",
+    "value": "fix-and-resubmit"
+   },
+   "impact": [
+    {
+     "policy": "ci-cd.failures.handling",
+     "value": ""
+    },
+    {
+     "policy": "git.push.agent-allowed",
+     "value": ""
+    },
+    {
+     "policy": "quality.max-rework-attempts",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-CI-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-COM-002",
+   "questionnaire": "onboarding.commits",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "git.commits.convention",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which format do commit messages follow?",
+   "context": "Release tools and changelogs read commit messages. A message in the wrong format is ignored by them or rejected by a hook. The history of the project usually shows the format in use.",
+   "current_value": "conventional",
+   "policy_status": "detected",
+   "policy_layer": "repository",
+   "protected": false,
+   "options": [
+    {
+     "id": "conventional",
+     "value": "conventional",
+     "label": "Conventional Commits",
+     "benefits": [
+      "Tools derive versions and changelogs from the messages."
+     ],
+     "trade_offs": [
+      "Every message needs a type that fits."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "gitmoji-conventional",
+     "value": "gitmoji-conventional",
+     "label": "Conventional Commits with a leading gitmoji",
+     "benefits": [
+      "The kind of change is visible at a glance in the log."
+     ],
+     "trade_offs": [
+      "Some tools do not parse the prefix, and the set of symbols has to be learned."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "free",
+     "value": "free",
+     "label": "No fixed format",
+     "benefits": [
+      "Nothing to enforce."
+     ],
+     "trade_offs": [
+      "No tool can read the history, and messages drift in style."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "conventional",
+    "strategy": "contextual",
+    "text": "Follow what the last commits of the project use. Without a visible format, use Conventional Commits.",
+    "value": "conventional",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "conventional",
+    "value": "conventional"
+   },
+   "impact": [
+    {
+     "policy": "git.commits.convention",
+     "value": ""
+    },
+    {
+     "policy": "git.commits.convention-enforced",
+     "value": ""
+    },
+    {
+     "policy": "release.version.bump",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-COM-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-PR-005",
+   "questionnaire": "onboarding.pull-request",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "pull-request.merge.strategy",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "How are pull requests integrated?",
+   "context": "A squash leaves one commit per pull request and hides the steps. A merge commit keeps every commit. A rebase keeps them in a linear history. The repository may allow only some of these, and the cleanup of branches depends on which one was used.",
+   "current_value": "squash",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "squash",
+     "value": "squash",
+     "label": "Squash into one commit",
+     "benefits": [
+      "One commit per demand on the base branch, easy to revert."
+     ],
+     "trade_offs": [
+      "The steps of the work are no longer in the history of the base branch."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "merge-commit",
+     "value": "merge-commit",
+     "label": "Merge commit",
+     "benefits": [
+      "Every commit and its context are kept."
+     ],
+     "trade_offs": [
+      "The history of the base branch is harder to read."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "rebase",
+     "value": "rebase",
+     "label": "Rebase and merge",
+     "benefits": [
+      "Linear history that keeps each commit."
+     ],
+     "trade_offs": [
+      "Every commit of the branch has to stand on its own."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "squash",
+    "strategy": "contextual",
+    "text": "Use the method of the last merged pull requests. Squash when the history shows no clear habit.",
+    "value": "squash",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "squash",
+    "value": "squash"
+   },
+   "impact": [
+    {
+     "policy": "pull-request.merge.strategy",
+     "value": ""
+    },
+    {
+     "policy": "worktrees.cleanup.delete-merged-branches",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-PR-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-QA-002",
+   "questionnaire": "onboarding.quality",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "quality.warnings-as-errors",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Do warnings fail the control?",
+   "context": "Tools separate errors from warnings. Treating warnings as failures keeps the code base clean and costs more rework.",
+   "current_value": "false",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "errors-only",
+     "value": "false",
+     "label": "Only errors fail",
+     "benefits": [
+      "Less rework on existing code."
+     ],
+     "trade_offs": [
+      "Warnings accumulate."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "strict",
+     "value": "true",
+     "label": "Warnings fail too",
+     "benefits": [
+      "No warning is ever left behind."
+     ],
+     "trade_offs": [
+      "Legacy code may need cleanup before any change passes."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "errors-only",
+    "strategy": "fixed",
+    "text": "Start with errors only and tighten later.",
+    "value": "false",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "errors-only",
+    "value": "false"
+   },
+   "impact": [
+    {
+     "policy": "quality.warnings-as-errors",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-QA-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-QA-004",
+   "questionnaire": "onboarding.quality",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "testing.coverage.enforced",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should a coverage minimum block a demand?",
+   "context": "Coverage shows which code the tests executed, not whether they would notice a defect. A minimum keeps untested code from being delivered. Measured on the whole project, it can fail a demand because of code written years ago.",
+   "current_value": "false",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "enforce",
+     "value": "true",
+     "label": "Block below the minimum",
+     "benefits": [
+      "New code never arrives without tests that execute it."
+     ],
+     "trade_offs": [
+      "Tests may be written to reach the number instead of to check behaviour."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "record",
+     "value": "false",
+     "label": "Measure and record only",
+     "benefits": [
+      "No demand is blocked by a number."
+     ],
+     "trade_offs": [
+      "Coverage can fall with every delivery."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "enforce",
+    "strategy": "contextual",
+    "text": "Recommended when the project already measures coverage. Without a coverage tool, choose record.",
+    "value": "true",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "enforce",
+    "value": "true"
+   },
+   "impact": [
+    {
+     "policy": "testing.coverage.enforced",
+     "value": ""
+    },
+    {
+     "policy": "testing.coverage.minimum",
+     "value": ""
+    },
+    {
+     "policy": "testing.coverage.scope",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-QA-004 <option> --authority user"
+  },
+  {
+   "id": "GOV-QA-005",
+   "questionnaire": "onboarding.quality",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "testing.coverage.minimum",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "What is the lowest accepted coverage?",
+   "context": "The number applies to the code the demand changed, unless the project measures the whole code base. A high number on changed code is cheap to keep. The same number on old code can take weeks to reach.",
+   "current_value": "70",
+   "policy_status": "inferred",
+   "policy_layer": "repository",
+   "protected": false,
+   "options": [
+    {
+     "id": "minimum-80",
+     "value": "80",
+     "label": "80 percent",
+     "benefits": [
+      "Reachable for most code without tests written only for the number."
+     ],
+     "trade_offs": [
+      "One line in five can stay unexecuted."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "minimum-90",
+     "value": "90",
+     "label": "90 percent",
+     "benefits": [
+      "Little changed code escapes the tests."
+     ],
+     "trade_offs": [
+      "Error paths that are hard to provoke need extra work."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "minimum-70",
+     "value": "70",
+     "label": "70 percent",
+     "benefits": [
+      "Rarely blocks a demand."
+     ],
+     "trade_offs": [
+      "Almost a third of the changed code can be delivered unexecuted."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": true,
+   "recommendation": {
+    "option": "minimum-80",
+    "strategy": "contextual",
+    "text": "Keep the threshold the project already configures. Without one, start at 80 on changed code.",
+    "value": "80",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "minimum-80",
+    "value": "80"
+   },
+   "impact": [
+    {
+     "policy": "testing.coverage.minimum",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-QA-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-TOOL-005",
+   "questionnaire": "onboarding.tooling",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "medium",
+   "policy": "dependencies.update.automatic",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Which version updates may the agent apply on its own?",
+   "context": "Fixing a vulnerability or finishing a task can need a newer version of a dependency. A patch release rarely changes behaviour. A major release often breaks the code that calls it.",
+   "current_value": "minor",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "patch",
+     "value": "patch",
+     "label": "Patch releases",
+     "benefits": [
+      "Most vulnerability fixes are applied without a pause."
+     ],
+     "trade_offs": [
+      "A fix that exists only in a newer minor release waits for the owner."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "minor",
+     "value": "minor",
+     "label": "Patch and minor releases",
+     "benefits": [
+      "Almost every fix is applied without a pause."
+     ],
+     "trade_offs": [
+      "Minor releases sometimes change behaviour in spite of their number."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "major",
+     "value": "major",
+     "label": "Any release",
+     "benefits": [
+      "The agent is never blocked by a version."
+     ],
+     "trade_offs": [
+      "A breaking release can enlarge a demand far beyond its scope."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "none",
+     "value": "none",
+     "label": "None",
+     "benefits": [
+      "Every version change is a decision of the owner."
+     ],
+     "trade_offs": [
+      "Known vulnerabilities stay until someone answers."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "patch",
+    "strategy": "fixed",
+    "text": "Allow patch releases. The suite runs after every update, and anything larger becomes a decision with its changelog attached.",
+    "value": "patch",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "patch",
+    "value": "patch"
+   },
+   "impact": [
+    {
+     "policy": "dependencies.update.automatic",
+     "value": ""
+    },
+    {
+     "policy": "dependencies.lockfile.changes",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-TOOL-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-COM-005",
+   "questionnaire": "onboarding.commits",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "low",
+   "policy": "git.commits.language",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "In which language are commit messages and pull requests written?",
+   "context": "History and pull requests are read by the whole team and, in public projects, by strangers. Mixed languages make history hard to search and to read.",
+   "current_value": "en",
+   "policy_status": "detected",
+   "policy_layer": "repository",
+   "protected": false,
+   "options": [
+    {
+     "id": "english",
+     "value": "en",
+     "label": "English",
+     "benefits": [
+      "Readable by any contributor and by every tool."
+     ],
+     "trade_offs": [
+      "A team that works in another language writes history in a second language."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "portuguese",
+     "value": "pt-BR",
+     "label": "Brazilian Portuguese",
+     "benefits": [
+      "The team writes and reads history in its working language."
+     ],
+     "trade_offs": [
+      "Contributors from outside cannot read it."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": true,
+   "recommendation": {
+    "option": "english",
+    "strategy": "contextual",
+    "text": "Use the language of the recent history. Choose English when the history is mixed or the project is public. Any other language code can be given as a custom answer.",
+    "value": "en",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "english",
+    "value": "en"
+   },
+   "impact": [
+    {
+     "policy": "git.commits.language",
+     "value": ""
+    },
+    {
+     "policy": "documentation.language",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-COM-005 <option> --authority user"
+  },
+  {
+   "id": "GOV-PR-002",
+   "questionnaire": "onboarding.pull-request",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "low",
+   "policy": "pull-request.draft",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should the agent open pull requests as drafts?",
+   "context": "A draft tells reviewers not to look yet. The agent opens a pull request only after local verification, so the change is already complete. A draft still helps when remote checks often fail for reasons a local run cannot see.",
+   "current_value": "never",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "never",
+     "value": "never",
+     "label": "No, open ready for review",
+     "benefits": [
+      "Reviewers are notified once, for a change that is complete."
+     ],
+     "trade_offs": [
+      "They may open it while a remote check is still failing."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "until-checks-pass",
+     "value": "until-checks-pass",
+     "label": "Draft until the remote checks pass",
+     "benefits": [
+      "Reviewers only see changes that are green."
+     ],
+     "trade_offs": [
+      "The agent has to come back and mark the pull request ready."
+     ],
+     "recommended": false
+    },
+    {
+     "id": "always",
+     "value": "always",
+     "label": "Always a draft, the owner marks it ready",
+     "benefits": [
+      "The owner decides when the team is asked to review."
+     ],
+     "trade_offs": [
+      "Every delivery waits for one more manual step."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "never",
+    "strategy": "contextual",
+    "text": "Recommended when the local controls cover what the pipeline checks. When the pipeline often fails after a green local run, use a draft until the checks pass.",
+    "value": "never",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "never",
+    "value": "never"
+   },
+   "impact": [
+    {
+     "policy": "pull-request.draft",
+     "value": ""
+    },
+    {
+     "policy": "ci-cd.checks.local-first",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-PR-002 <option> --authority user"
+  },
+  {
+   "id": "GOV-PR-006",
+   "questionnaire": "onboarding.pull-request",
+   "state": "skip",
+   "reason": "already answered",
+   "severity": "low",
+   "policy": "pull-request.labels.strategy",
+   "persistence": "repository",
+   "authority": "owner",
+   "title": "Should the agent label pull requests?",
+   "context": "Labels drive boards, release notes and automation in some projects and are noise in others. The agent only uses labels that already exist in the repository.",
+   "current_value": "by-demand-type",
+   "policy_status": "confirmed",
+   "policy_layer": "profile",
+   "protected": false,
+   "options": [
+    {
+     "id": "by-demand-type",
+     "value": "by-demand-type",
+     "label": "Yes, by the type of the demand",
+     "benefits": [
+      "Boards and release notes that depend on labels keep working."
+     ],
+     "trade_offs": [
+      "A wrong mapping puts the change in the wrong section of the release notes."
+     ],
+     "recommended": true
+    },
+    {
+     "id": "none",
+     "value": "none",
+     "label": "No labels",
+     "benefits": [
+      "Nothing to map or maintain."
+     ],
+     "trade_offs": [
+      "Automation that reads labels ignores the pull requests of the agent."
+     ],
+     "recommended": false
+    }
+   ],
+   "allow_custom": false,
+   "recommendation": {
+    "option": "by-demand-type",
+    "strategy": "contextual",
+    "text": "Recommended when recent pull requests carry type labels. Otherwise use none.",
+    "value": "by-demand-type",
+    "source": "catalog"
+   },
+   "delegated": {
+    "option": "by-demand-type",
+    "value": "by-demand-type"
+   },
+   "impact": [
+    {
+     "policy": "pull-request.labels.strategy",
+     "value": ""
+    }
+   ],
+   "answer_command": "asdd governance answer GOV-PR-006 <option> --authority user"
+  }
+ ]
+}

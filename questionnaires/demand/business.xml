@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="demand.business" version="1.0" scope="demand" domain="business">
+  <title>Business decisions of a demand</title>
+  <description>Decisions about what the demand means for the people who use the product. The code cannot answer them, and a wrong guess produces a correct implementation of the wrong thing.</description>
+
+  <question id="DEM-BUS-001" severity="critical" persistence="demand" authority="user">
+    <title>What happens to the behaviour that exists today?</title>
+    <context>The request describes what should exist. It often does not say what becomes of what exists. Replacing a behaviour changes it for everyone who relies on it. Keeping both doubles what has to be tested and maintained. The plan, the tests and the compatibility work all depend on this answer.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>demand.affected-behaviour</inspect>
+      <inspect>testing.existing-coverage</inspect>
+      <inspect>api.consumers</inspect>
+    </discovery>
+    <alternatives allow-custom="true">
+      <option id="extend">
+        <label>It stays as it is, the new behaviour is added</label>
+        <benefit>Nobody who uses the product today notices a difference.</benefit>
+        <trade-off>The product grows, and two similar behaviours may confuse users.</trade-off>
+      </option>
+      <option id="replace">
+        <label>The new behaviour replaces it for everyone</label>
+        <benefit>One behaviour to maintain, and no doubt about which one applies.</benefit>
+        <trade-off>Everyone who relied on the old behaviour is affected on the day of delivery.</trade-off>
+      </option>
+      <option id="coexist">
+        <label>Both stay, chosen by a setting or by the kind of user</label>
+        <benefit>Users move to the new behaviour when they are ready.</benefit>
+        <trade-off>Both paths are tested and maintained until the old one is removed.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="extend">Recommended when the request adds something. When the request reads as a correction of a behaviour, replacing is the usual intent and should be confirmed.</recommendation>
+    <impact>
+      <policy-ref>architecture.contracts.breaking-change</policy-ref>
+      <policy-ref>testing.existing-tests.modification</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="DEM-COMP-002" when-option="coexist"/>
+    </follow-up>
+  </question>
+
+  <question id="DEM-BUS-002" severity="high" persistence="demand" authority="user">
+    <title>How should the agent treat a business rule the request does not state?</title>
+    <context>Every demand meets cases the request did not foresee: a limit, a rounding, who may see what. The agent finds them while it plans. It can follow what the product already does in similar cases, take the most cautious reading, or stop for each one.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>demand.open-rules</inspect>
+      <inspect>domain.rules</inspect>
+      <inspect>domain.glossary</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="follow-existing">
+        <label>Apply what the product already does in similar cases</label>
+        <benefit>The product stays consistent, and the demand keeps moving.</benefit>
+        <trade-off>An old rule that was already wrong is repeated.</trade-off>
+      </option>
+      <option id="decide-each">
+        <label>Stop and ask about every unstated rule</label>
+        <benefit>No rule enters the product without a decision.</benefit>
+        <trade-off>Specification takes several rounds of questions.</trade-off>
+      </option>
+      <option id="smallest-rule">
+        <label>Take the most restrictive reading and record it</label>
+        <benefit>The delivery never allows more than was asked.</benefit>
+        <trade-off>People may be refused something that was meant to be allowed.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="follow-existing">Recommended when the product has similar cases to follow. Rules about money, permissions or legal obligations are asked under every answer.</recommendation>
+    <impact>
+      <policy-ref>agents.questions.ask-threshold</policy-ref>
+      <policy-ref>engineering.full-specification-required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-BUS-003" severity="high" persistence="demand" authority="owner">
+    <title>Who gets the change first?</title>
+    <context>A change released to everyone at once is simple and exposes every user to a defect that passed the controls. A release to part of the users limits the damage, and needs a way to tell users apart that the product may not have.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>release.feature-flags</inspect>
+      <inspect>deployment.environments</inspect>
+      <inspect>product.user-segments</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="everyone">
+        <label>Everyone, at delivery</label>
+        <benefit>Nothing extra to build, and one behaviour in production.</benefit>
+        <trade-off>A defect reaches every user at the same time.</trade-off>
+      </option>
+      <option id="internal-first">
+        <label>The team or a test group first</label>
+        <benefit>Real use finds problems before customers do.</benefit>
+        <trade-off>The change needs a way to be visible only to that group.</trade-off>
+      </option>
+      <option id="gradual">
+        <label>A growing share of users</label>
+        <benefit>Problems appear while few users are affected, and the release can stop.</benefit>
+        <trade-off>Needs a switch, monitoring, and someone who decides each step.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="everyone">Recommended for small changes with a simple way back. For a change that touches money, data or a main flow, release to a group first.</recommendation>
+    <impact>
+      <policy-ref>deployment.target-environment</policy-ref>
+      <policy-ref>engineering.delivery-target</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="DEM-DEL-003" when-option="internal-first"/>
+      <question-ref id="DEM-DEL-003" when-option="gradual"/>
+    </follow-up>
+  </question>
+
+  <question id="DEM-BUS-004" severity="medium" persistence="demand" authority="user">
+    <title>What should happen if the demand turns out larger than it looked?</title>
+    <context>Planning sometimes shows that a request of one sentence touches many modules. Doing all of it honours the request and delivers later, in a change that is hard to review. Delivering the core first shows value early and leaves a list of what is missing.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>demand.affected-modules</inspect>
+      <inspect>demand.estimated-size</inspect>
+      <inspect>demands.history</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="ask-when-known">
+        <label>Show the real size and wait</label>
+        <benefit>The choice is made with the plan in hand.</benefit>
+        <trade-off>One pause before specification is approved.</trade-off>
+      </option>
+      <option id="core-first">
+        <label>Deliver the core, record the rest as follow-up demands</label>
+        <benefit>A small, reviewable delivery arrives soon.</benefit>
+        <trade-off>The request is only partly done, and the rest depends on someone opening the next demand.</trade-off>
+      </option>
+      <option id="full-scope">
+        <label>Do everything the request needs</label>
+        <benefit>The request is complete in one demand.</benefit>
+        <trade-off>A long demand, a large change to review and more to lose if the direction was wrong.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="ask-when-known">Show the size first. The plan already separates what is essential from what can wait, so the choice takes a minute.</recommendation>
+    <impact>
+      <policy-ref>engineering.scope-expansion</policy-ref>
+      <policy-ref>pull-request.size.warning-lines</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-BUS-005" severity="medium" persistence="demand" authority="user">
+    <title>How is it confirmed that the change achieved its purpose?</title>
+    <context>Acceptance criteria prove that the code does what was specified. They do not prove that the change solved the problem that motivated it. Measuring that needs a number the product records, and the code that records it is part of the demand.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>demand.acceptance-criteria</inspect>
+      <inspect>observability.metrics</inspect>
+      <inspect>observability.analytics</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="acceptance-criteria-only">
+        <label>The acceptance criteria are enough</label>
+        <benefit>The demand ends when it is verified, with nothing extra to build.</benefit>
+        <trade-off>Nobody knows whether the change had the effect that was wanted.</trade-off>
+      </option>
+      <option id="business-metric">
+        <label>A number the product records</label>
+        <benefit>The effect of the change can be seen and compared with before.</benefit>
+        <trade-off>The demand includes recording that number, and someone has to look at it.</trade-off>
+      </option>
+      <option id="manual-acceptance">
+        <label>The person who asked tries it and accepts</label>
+        <benefit>A person confirms that the result is what was meant.</benefit>
+        <trade-off>The demand stays open until that person has time to try it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="acceptance-criteria-only">Recommended for corrections and internal changes. For a change made to move a business result, record the number that shows it.</recommendation>
+    <impact>
+      <policy-ref>observability.metrics.required-for</policy-ref>
+      <policy-ref>observability.acceptance-criteria.required</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

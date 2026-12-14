@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.delivery" version="1.0">
+
+  <element name="adapter" category="adapter" context="root">
+    <definition>The declaration of how the plugin is integrated with one harness.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the adapter.</attribute>
+      <attribute name="version" type="version" required="true">Version of the adapter.</attribute>
+    </attributes>
+    <semantics>An adapter is integration and translation only: how to detect the harness, what to register in it, which files to build and install, how its events map to the canonical lifecycle and what it cannot do. It carries no rule of the method. The runtime reads it to build, install and diagnose the plugin for that harness.</semantics>
+  </element>
+
+  <element name="harness" category="adapter" context="eval-matrix identity">
+    <definition>The identifier of the agent platform that an adapter serves. In an evaluation matrix, the way to hand a prompt to that platform without a person.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the harness. Only in an evaluation matrix.</attribute>
+    </attributes>
+    <semantics>It names the harness in registries, discovery records and evidence. The same identifier is used wherever the harness is referred to. In an evaluation matrix it holds the command that receives a prompt: the text {prompt} in an arg is replaced by the prompt of the step.</semantics>
+  </element>
+
+  <element name="documentation" category="adapter" context="identity">
+    <definition>The address of the official documentation of a harness.</definition>
+    <semantics>The source to check the adapter against when the format of the harness changes.</semantics>
+  </element>
+
+  <element name="compatibility" category="adapter" context="adapter">
+    <definition>The level of the method that a harness can sustain, and how that was verified.</definition>
+    <attributes>
+      <attribute name="level" type="enumeration" required="true">L1 for skills only, L2 when the runtime also works, L3 for native integration with a central agent and events, L4 for autonomous execution with delegation, isolation and recovery, L5 for full enforcement of permissions and evidence.</attribute>
+      <attribute name="verification" type="enumeration" required="true">validated-locally when the level was confirmed by running the harness, documentation-only when it was derived from the documentation of the harness.</attribute>
+      <attribute name="verified-version" type="text">Version of the harness the verification was done against.</attribute>
+    </attributes>
+    <semantics>It states the level the adapter promises. The doctor of the runtime reports the level actually available on the machine. A control that the level does not cover is supplied by a fallback. Treat a level that is documentation-only as unconfirmed until it is validated.</semantics>
+  </element>
+
+  <element name="detect-installation" category="adapter" context="discovery">
+    <definition>The probe that tells whether a harness is installed.</definition>
+    <semantics>The runtime checks the listed executables and locations. The harness is considered installed when one of them is found.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="discover-agents" category="adapter" context="discovery">
+    <definition>The probe that finds the agents a harness already has.</definition>
+    <semantics>The runtime reads the listed locations and records each agent it finds, so that routing can use existing agents before creating new ones.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="discover-skills" category="adapter" context="discovery">
+    <definition>The probe that finds the skills a harness already has.</definition>
+    <semantics>The runtime reads the listed locations and records each skill it finds. An existing skill that covers a need is adopted before anything new is created.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="discover-hooks" category="adapter" context="discovery">
+    <definition>The probe that finds the hooks a harness already has.</definition>
+    <semantics>The runtime reads the listed locations and records the hooks it finds, so that the hooks of the plugin are added without replacing the ones of the user.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="discover-mcp-servers" category="adapter" context="discovery">
+    <definition>The probe that finds the MCP servers configured in a harness.</definition>
+    <semantics>The runtime reads the listed locations and records each server it finds as a possible provider of capabilities.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="discover-plugins" category="adapter" context="discovery">
+    <definition>The probe that finds the plugins installed in a harness.</definition>
+    <semantics>The runtime reads the listed locations and records each plugin it finds, including an earlier installation of this plugin.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="location" category="adapter" context="debt detect-installation discover-agents discover-hooks discover-mcp-servers discover-plugins discover-skills">
+    <definition>A place: where a harness keeps something, or where a debt is found.</definition>
+    <attributes>
+      <attribute name="scope" type="enumeration">user for the configuration of the user on the machine, project for the repository. Only in an adapter.</attribute>
+      <attribute name="path" type="text">Directory or file to inspect, relative to the root of the scope. Only in an adapter.</attribute>
+      <attribute name="pattern" type="text">Glob pattern of the entries to read inside the path. Only in an adapter.</attribute>
+    </attributes>
+    <semantics>Inside a probe of an adapter it is one place the runtime inspects for that probe. Inside a debt it states in text where in the project the shortcoming is.</semantics>
+  </element>
+
+  <element name="integration" category="adapter" context="adapter">
+    <definition>What an adapter registers in a harness.</definition>
+    <semantics>Each child states, in the terms of the harness, how one part of the plugin is registered. The installer performs the registrations. The agent does not perform them by hand.</semantics>
+  </element>
+
+  <element name="register-central-skill" category="adapter" context="integration">
+    <definition>How the single public skill is registered in a harness.</definition>
+    <semantics>The text names the native mechanism. Only the public skill is registered. The specialized skills stay in the library and are loaded through the runtime.</semantics>
+  </element>
+
+  <element name="register-central-agent" category="adapter" context="integration">
+    <definition>How the central agent is registered in a harness.</definition>
+    <semantics>The text names the native mechanism that makes the orchestrator available as an agent of the harness.</semantics>
+  </element>
+
+  <element name="register-lifecycle-hooks" category="adapter" context="integration">
+    <definition>How the lifecycle hooks are registered in a harness.</definition>
+    <semantics>The text names the native mechanism through which the harness calls the runtime at its events.</semantics>
+  </element>
+
+  <element name="register-mcp-server" category="adapter" context="integration">
+    <definition>How the tool server of the runtime is registered in a harness.</definition>
+    <semantics>The text names the native mechanism that exposes the tools of the runtime to the harness.</semantics>
+  </element>
+
+  <element name="register-instructions" category="adapter" context="integration">
+    <definition>How the standing instructions of the plugin are registered in a harness.</definition>
+    <semantics>The text names the file or the mechanism through which the harness always loads the entry instructions.</semantics>
+  </element>
+
+  <element name="distribution" category="adapter" context="adapter">
+    <definition>The files that make up the package of the plugin for one harness.</definition>
+    <semantics>The runtime builds the package by performing every child: rendering templates, copying files and placing the library. The package is generated. Change the sources, never the generated files.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="render" category="adapter" context="distribution">
+    <definition>A file of the package that is generated from a template.</definition>
+    <attributes>
+      <attribute name="template" type="path" required="true">Path of the template, from the plugin root.</attribute>
+      <attribute name="target" type="path" required="true">Path of the generated file inside the package.</attribute>
+      <attribute name="repository" type="boolean">true when the same generated file is also kept at the same path in the plugin repository, because the harness or its marketplace reads it from there.</attribute>
+    </attributes>
+    <semantics>The runtime fills the template with the values of the plugin and writes the result at the target. A file marked for the repository is generated by the same template, so the copy in the repository never differs from the one in the package.</semantics>
+  </element>
+
+  <element name="copy" category="adapter" context="distribution">
+    <definition>A file or a directory of the package that is copied as it is.</definition>
+    <attributes>
+      <attribute name="source" type="path" required="true">Path of the source, from the plugin root.</attribute>
+      <attribute name="target" type="path" required="true">Path of the copy inside the package.</attribute>
+      <attribute name="executable" type="boolean">true when the copy must be marked as executable.</attribute>
+    </attributes>
+    <semantics>The runtime copies the source to the target without changing its content.</semantics>
+  </element>
+
+  <element name="library" category="adapter" context="distribution">
+    <definition>Where the semantic base of the plugin is placed inside the package.</definition>
+    <attributes>
+      <attribute name="target" type="path" required="true">Directory inside the package that receives the library.</attribute>
+    </attributes>
+    <semantics>The runtime places there the documents that the index resolves: specialized skills, protocol, gates, registries and glossaries. The harness does not list them as native skills. They are reached through the runtime.</semantics>
+  </element>
+
+  <element name="installation" category="adapter" context="adapter">
+    <definition>Where and how the package is installed for a harness.</definition>
+    <semantics>The installer shows the planned changes first, writes only to the listed targets and preserves the configuration of the user. The instruction children are steps that a person must perform when the installer cannot.</semantics>
+  </element>
+
+  <element name="instruction" category="adapter" context="installation">
+    <definition>One installation step that a person performs.</definition>
+    <semantics>Show it to the person as it is written. Do not perform it on the person's behalf without the approval the authority model requires for changes to the machine.</semantics>
+  </element>
+
+  <element name="events" category="adapter" context="adapter">
+    <definition>The mapping from the native events of a harness to the canonical lifecycle.</definition>
+    <attributes>
+      <attribute name="protocol" type="identifier" required="true">Identifier of the hook protocol of the harness, which tells the runtime how to read the native input and how to answer.</attribute>
+    </attributes>
+    <semantics>The runtime translates each native event to its canonical event and answers in the format of the protocol. A canonical event with no native equivalent is not raised by the harness, and its control is enforced through a fallback.</semantics>
+  </element>
+
+  <element name="unsupported" category="adapter" context="events">
+    <definition>A canonical event that the harness cannot raise.</definition>
+    <attributes>
+      <attribute name="canonical" type="identifier" required="true">Canonical event that has no native equivalent in the harness.</attribute>
+    </attributes>
+    <semantics>The harness never calls the runtime for this event, so no hook bound to it runs through the harness. The text says why and names the fallback that enforces the control instead.</semantics>
+  </element>
+
+  <element name="use-runtime-cli" category="adapter" context="fallback">
+    <definition>The fallback of calling the command line of the runtime directly.</definition>
+    <semantics>When the harness lacks a native integration point, the agent calls the asdd commands itself at the moments the workflow states. The text says when the fallback applies.</semantics>
+  </element>
+
+  <element name="use-direct-execution" category="adapter" context="fallback">
+    <definition>The fallback of executing in the current agent.</definition>
+    <semantics>When the harness cannot start another agent, tasks are executed by the current agent, in sequence, under the same contracts.</semantics>
+  </element>
+
+  <element name="use-portable-skills" category="adapter" context="fallback">
+    <definition>The fallback of using the skills as plain portable files.</definition>
+    <semantics>When the harness cannot register the plugin natively, the skills are read as documents and the agent follows them, with the runtime still deciding transitions, gates and completion.</semantics>
+  </element>
+
+  <element name="limitations" category="adapter" context="adapter">
+    <definition>What an adapter cannot do on its harness.</definition>
+    <semantics>Read them before relying on a control in that harness. A limitation is reported to the person. It is never hidden behind a claim of full enforcement.</semantics>
+  </element>
+
+  <element name="limitation" category="adapter" context="limitations">
+    <definition>One thing the harness does not support and what follows from it.</definition>
+    <semantics>State it in reports about the level of enforcement that is available. Where a fallback covers it, use the fallback.</semantics>
+  </element>
+
+  <element name="renderer-registry" category="registry" context="root">
+    <definition>The catalog that maps elements to the visual components that display them.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+      <attribute name="fallback" type="name" required="true">Component used for an element that has no renderer.</attribute>
+    </attributes>
+    <semantics>The Studio looks up the component for each element it shows. An element without an entry is shown with the fallback component. Rendering never changes the document and never shows a secret value.</semantics>
+  </element>
+
+  <element name="renderer" category="registry" context="renderer-registry">
+    <definition>The visual component for one element.</definition>
+    <attributes>
+      <attribute name="element" type="name" required="true">Name of the element.</attribute>
+      <attribute name="component" type="name" required="true">Name of the component that displays it.</attribute>
+      <attribute name="view" type="identifier" required="true">View of the Studio in which the component is used.</attribute>
+    </attributes>
+    <semantics>The Studio uses the component to display every occurrence of the element in the stated view. The text says what the component shows.</semantics>
+  </element>
+
+  <element name="workspace" category="record" context="demand">
+    <definition>The Git workspace of a demand.</definition>
+    <attributes>
+      <attribute name="branch" type="text">Branch the work of the demand is done on.</attribute>
+      <attribute name="base-branch" type="text">Branch the work started from and is integrated into.</attribute>
+      <attribute name="worktree" type="text">Path of the worktree of the demand, when it has one.</attribute>
+    </attributes>
+    <semantics>Recorded by the runtime. Work on the demand happens on this branch, in this worktree. The agent does not switch them by hand, and the worktree is removed only through the safe cleanup gate.</semantics>
+  </element>
+
+  <element name="command-registry" category="registry" context="root">
+    <definition>The catalog of the commands of the runtime.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>Use only the commands listed here to talk to the runtime, with the usage each entry states.</semantics>
+  </element>
+
+  <element name="tool-registry" category="registry" context="root">
+    <definition>The catalog of the tools that the runtime exposes to a harness.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the registry.</attribute>
+      <attribute name="version" type="version" required="true">Version of the registry.</attribute>
+    </attributes>
+    <semantics>Each tool offers an operation of the runtime as a native tool call. Where a harness has no tools, the matching command is used instead.</semantics>
+  </element>
+
+  <element name="tool" category="registry" context="tool-registry">
+    <definition>One tool of the runtime.</definition>
+    <attributes>
+      <attribute name="name" type="name" required="true">Name of the tool as the harness sees it.</attribute>
+      <attribute name="mutating" type="boolean" required="true">true when the tool changes state, false when it only reads.</attribute>
+    </attributes>
+    <semantics>Call it with the declared parameters. A mutating tool passes through the same gates, guards and authority as its command.</semantics>
+  </element>
+
+</glossary>

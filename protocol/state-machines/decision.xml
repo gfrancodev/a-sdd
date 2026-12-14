@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<state-machine id="decision" version="1.0" entity="decision">
+  <description>States of a decision, for project governance and for demands.</description>
+  <states>
+    <state id="unresolved" initial="true">No value is known.</state>
+    <state id="detected">Discovery found the value in the project.</state>
+    <state id="inferred">The value was derived from related evidence and needs confirmation when critical.</state>
+    <state id="conflicting">Sources disagree and the authority must choose.</state>
+    <state id="delegated">The authority delegated the choice to the agent.</state>
+    <state id="confirmed">The authority confirmed the value.</state>
+    <state id="not-applicable" terminal="true">The decision does not apply to this project or demand.</state>
+  </states>
+  <transitions>
+    <transition id="detect" from="unresolved" to="detected" authority="runtime"/>
+    <transition id="infer" from="unresolved" to="inferred" authority="agent"/>
+    <transition id="find-conflict" from="unresolved detected inferred" to="conflicting" authority="runtime"/>
+    <transition id="delegate" from="unresolved detected inferred conflicting" to="delegated" authority="user"/>
+    <transition id="confirm" from="unresolved detected inferred conflicting delegated" to="confirmed"/>
+    <transition id="dismiss" from="unresolved detected inferred" to="not-applicable"/>
+    <transition id="reopen" from="confirmed delegated" to="unresolved" authority="user"/>
+  </transitions>
+</state-machine>

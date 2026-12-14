@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="runtimes" version="1.0" scope="machine" domain="runtime">
+
+  <detector id="runtime-go">
+    <description>Go toolchain.</description>
+    <match mode="all">
+      <executable name="go" version-argument="version" version-pattern="go(\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.go" confidence="high" strategy="adopt">The Go toolchain is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-node">
+    <description>Node.js.</description>
+    <match mode="all">
+      <executable name="node" version-argument="--version" version-pattern="v(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.node" confidence="high" strategy="adopt">Node.js is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-bun">
+    <description>Bun.</description>
+    <match mode="all">
+      <executable name="bun" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.bun" confidence="high" strategy="adopt">Bun is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-deno">
+    <description>Deno.</description>
+    <match mode="all">
+      <executable name="deno" version-argument="--version" version-pattern="deno (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.deno" confidence="high" strategy="adopt">Deno is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-python">
+    <description>Python interpreter, under either of its usual names.</description>
+    <match mode="any">
+      <executable name="python3" version-argument="--version" version-pattern="Python (\d+\.\d+\.\d+)"/>
+      <executable name="python" version-argument="--version" version-pattern="Python (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.python" confidence="high" strategy="adopt">Python is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-java">
+    <description>Java runtime. The version flag exists from Java 9.</description>
+    <match mode="all">
+      <executable name="java" version-argument="--version" version-pattern="(?m)^(?:openjdk|java) (\d+(?:\.\d+)*)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.java" confidence="high" strategy="adopt">A Java runtime is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-dotnet">
+    <description>.NET software development kit.</description>
+    <match mode="all">
+      <executable name="dotnet" version-argument="--version" version-pattern="(?m)^(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.dotnet" confidence="high" strategy="adopt">The .NET command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-rust">
+    <description>Rust compiler.</description>
+    <match mode="all">
+      <executable name="rustc" version-argument="--version" version-pattern="rustc (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.rust" confidence="high" strategy="adopt">The Rust compiler is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-ruby">
+    <description>Ruby interpreter.</description>
+    <match mode="all">
+      <executable name="ruby" version-argument="--version" version-pattern="ruby (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.ruby" confidence="high" strategy="adopt">Ruby is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-php">
+    <description>PHP interpreter.</description>
+    <match mode="all">
+      <executable name="php" version-argument="--version" version-pattern="PHP (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.php" confidence="high" strategy="adopt">PHP is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-docker">
+    <description>Docker command line.</description>
+    <match mode="all">
+      <executable name="docker" version-argument="--version" version-pattern="Docker version (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.container-runtime.docker" confidence="high" strategy="adopt">Docker is installed. Whether its daemon is running is not known until a command runs.</finding>
+    </yields>
+  </detector>
+
+  <detector id="runtime-podman">
+    <description>Podman command line.</description>
+    <match mode="all">
+      <executable name="podman" version-argument="--version" version-pattern="podman version (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.container-runtime.podman" confidence="high" strategy="adopt">Podman is installed.</finding>
+    </yields>
+  </detector>
+
+</detectors>

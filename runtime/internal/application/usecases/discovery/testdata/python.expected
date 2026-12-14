@@ -1,0 +1,8 @@
+
++stack-python -stack-javascript +framework-fastapi -framework-django -framework-flask +pytest +pytest-uv -pytest-poetry +pytest-cov +pytest-cov-uv
++coverage-threshold-python +ruff-configuration +ruff-lint-pyproject -ruff-lint-file +ruff-lint-uv -ruff-lint-poetry +ruff-format-configuration +ruff-format-pyproject +ruff-format-uv +ruff-format-pre-commit
++mypy-configuration +mypy-uv -mypy-file -black-configuration -pyright-configuration +mutmut-configuration +lockfile-uv -lockfile-poetry
++git-provider-gitlab +git-provider-gitlab-files -git-provider-github -git-provider-github-files +git-remote-origin +default-branch-master -default-branch-main
++ci-gitlab-ci +ci-gitlab-ci-lint +ci-gitlab-ci-test +ci-gitlab-ci-security -ci-github-actions
++git-hooks-pre-commit +commit-message-hook-pre-commit +secret-scan-git-hook +semgrep-configuration +semgrep-rules-file -semgrep-rules-directory +osv-scanner-configuration +osv-scanner-dependencies
++bootstrap-uv -bootstrap-poetry +tooling-just +tooling-python-version-file +pull-request-template -code-owners -commitlint-configuration -github-pull-requests

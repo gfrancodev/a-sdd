@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<skill-registry id="skills" version="1.0">
+  <skill id="a-sdd" path="skills/a-sdd/SKILL.md" category="entry" visibility="public">
+    <description>Governs software engineering work from the request to verified delivery. Use for any demand that creates, changes, fixes, reviews, tests, documents, releases or operates software, and whenever a repository, a specification, a task or a delivery is involved.</description>
+    <keywords><keyword>feature</keyword><keyword>bug</keyword><keyword>refactor</keyword><keyword>review</keyword><keyword>test</keyword><keyword>release</keyword><keyword>specification</keyword><keyword>task</keyword><keyword>delivery</keyword><keyword>engineering</keyword></keywords>
+  </skill>
+  <skill id="bootstrap" path="skills/bootstrap/SKILL.md" category="bootstrap" visibility="library" when="bootstrap-required">
+    <description>First contact with a machine, a harness and a project: recognize what exists and make the project ready before any demand.</description>
+    <keywords><keyword>bootstrap</keyword><keyword>initialize</keyword><keyword>first run</keyword><keyword>setup</keyword><keyword>onboarding</keyword></keywords>
+  </skill>
+  <skill id="doctor" path="skills/doctor/SKILL.md" category="bootstrap" visibility="library">
+    <description>Diagnose the environment: required tools, harness integration, state store and compatibility level, by running each check.</description>
+    <keywords><keyword>doctor</keyword><keyword>diagnose</keyword><keyword>environment</keyword><keyword>health</keyword><keyword>compatibility</keyword></keywords>
+  </skill>
+  <skill id="environment-discovery" path="skills/environment-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Recognize the operating system, shells, runtimes, package managers and tools installed on the machine.</description>
+    <keywords><keyword>environment</keyword><keyword>operating system</keyword><keyword>shell</keyword><keyword>runtime</keyword><keyword>tools</keyword></keywords>
+  </skill>
+  <skill id="environment-provisioning" path="skills/environment-provisioning/SKILL.md" category="bootstrap" visibility="library">
+    <description>Provision a missing tool under the provisioning policy: reuse first, ask before installing, verify after.</description>
+    <keywords><keyword>install</keyword><keyword>provision</keyword><keyword>missing tool</keyword><keyword>dependency</keyword></keywords>
+  </skill>
+  <skill id="harness-discovery" path="skills/harness-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Recognize the harness in use, its version, its extension points and what it can enforce.</description>
+    <keywords><keyword>harness</keyword><keyword>agent platform</keyword><keyword>hooks support</keyword><keyword>capabilities</keyword></keywords>
+  </skill>
+  <skill id="project-discovery" path="skills/project-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Recognize an existing project: stack, structure, conventions, commands, pipelines and rules already in place.</description>
+    <keywords><keyword>brownfield</keyword><keyword>stack</keyword><keyword>conventions</keyword><keyword>repository</keyword><keyword>discovery</keyword></keywords>
+  </skill>
+  <skill id="workspace-discovery" path="skills/workspace-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Recognize the Git workspace: default branch, branching model, worktrees, remotes and work in progress.</description>
+    <keywords><keyword>git</keyword><keyword>branches</keyword><keyword>worktrees</keyword><keyword>remotes</keyword><keyword>workspace</keyword></keywords>
+  </skill>
+  <skill id="agent-discovery" path="skills/agent-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Recognize the agents available in the harness and in the project and what each one is good at.</description>
+    <keywords><keyword>agents</keyword><keyword>subagents</keyword><keyword>native agents</keyword><keyword>registry</keyword></keywords>
+  </skill>
+  <skill id="skill-discovery" path="skills/skill-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Recognize skills already installed in the harness and in the project that a demand can reuse.</description>
+    <keywords><keyword>skills</keyword><keyword>installed skills</keyword><keyword>reuse</keyword></keywords>
+  </skill>
+  <skill id="capability-discovery" path="skills/capability-discovery/SKILL.md" category="discovery" visibility="library">
+    <description>Derive capabilities from what was found: which command formats, lints, tests, builds and scans this project.</description>
+    <keywords><keyword>capabilities</keyword><keyword>commands</keyword><keyword>lint</keyword><keyword>test</keyword><keyword>build</keyword></keywords>
+  </skill>
+  <skill id="capability-resolution" path="skills/capability-resolution/SKILL.md" category="execution" visibility="library">
+    <description>Resolve an abstract capability to the best available provider, or report that none exists.</description>
+    <keywords><keyword>capability</keyword><keyword>provider</keyword><keyword>resolve</keyword><keyword>fallback</keyword></keywords>
+  </skill>
+  <skill id="governance" path="skills/governance/SKILL.md" category="governance" visibility="library">
+    <description>Read and explain the effective governance of the project: policies, origins, locks and open questions.</description>
+    <keywords><keyword>governance</keyword><keyword>policies</keyword><keyword>rules</keyword><keyword>effective</keyword></keywords>
+  </skill>
+  <skill id="governance-reconciliation" path="skills/governance-reconciliation/SKILL.md" category="governance" visibility="library">
+    <description>Reconcile discovered conventions with the governance layers: adopt, complement or improve.</description>
+    <keywords><keyword>reconcile</keyword><keyword>adopt</keyword><keyword>complement</keyword><keyword>improve</keyword><keyword>conventions</keyword></keywords>
+  </skill>
+  <skill id="governance-refinement" path="skills/governance-refinement/SKILL.md" category="governance" visibility="library">
+    <description>Resolve governance gaps with the owner through contextual questions with alternatives and a recommendation.</description>
+    <keywords><keyword>questions</keyword><keyword>gaps</keyword><keyword>onboarding</keyword><keyword>decisions</keyword><keyword>owner</keyword></keywords>
+  </skill>
+  <skill id="governance-drift" path="skills/governance-drift/SKILL.md" category="governance" visibility="library" when="governance-drifted">
+    <description>Detect that the project changed in a way that invalidates what was discovered and reconcile again.</description>
+    <keywords><keyword>drift</keyword><keyword>changed</keyword><keyword>stale</keyword><keyword>fingerprint</keyword></keywords>
+  </skill>
+  <skill id="classification" path="skills/classification/SKILL.md" category="understanding" visibility="library">
+    <description>Classify a demand: type, complexity, risk, sensitive areas and the workflow that fits it.</description>
+    <keywords><keyword>classify</keyword><keyword>complexity</keyword><keyword>risk</keyword><keyword>workflow</keyword><keyword>triage</keyword></keywords>
+  </skill>
+  <skill id="brainstorming" path="skills/brainstorming/SKILL.md" category="understanding" visibility="library">
+    <description>Explore the problem and the alternatives of a demand with evidence from the project before planning.</description>
+    <keywords><keyword>brainstorm</keyword><keyword>alternatives</keyword><keyword>explore</keyword><keyword>trade-off</keyword></keywords>
+  </skill>
+  <skill id="planning" path="skills/planning/SKILL.md" category="planning" visibility="library">
+    <description>Break a demand into a dependency aware task graph with write scopes, requirements and deliverables.</description>
+    <keywords><keyword>plan</keyword><keyword>tasks</keyword><keyword>dependencies</keyword><keyword>milestones</keyword><keyword>graph</keyword></keywords>
+  </skill>
+  <skill id="decision-refinement" path="skills/decision-refinement/SKILL.md" category="planning" visibility="library">
+    <description>Find the decisions a plan depends on, investigate evidence and resolve the critical ones before specification.</description>
+    <keywords><keyword>decisions</keyword><keyword>refinement</keyword><keyword>open questions</keyword><keyword>trade-offs</keyword></keywords>
+  </skill>
+  <skill id="specification" path="skills/specification/SKILL.md" category="specification" visibility="library">
+    <description>Write the master specification of a demand and the specification of each task just before it is implemented.</description>
+    <keywords><keyword>specification</keyword><keyword>requirements</keyword><keyword>acceptance criteria</keyword><keyword>master</keyword><keyword>task</keyword></keywords>
+  </skill>
+  <skill id="architecture" path="skills/architecture/SKILL.md" category="planning" visibility="library">
+    <description>Decide structure, boundaries, contracts and data flow for a demand, consistent with the existing architecture.</description>
+    <keywords><keyword>architecture</keyword><keyword>design</keyword><keyword>boundaries</keyword><keyword>contracts</keyword><keyword>layers</keyword></keywords>
+  </skill>
+  <skill id="context-management" path="skills/context-management/SKILL.md" category="execution" visibility="library">
+    <description>Keep the context small and sufficient: summaries first, semantic queries, checkpoints before compaction.</description>
+    <keywords><keyword>context</keyword><keyword>tokens</keyword><keyword>summary</keyword><keyword>compaction</keyword><keyword>query</keyword></keywords>
+  </skill>
+  <skill id="change-control" path="skills/change-control/SKILL.md" category="execution" visibility="library">
+    <description>Handle a change of scope after approval: assess impact, request authority and update plan and specification.</description>
+    <keywords><keyword>scope change</keyword><keyword>change request</keyword><keyword>impact</keyword><keyword>approval</keyword></keywords>
+  </skill>
+  <skill id="implementation" path="skills/implementation/SKILL.md" category="execution" visibility="library">
+    <description>Implement one specified task inside its write scope, following the conventions of the project.</description>
+    <keywords><keyword>implement</keyword><keyword>code</keyword><keyword>write</keyword><keyword>task</keyword><keyword>change</keyword></keywords>
+  </skill>
+  <skill id="dependency-management" path="skills/dependency-management/SKILL.md" category="execution" visibility="library">
+    <description>Add, update or remove a dependency with justification, license and vulnerability checks.</description>
+    <keywords><keyword>dependency</keyword><keyword>package</keyword><keyword>library</keyword><keyword>upgrade</keyword><keyword>license</keyword></keywords>
+  </skill>
+  <skill id="agent-routing" path="skills/agent-routing/SKILL.md" category="execution" visibility="library">
+    <description>Choose who executes a task: the current agent, a native agent of the harness or a project agent.</description>
+    <keywords><keyword>route</keyword><keyword>agent selection</keyword><keyword>subagent</keyword><keyword>executor</keyword></keywords>
+  </skill>
+  <skill id="delegation" path="skills/delegation/SKILL.md" category="execution" visibility="library">
+    <description>Delegate a task with a contract: scope, context, acceptance criteria and evidence to return.</description>
+    <keywords><keyword>delegate</keyword><keyword>subagent</keyword><keyword>contract</keyword><keyword>handoff</keyword></keywords>
+  </skill>
+  <skill id="concurrency-management" path="skills/concurrency-management/SKILL.md" category="execution" visibility="library">
+    <description>Run tasks in parallel safely: leases, disjoint write scopes, isolation and integration order.</description>
+    <keywords><keyword>parallel</keyword><keyword>concurrency</keyword><keyword>lease</keyword><keyword>isolation</keyword><keyword>conflict</keyword></keywords>
+  </skill>
+  <skill id="verification" path="skills/verification/SKILL.md" category="verification" visibility="library">
+    <description>Verify a task or a demand: run the verification hooks, prove each acceptance criterion and record evidence.</description>
+    <keywords><keyword>verify</keyword><keyword>acceptance</keyword><keyword>gate</keyword><keyword>evidence</keyword><keyword>check</keyword></keywords>
+  </skill>
+  <skill id="quality" path="skills/quality/SKILL.md" category="verification" visibility="library">
+    <description>Apply the quality controls of the project: format, lint, type checking, complexity and review.</description>
+    <keywords><keyword>quality</keyword><keyword>lint</keyword><keyword>format</keyword><keyword>typecheck</keyword><keyword>review</keyword></keywords>
+  </skill>
+  <skill id="testing" path="skills/testing/SKILL.md" category="verification" visibility="library">
+    <description>Design and run tests proportional to the risk: unit, integration, contract and end to end.</description>
+    <keywords><keyword>tests</keyword><keyword>unit</keyword><keyword>integration</keyword><keyword>e2e</keyword><keyword>coverage</keyword></keywords>
+  </skill>
+  <skill id="mutation-testing" path="skills/mutation-testing/SKILL.md" category="verification" visibility="library">
+    <description>Measure whether the tests detect faults by mutating the changed code.</description>
+    <keywords><keyword>mutation</keyword><keyword>test quality</keyword><keyword>mutants</keyword><keyword>score</keyword></keywords>
+  </skill>
+  <skill id="performance" path="skills/performance/SKILL.md" category="verification" visibility="library">
+    <description>Protect performance: budgets, measurements before and after, regressions.</description>
+    <keywords><keyword>performance</keyword><keyword>benchmark</keyword><keyword>latency</keyword><keyword>budget</keyword><keyword>regression</keyword></keywords>
+  </skill>
+  <skill id="compatibility" path="skills/compatibility/SKILL.md" category="verification" visibility="library">
+    <description>Protect compatibility: public contracts, versions, migrations and deprecations.</description>
+    <keywords><keyword>compatibility</keyword><keyword>breaking change</keyword><keyword>versioning</keyword><keyword>migration</keyword><keyword>deprecation</keyword></keywords>
+  </skill>
+  <skill id="accessibility" path="skills/accessibility/SKILL.md" category="verification" visibility="library" when="user-interface-affected">
+    <description>Verify the accessibility of user interfaces: semantics, keyboard, contrast and assistive technology.</description>
+    <keywords><keyword>accessibility</keyword><keyword>a11y</keyword><keyword>wcag</keyword><keyword>keyboard</keyword><keyword>contrast</keyword></keywords>
+  </skill>
+  <skill id="security" path="skills/security/SKILL.md" category="security" visibility="library">
+    <description>Apply security by default: threat analysis, secure design, input handling, authorization and review.</description>
+    <keywords><keyword>security</keyword><keyword>threat model</keyword><keyword>owasp</keyword><keyword>authorization</keyword><keyword>review</keyword></keywords>
+  </skill>
+  <skill id="vulnerability-management" path="skills/vulnerability-management/SKILL.md" category="security" visibility="library">
+    <description>Triage and remediate vulnerabilities found by scanners, with severity and deadline policy.</description>
+    <keywords><keyword>vulnerability</keyword><keyword>cve</keyword><keyword>scanner</keyword><keyword>remediation</keyword><keyword>severity</keyword></keywords>
+  </skill>
+  <skill id="secrets-management" path="skills/secrets-management/SKILL.md" category="security" visibility="library">
+    <description>Keep secrets outside code, context, logs and evidence, and react to an exposed secret.</description>
+    <keywords><keyword>secrets</keyword><keyword>credentials</keyword><keyword>tokens</keyword><keyword>leak</keyword><keyword>redaction</keyword></keywords>
+  </skill>
+  <skill id="supply-chain-security" path="skills/supply-chain-security/SKILL.md" category="security" visibility="library">
+    <description>Protect the supply chain: lockfiles, provenance, pinned actions, signed artifacts and SBOM.</description>
+    <keywords><keyword>supply chain</keyword><keyword>sbom</keyword><keyword>provenance</keyword><keyword>lockfile</keyword><keyword>pinning</keyword></keywords>
+  </skill>
+  <skill id="data-governance" path="skills/data-governance/SKILL.md" category="security" visibility="library">
+    <description>Handle data responsibly: classification, personal data, retention, migrations and backups.</description>
+    <keywords><keyword>data</keyword><keyword>privacy</keyword><keyword>personal data</keyword><keyword>migration</keyword><keyword>retention</keyword></keywords>
+  </skill>
+  <skill id="hook-discovery" path="skills/hook-discovery/SKILL.md" category="hooks" visibility="library">
+    <description>Recognize hooks that already exist in the project and in the harness before adding any.</description>
+    <keywords><keyword>hooks</keyword><keyword>git hooks</keyword><keyword>pre-commit</keyword><keyword>existing</keyword></keywords>
+  </skill>
+  <skill id="hook-generation" path="skills/hook-generation/SKILL.md" category="hooks" visibility="library">
+    <description>Generate lifecycle hooks from governance and capabilities, for the operating system in use.</description>
+    <keywords><keyword>generate hooks</keyword><keyword>lifecycle</keyword><keyword>scripts</keyword><keyword>automation</keyword></keywords>
+  </skill>
+  <skill id="hook-reconciliation" path="skills/hook-reconciliation/SKILL.md" category="hooks" visibility="library">
+    <description>Reconcile plugin hooks with existing hooks so that nothing is duplicated or overwritten.</description>
+    <keywords><keyword>reconcile hooks</keyword><keyword>merge</keyword><keyword>duplicate</keyword><keyword>existing</keyword></keywords>
+  </skill>
+  <skill id="git" path="skills/git/SKILL.md" category="git" visibility="library">
+    <description>Operate Git safely under the governance of the project: status, history and the limits of the agent.</description>
+    <keywords><keyword>git</keyword><keyword>repository</keyword><keyword>history</keyword><keyword>status</keyword><keyword>safe operations</keyword></keywords>
+  </skill>
+  <skill id="branch-management" path="skills/branch-management/SKILL.md" category="git" visibility="library">
+    <description>Create and name branches following the branching model of the project.</description>
+    <keywords><keyword>branch</keyword><keyword>naming</keyword><keyword>branching model</keyword><keyword>create branch</keyword></keywords>
+  </skill>
+  <skill id="branch-synchronization" path="skills/branch-synchronization/SKILL.md" category="git" visibility="library">
+    <description>Keep branches current by fetching and fast forwarding, without unexpected merges or rebases.</description>
+    <keywords><keyword>sync</keyword><keyword>fetch</keyword><keyword>fast forward</keyword><keyword>update branch</keyword><keyword>diverged</keyword></keywords>
+  </skill>
+  <skill id="worktree-management" path="skills/worktree-management/SKILL.md" category="git" visibility="library">
+    <description>Create, register and reuse isolated worktrees for demands and parallel tasks.</description>
+    <keywords><keyword>worktree</keyword><keyword>isolation</keyword><keyword>parallel</keyword><keyword>create worktree</keyword></keywords>
+  </skill>
+  <skill id="workspace-management" path="skills/workspace-management/SKILL.md" category="git" visibility="library">
+    <description>Keep the workspace healthy: know every resource, who owns it and what state it is in.</description>
+    <keywords><keyword>workspace</keyword><keyword>resources</keyword><keyword>ownership</keyword><keyword>health</keyword></keywords>
+  </skill>
+  <skill id="workspace-cleanup" path="skills/workspace-cleanup/SKILL.md" category="git" visibility="library">
+    <description>Remove temporary resources after delivery, only through the safe cleanup gate, never by force.</description>
+    <keywords><keyword>cleanup</keyword><keyword>remove worktree</keyword><keyword>delete branch</keyword><keyword>stale</keyword></keywords>
+  </skill>
+  <skill id="commit-management" path="skills/commit-management/SKILL.md" category="git" visibility="library">
+    <description>Create commits following the convention of the project: atomic, meaningful and traceable.</description>
+    <keywords><keyword>commit</keyword><keyword>conventional commits</keyword><keyword>message</keyword><keyword>atomic</keyword></keywords>
+  </skill>
+  <skill id="pull-request" path="skills/pull-request/SKILL.md" category="delivery" visibility="library">
+    <description>Open and drive a pull request: description with evidence, checks, reviews and merge policy.</description>
+    <keywords><keyword>pull request</keyword><keyword>merge request</keyword><keyword>review</keyword><keyword>checks</keyword><keyword>merge</keyword></keywords>
+  </skill>
+  <skill id="code-review" path="skills/code-review/SKILL.md" category="verification" visibility="library">
+    <description>Review a change in a separate context: correctness, risk, tests and maintainability, with evidence.</description>
+    <keywords><keyword>code review</keyword><keyword>review</keyword><keyword>findings</keyword><keyword>approve</keyword></keywords>
+  </skill>
+  <skill id="conflict-resolution" path="skills/conflict-resolution/SKILL.md" category="git" visibility="library">
+    <description>Resolve merge conflicts only when authorized, preserving the intent of both sides and verifying again.</description>
+    <keywords><keyword>conflict</keyword><keyword>merge conflict</keyword><keyword>rebase</keyword><keyword>resolve</keyword></keywords>
+  </skill>
+  <skill id="ci-cd" path="skills/ci-cd/SKILL.md" category="delivery" visibility="library">
+    <description>Work with the pipelines of the project: read results, fix failures and keep local and remote checks aligned.</description>
+    <keywords><keyword>ci</keyword><keyword>pipeline</keyword><keyword>checks</keyword><keyword>workflow</keyword><keyword>build failure</keyword></keywords>
+  </skill>
+  <skill id="release-management" path="skills/release-management/SKILL.md" category="delivery" visibility="library">
+    <description>Prepare a release: version, changelog, tag and artifacts, under the release policy.</description>
+    <keywords><keyword>release</keyword><keyword>version</keyword><keyword>changelog</keyword><keyword>tag</keyword><keyword>semver</keyword></keywords>
+  </skill>
+  <skill id="deployment" path="skills/deployment/SKILL.md" category="delivery" visibility="library">
+    <description>Deploy under the deployment policy: environments, approvals, verification after deploy.</description>
+    <keywords><keyword>deploy</keyword><keyword>environment</keyword><keyword>production</keyword><keyword>staging</keyword><keyword>approval</keyword></keywords>
+  </skill>
+  <skill id="rollback" path="skills/rollback/SKILL.md" category="delivery" visibility="library">
+    <description>Roll a change back safely when delivery fails, and record what happened.</description>
+    <keywords><keyword>rollback</keyword><keyword>revert</keyword><keyword>incident</keyword><keyword>restore</keyword></keywords>
+  </skill>
+  <skill id="observability" path="skills/observability/SKILL.md" category="operations" visibility="library">
+    <description>Make changes observable: logs, metrics, traces and alerts that prove behaviour in operation.</description>
+    <keywords><keyword>observability</keyword><keyword>logs</keyword><keyword>metrics</keyword><keyword>traces</keyword><keyword>alerts</keyword></keywords>
+  </skill>
+  <skill id="documentation" path="skills/documentation/SKILL.md" category="operations" visibility="library">
+    <description>Keep documentation true: update what the change affects and record decisions.</description>
+    <keywords><keyword>documentation</keyword><keyword>readme</keyword><keyword>adr</keyword><keyword>changelog</keyword><keyword>docs</keyword></keywords>
+  </skill>
+  <skill id="technical-debt" path="skills/technical-debt/SKILL.md" category="operations" visibility="library">
+    <description>Record debt taken on purpose, with reason, risk and a plan to pay it.</description>
+    <keywords><keyword>technical debt</keyword><keyword>todo</keyword><keyword>shortcut</keyword><keyword>follow-up</keyword></keywords>
+  </skill>
+  <skill id="evidence" path="skills/evidence/SKILL.md" category="records" visibility="library">
+    <description>Record evidence produced by the runtime and bind it to the validated revision.</description>
+    <keywords><keyword>evidence</keyword><keyword>proof</keyword><keyword>logs</keyword><keyword>artifacts</keyword><keyword>revision</keyword></keywords>
+  </skill>
+  <skill id="traceability" path="skills/traceability/SKILL.md" category="records" visibility="library">
+    <description>Keep the traceability matrix: objectives, requirements, tasks, criteria and evidence.</description>
+    <keywords><keyword>traceability</keyword><keyword>rtm</keyword><keyword>matrix</keyword><keyword>coverage</keyword><keyword>requirements</keyword></keywords>
+  </skill>
+  <skill id="recovery" path="skills/recovery/SKILL.md" category="execution" visibility="library">
+    <description>Recover from a failed control or an interrupted execution by fixing the cause, never by bypassing.</description>
+    <keywords><keyword>recovery</keyword><keyword>failure</keyword><keyword>resume</keyword><keyword>retry</keyword><keyword>root cause</keyword></keywords>
+  </skill>
+  <skill id="resource-management" path="skills/resource-management/SKILL.md" category="operations" visibility="library">
+    <description>Track every temporary resource of a demand from creation to removal.</description>
+    <keywords><keyword>resources</keyword><keyword>temporary</keyword><keyword>processes</keyword><keyword>files</keyword><keyword>lifecycle</keyword></keywords>
+  </skill>
+  <skill id="cost-management" path="skills/cost-management/SKILL.md" category="operations" visibility="library">
+    <description>Keep the cost of the work proportional: context, delegation, model choice and tool runs.</description>
+    <keywords><keyword>cost</keyword><keyword>tokens</keyword><keyword>budget</keyword><keyword>efficiency</keyword></keywords>
+  </skill>
+  <skill id="audit" path="skills/audit/SKILL.md" category="records" visibility="library">
+    <description>Audit a demand: what was approved, what was done, by whom, with which evidence.</description>
+    <keywords><keyword>audit</keyword><keyword>trail</keyword><keyword>history</keyword><keyword>compliance</keyword><keyword>closure</keyword></keywords>
+  </skill>
+  <skill id="continuous-improvement" path="skills/continuous-improvement/SKILL.md" category="records" visibility="library">
+    <description>Learn from a closed demand: what failed, what to change in governance, hooks or skills.</description>
+    <keywords><keyword>retrospective</keyword><keyword>lessons</keyword><keyword>improvement</keyword><keyword>feedback</keyword></keywords>
+  </skill>
+</skill-registry>

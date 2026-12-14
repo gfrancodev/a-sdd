@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="ci-providers" version="1.0" scope="project" domain="ci">
+
+  <detector id="ci-github-actions">
+    <description>Workflow files of GitHub Actions.</description>
+    <match mode="all">
+      <glob pattern=".github/workflows/*.{yml,yaml}"/>
+    </match>
+    <yields>
+      <finding id="ci.provider.github-actions" confidence="high" strategy="adopt">The project has a pipeline on GitHub Actions. Its checks are part of delivery.</finding>
+      <finding id="ci.pipelines.github-actions" confidence="high" strategy="adopt">Pipeline definitions of GitHub Actions are versioned in the repository. A change to them follows the pipeline policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-github-actions-lint">
+    <description>Static analysis step in the pipeline of GitHub Actions.</description>
+    <match mode="any">
+      <text-match path=".github/workflows/ci.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/ci.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/main.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/main.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/build.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/build.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/test.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/test.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/tests.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/tests.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/lint.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/lint.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/checks.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/checks.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/check.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/check.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/pr.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/pr.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/pull-request.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/pull-request.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/quality.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/quality.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/security.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/security.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/codeql.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path=".github/workflows/codeql.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.lint.github-actions" confidence="medium" strategy="adopt">The pipeline on GitHub Actions appears to run static analysis. The match is a heuristic over the pipeline text.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-github-actions-test">
+    <description>Test step in the pipeline of GitHub Actions.</description>
+    <match mode="any">
+      <text-match path=".github/workflows/ci.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/ci.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/main.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/main.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/build.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/build.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/test.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/test.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/tests.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/tests.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/lint.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/lint.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/checks.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/checks.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/check.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/check.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/pr.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/pr.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/pull-request.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/pull-request.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/quality.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/quality.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/security.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/security.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/codeql.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path=".github/workflows/codeql.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+    </match>
+    <yields>
+      <finding id="ci.test.github-actions" confidence="medium" strategy="adopt">The pipeline on GitHub Actions appears to run the tests. The match is a heuristic over the pipeline text.</finding>
+      <policy id="testing.suite.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-github-actions-security">
+    <description>Security scan step in the pipeline of GitHub Actions.</description>
+    <match mode="any">
+      <text-match path=".github/workflows/ci.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/ci.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/main.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/main.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/build.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/build.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/test.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/test.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/tests.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/tests.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/lint.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/lint.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/checks.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/checks.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/check.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/check.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/pr.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/pr.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/pull-request.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/pull-request.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/quality.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/quality.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/security.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/security.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/codeql.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path=".github/workflows/codeql.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.security.github-actions" confidence="medium" strategy="adopt">The pipeline on GitHub Actions appears to run a security scanner. Do not duplicate what it already blocks. The match is a heuristic over the pipeline text.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-gitlab-ci">
+    <description>Pipeline file of GitLab CI.</description>
+    <match mode="all">
+      <file path=".gitlab-ci.yml"/>
+    </match>
+    <yields>
+      <finding id="ci.provider.gitlab-ci" confidence="high" strategy="adopt">The project has a pipeline on GitLab CI. Its checks are part of delivery.</finding>
+      <finding id="ci.pipelines.gitlab-ci" confidence="high" strategy="adopt">Pipeline definitions of GitLab CI are versioned in the repository. A change to them follows the pipeline policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-gitlab-ci-lint">
+    <description>Static analysis step in the pipeline of GitLab CI.</description>
+    <match mode="all">
+      <text-match path=".gitlab-ci.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.lint.gitlab-ci" confidence="medium" strategy="adopt">The pipeline on GitLab CI appears to run static analysis. The match is a heuristic over the pipeline text.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-gitlab-ci-test">
+    <description>Test step in the pipeline of GitLab CI.</description>
+    <match mode="all">
+      <text-match path=".gitlab-ci.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+    </match>
+    <yields>
+      <finding id="ci.test.gitlab-ci" confidence="medium" strategy="adopt">The pipeline on GitLab CI appears to run the tests. The match is a heuristic over the pipeline text.</finding>
+      <policy id="testing.suite.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-gitlab-ci-security">
+    <description>Security scan step in the pipeline of GitLab CI.</description>
+    <match mode="all">
+      <text-match path=".gitlab-ci.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.security.gitlab-ci" confidence="medium" strategy="adopt">The pipeline on GitLab CI appears to run a security scanner. Do not duplicate what it already blocks. The match is a heuristic over the pipeline text.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-jenkins">
+    <description>Pipeline file of Jenkins.</description>
+    <match mode="all">
+      <glob pattern="{Jenkinsfile,Jenkinsfile.*,jenkins/Jenkinsfile}"/>
+    </match>
+    <yields>
+      <finding id="ci.provider.jenkins" confidence="high" strategy="adopt">The project has a pipeline on Jenkins. Its checks are part of delivery.</finding>
+      <finding id="ci.pipelines.jenkins" confidence="high" strategy="adopt">Pipeline definitions of Jenkins are versioned in the repository. A change to them follows the pipeline policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-jenkins-lint">
+    <description>Static analysis step in the pipeline of Jenkins.</description>
+    <match mode="all">
+      <text-match path="Jenkinsfile" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.lint.jenkins" confidence="medium" strategy="adopt">The pipeline on Jenkins appears to run static analysis. The match is a heuristic over the pipeline text.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-jenkins-test">
+    <description>Test step in the pipeline of Jenkins.</description>
+    <match mode="all">
+      <text-match path="Jenkinsfile" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+    </match>
+    <yields>
+      <finding id="ci.test.jenkins" confidence="medium" strategy="adopt">The pipeline on Jenkins appears to run the tests. The match is a heuristic over the pipeline text.</finding>
+      <policy id="testing.suite.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-jenkins-security">
+    <description>Security scan step in the pipeline of Jenkins.</description>
+    <match mode="all">
+      <text-match path="Jenkinsfile" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.security.jenkins" confidence="medium" strategy="adopt">The pipeline on Jenkins appears to run a security scanner. Do not duplicate what it already blocks. The match is a heuristic over the pipeline text.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-azure-pipelines">
+    <description>Pipeline file of Azure Pipelines.</description>
+    <match mode="all">
+      <glob pattern="{azure-pipelines.yml,azure-pipelines.yaml,.azure-pipelines/*.yml,.azuredevops/*.yml}"/>
+    </match>
+    <yields>
+      <finding id="ci.provider.azure-pipelines" confidence="high" strategy="adopt">The project has a pipeline on Azure Pipelines. Its checks are part of delivery.</finding>
+      <finding id="ci.pipelines.azure-pipelines" confidence="high" strategy="adopt">Pipeline definitions of Azure Pipelines are versioned in the repository. A change to them follows the pipeline policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-azure-pipelines-lint">
+    <description>Static analysis step in the pipeline of Azure Pipelines.</description>
+    <match mode="any">
+      <text-match path="azure-pipelines.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+      <text-match path="azure-pipelines.yaml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.lint.azure-pipelines" confidence="medium" strategy="adopt">The pipeline on Azure Pipelines appears to run static analysis. The match is a heuristic over the pipeline text.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-azure-pipelines-test">
+    <description>Test step in the pipeline of Azure Pipelines.</description>
+    <match mode="any">
+      <text-match path="azure-pipelines.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+      <text-match path="azure-pipelines.yaml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+    </match>
+    <yields>
+      <finding id="ci.test.azure-pipelines" confidence="medium" strategy="adopt">The pipeline on Azure Pipelines appears to run the tests. The match is a heuristic over the pipeline text.</finding>
+      <policy id="testing.suite.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-azure-pipelines-security">
+    <description>Security scan step in the pipeline of Azure Pipelines.</description>
+    <match mode="any">
+      <text-match path="azure-pipelines.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+      <text-match path="azure-pipelines.yaml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.security.azure-pipelines" confidence="medium" strategy="adopt">The pipeline on Azure Pipelines appears to run a security scanner. Do not duplicate what it already blocks. The match is a heuristic over the pipeline text.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-circleci">
+    <description>Configuration of CircleCI.</description>
+    <match mode="all">
+      <file path=".circleci/config.yml"/>
+    </match>
+    <yields>
+      <finding id="ci.provider.circleci" confidence="high" strategy="adopt">The project has a pipeline on CircleCI. Its checks are part of delivery.</finding>
+      <finding id="ci.pipelines.circleci" confidence="high" strategy="adopt">Pipeline definitions of CircleCI are versioned in the repository. A change to them follows the pipeline policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-circleci-lint">
+    <description>Static analysis step in the pipeline of CircleCI.</description>
+    <match mode="all">
+      <text-match path=".circleci/config.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.lint.circleci" confidence="medium" strategy="adopt">The pipeline on CircleCI appears to run static analysis. The match is a heuristic over the pipeline text.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-circleci-test">
+    <description>Test step in the pipeline of CircleCI.</description>
+    <match mode="all">
+      <text-match path=".circleci/config.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+    </match>
+    <yields>
+      <finding id="ci.test.circleci" confidence="medium" strategy="adopt">The pipeline on CircleCI appears to run the tests. The match is a heuristic over the pipeline text.</finding>
+      <policy id="testing.suite.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-circleci-security">
+    <description>Security scan step in the pipeline of CircleCI.</description>
+    <match mode="all">
+      <text-match path=".circleci/config.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.security.circleci" confidence="medium" strategy="adopt">The pipeline on CircleCI appears to run a security scanner. Do not duplicate what it already blocks. The match is a heuristic over the pipeline text.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-bitbucket-pipelines">
+    <description>Pipeline file of Bitbucket Pipelines.</description>
+    <match mode="all">
+      <file path="bitbucket-pipelines.yml"/>
+    </match>
+    <yields>
+      <finding id="ci.provider.bitbucket-pipelines" confidence="high" strategy="adopt">The project has a pipeline on Bitbucket Pipelines. Its checks are part of delivery.</finding>
+      <finding id="ci.pipelines.bitbucket-pipelines" confidence="high" strategy="adopt">Pipeline definitions of Bitbucket Pipelines are versioned in the repository. A change to them follows the pipeline policy.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-bitbucket-pipelines-lint">
+    <description>Static analysis step in the pipeline of Bitbucket Pipelines.</description>
+    <match mode="all">
+      <text-match path="bitbucket-pipelines.yml" pattern="(?i)\b(?:lint|eslint|golangci-lint|ruff|clippy|rubocop|pylint|flake8|biome|ktlint|detekt|checkstyle|go vet)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.lint.bitbucket-pipelines" confidence="medium" strategy="adopt">The pipeline on Bitbucket Pipelines appears to run static analysis. The match is a heuristic over the pipeline text.</finding>
+      <policy id="quality.lint.enabled" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-bitbucket-pipelines-test">
+    <description>Test step in the pipeline of Bitbucket Pipelines.</description>
+    <match mode="all">
+      <text-match path="bitbucket-pipelines.yml" pattern="(?i)\b(?:go test|cargo (?:nextest|test)|pytest|tox|jest|vitest|mocha|phpunit|rspec|dotnet test|flutter test|(?:npm|pnpm|yarn|bun)(?: run)? test|mvnw? [^\n]*\b(?:test|verify)|gradlew? [^\n]*\b(?:test|check))\b"/>
+    </match>
+    <yields>
+      <finding id="ci.test.bitbucket-pipelines" confidence="medium" strategy="adopt">The pipeline on Bitbucket Pipelines appears to run the tests. The match is a heuristic over the pipeline text.</finding>
+      <policy id="testing.suite.required" value="true" confidence="medium"/>
+    </yields>
+  </detector>
+
+  <detector id="ci-bitbucket-pipelines-security">
+    <description>Security scan step in the pipeline of Bitbucket Pipelines.</description>
+    <match mode="all">
+      <text-match path="bitbucket-pipelines.yml" pattern="(?i)\b(?:gitleaks|trufflehog|semgrep|codeql|trivy|osv-scanner|snyk|govulncheck|npm audit|pnpm audit|pip-audit|cargo (?:audit|deny)|dependency-review-action|bandit|gosec|sonar)\b"/>
+    </match>
+    <yields>
+      <finding id="ci.security.bitbucket-pipelines" confidence="medium" strategy="adopt">The pipeline on Bitbucket Pipelines appears to run a security scanner. Do not duplicate what it already blocks. The match is a heuristic over the pipeline text.</finding>
+    </yields>
+  </detector>
+
+  <detector id="ci-session">
+    <description>Variables that pipelines set for the processes they start.</description>
+    <match mode="any">
+      <environment-variable name="CI"/>
+      <environment-variable name="GITHUB_ACTIONS"/>
+      <environment-variable name="GITLAB_CI"/>
+      <environment-variable name="JENKINS_URL"/>
+      <environment-variable name="TF_BUILD"/>
+      <environment-variable name="CIRCLECI"/>
+      <environment-variable name="BITBUCKET_BUILD_NUMBER"/>
+      <environment-variable name="BUILDKITE"/>
+    </match>
+    <yields>
+      <finding id="ci.session.active" confidence="high" strategy="none">The runtime is running inside a pipeline. Nobody can answer a question here.</finding>
+    </yields>
+  </detector>
+
+</detectors>

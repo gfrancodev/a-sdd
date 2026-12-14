@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.claude-code" version="1.0">
+  <identity>
+    <harness>claude-code</harness>
+    <name>Claude Code</name>
+    <documentation>https://code.claude.com/docs/en/</documentation>
+  </identity>
+  <compatibility level="L5" verification="validated-locally" verified-version="2.1.346">The package passes claude plugin validate. The harness loads the public skill, the central agent, the lifecycle hooks and the MCP server from one plugin directory, and its hooks can deny a tool call and keep the agent working. The hook protocol is built from the documentation and was not exercised inside a live session.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="claude" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".claude">The configuration directory of the user. CLAUDE_CONFIG_DIR overrides it.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".claude/agents" pattern="**/*.md"/>
+      <location scope="project" path=".claude/agents" pattern="**/*.md"/>
+    </discover-agents>
+    <discover-skills>
+      <location scope="user" path=".claude/skills" pattern="*/SKILL.md"/>
+      <location scope="project" path=".claude/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="user" path=".claude" pattern="settings.json">Hooks live in the hooks key of the settings files and in plugins.</location>
+      <location scope="project" path=".claude" pattern="settings*.json"/>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="project" path="." pattern=".mcp.json"/>
+      <location scope="user" path="." pattern=".claude.json"/>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="user" path=".claude/plugins" pattern="installed_plugins.json"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md in the plugin directory. It is invoked as a-sdd:a-sdd.</register-central-skill>
+    <register-central-agent>agents/a-sdd-orchestrator.md in the plugin directory, with the frontmatter Claude Code reads and the agent contract as the system prompt.</register-central-agent>
+    <register-lifecycle-hooks>hooks/hooks.json in the plugin directory. Every entry runs hooks/scripts/asdd-hook.sh through bash with the harness and the native event.</register-lifecycle-hooks>
+    <register-mcp-server>The mcpServers key of .claude-plugin/plugin.json starts asdd mcp serve. The plugin ships no .mcp.json, so the repository root stays free of a project MCP file.</register-mcp-server>
+    <register-instructions>A CLAUDE.md inside a plugin is not loaded. The orientation reaches the model as additional context of SessionStart, and the skill and the agent carry the rules.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/claude-code/templates/plugin.json.jinja" target=".claude-plugin/plugin.json" repository="true"/>
+    <render template="adapters/claude-code/templates/marketplace.json.jinja" target=".claude-plugin/marketplace.json" repository="true"/>
+    <render template="adapters/claude-code/templates/hooks.json.jinja" target="hooks/hooks.json" repository="true"/>
+    <render template="adapters/claude-code/templates/agent.md.jinja" target="agents/a-sdd-orchestrator.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="project" path=".a-sdd/claude-code">Claude Code does not scan a project directory for plugins, so the package goes to a neutral directory and the user loads it.</target>
+    <target scope="user" path=".a-sdd/claude-code">The same neutral directory under the directory that stands for the home of the user.</target>
+    <instruction>Load the package for one session: claude --plugin-dir {location}</instruction>
+    <instruction>Or install it: claude plugin marketplace add {location} and then claude plugin install a-sdd@a-sdd</instruction>
+    <instruction>Place the asdd binary in {location}/bin or on the PATH.</instruction>
+  </installation>
+  <events protocol="claude-code">
+    <event native="SessionStart" canonical="session.started" blocking="false">The orientation is returned as hookSpecificOutput.additionalContext. The event fires again on resume, clear and compact.</event>
+    <event native="UserPromptSubmit" canonical="prompt.submitted" blocking="false">Claude Code can block a prompt, and the adapter never does.</event>
+    <event native="PreToolUse" canonical="tool.before" blocking="true">Deny and ask are answered as hookSpecificOutput.permissionDecision. Allow is silence, so the permission prompt of the user stays in place.</event>
+    <event native="PostToolUse" canonical="tool.after" blocking="false">The tool already ran.</event>
+    <event native="Stop" canonical="session.stopping" blocking="true">A denied stop is answered as decision block with the reason. Claude Code ends the turn after eight continuations in a row.</event>
+    <event native="SubagentStart" canonical="subagent.started" blocking="false">Cannot block.</event>
+    <event native="SubagentStop" canonical="subagent.stopped" blocking="true">Same contract as Stop, and the reason goes to the subagent.</event>
+    <event native="PreCompact" canonical="context.compacting" blocking="false">Claude Code can block a compaction, and the adapter never does.</event>
+    <event native="SessionEnd" canonical="session.ended" blocking="false">No control, and all hooks share a budget of one and a half seconds.</event>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">SKILL.md directories under skills.</capability>
+    <capability id="central-agent" supported="true">Markdown agents under agents.</capability>
+    <capability id="commands" supported="true">Skills are the commands. The legacy commands directory is not used.</capability>
+    <capability id="lifecycle-hooks" supported="true">Command hooks in hooks/hooks.json.</capability>
+    <capability id="tool-blocking" supported="true">PreToolUse with permissionDecision deny or ask.</capability>
+    <capability id="stop-blocking" supported="true">Stop and SubagentStop with decision block.</capability>
+    <capability id="context-injection" supported="true">additionalContext on SessionStart and UserPromptSubmit.</capability>
+    <capability id="mcp" supported="true">stdio server declared in the plugin manifest.</capability>
+    <capability id="subagents" supported="true">The Agent tool, three levels deep.</capability>
+    <capability id="marketplace" supported="true">.claude-plugin/marketplace.json.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>When the plugin hooks are not loaded, the skill tells the agent to call asdd guard tool-use and asdd guard completion itself.</use-runtime-cli>
+    <use-portable-skills>The public skill also loads from .claude/skills without the plugin.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: the hook script prints a message and ends with exit code 1. Claude Code reads any exit code other than 0 and 2 as a non blocking error, shows the message and lets the action proceed. The adapter does not set onFailure block, so a machine without the binary is not locked out.</limitation>
+    <limitation>The hook entries run the bash script. On Windows this needs Git Bash, which Claude Code uses for shell form hooks. The PowerShell and batch scripts ship in the package and are not wired for this harness.</limitation>
+    <limitation>The skills key of the manifest only adds directories. A plugin loaded from the repository root therefore shows every skill directory, and the package built by asdd package shows only the public skill.</limitation>
+    <limitation>Whether the bin directory of a plugin is on the PATH of hook processes is not documented, so the script looks in the plugin bin directory itself.</limitation>
+  </limitations>
+</adapter>

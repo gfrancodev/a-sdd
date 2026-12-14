@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Harness adapter: integration and translation only. Adapters never carry methodology rules.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:simpleType name="CompatibilityLevel">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="L1"/>
+      <xs:enumeration value="L2"/>
+      <xs:enumeration value="L3"/>
+      <xs:enumeration value="L4"/>
+      <xs:enumeration value="L5"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Probe">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="executable">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:string" use="required"/>
+          <xs:attribute name="version-argument" type="xs:string"/>
+          <xs:attribute name="version-pattern" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="location">
+        <xs:complexType mixed="true">
+          <xs:attribute name="scope" use="required">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="user"/>
+                <xs:enumeration value="project"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="path" type="xs:string" use="required"/>
+          <xs:attribute name="pattern" type="xs:string"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:element name="adapter">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="identity">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="harness" type="Identifier"/>
+              <xs:element name="name" type="xs:string"/>
+              <xs:element name="documentation" type="xs:anyURI" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="compatibility">
+          <xs:complexType mixed="true">
+            <xs:attribute name="level" type="CompatibilityLevel" use="required"/>
+            <xs:attribute name="verification" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="validated-locally"/>
+                  <xs:enumeration value="documentation-only"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="verified-version" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="discovery">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element name="detect-installation" type="Probe"/>
+              <xs:element name="discover-agents" type="Probe"/>
+              <xs:element name="discover-skills" type="Probe"/>
+              <xs:element name="discover-hooks" type="Probe"/>
+              <xs:element name="discover-mcp-servers" type="Probe"/>
+              <xs:element name="discover-plugins" type="Probe"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="integration">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element name="register-central-skill" type="xs:string"/>
+              <xs:element name="register-central-agent" type="xs:string"/>
+              <xs:element name="register-lifecycle-hooks" type="xs:string"/>
+              <xs:element name="register-mcp-server" type="xs:string"/>
+              <xs:element name="register-instructions" type="xs:string"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="distribution">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element name="render">
+                <xs:complexType>
+                  <xs:attribute name="template" type="RelativePath" use="required"/>
+                  <xs:attribute name="target" type="RelativePath" use="required"/>
+                  <xs:attribute name="repository" type="xs:boolean"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="copy">
+                <xs:complexType>
+                  <xs:attribute name="source" type="RelativePath" use="required"/>
+                  <xs:attribute name="target" type="RelativePath" use="required"/>
+                  <xs:attribute name="executable" type="xs:boolean"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="library">
+                <xs:complexType>
+                  <xs:attribute name="target" type="RelativePath" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="installation">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="target" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="scope" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="user"/>
+                        <xs:enumeration value="project"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="path" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="instruction" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="events">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="event" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="native" type="xs:string" use="required"/>
+                  <xs:attribute name="canonical" type="Identifier" use="required"/>
+                  <xs:attribute name="blocking" type="xs:boolean" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="unsupported" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="canonical" type="Identifier" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="protocol" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="capabilities">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="capability" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="id" type="Identifier" use="required"/>
+                  <xs:attribute name="supported" type="xs:boolean" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="fallback">
+          <xs:complexType>
+            <xs:choice maxOccurs="unbounded">
+              <xs:element name="use-runtime-cli" type="xs:string"/>
+              <xs:element name="use-direct-execution" type="xs:string"/>
+              <xs:element name="use-portable-skills" type="xs:string"/>
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="limitations">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="limitation" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

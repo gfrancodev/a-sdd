@@ -1,0 +1,26 @@
+{
+ "demand": "DEMAND-002",
+ "open_tasks": 1,
+ "workable_tasks": [
+  {
+   "id": "TASK-001",
+   "title": "Add Multiply with an overflow guard",
+   "state": "rework-required",
+   "priority": "medium",
+   "required": true,
+   "dependencies": [],
+   "write_scope": []
+  }
+ ],
+ "tasks": [
+  {
+   "id": "TASK-001",
+   "title": "Add Multiply with an overflow guard",
+   "state": "rework-required",
+   "priority": "medium",
+   "required": true,
+   "dependencies": [],
+   "write_scope": []
+  }
+ ]
+}

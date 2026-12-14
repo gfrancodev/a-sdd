@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.documentation" version="1.0" scope="onboarding" domain="documentation">
+  <title>Documentation</title>
+  <description>Which documents follow a change and which files the agent may create or rewrite. Discovery reads what exists. These questions decide what the agent keeps true.</description>
+
+  <question id="GOV-DOC-001" policy="documentation.update.required" severity="medium" persistence="repository" authority="owner">
+    <title>Which documents must a demand update?</title>
+    <context>A change that leaves the readme or the interface description behind makes the next reader trust something false. Updating the documents that describe changed behaviour costs little while the context is fresh. Writing new documents for every demand produces text nobody maintains.</context>
+    <discovery>
+      <inspect>documentation.structure</inspect>
+      <inspect>documentation.readme</inspect>
+      <inspect>documentation.api</inspect>
+      <inspect>documentation.site</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="affected" value="affected">
+        <label>Existing documents that the change made wrong</label>
+        <benefit>What is written stays true, with no new text to maintain.</benefit>
+        <trade-off>Behaviour that no document described stays undocumented.</trade-off>
+      </option>
+      <option id="always" value="always">
+        <label>Affected documents, plus an entry for new behaviour</label>
+        <benefit>Every delivered behaviour is described somewhere.</benefit>
+        <trade-off>Documentation grows with every demand, and so does the work of keeping it true.</trade-off>
+      </option>
+      <option id="never" value="never">
+        <label>None, unless the request asks</label>
+        <benefit>Demands change code only.</benefit>
+        <trade-off>Documents drift from the code with every delivery.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="affected">Keep existing documents true. New documents are better requested than produced by default.</recommendation>
+    <impact>
+      <policy-ref>documentation.update.required</policy-ref>
+      <policy-ref>documentation.verification.required</policy-ref>
+      <policy-ref>documentation.new-files</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-DOC-002" policy="documentation.language" severity="low" persistence="repository" authority="owner">
+    <title>In which language is the documentation written?</title>
+    <context>A document written in a language different from the rest of the project is skipped by part of its readers. Discovery reads the existing documents. The question appears only when they disagree or do not exist.</context>
+    <discovery>
+      <inspect>documentation.readme</inspect>
+      <inspect>documentation.structure</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="true">
+      <option id="english" value="en">
+        <label>English</label>
+        <benefit>Readable by any contributor.</benefit>
+        <trade-off>A team that works in another language reads and writes in a second language.</trade-off>
+      </option>
+      <option id="portuguese" value="pt-BR">
+        <label>Brazilian Portuguese</label>
+        <benefit>The team reads its documentation in its working language.</benefit>
+        <trade-off>Contributors from outside cannot read it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="english">Use the language of the existing documents. Choose English when the project is public or has no documents yet. Any other language code can be given as a custom answer.</recommendation>
+    <impact>
+      <policy-ref>documentation.language</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-DOC-003" policy="documentation.new-files" severity="low" persistence="repository" authority="owner">
+    <title>May the agent create documentation files on its own?</title>
+    <context>Agents tend to leave summaries, notes and reports in the repository. Each one is one more file to maintain and to keep true. Limiting new files to what was asked keeps the repository clean, and may leave new behaviour described only in the code.</context>
+    <discovery>
+      <inspect>documentation.structure</inspect>
+      <inspect>project.contribution-guide</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="specified" value="specified">
+        <label>Only files the request or the specification asks for</label>
+        <benefit>No document appears that nobody decided to maintain.</benefit>
+        <trade-off>A useful document has to be asked for.</trade-off>
+      </option>
+      <option id="allowed" value="allowed">
+        <label>Yes, when no existing file fits</label>
+        <benefit>New behaviour gets a place in the documentation at once.</benefit>
+        <trade-off>The set of documents grows by the judgement of the agent.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="specified">Create only what was asked. Reports of the work belong to the record of the demand, not to the repository.</recommendation>
+    <impact>
+      <policy-ref>documentation.new-files</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-DOC-004" policy="documentation.agent-instructions.update" severity="medium" persistence="repository" authority="owner">
+    <title>What happens to the agent instruction files when a demand changes what they describe?</title>
+    <context>Files written for agents tell every session which commands and conventions the project uses. When a demand changes a command, a stale instruction misleads the next session. The same files also steer the agent, so an agent that rewrites them changes its own instructions.</context>
+    <discovery>
+      <inspect>documentation.agent-instructions</inspect>
+      <inspect>harness.instruction-files</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="propose" value="propose">
+        <label>The agent proposes the edit at closure</label>
+        <benefit>The owner sees every change to what agents are told.</benefit>
+        <trade-off>The file stays stale until the owner applies the proposal.</trade-off>
+      </option>
+      <option id="update" value="update">
+        <label>The agent edits the file within the demand</label>
+        <benefit>Instructions and code change in the same delivery.</benefit>
+        <trade-off>The agent writes text that later steers agents, reviewed only as part of the diff.</trade-off>
+      </option>
+      <option id="never" value="never">
+        <label>The files are left alone</label>
+        <benefit>Only the owner writes what agents are told.</benefit>
+        <trade-off>Nothing signals that an instruction became wrong.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="propose">Propose. Stale instructions are reported, and the owner stays the only author of what steers the agent.</recommendation>
+    <impact>
+      <policy-ref>documentation.agent-instructions.update</policy-ref>
+      <policy-ref>agents.harness-configuration.agent-editable</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

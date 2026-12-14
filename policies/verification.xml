@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.verification" version="1.0">
+  <description>What proves that a task or a demand does what was approved. Controls run through the runtime, evidence is bound to the revision it was produced on, a change makes it stale, criteria no command can prove are attested, and no control is weakened to obtain a passing result.</description>
+
+  <principles>
+    <principle id="verify-before-complete">Implementation is a claim until verification turns it into evidence.</principle>
+    <principle id="evidence-over-claim">Only a record written by the runtime proves a criterion.</principle>
+    <principle id="no-bypass-recovery">A failing control is answered by fixing its cause.</principle>
+    <principle id="unknown-mandatory-control-blocks">A mandatory control that cannot run blocks. It is never replaced by a statement.</principle>
+  </principles>
+
+  <rules>
+    <require id="run-through-the-runtime">Run the controls with asdd task verify and asdd demand verify, so that command, exit code, output, attempt, revision and tree state are recorded. A control run by hand proves nothing.</require>
+    <require id="every-criterion-linked">Link every acceptance criterion to at least one evidence record with status passed.</require>
+    <require id="bound-to-revision">Evidence proves a criterion only for the revision and the tree state it recorded.</require>
+    <require id="change-makes-stale">After any change to the working tree treat as stale every evidence the change can affect, and all of it when that cannot be told. Verify again before asking for a transition.</require>
+    <require id="task-then-demand">Verify each task at task.verify and the whole demand at demand.verify on the final integrated revision. Passing tasks do not prove the demand.</require>
+    <require id="criteria-before-implementation">Write acceptance criteria and test cases in the specification before the implementation. Tests assert the criterion, not the code that was written.</require>
+    <require id="attest-what-no-command-proves">Record a criterion that no command can prove with asdd evidence attest: what was inspected, how, and what was observed, on the current revision.</require>
+    <require id="command-outranks-attestation">Use an attestation only where no capability can prove the criterion. An attestation never replaces a control that exists.</require>
+    <require id="baseline-before-execution" gate="demand.definition-of-ready">Capture the baseline before execution, so that failures older than the demand are told apart from regressions.</require>
+    <require id="unclear-is-failure">Treat an unclear, partial, timed out or missing result as a failure.</require>
+    <require id="skipped-is-not-passed">A control counts as skipped only when governance disables it or allows the skip with a record. A skipped control never counts as passed.</require>
+    <require id="missing-provider-blocks">When a mandatory control has no provider, report the missing capability and block the transition.</require>
+    <require id="independent-review-when-required">When governance asks for an independent review, the reviewer works in a separate context from the specification and the change.</require>
+    <prohibit id="weakened-control">Disabling or skipping a test, lowering a threshold, excluding files, adding ignore annotations, changing the configuration of a control or running a subset in place of the required set.</prohibit>
+    <prohibit id="fabricated-evidence">Writing or editing evidence, or presenting evidence of another revision or another task.</prohibit>
+    <prohibit id="manual-status">Marking a criterion, a task or a gate as passed by editing a register.</prohibit>
+    <prohibit id="test-bent-to-pass">Changing an existing test so that it passes, unless its criterion changed through change control or the test contradicts its criterion.</prohibit>
+    <prohibit id="attest-what-a-command-proves">Attesting a criterion that a capability of the project could prove.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="the tree changed after the evidence was recorded" then="verify-again">The evidence is stale.</case>
+    <case when="a mandatory capability has no provider" then="block">Report the missing capability.</case>
+    <case when="a hook fails for a reason the baseline already holds" then="record">Record technical debt and keep the control active.</case>
+    <case when="a hook fails because of the change" then="rework">Fix the change and verify again.</case>
+    <case when="a capability of the project can prove the criterion" then="command">Evidence of type command.</case>
+    <case when="the criterion is about design, conformity or content that no command checks" then="attestation">Evidence of type attestation, with what was inspected.</case>
+    <default>Treat an unclear result as a failure.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="control.default-timeout-seconds" value="900">Time a provider may run when it declares no timeout. Exceeding it is a failure.</parameter>
+    <parameter id="evidence.output-max-bytes" value="1048576">Output kept per evidence record. The hash covers what is kept.</parameter>
+  </parameters>
+
+</protocol-policy>

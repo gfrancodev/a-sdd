@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.concurrency" version="1.0">
+  <description>How tasks run at the same time without losing or overwriting work: leases, disjoint write scopes, isolation and a fixed integration order. It also covers people and other agents that change the repository while a demand runs.</description>
+
+  <principles>
+    <principle id="verify-before-complete">Work verified in isolation is verified again on the integrated revision.</principle>
+    <principle id="resumable-anywhere">Leases and write scopes live in the runtime, not in the memory of an agent.</principle>
+  </principles>
+
+  <rules>
+    <require id="lease-before-work" gate="task.ready">Implement a task only while holding its lease, acquired through the runtime.</require>
+    <require id="one-executor">A task is leased to exactly one executor at a time.</require>
+    <require id="renew-or-release">Renew the lease while working and release it when the task leaves implementation. An expired lease is released by the runtime.</require>
+    <require id="stop-when-lease-lost">An executor that lost its lease stops writing at once and reconciles its working tree before asking for the lease again.</require>
+    <require id="declare-write-scope">Declare the write scope of every task in the task graph before the task starts. When the governance policy engineering.enforce-write-scope is true, a change outside the scope fails the verification of the task.</require>
+    <require id="shared-resources-are-scope">Count as write scope everything two tasks can collide on: files, lockfiles, generated files, the migration sequence, shared configuration, databases, ports and environments.</require>
+    <require id="parallel-only-when-disjoint">Run two tasks at the same time only when neither depends on the other and their write scopes do not intersect.</require>
+    <require id="respect-parallel-limit">Never hold more tasks in implementation than the governance policy agents.max-parallel-tasks allows.</require>
+    <require id="isolate-parallel-writers">Give each task that writes in parallel its own worktree. Tasks that share a worktree run in sequence.</require>
+    <require id="contract-before-parallel">When parallel tasks meet at a contract, verify the task that defines the contract first. A change of that contract afterwards goes through change control and stops both sides.</require>
+    <require id="integration-order">Integrate results one at a time, in the dependency order of the task graph.</require>
+    <require id="verify-after-integration">After each integration verify the integrated task on the integrated revision. Evidence recorded before the integration belongs to another revision.</require>
+    <require id="serialize-shared-operations">Run one at a time across the demand: merges, the creation of migrations, lockfile changes and releases.</require>
+    <require id="revalidate-base">Fetch and compare the base branch before integration and before delivery. When it moved in files the demand touches, synchronize and verify again.</require>
+    <require id="preserve-foreign-changes">Treat a change made by a person or by another agent during the execution as drift: preserve it, record it and reconcile the affected tasks.</require>
+    <prohibit id="work-without-lease">Changing files of a task whose lease the executor does not hold.</prohibit>
+    <prohibit id="take-over-lease">Taking a task that is leased to another executor before the runtime releases it.</prohibit>
+    <prohibit id="widen-scope-silently">Writing outside the declared write scope. A wider scope is a plan change that goes through change control first.</prohibit>
+    <prohibit id="discard-one-side">Resolving an integration conflict by discarding the work of one side.</prohibit>
+    <prohibit id="overwrite-foreign-changes">Overwriting or reverting changes the executor did not make.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="resolving a conflict would change behaviour that either side specified" then="approval">The authority model lists it under approval.</case>
+    <case when="an integration conflict keeps the intent of both sides and stays inside the approved scope" then="resolve">Resolve it and verify again.</case>
+    <case when="the lease of another executor expired and the runtime released it" then="reconcile">Inspect what that executor left in the working tree before continuing the task.</case>
+    <case when="tasks meet at a contract that does not exist yet" then="contract-first">Verify the contract task, then run the others in parallel.</case>
+    <case when="write scopes intersect or one task depends on the other" then="sequence">Run in dependency order.</case>
+    <case when="write scopes are disjoint and the tasks are independent" then="parallel">Run in parallel up to the limit, each writer in its own worktree.</case>
+    <default>Run in sequence.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="lease.duration-minutes" value="30">Time a lease lasts without renewal.</parameter>
+    <parameter id="lease.renewal-interval-minutes" value="10">Interval at which an executor renews the lease while it works.</parameter>
+  </parameters>
+
+</protocol-policy>

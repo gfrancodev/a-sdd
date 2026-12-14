@@ -1,0 +1,12 @@
+{
+  "name": "openclaw-{{ plugin.name }}",
+  "version": {{ plugin.version|quoted }},
+  "description": {{ plugin.description|quoted }},
+  "type": "module",
+  "private": true,
+  "license": {{ plugin.license|quoted }},
+  "repository": {{ plugin.repository|quoted }},
+  "openclaw": {
+    "extensions": ["./index.js"]
+  }
+}

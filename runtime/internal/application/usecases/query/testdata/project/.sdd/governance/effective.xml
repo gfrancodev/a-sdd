@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<governance id="governance.effective" layer="effective" version="1.0" profile="startup" hash="fixture" compiled-at="2026-12-14T09:00:00Z">
+  <domain id="quality">
+    <policy id="quality.lint.enabled" value="true" origin="project" locked="false"/>
+    <policy id="quality.warnings-as-errors" value="false" origin="profile"/>
+  </domain>
+</governance>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<capabilities id="capabilities" version="1.0">
+
+  <capability id="guard.tool-use" category="guard" evidence="false">
+    <description>Evaluates a tool call against the permission guards and the secret firewall.</description>
+    <provider type="builtin" ref="guard.tool-use" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="guard.completion" category="guard" evidence="false">
+    <description>Tells whether the agent may stop given the state of the active demand.</description>
+    <provider type="builtin" ref="guard.completion" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="guard.delegation" category="guard" evidence="false">
+    <description>Checks that a delegation carries a task, a write scope and acceptance criteria.</description>
+    <provider type="builtin" ref="guard.delegation" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="guard.protected-branch" category="guard" evidence="true">
+    <description>Refuses a push to a protected branch.</description>
+    <provider type="builtin" ref="guard.protected-branch" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="guard.delivery-verified" category="guard" evidence="true">
+    <description>Checks that the demand is verified on the revision to deliver.</description>
+    <provider type="builtin" ref="guard.delivery-verified" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="guard.merge-authorized" category="guard" evidence="true">
+    <description>Checks remote checks, approvals and the authority to merge.</description>
+    <provider type="builtin" ref="guard.merge-authorized" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="guard.safe-cleanup" category="guard" evidence="true">
+    <description>Evaluates the safe cleanup gate for the resources of a demand.</description>
+    <provider type="builtin" ref="guard.safe-cleanup" origin="plugin" priority="100"/>
+  </capability>
+
+  <capability id="workspace.scope-check" category="workspace" evidence="true">
+    <description>Compares the changed files with the write scope of the task.</description>
+    <provider type="builtin" ref="workspace.scope-check" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="workspace.bootstrap" category="workspace" evidence="true">
+    <description>Prepares the working tree of the project: dependencies and generated files.</description>
+  </capability>
+  <capability id="workspace.provision" category="workspace" evidence="true">
+    <description>Provisions what a new worktree needs before work starts.</description>
+  </capability>
+
+  <capability id="quality.format" category="quality" evidence="true">
+    <description>Checks the formatting of the project with its own formatter.</description>
+  </capability>
+  <capability id="quality.lint" category="quality" evidence="true">
+    <description>Runs the static analysis of the project.</description>
+  </capability>
+  <capability id="quality.typecheck" category="quality" evidence="true">
+    <description>Runs the type checker of the project.</description>
+  </capability>
+  <capability id="quality.mutation" category="quality" evidence="true">
+    <description>Runs mutation testing on the changed code.</description>
+  </capability>
+  <capability id="quality.review" category="quality" evidence="true">
+    <description>Reviews the change in a separate context.</description>
+    <provider type="skill" ref="code-review" origin="plugin" priority="10"/>
+  </capability>
+  <capability id="build.compile" category="build" evidence="true">
+    <description>Builds the project.</description>
+  </capability>
+  <capability id="test.unit" category="testing" evidence="true">
+    <description>Runs the unit tests of the project.</description>
+  </capability>
+  <capability id="test.all" category="testing" evidence="true">
+    <description>Runs the whole test suite of the project.</description>
+  </capability>
+  <capability id="test.integration" category="testing" evidence="true">
+    <description>Runs the tests that exercise the project together with its real dependencies.</description>
+  </capability>
+  <capability id="test.e2e" category="testing" evidence="true">
+    <description>Runs the end to end tests that drive the product as a user does.</description>
+  </capability>
+  <capability id="test.coverage" category="testing" evidence="true">
+    <description>Measures coverage and compares it with the threshold of the project.</description>
+  </capability>
+
+  <capability id="security.secrets" category="security" evidence="true">
+    <description>Searches the working tree for secrets.</description>
+    <provider type="builtin" ref="security.secrets" origin="plugin" priority="10"/>
+  </capability>
+  <capability id="security.static-analysis" category="security" evidence="true">
+    <description>Runs static application security testing.</description>
+  </capability>
+  <capability id="security.dependencies" category="security" evidence="true">
+    <description>Searches the dependencies for known vulnerabilities.</description>
+  </capability>
+  <capability id="security.container" category="security" evidence="true">
+    <description>Scans container images and infrastructure files.</description>
+  </capability>
+  <capability id="security.review" category="security" evidence="true">
+    <description>Reviews a security sensitive change.</description>
+    <provider type="skill" ref="security" origin="plugin" priority="10"/>
+  </capability>
+
+  <capability id="git.commit-message-check" category="git" evidence="false">
+    <description>Checks a commit message against the convention of the project.</description>
+    <provider type="builtin" ref="git.commit-message-check" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="git.worktree.discover" category="git" evidence="false">
+    <description>Lists the worktrees of the repository and who owns them.</description>
+    <provider type="builtin" ref="git.worktree.discover" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="git.worktree.create" category="git" evidence="true">
+    <description>Creates and registers an isolated worktree for a demand.</description>
+    <provider type="builtin" ref="git.worktree.create" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="git.worktree.cleanup" category="git" evidence="true">
+    <description>Removes a worktree after the safe cleanup gate, never by force.</description>
+    <provider type="builtin" ref="git.worktree.cleanup" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="git.branch.synchronize" category="git" evidence="true">
+    <description>Fetches and fast forwards local branches without merging or rebasing.</description>
+    <provider type="builtin" ref="git.branch.synchronize" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="git.pr.create" category="git" evidence="true">
+    <description>Creates a pull request with the Git provider of the project.</description>
+  </capability>
+  <capability id="git.pr.status" category="git" evidence="true">
+    <description>Reads checks, approvals and merge state of a pull request.</description>
+  </capability>
+  <capability id="task.commit" category="git" evidence="true">
+    <description>Commits the changes of a task following the convention of the project.</description>
+    <provider type="builtin" ref="task.commit" origin="plugin" priority="100"/>
+  </capability>
+  <capability id="task.execution" category="execution" evidence="false">
+    <description>Executes a task: the current agent, a native agent of the harness or a project agent.</description>
+    <provider type="agent" ref="self" origin="plugin" priority="1"/>
+  </capability>
+
+</capabilities>

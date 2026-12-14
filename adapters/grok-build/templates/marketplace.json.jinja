@@ -1,0 +1,13 @@
+{
+  "name": {{ plugin.name|quoted }},
+  "description": {{ plugin.description|quoted }},
+  "owner": { "name": {{ plugin.author|quoted }} },
+  "plugins": [
+    {
+      "name": {{ plugin.name|quoted }},
+      "description": {{ plugin.description|quoted }},
+      "category": "productivity",
+      "source": { "type": "local", "path": "./" }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="demand.integration" version="1.0" scope="demand" domain="integration">
+  <title>Integration decisions of a demand</title>
+  <description>Asked when a demand makes the product talk to a system the team does not control, or lets another system talk to the product.</description>
+
+  <question id="DEM-INT-001" severity="high" persistence="demand" authority="user">
+    <title>Who defines the contract of this integration?</title>
+    <context>Two systems that exchange data need to agree on its shape. When the other side defines it, the product adapts and follows their changes. When the product defines it, others adapt and the product owes them stability. The answer decides which side the agent treats as fixed.</context>
+    <discovery>
+      <inspect>demand.request</inspect>
+      <inspect>integration.external-systems</inspect>
+      <inspect>api.contracts</inspect>
+      <inspect>api.consumers</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="provider-defines">
+        <label>The other system, the product adapts</label>
+        <benefit>Nothing to negotiate. The published contract of the other side is the specification.</benefit>
+        <trade-off>Their changes become work for the product, on their schedule.</trade-off>
+      </option>
+      <option id="we-define">
+        <label>The product, the other side adapts</label>
+        <benefit>The contract fits the model of the product.</benefit>
+        <trade-off>From the first consumer on, every change to it is a compatibility decision.</trade-off>
+      </option>
+      <option id="negotiated">
+        <label>Both, in a contract written before the code</label>
+        <benefit>Both sides build against the same document and can test against it.</benefit>
+        <trade-off>The demand waits for an agreement with people outside the team.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="provider-defines">Recommended when the other system is a public service with a published interface. When the product is the one being consumed, the product defines the contract.</recommendation>
+    <impact>
+      <policy-ref>documentation.api.required</policy-ref>
+      <policy-ref>architecture.contracts.breaking-change</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-INT-002" severity="high" persistence="demand" authority="user">
+    <title>What should happen when the other system fails or is slow?</title>
+    <context>Every external call fails some day. What the user sees then is a product decision: an error, a delay, a result that arrives later or a reduced answer. Without the decision, the default is a timeout somewhere and an error nobody designed.</context>
+    <discovery>
+      <inspect>integration.external-systems</inspect>
+      <inspect>integration.resilience-patterns</inspect>
+      <inspect>infrastructure.queues</inspect>
+      <inspect>demand.request</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="fail-fast">
+        <label>Fail at once with a clear error</label>
+        <benefit>Simple, and the user knows immediately that it did not work.</benefit>
+        <trade-off>Every outage of the other system is an outage of this behaviour.</trade-off>
+      </option>
+      <option id="retry">
+        <label>Retry a few times, then fail</label>
+        <benefit>Short failures are invisible to the user.</benefit>
+        <trade-off>The operation must be safe to repeat, and the user waits longer for the error.</trade-off>
+      </option>
+      <option id="queue">
+        <label>Accept the request and complete it later</label>
+        <benefit>The user is not blocked by the outage of someone else.</benefit>
+        <trade-off>Needs a queue, a worker, and a way to tell the user how it ended.</trade-off>
+      </option>
+      <option id="degrade">
+        <label>Answer without the external part</label>
+        <benefit>The main flow keeps working.</benefit>
+        <trade-off>The user gets a partial or older result and must be told so.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="retry">Recommended for reads and for operations that are safe to repeat. Operations that move money or send messages need a queue with a key that prevents doing them twice.</recommendation>
+    <impact>
+      <policy-ref>observability.metrics.required-for</policy-ref>
+      <policy-ref>observability.logging.structured-required</policy-ref>
+      <policy-ref>architecture.patterns.introduction</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-INT-003" severity="high" persistence="demand" authority="user">
+    <title>How is the integration tested?</title>
+    <context>A test against a double written by the agent proves that the code agrees with what the agent believes the other system does. A recorded or published contract proves more. Only the sandbox of the provider proves that the two systems really talk, and it needs credentials and network.</context>
+    <discovery>
+      <inspect>testing.integration</inspect>
+      <inspect>testing.doubles</inspect>
+      <inspect>integration.sandbox-environments</inspect>
+      <inspect>integration.contract-files</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="local-double">
+        <label>Against a local double of the other system</label>
+        <benefit>Fast, repeatable and without credentials.</benefit>
+        <trade-off>A wrong belief about the other system passes every test.</trade-off>
+      </option>
+      <option id="recorded-contract">
+        <label>Against the published or recorded contract</label>
+        <benefit>The tests fail when the code disagrees with the real shape of the data.</benefit>
+        <trade-off>The contract file has to exist and to be kept current.</trade-off>
+      </option>
+      <option id="provider-sandbox">
+        <label>Against the sandbox of the provider</label>
+        <benefit>The real system answers, so the integration is proven.</benefit>
+        <trade-off>Needs credentials and network, is slower and can fail for reasons outside the change.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="recorded-contract">Recommended when the provider publishes a machine readable contract. Without one, test against a double and run one check against the sandbox before delivery.</recommendation>
+    <impact>
+      <policy-ref>testing.integration.required</policy-ref>
+      <policy-ref>resources.containers.usage</policy-ref>
+    </impact>
+  </question>
+
+  <question id="DEM-INT-004" severity="high" persistence="demand" authority="owner">
+    <title>Which credentials does the agent work with while it builds this integration?</title>
+    <context>The agent never reads the value of a credential. It can still run commands that use one through a reference. A sandbox credential lets it prove the integration. A real one lets a test create real orders, messages or charges.</context>
+    <discovery>
+      <inspect>secrets.references</inspect>
+      <inspect>secrets.example-files</inspect>
+      <inspect>integration.sandbox-environments</inspect>
+    </discovery>
+    <alternatives allow-custom="false">
+      <option id="doubles-only">
+        <label>None, everything runs against doubles</label>
+        <benefit>No credential is involved in the demand.</benefit>
+        <trade-off>The first real call happens after delivery.</trade-off>
+      </option>
+      <option id="sandbox-credentials">
+        <label>Sandbox credentials the owner provides by reference</label>
+        <benefit>The integration is proven against the real interface without real effects.</benefit>
+        <trade-off>The owner has to create the credential and put it where the project keeps secrets.</trade-off>
+      </option>
+      <option id="owner-runs">
+        <label>The owner runs the steps that need a real credential</label>
+        <benefit>Real credentials are used only by a person.</benefit>
+        <trade-off>Verification waits for the owner at each of those steps.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="sandbox-credentials">Recommended when the provider offers a sandbox. Without one, work against doubles and let the owner run the first real call.</recommendation>
+    <impact>
+      <policy-ref>secrets.provider</policy-ref>
+      <policy-ref>secrets.production.agent-allowed</policy-ref>
+      <policy-ref>cost.paid-services.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

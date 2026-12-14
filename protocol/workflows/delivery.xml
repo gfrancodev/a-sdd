@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow id="delivery" version="1.0" entity="demand" enters-from="verification">
+  <description>Moves a verified demand to the delivery state its project requires, then synchronizes branches, removes temporary resources and closes the demand.</description>
+  <phase id="delivery" state="delivery">
+    <use-skill ref="git"/>
+    <use-skill ref="commit-management"/>
+    <when condition="pull-request-required">
+      <use-skill ref="pull-request"/>
+      <use-skill ref="ci-cd"/>
+    </when>
+    <use-skill ref="documentation"/>
+    <gate ref="demand.delivery-satisfied"/>
+  </phase>
+  <phase id="cleanup" state="cleanup">
+    <use-skill ref="branch-synchronization"/>
+    <use-skill ref="workspace-cleanup"/>
+    <use-skill ref="resource-management"/>
+    <emit event="workspace.cleanup"/>
+    <use-skill ref="audit"/>
+    <persist artifact="closure"/>
+    <gate ref="workspace.safe"/>
+    <gate ref="demand.definition-of-done"/>
+  </phase>
+  <phase id="closure" state="closed">
+    <use-skill ref="continuous-improvement"/>
+  </phase>
+</workflow>

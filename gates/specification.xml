@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="specification" version="1.0">
+  <gate id="master-spec.valid" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Master specification valid</title>
+    <description>The master specification is valid and internally traceable.</description>
+    <checks>
+      <document-valid id="schema" collection="demand.master">The master specification follows its schema.</document-valid>
+      <assert id="requirements-serve-objectives" collection="demand.master" test="every $objective in /specification/requirements/functional/requirement/tokenize(@objective, '\s+') satisfies $objective = /specification/objectives/objective/@id">Every functional requirement serves an existing objective.</assert>
+      <assert id="objectives-have-requirements" collection="demand.master" test="every $objective in /specification/objectives/objective/@id satisfies $objective = /specification/requirements/functional/requirement/tokenize(@objective, '\s+')">Every objective has at least one requirement.</assert>
+      <assert id="criteria-reference-requirements" collection="demand.master" test="every $requirement in /specification/acceptance-criteria/criterion/tokenize(@requirement, '\s+') satisfies $requirement = /specification/requirements//requirement/@id">Every acceptance criterion references existing requirements.</assert>
+      <assert id="requirements-have-criteria" collection="demand.master" test="every $requirement in /specification/requirements/functional/requirement/@id satisfies $requirement = /specification/acceptance-criteria/criterion/tokenize(@requirement, '\s+')">Every functional requirement has an acceptance criterion.</assert>
+      <assert id="no-placeholder-left" collection="demand.master" test="not(//text()[starts-with(normalize-space(.), 'TODO:')])">No text of the skeleton written by asdd spec new is still marked TODO:.</assert>
+    </checks>
+  </gate>
+  <gate id="demand.definition-of-ready" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Definition of ready</title>
+    <description>The demand can be executed without interruption: plan, decisions, specification and baseline agree.</description>
+    <checks>
+      <document-valid id="graph-valid" collection="demand.tasks">The task graph is valid.</document-valid>
+      <document-valid id="baseline-captured" collection="demand.baseline">The baseline of the repository is captured.</document-valid>
+      <assert id="tasks-reference-requirements" collection="demand.tasks" bind="master=demand.master" test="every $reference in //requirement-ref/@id satisfies $reference = $master/specification/requirements//requirement/@id">Every requirement referenced by a task exists in the master specification.</assert>
+      <assert id="requirements-are-planned" collection="demand.master" bind="tasks=demand.tasks" test="every $requirement in /specification/requirements/functional/requirement/@id satisfies $requirement = $tasks//requirement-ref/@id">Every functional requirement is covered by a task.</assert>
+      <assert id="no-open-critical-decision" collection="demand.decisions" test="not(//decision[@severity = 'critical' and @status = ('unresolved', 'conflicting', 'inferred')])">No critical decision is open.</assert>
+      <workspace-check id="governance-compiles" probe="governance-compiles">The effective governance is valid.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="demand.authorized" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Demand authorized</title>
+    <description>The master specification is approved by the authority that governance names.</description>
+    <checks>
+      <assert id="status-approved" collection="demand.master" test="/specification/@status = 'approved'">The master specification is marked approved.</assert>
+      <attestation id="owner-approval" subject="master-specification-approval" authority="user" when="specification-approval-by-owner">The owner approved the master specification.</attestation>
+    </checks>
+  </gate>
+  <gate id="task-spec.valid" scope="task" evaluation="deterministic" enforcement="blocking">
+    <title>Task specification valid</title>
+    <description>The task specification is valid and consistent with the master specification.</description>
+    <checks>
+      <document-valid id="schema" collection="task.specification">The task specification follows its schema.</document-valid>
+      <assert id="parent-matches" collection="task.specification" bind="master=demand.master" test="/specification/parent-specification/@ref = $master/specification/@id">The task specification names its master specification.</assert>
+      <assert id="requirements-exist" collection="task.specification" bind="master=demand.master" test="every $reference in /specification/requirement-references/requirement-ref/@id satisfies $reference = $master/specification/requirements//requirement/@id">Every referenced requirement exists.</assert>
+      <assert id="decisions-exist" collection="task.specification" bind="decisions=demand.decisions" test="every $reference in /specification/decision-references/decision-ref/@id satisfies $reference = $decisions//decision/@id">Every referenced decision exists.</assert>
+      <assert id="no-placeholder-left" collection="task.specification" test="not(//text()[starts-with(normalize-space(.), 'TODO:')])">No text of the skeleton written by asdd spec new task is still marked TODO:.</assert>
+    </checks>
+  </gate>
+  <gate id="task.dependencies-verified" scope="task" evaluation="deterministic" enforcement="blocking">
+    <title>Dependencies verified</title>
+    <description>Every task this task depends on is verified, completed or skipped.</description>
+    <checks>
+      <workspace-check id="dependencies" probe="task-dependencies-verified">The dependencies of the task are satisfied.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="task.ready" scope="task" evaluation="deterministic" enforcement="blocking">
+    <title>Task ready</title>
+    <description>The demand is in execution and the task is leased to the current executor.</description>
+    <checks>
+      <state id="demand-in-execution" entity="demand" in="execution">The demand is in execution.</state>
+      <workspace-check id="lease-held" probe="task-lease-held">The task is leased and its write scope does not collide with another leased task.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="task.direct-implementation-allowed" scope="task" evaluation="deterministic" enforcement="blocking">
+    <title>Direct implementation allowed</title>
+    <description>Only the fast path lets a task start without its own specification.</description>
+    <checks>
+      <condition-ref id="fast-path-selected" ref="workflow-is-fast-path">The demand runs the fast path.</condition-ref>
+      <state id="demand-in-execution" entity="demand" in="execution">The demand is in execution.</state>
+      <workspace-check id="lease-held" probe="task-lease-held">The task is leased.</workspace-check>
+    </checks>
+  </gate>
+  <gate id="task.skip-authorized" scope="task" evaluation="deterministic" enforcement="blocking">
+    <title>Skip authorized</title>
+    <description>Only the owner removes a task from the approved scope.</description>
+    <checks>
+      <attestation id="owner-authorization" subject="task-skip" authority="user">The owner authorized skipping the task.</attestation>
+    </checks>
+  </gate>
+  <gate id="change.approved" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Change approved</title>
+    <description>An approved master specification is reopened only through an approved change request.</description>
+    <checks>
+      <document-valid id="register-valid" collection="demand.changes">The change control register is valid.</document-valid>
+      <assert id="approved-change" collection="demand.changes" test="exists(//change[@status = 'approved'])">An approved change request exists.</assert>
+    </checks>
+  </gate>
+</gates>

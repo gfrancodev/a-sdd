@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<question-catalog id="question-catalog" version="1.0">
+  <questionnaire-ref id="onboarding.environment" path="questionnaires/onboarding/environment.xml" scope="onboarding" order="10">What the agent may use on this machine: containers, other repositories, the web and cloud resources.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.tooling" path="questionnaires/onboarding/tooling.xml" scope="onboarding" order="20">Missing tools, new dependencies and changes to the configuration of the controls.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.engineering" path="questionnaires/onboarding/engineering.xml" scope="onboarding" order="30">Where a demand ends, how much is specified and how scope and debt are treated. Asked first among the project questions, because the delivery target decides which authority questions apply.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.agents" path="questionnaires/onboarding/agents.xml" scope="onboarding" order="40">Who approves the specification, when the agent asks and how it delegates.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.git" path="questionnaires/onboarding/git.xml" scope="onboarding" order="50">The branching model and the authority of the agent to push, merge and rewrite history.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.commits" path="questionnaires/onboarding/commits.xml" scope="onboarding" order="60">When the agent commits and what its commits look like.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.worktrees" path="questionnaires/onboarding/worktrees.xml" scope="onboarding" order="70">Isolation of demands in worktrees and what happens to them afterwards.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.pull-request" path="questionnaires/onboarding/pull-request.xml" scope="onboarding" order="80">How a change is proposed, followed and integrated.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.ci-cd" path="questionnaires/onboarding/ci-cd.xml" scope="onboarding" order="90">What the agent may do with the pipeline and how it reacts to remote failures.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.secrets" path="questionnaires/onboarding/secrets.xml" scope="onboarding" order="100">Where secrets live and what the agent may do next to credentials it never sees.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.deployment" path="questionnaires/onboarding/deployment.xml" scope="onboarding" order="110">Deployment, publication, migrations and infrastructure definitions.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.security" path="questionnaires/onboarding/security.xml" scope="onboarding" order="120">Which security analyses block a demand and who decides about their findings.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.quality" path="questionnaires/onboarding/quality.xml" scope="onboarding" order="130">Lint, warnings, the tests of a task, coverage and failures that already existed.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.mutation-testing" path="questionnaires/onboarding/mutation-testing.xml" scope="onboarding" order="140">Whether the effectiveness of the tests is measured, on what and with which threshold.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.architecture" path="questionnaires/onboarding/architecture.xml" scope="onboarding" order="150">Contracts, patterns, modules, decision records and architecture tests.</questionnaire-ref>
+  <questionnaire-ref id="onboarding.documentation" path="questionnaires/onboarding/documentation.xml" scope="onboarding" order="160">Which documents follow a change and which files the agent may create or rewrite.</questionnaire-ref>
+  <questionnaire-ref id="demand.business" path="questionnaires/demand/business.xml" scope="demand" order="210">What the demand means for the people who use the product.</questionnaire-ref>
+  <questionnaire-ref id="demand.security" path="questionnaires/demand/security.xml" scope="demand" order="220">Audience, kind of data, threat model and audit of a security sensitive demand.</questionnaire-ref>
+  <questionnaire-ref id="demand.architecture" path="questionnaires/demand/architecture.xml" scope="demand" order="230">Where the behaviour lives, what is reused and where state is kept.</questionnaire-ref>
+  <questionnaire-ref id="demand.integration" path="questionnaires/demand/integration.xml" scope="demand" order="240">Contract, failure behaviour, tests and credentials of an integration.</questionnaire-ref>
+  <questionnaire-ref id="demand.compatibility" path="questionnaires/demand/compatibility.xml" scope="demand" order="250">What may break and what happens to old behaviour and old data.</questionnaire-ref>
+  <questionnaire-ref id="demand.performance" path="questionnaires/demand/performance.xml" scope="demand" order="260">Targets, verification, caching and behaviour under load.</questionnaire-ref>
+  <questionnaire-ref id="demand.delivery" path="questionnaires/demand/delivery.xml" scope="demand" order="270">Where the demand ends, in how many pieces, behind which protection and with which way back.</questionnaire-ref>
+  <question-source id="governance-gaps" command="asdd governance questions">The pending governance questions of the project, chosen and ordered by the runtime.</question-source>
+  <question-source id="demand-decisions" command="asdd decision list --open">The open decisions of the active demand, each with its alternatives and its recommendation.</question-source>
+  <question-source id="blocking-decision" command="asdd decision add">A decision the current step cannot take alone. Record it with its alternatives and its recommendation, then ask whoever has the authority.</question-source>
+</question-catalog>

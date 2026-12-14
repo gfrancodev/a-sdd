@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<detectors id="shells" version="1.0" scope="machine" domain="shell">
+
+  <detector id="shell-sh">
+    <description>POSIX shell.</description>
+    <match mode="all">
+      <executable name="sh"/>
+    </match>
+    <yields>
+      <finding id="machine.shells.sh" confidence="high" strategy="adopt">A POSIX shell is on the path.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-bash">
+    <description>Bash.</description>
+    <match mode="all">
+      <executable name="bash" version-argument="--version" version-pattern="(?i)bash\D+(\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.shells.bash" confidence="high" strategy="adopt">Bash is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-zsh">
+    <description>Zsh.</description>
+    <match mode="all">
+      <executable name="zsh" version-argument="--version" version-pattern="zsh (\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.shells.zsh" confidence="high" strategy="adopt">Zsh is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-fish">
+    <description>Fish.</description>
+    <match mode="all">
+      <executable name="fish" version-argument="--version" version-pattern="(\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.shells.fish" confidence="high" strategy="adopt">Fish is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-pwsh">
+    <description>PowerShell 6 or later.</description>
+    <match mode="all">
+      <executable name="pwsh" version-argument="--version" version-pattern="PowerShell (\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="machine.shells.pwsh" confidence="high" strategy="adopt">PowerShell is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-windows-powershell">
+    <description>Windows PowerShell 5. It has no version flag that is safe to probe.</description>
+    <match mode="all">
+      <executable name="powershell"/>
+    </match>
+    <yields>
+      <finding id="machine.shells.windows-powershell" confidence="high" strategy="adopt">Windows PowerShell is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-cmd">
+    <description>Windows command interpreter.</description>
+    <match mode="all">
+      <executable name="cmd"/>
+    </match>
+    <yields>
+      <finding id="machine.shells.cmd" confidence="high" strategy="adopt">The Windows command interpreter is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-hook-interpreter">
+    <description>Any interpreter that can run the hook scripts of the plugin.</description>
+    <match mode="any">
+      <executable name="sh"/>
+      <executable name="bash"/>
+      <executable name="pwsh"/>
+      <executable name="powershell"/>
+    </match>
+    <yields>
+      <finding id="machine.hook-scripts.supported" confidence="high" strategy="adopt">At least one interpreter can run hook scripts: a POSIX shell or PowerShell.</finding>
+    </yields>
+  </detector>
+
+  <detector id="shell-jq">
+    <description>JSON processor used from shell scripts.</description>
+    <match mode="all">
+      <executable name="jq" version-argument="--version" version-pattern="jq-(\d+\.\d+(?:\.\d+)?)"/>
+    </match>
+    <yields>
+      <finding id="machine.tools.jq" confidence="high" strategy="adopt">jq is installed. Shell scripts can read JSON output.</finding>
+    </yields>
+  </detector>
+
+</detectors>

@@ -1,0 +1,17 @@
+{
+ "id": "EV-000111",
+ "type": "command",
+ "status": "failed",
+ "task": "TASK-007",
+ "event": "task.verify",
+ "hook": "task-scope",
+ "capability": "workspace.scope-check",
+ "exit_code": 1,
+ "started_at": "2026-12-14T12:51:07Z",
+ "revision": "a7482038a5b1b08b40543e3ee3689b4780b394ff",
+ "tree_state": "dirty",
+ "summary": "1 changed file(s) outside the write scope: sum.go",
+ "output_path": "demands/DEMAND-004/evidence/000015-workspace-scope-check.log",
+ "sha256": "433d03ee232cd8a6349216dc514204d0c1313aabad7445491142de300443ec90",
+ "output": "sum.go"
+}

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    {{ runtime.server|quoted }}: { "type": "stdio", "command": {{ runtime.command|quoted }}, "args": ["mcp", "serve"] }
+  }
+}

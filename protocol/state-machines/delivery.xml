@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<state-machine id="delivery" version="1.0" entity="delivery">
+  <description>Delivery states of a demand. The project chooses, by policy, which state completes a demand.</description>
+  <states>
+    <state id="not-started" initial="true">Nothing was delivered yet.</state>
+    <state id="implemented">The change exists in the working tree.</state>
+    <state id="verified">Every gate of the demand passed on the delivered revision.</state>
+    <state id="ready-for-review">The change is committed, pushed and proposed for review.</state>
+    <state id="awaiting-checks">Remote checks are running.</state>
+    <state id="awaiting-approval">Remote checks passed and human approval is pending.</state>
+    <state id="merge-ready">Checks and approvals are satisfied.</state>
+    <state id="merged">The change is in the target branch.</state>
+    <state id="deployed">The change is running in the target environment.</state>
+    <state id="completed" terminal="true">The delivery target of the project was reached.</state>
+    <state id="rejected" exceptional="true">Review or checks rejected the change.</state>
+  </states>
+  <transitions>
+    <transition id="mark-implemented" from="not-started rejected" to="implemented"/>
+    <transition id="mark-verified" from="implemented" to="verified">
+      <gate ref="all-original-objectives-validated"/>
+    </transition>
+    <transition id="request-review" from="verified" to="ready-for-review">
+      <gate ref="delivery.reviewable"/>
+      <emit event="pr.created"/>
+    </transition>
+    <transition id="await-checks" from="ready-for-review" to="awaiting-checks"/>
+    <transition id="await-approval" from="ready-for-review awaiting-checks" to="awaiting-approval">
+      <gate ref="delivery.checks-passed"/>
+    </transition>
+    <transition id="become-merge-ready" from="awaiting-checks awaiting-approval" to="merge-ready">
+      <gate ref="delivery.checks-passed"/>
+      <gate ref="delivery.approved"/>
+    </transition>
+    <transition id="merge" from="merge-ready" to="merged">
+      <gate ref="delivery.merge-authorized"/>
+      <emit event="pr.merged"/>
+    </transition>
+    <transition id="deploy" from="merged" to="deployed">
+      <gate ref="delivery.deploy-authorized"/>
+      <emit event="release.completed"/>
+    </transition>
+    <transition id="reject" from="ready-for-review awaiting-checks awaiting-approval merge-ready" to="rejected">
+      <emit event="pr.rejected"/>
+    </transition>
+    <transition id="complete" from="verified ready-for-review merged deployed" to="completed">
+      <gate ref="demand.delivery-satisfied"/>
+      <emit event="delivery.completed"/>
+    </transition>
+  </transitions>
+</state-machine>

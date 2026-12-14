@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Command shape shared by capabilities, detectors and evidence. Commands are argument vectors, never shell strings.</xs:documentation>
+  </xs:annotation>
+
+  <xs:complexType name="Command">
+    <xs:sequence>
+      <xs:element name="arg" type="xs:string" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>

@@ -1,0 +1,17 @@
+{
+ "demand": "DEMAND-003",
+ "sequence": 1,
+ "state": "blocked",
+ "workflow": "lightweight",
+ "phase": "",
+ "revision": "",
+ "created_at": "",
+ "harness": "claude-code",
+ "next_action": "run asdd demand next and follow the phase",
+ "open_tasks": 0,
+ "open_decisions": 0,
+ "open_questions": 0,
+ "tasks": [],
+ "leases": [],
+ "notes": []
+}

@@ -1,0 +1,29 @@
+# Build output
+/bin/
+/dist/
+coverage.out
+*.test
+
+# Runtime state of the process: never versioned
+.sdd/state/
+.sdd/local/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+evals/reports/*
+!evals/reports/.gitkeep
+
+# Harness state
+.claude/*.lock

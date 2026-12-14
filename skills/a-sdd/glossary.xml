@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary-index id="a-sdd.glossary" version="1.0">
+  <glossary-ref id="glossary.core" path="glossary/core.xml" loading="on-demand">Structure, identity, navigation and loading.</glossary-ref>
+  <glossary-ref id="glossary.execution" path="glossary/execution.xml" loading="on-demand">Instructions, flow control, workflows and state machines.</glossary-ref>
+  <glossary-ref id="glossary.governance" path="glossary/governance.xml" loading="on-demand">Policies, layers, questionnaires and discovery.</glossary-ref>
+  <glossary-ref id="glossary.specifications" path="glossary/specifications.xml" loading="on-demand">Master and task specifications, task graph and demand registers.</glossary-ref>
+  <glossary-ref id="glossary.decisions" path="glossary/decisions.xml" loading="on-demand">Decisions, alternatives and their states.</glossary-ref>
+  <glossary-ref id="glossary.skills" path="glossary/skills.xml" loading="on-demand">Skill contract and skill registry.</glossary-ref>
+  <glossary-ref id="glossary.agents" path="glossary/agents.xml" loading="on-demand">Agents, routing, delegation and authority.</glossary-ref>
+  <glossary-ref id="glossary.security" path="glossary/security.xml" loading="on-demand">Permissions, guards and secret protection.</glossary-ref>
+  <glossary-ref id="glossary.verification" path="glossary/verification.xml" loading="on-demand">Gates, hooks, capabilities and evidence.</glossary-ref>
+  <glossary-ref id="glossary.delivery" path="glossary/delivery.xml" loading="on-demand">Delivery, workspace, resources and adapters.</glossary-ref>
+</glossary-index>

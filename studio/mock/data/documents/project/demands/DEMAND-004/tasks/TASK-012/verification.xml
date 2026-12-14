@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification demand="DEMAND-004" task="TASK-012" version="1.0" revision="6ed5d0d9db688fcd17fcd81f10a95890727c69e5">
+  <criterion id="AC-001" status="passed">
+    <method>attestation</method>
+    <evidence ref="EV-000103"></evidence>
+    <notes>Ran the query by identifier against the fixture register: REQ-010 resolved, an unknown identifier reported not found</notes>
+  </criterion>
+  <criterion id="AC-002" status="passed">
+    <method>test.unit</method>
+    <evidence ref="EV-000109"></evidence>
+    <notes>exit code 0</notes>
+  </criterion>
+</verification>

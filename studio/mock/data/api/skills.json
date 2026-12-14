@@ -1,0 +1,1002 @@
+{
+ "count": 68,
+ "skills": [
+  {
+   "id": "a-sdd",
+   "path": "skills/a-sdd/SKILL.md",
+   "category": "entry",
+   "visibility": "public",
+   "when": "",
+   "description": "Governs software engineering work from the request to verified delivery. Use for any demand that creates, changes, fixes, reviews, tests, documents, releases or operates software, and whenever a repository, a specification, a task or a delivery is involved.",
+   "keywords": [
+    "feature",
+    "bug",
+    "refactor",
+    "review",
+    "test",
+    "release",
+    "specification",
+    "task",
+    "delivery",
+    "engineering"
+   ]
+  },
+  {
+   "id": "bootstrap",
+   "path": "skills/bootstrap/SKILL.md",
+   "category": "bootstrap",
+   "visibility": "library",
+   "when": "bootstrap-required",
+   "description": "First contact with a machine, a harness and a project: recognize what exists and make the project ready before any demand.",
+   "keywords": [
+    "bootstrap",
+    "initialize",
+    "first run",
+    "setup",
+    "onboarding"
+   ]
+  },
+  {
+   "id": "doctor",
+   "path": "skills/doctor/SKILL.md",
+   "category": "bootstrap",
+   "visibility": "library",
+   "when": "",
+   "description": "Diagnose the environment: required tools, harness integration, state store and compatibility level, by running each check.",
+   "keywords": [
+    "doctor",
+    "diagnose",
+    "environment",
+    "health",
+    "compatibility"
+   ]
+  },
+  {
+   "id": "environment-discovery",
+   "path": "skills/environment-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize the operating system, shells, runtimes, package managers and tools installed on the machine.",
+   "keywords": [
+    "environment",
+    "operating system",
+    "shell",
+    "runtime",
+    "tools"
+   ]
+  },
+  {
+   "id": "environment-provisioning",
+   "path": "skills/environment-provisioning/SKILL.md",
+   "category": "bootstrap",
+   "visibility": "library",
+   "when": "",
+   "description": "Provision a missing tool under the provisioning policy: reuse first, ask before installing, verify after.",
+   "keywords": [
+    "install",
+    "provision",
+    "missing tool",
+    "dependency"
+   ]
+  },
+  {
+   "id": "harness-discovery",
+   "path": "skills/harness-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize the harness in use, its version, its extension points and what it can enforce.",
+   "keywords": [
+    "harness",
+    "agent platform",
+    "hooks support",
+    "capabilities"
+   ]
+  },
+  {
+   "id": "project-discovery",
+   "path": "skills/project-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize an existing project: stack, structure, conventions, commands, pipelines and rules already in place.",
+   "keywords": [
+    "brownfield",
+    "stack",
+    "conventions",
+    "repository",
+    "discovery"
+   ]
+  },
+  {
+   "id": "workspace-discovery",
+   "path": "skills/workspace-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize the Git workspace: default branch, branching model, worktrees, remotes and work in progress.",
+   "keywords": [
+    "git",
+    "branches",
+    "worktrees",
+    "remotes",
+    "workspace"
+   ]
+  },
+  {
+   "id": "agent-discovery",
+   "path": "skills/agent-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize the agents available in the harness and in the project and what each one is good at.",
+   "keywords": [
+    "agents",
+    "subagents",
+    "native agents",
+    "registry"
+   ]
+  },
+  {
+   "id": "skill-discovery",
+   "path": "skills/skill-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize skills already installed in the harness and in the project that a demand can reuse.",
+   "keywords": [
+    "skills",
+    "installed skills",
+    "reuse"
+   ]
+  },
+  {
+   "id": "capability-discovery",
+   "path": "skills/capability-discovery/SKILL.md",
+   "category": "discovery",
+   "visibility": "library",
+   "when": "",
+   "description": "Derive capabilities from what was found: which command formats, lints, tests, builds and scans this project.",
+   "keywords": [
+    "capabilities",
+    "commands",
+    "lint",
+    "test",
+    "build"
+   ]
+  },
+  {
+   "id": "capability-resolution",
+   "path": "skills/capability-resolution/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Resolve an abstract capability to the best available provider, or report that none exists.",
+   "keywords": [
+    "capability",
+    "provider",
+    "resolve",
+    "fallback"
+   ]
+  },
+  {
+   "id": "governance",
+   "path": "skills/governance/SKILL.md",
+   "category": "governance",
+   "visibility": "library",
+   "when": "",
+   "description": "Read and explain the effective governance of the project: policies, origins, locks and open questions.",
+   "keywords": [
+    "governance",
+    "policies",
+    "rules",
+    "effective"
+   ]
+  },
+  {
+   "id": "governance-reconciliation",
+   "path": "skills/governance-reconciliation/SKILL.md",
+   "category": "governance",
+   "visibility": "library",
+   "when": "",
+   "description": "Reconcile discovered conventions with the governance layers: adopt, complement or improve.",
+   "keywords": [
+    "reconcile",
+    "adopt",
+    "complement",
+    "improve",
+    "conventions"
+   ]
+  },
+  {
+   "id": "governance-refinement",
+   "path": "skills/governance-refinement/SKILL.md",
+   "category": "governance",
+   "visibility": "library",
+   "when": "",
+   "description": "Resolve governance gaps with the owner through contextual questions with alternatives and a recommendation.",
+   "keywords": [
+    "questions",
+    "gaps",
+    "onboarding",
+    "decisions",
+    "owner"
+   ]
+  },
+  {
+   "id": "governance-drift",
+   "path": "skills/governance-drift/SKILL.md",
+   "category": "governance",
+   "visibility": "library",
+   "when": "governance-drifted",
+   "description": "Detect that the project changed in a way that invalidates what was discovered and reconcile again.",
+   "keywords": [
+    "drift",
+    "changed",
+    "stale",
+    "fingerprint"
+   ]
+  },
+  {
+   "id": "classification",
+   "path": "skills/classification/SKILL.md",
+   "category": "understanding",
+   "visibility": "library",
+   "when": "",
+   "description": "Classify a demand: type, complexity, risk, sensitive areas and the workflow that fits it.",
+   "keywords": [
+    "classify",
+    "complexity",
+    "risk",
+    "workflow",
+    "triage"
+   ]
+  },
+  {
+   "id": "brainstorming",
+   "path": "skills/brainstorming/SKILL.md",
+   "category": "understanding",
+   "visibility": "library",
+   "when": "",
+   "description": "Explore the problem and the alternatives of a demand with evidence from the project before planning.",
+   "keywords": [
+    "brainstorm",
+    "alternatives",
+    "explore",
+    "trade-off"
+   ]
+  },
+  {
+   "id": "planning",
+   "path": "skills/planning/SKILL.md",
+   "category": "planning",
+   "visibility": "library",
+   "when": "",
+   "description": "Break a demand into a dependency aware task graph with write scopes, requirements and deliverables.",
+   "keywords": [
+    "plan",
+    "tasks",
+    "dependencies",
+    "milestones",
+    "graph"
+   ]
+  },
+  {
+   "id": "decision-refinement",
+   "path": "skills/decision-refinement/SKILL.md",
+   "category": "planning",
+   "visibility": "library",
+   "when": "",
+   "description": "Find the decisions a plan depends on, investigate evidence and resolve the critical ones before specification.",
+   "keywords": [
+    "decisions",
+    "refinement",
+    "open questions",
+    "trade-offs"
+   ]
+  },
+  {
+   "id": "specification",
+   "path": "skills/specification/SKILL.md",
+   "category": "specification",
+   "visibility": "library",
+   "when": "",
+   "description": "Write the master specification of a demand and the specification of each task just before it is implemented.",
+   "keywords": [
+    "specification",
+    "requirements",
+    "acceptance criteria",
+    "master",
+    "task"
+   ]
+  },
+  {
+   "id": "architecture",
+   "path": "skills/architecture/SKILL.md",
+   "category": "planning",
+   "visibility": "library",
+   "when": "",
+   "description": "Decide structure, boundaries, contracts and data flow for a demand, consistent with the existing architecture.",
+   "keywords": [
+    "architecture",
+    "design",
+    "boundaries",
+    "contracts",
+    "layers"
+   ]
+  },
+  {
+   "id": "context-management",
+   "path": "skills/context-management/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Keep the context small and sufficient: summaries first, semantic queries, checkpoints before compaction.",
+   "keywords": [
+    "context",
+    "tokens",
+    "summary",
+    "compaction",
+    "query"
+   ]
+  },
+  {
+   "id": "change-control",
+   "path": "skills/change-control/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Handle a change of scope after approval: assess impact, request authority and update plan and specification.",
+   "keywords": [
+    "scope change",
+    "change request",
+    "impact",
+    "approval"
+   ]
+  },
+  {
+   "id": "implementation",
+   "path": "skills/implementation/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Implement one specified task inside its write scope, following the conventions of the project.",
+   "keywords": [
+    "implement",
+    "code",
+    "write",
+    "task",
+    "change"
+   ]
+  },
+  {
+   "id": "dependency-management",
+   "path": "skills/dependency-management/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Add, update or remove a dependency with justification, license and vulnerability checks.",
+   "keywords": [
+    "dependency",
+    "package",
+    "library",
+    "upgrade",
+    "license"
+   ]
+  },
+  {
+   "id": "agent-routing",
+   "path": "skills/agent-routing/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Choose who executes a task: the current agent, a native agent of the harness or a project agent.",
+   "keywords": [
+    "route",
+    "agent selection",
+    "subagent",
+    "executor"
+   ]
+  },
+  {
+   "id": "delegation",
+   "path": "skills/delegation/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Delegate a task with a contract: scope, context, acceptance criteria and evidence to return.",
+   "keywords": [
+    "delegate",
+    "subagent",
+    "contract",
+    "handoff"
+   ]
+  },
+  {
+   "id": "concurrency-management",
+   "path": "skills/concurrency-management/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Run tasks in parallel safely: leases, disjoint write scopes, isolation and integration order.",
+   "keywords": [
+    "parallel",
+    "concurrency",
+    "lease",
+    "isolation",
+    "conflict"
+   ]
+  },
+  {
+   "id": "verification",
+   "path": "skills/verification/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Verify a task or a demand: run the verification hooks, prove each acceptance criterion and record evidence.",
+   "keywords": [
+    "verify",
+    "acceptance",
+    "gate",
+    "evidence",
+    "check"
+   ]
+  },
+  {
+   "id": "quality",
+   "path": "skills/quality/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Apply the quality controls of the project: format, lint, type checking, complexity and review.",
+   "keywords": [
+    "quality",
+    "lint",
+    "format",
+    "typecheck",
+    "review"
+   ]
+  },
+  {
+   "id": "testing",
+   "path": "skills/testing/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Design and run tests proportional to the risk: unit, integration, contract and end to end.",
+   "keywords": [
+    "tests",
+    "unit",
+    "integration",
+    "e2e",
+    "coverage"
+   ]
+  },
+  {
+   "id": "mutation-testing",
+   "path": "skills/mutation-testing/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Measure whether the tests detect faults by mutating the changed code.",
+   "keywords": [
+    "mutation",
+    "test quality",
+    "mutants",
+    "score"
+   ]
+  },
+  {
+   "id": "performance",
+   "path": "skills/performance/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Protect performance: budgets, measurements before and after, regressions.",
+   "keywords": [
+    "performance",
+    "benchmark",
+    "latency",
+    "budget",
+    "regression"
+   ]
+  },
+  {
+   "id": "compatibility",
+   "path": "skills/compatibility/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Protect compatibility: public contracts, versions, migrations and deprecations.",
+   "keywords": [
+    "compatibility",
+    "breaking change",
+    "versioning",
+    "migration",
+    "deprecation"
+   ]
+  },
+  {
+   "id": "accessibility",
+   "path": "skills/accessibility/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "user-interface-affected",
+   "description": "Verify the accessibility of user interfaces: semantics, keyboard, contrast and assistive technology.",
+   "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "keyboard",
+    "contrast"
+   ]
+  },
+  {
+   "id": "security",
+   "path": "skills/security/SKILL.md",
+   "category": "security",
+   "visibility": "library",
+   "when": "",
+   "description": "Apply security by default: threat analysis, secure design, input handling, authorization and review.",
+   "keywords": [
+    "security",
+    "threat model",
+    "owasp",
+    "authorization",
+    "review"
+   ]
+  },
+  {
+   "id": "vulnerability-management",
+   "path": "skills/vulnerability-management/SKILL.md",
+   "category": "security",
+   "visibility": "library",
+   "when": "",
+   "description": "Triage and remediate vulnerabilities found by scanners, with severity and deadline policy.",
+   "keywords": [
+    "vulnerability",
+    "cve",
+    "scanner",
+    "remediation",
+    "severity"
+   ]
+  },
+  {
+   "id": "secrets-management",
+   "path": "skills/secrets-management/SKILL.md",
+   "category": "security",
+   "visibility": "library",
+   "when": "",
+   "description": "Keep secrets outside code, context, logs and evidence, and react to an exposed secret.",
+   "keywords": [
+    "secrets",
+    "credentials",
+    "tokens",
+    "leak",
+    "redaction"
+   ]
+  },
+  {
+   "id": "supply-chain-security",
+   "path": "skills/supply-chain-security/SKILL.md",
+   "category": "security",
+   "visibility": "library",
+   "when": "",
+   "description": "Protect the supply chain: lockfiles, provenance, pinned actions, signed artifacts and SBOM.",
+   "keywords": [
+    "supply chain",
+    "sbom",
+    "provenance",
+    "lockfile",
+    "pinning"
+   ]
+  },
+  {
+   "id": "data-governance",
+   "path": "skills/data-governance/SKILL.md",
+   "category": "security",
+   "visibility": "library",
+   "when": "",
+   "description": "Handle data responsibly: classification, personal data, retention, migrations and backups.",
+   "keywords": [
+    "data",
+    "privacy",
+    "personal data",
+    "migration",
+    "retention"
+   ]
+  },
+  {
+   "id": "hook-discovery",
+   "path": "skills/hook-discovery/SKILL.md",
+   "category": "hooks",
+   "visibility": "library",
+   "when": "",
+   "description": "Recognize hooks that already exist in the project and in the harness before adding any.",
+   "keywords": [
+    "hooks",
+    "git hooks",
+    "pre-commit",
+    "existing"
+   ]
+  },
+  {
+   "id": "hook-generation",
+   "path": "skills/hook-generation/SKILL.md",
+   "category": "hooks",
+   "visibility": "library",
+   "when": "",
+   "description": "Generate lifecycle hooks from governance and capabilities, for the operating system in use.",
+   "keywords": [
+    "generate hooks",
+    "lifecycle",
+    "scripts",
+    "automation"
+   ]
+  },
+  {
+   "id": "hook-reconciliation",
+   "path": "skills/hook-reconciliation/SKILL.md",
+   "category": "hooks",
+   "visibility": "library",
+   "when": "",
+   "description": "Reconcile plugin hooks with existing hooks so that nothing is duplicated or overwritten.",
+   "keywords": [
+    "reconcile hooks",
+    "merge",
+    "duplicate",
+    "existing"
+   ]
+  },
+  {
+   "id": "git",
+   "path": "skills/git/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Operate Git safely under the governance of the project: status, history and the limits of the agent.",
+   "keywords": [
+    "git",
+    "repository",
+    "history",
+    "status",
+    "safe operations"
+   ]
+  },
+  {
+   "id": "branch-management",
+   "path": "skills/branch-management/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Create and name branches following the branching model of the project.",
+   "keywords": [
+    "branch",
+    "naming",
+    "branching model",
+    "create branch"
+   ]
+  },
+  {
+   "id": "branch-synchronization",
+   "path": "skills/branch-synchronization/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Keep branches current by fetching and fast forwarding, without unexpected merges or rebases.",
+   "keywords": [
+    "sync",
+    "fetch",
+    "fast forward",
+    "update branch",
+    "diverged"
+   ]
+  },
+  {
+   "id": "worktree-management",
+   "path": "skills/worktree-management/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Create, register and reuse isolated worktrees for demands and parallel tasks.",
+   "keywords": [
+    "worktree",
+    "isolation",
+    "parallel",
+    "create worktree"
+   ]
+  },
+  {
+   "id": "workspace-management",
+   "path": "skills/workspace-management/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Keep the workspace healthy: know every resource, who owns it and what state it is in.",
+   "keywords": [
+    "workspace",
+    "resources",
+    "ownership",
+    "health"
+   ]
+  },
+  {
+   "id": "workspace-cleanup",
+   "path": "skills/workspace-cleanup/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Remove temporary resources after delivery, only through the safe cleanup gate, never by force.",
+   "keywords": [
+    "cleanup",
+    "remove worktree",
+    "delete branch",
+    "stale"
+   ]
+  },
+  {
+   "id": "commit-management",
+   "path": "skills/commit-management/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Create commits following the convention of the project: atomic, meaningful and traceable.",
+   "keywords": [
+    "commit",
+    "conventional commits",
+    "message",
+    "atomic"
+   ]
+  },
+  {
+   "id": "pull-request",
+   "path": "skills/pull-request/SKILL.md",
+   "category": "delivery",
+   "visibility": "library",
+   "when": "",
+   "description": "Open and drive a pull request: description with evidence, checks, reviews and merge policy.",
+   "keywords": [
+    "pull request",
+    "merge request",
+    "review",
+    "checks",
+    "merge"
+   ]
+  },
+  {
+   "id": "code-review",
+   "path": "skills/code-review/SKILL.md",
+   "category": "verification",
+   "visibility": "library",
+   "when": "",
+   "description": "Review a change in a separate context: correctness, risk, tests and maintainability, with evidence.",
+   "keywords": [
+    "code review",
+    "review",
+    "findings",
+    "approve"
+   ]
+  },
+  {
+   "id": "conflict-resolution",
+   "path": "skills/conflict-resolution/SKILL.md",
+   "category": "git",
+   "visibility": "library",
+   "when": "",
+   "description": "Resolve merge conflicts only when authorized, preserving the intent of both sides and verifying again.",
+   "keywords": [
+    "conflict",
+    "merge conflict",
+    "rebase",
+    "resolve"
+   ]
+  },
+  {
+   "id": "ci-cd",
+   "path": "skills/ci-cd/SKILL.md",
+   "category": "delivery",
+   "visibility": "library",
+   "when": "",
+   "description": "Work with the pipelines of the project: read results, fix failures and keep local and remote checks aligned.",
+   "keywords": [
+    "ci",
+    "pipeline",
+    "checks",
+    "workflow",
+    "build failure"
+   ]
+  },
+  {
+   "id": "release-management",
+   "path": "skills/release-management/SKILL.md",
+   "category": "delivery",
+   "visibility": "library",
+   "when": "",
+   "description": "Prepare a release: version, changelog, tag and artifacts, under the release policy.",
+   "keywords": [
+    "release",
+    "version",
+    "changelog",
+    "tag",
+    "semver"
+   ]
+  },
+  {
+   "id": "deployment",
+   "path": "skills/deployment/SKILL.md",
+   "category": "delivery",
+   "visibility": "library",
+   "when": "",
+   "description": "Deploy under the deployment policy: environments, approvals, verification after deploy.",
+   "keywords": [
+    "deploy",
+    "environment",
+    "production",
+    "staging",
+    "approval"
+   ]
+  },
+  {
+   "id": "rollback",
+   "path": "skills/rollback/SKILL.md",
+   "category": "delivery",
+   "visibility": "library",
+   "when": "",
+   "description": "Roll a change back safely when delivery fails, and record what happened.",
+   "keywords": [
+    "rollback",
+    "revert",
+    "incident",
+    "restore"
+   ]
+  },
+  {
+   "id": "observability",
+   "path": "skills/observability/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Make changes observable: logs, metrics, traces and alerts that prove behaviour in operation.",
+   "keywords": [
+    "observability",
+    "logs",
+    "metrics",
+    "traces",
+    "alerts"
+   ]
+  },
+  {
+   "id": "documentation",
+   "path": "skills/documentation/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Keep documentation true: update what the change affects and record decisions.",
+   "keywords": [
+    "documentation",
+    "readme",
+    "adr",
+    "changelog",
+    "docs"
+   ]
+  },
+  {
+   "id": "technical-debt",
+   "path": "skills/technical-debt/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Record debt taken on purpose, with reason, risk and a plan to pay it.",
+   "keywords": [
+    "technical debt",
+    "todo",
+    "shortcut",
+    "follow-up"
+   ]
+  },
+  {
+   "id": "evidence",
+   "path": "skills/evidence/SKILL.md",
+   "category": "records",
+   "visibility": "library",
+   "when": "",
+   "description": "Record evidence produced by the runtime and bind it to the validated revision.",
+   "keywords": [
+    "evidence",
+    "proof",
+    "logs",
+    "artifacts",
+    "revision"
+   ]
+  },
+  {
+   "id": "traceability",
+   "path": "skills/traceability/SKILL.md",
+   "category": "records",
+   "visibility": "library",
+   "when": "",
+   "description": "Keep the traceability matrix: objectives, requirements, tasks, criteria and evidence.",
+   "keywords": [
+    "traceability",
+    "rtm",
+    "matrix",
+    "coverage",
+    "requirements"
+   ]
+  },
+  {
+   "id": "recovery",
+   "path": "skills/recovery/SKILL.md",
+   "category": "execution",
+   "visibility": "library",
+   "when": "",
+   "description": "Recover from a failed control or an interrupted execution by fixing the cause, never by bypassing.",
+   "keywords": [
+    "recovery",
+    "failure",
+    "resume",
+    "retry",
+    "root cause"
+   ]
+  },
+  {
+   "id": "resource-management",
+   "path": "skills/resource-management/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Track every temporary resource of a demand from creation to removal.",
+   "keywords": [
+    "resources",
+    "temporary",
+    "processes",
+    "files",
+    "lifecycle"
+   ]
+  },
+  {
+   "id": "cost-management",
+   "path": "skills/cost-management/SKILL.md",
+   "category": "operations",
+   "visibility": "library",
+   "when": "",
+   "description": "Keep the cost of the work proportional: context, delegation, model choice and tool runs.",
+   "keywords": [
+    "cost",
+    "tokens",
+    "budget",
+    "efficiency"
+   ]
+  },
+  {
+   "id": "audit",
+   "path": "skills/audit/SKILL.md",
+   "category": "records",
+   "visibility": "library",
+   "when": "",
+   "description": "Audit a demand: what was approved, what was done, by whom, with which evidence.",
+   "keywords": [
+    "audit",
+    "trail",
+    "history",
+    "compliance",
+    "closure"
+   ]
+  },
+  {
+   "id": "continuous-improvement",
+   "path": "skills/continuous-improvement/SKILL.md",
+   "category": "records",
+   "visibility": "library",
+   "when": "",
+   "description": "Learn from a closed demand: what failed, what to change in governance, hooks or skills.",
+   "keywords": [
+    "retrospective",
+    "lessons",
+    "improvement",
+    "feedback"
+   ]
+  }
+ ]
+}

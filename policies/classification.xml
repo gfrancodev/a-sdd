@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol-policy id="policy.classification" version="1.0">
+  <description>How a demand is classified before any other work. The agent judges type, complexity, risk and sensitive areas from evidence and records them as fields. The runtime evaluates the conditions of protocol/conditions.xml over those fields and selects the workflow.</description>
+
+  <principles>
+    <principle id="discover-before-question">Classify from what the repository shows. Ask only for a field that no evidence settles.</principle>
+    <principle id="prefer-shortest-compliant-path">The class decides how much planning a demand needs. It never decides which controls run.</principle>
+  </principles>
+
+  <rules>
+    <require id="inspect-before-classify">Read the files, tests, contracts and consumers the request touches before judging any dimension.</require>
+    <require id="record-every-field" gate="demand.classified">Record type, complexity, risk, every field of this policy and a rationale that names the evidence, with asdd demand classify.</require>
+    <require id="highest-class-wins">The cases of type, of complexity and of risk are ordered from the highest to the lowest. Test them in that order and record the first one that holds. A request that mixes kinds of work takes the first type that holds.</require>
+    <require id="doubt-promotes">When evidence does not settle whether a case holds, treat it as holding.</require>
+    <require id="field-security-sensitive">Set security-sensitive to true when the change touches authentication, authorization, secrets, cryptography or the handling of external input, or adds, removes or upgrades a dependency.</require>
+    <require id="field-breaking-change">Set breaking-change to true when an existing consumer of an interface, event, schema, command or configuration must change to keep working.</require>
+    <require id="field-data-migration">Set data-migration to true when persisted data or its schema must be transformed, backfilled or moved.</require>
+    <require id="field-user-interface">Set user-interface to true when the change alters what a person sees or operates.</require>
+    <require id="field-milestones">Set milestones to true when the result must be delivered in stages, each verified and integrated before the next starts, or when the user asks for staged delivery.</require>
+    <require id="field-critical-decisions">Set critical-decisions to the number of critical decisions that neither discovery, nor the decision register, nor governance answers.</require>
+    <require id="false-needs-inspection">Record a field as false, or as zero, only when inspection rules it out. The rationale says what was inspected.</require>
+    <require id="runtime-selects-workflow">Record fields, never a preferred workflow. The runtime tests the workflow cases in the order written below and the first one that holds wins.</require>
+    <require id="reclassify-on-discovery">When execution reveals a fact that changes a field, stop the affected tasks and open a change request. The demand is classified again before they continue.</require>
+    <prohibit id="size-only-judgment">Classifying by the number of lines or files alone. A five line change in authentication is security sensitive.</prohibit>
+    <prohibit id="downgrade-to-shorten">Lowering a class, a level or a sensitive field to reach a shorter workflow.</prohibit>
+    <prohibit id="split-to-shorten">Splitting one objective into several demands so that each one fits a shorter workflow.</prohibit>
+  </rules>
+
+  <decision-criteria>
+    <case when="data, a platform or a technology is moved or replaced" then="type=migration">Set data-migration to true when persisted data is transformed.</case>
+    <case when="the purpose is to remove a vulnerability or to tighten a protection" then="type=security-remediation">Set security-sensitive to true.</case>
+    <case when="the structure of the system, a boundary between modules or a public contract changes on purpose" then="type=architecture-change">Set breaking-change to true when a consumer must change.</case>
+    <case when="the system is connected to an external system, service or interface" then="type=integration">The contract of the other side is evidence. Read it before judging the risk.</case>
+    <case when="pipelines, environments, containers, releases or deployment change" then="type=delivery">Risk is judged by the environments the change can reach.</case>
+    <case when="the request adds behaviour that no requirement, test or document of the project describes yet" then="type=feature-development">The acceptance criteria describe the new behaviour.</case>
+    <case when="behaviour differs from what a requirement, a test or a document already defines" then="type=bug-fix">The first acceptance criterion reproduces the defect and fails before the change.</case>
+    <case when="structure changes and behaviour must stay the same" then="type=refactoring">Existing tests prove the behaviour before and after. Missing tests are written first.</case>
+    <case when="only dependencies, configuration or tooling change" then="type=maintenance">A dependency change sets security-sensitive to true.</case>
+    <case when="only tests change, to cover behaviour that already exists" then="type=testing">A test that fails on the existing behaviour reveals a defect, which is a bug-fix.</case>
+    <case when="only documents change and no executable artifact is affected" then="type=documentation">The text is verified against the implementation it describes.</case>
+    <default>Record feature-development and name in the rationale the other kinds the request touches.</default>
+  </decision-criteria>
+
+  <decision-criteria>
+    <case when="several systems or repositories, a new product, or a structural change that cannot be delivered safely in one step" then="complexity=XL">Set milestones to true when the stages must be integrated in order.</case>
+    <case when="a new module, or a change of architecture, of a public contract or of a persisted data model, with tasks that depend on each other across components" then="complexity=L">The task graph has dependencies between components.</case>
+    <case when="more than one task or more than one component, inside the existing architecture, with contracts changing only inside the system" then="complexity=M">New functionality, integration or contained refactoring.</case>
+    <case when="one task inside one component, following a pattern the project already has, no change of public contract or persisted data" then="complexity=S">Localized adjustment or simple correction.</case>
+    <case when="one task, one file or one concern, no change of contract, data, dependency or control configuration, undone by reverting one commit" then="complexity=XS">Typo, label, constant or message.</case>
+    <default>Record M.</default>
+  </decision-criteria>
+
+  <decision-criteria>
+    <case when="a failure can lose, corrupt or expose production data, cost money or stop a production service, or the change includes an operation that cannot be undone" then="risk=critical">The affected operations are named in the rationale.</case>
+    <case when="the change touches authentication, authorization, secrets, cryptography, payment or personal data, or breaking-change or data-migration is true, or undoing it needs more than reverting the commit" then="risk=high">The size of the change does not lower this level.</case>
+    <case when="a failure reaches other modules or users and is still undone by a revert without loss of data, or no automated check of the area would detect it, or security-sensitive is true" then="risk=medium">A sensitive area never has low risk.</case>
+    <case when="a failure is local, visible at once and undone by reverting the commit, the area has automated checks and no sensitive field is true" then="risk=low">Nothing outside the changed component can break.</case>
+    <default>Record medium when the consequences of a failure cannot be established from evidence.</default>
+  </decision-criteria>
+
+  <decision-criteria>
+    <case when="milestones is true" then="workflow=milestone">Condition milestone-required.</case>
+    <case when="complexity is XL, or risk is critical, or complexity is L with risk high" then="workflow=advanced">Condition advanced-required.</case>
+    <case when="complexity is XS or S, risk is low, critical-decisions is zero, breaking-change, security-sensitive and data-migration are false, and governance does not require a full specification" then="workflow=fast-path">Condition fast-path-eligible.</case>
+    <case when="complexity is XS, S or M, risk is low or medium, critical-decisions is zero, breaking-change and data-migration are false, and governance does not require a full specification" then="workflow=lightweight">Condition lightweight-eligible.</case>
+    <default>The standard workflow. Condition standard-required.</default>
+  </decision-criteria>
+
+  <parameters>
+    <parameter id="fast-path.max-tasks" value="1">Tasks a fast path demand may have. A demand that needs more is not XS or S.</parameter>
+  </parameters>
+
+</protocol-policy>

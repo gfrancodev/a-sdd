@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow id="recovery" version="1.0" entity="task">
+  <description>Recovery of a task whose verification failed. The cause is fixed. No control is bypassed.</description>
+  <phase id="diagnosis" state="rework-required">
+    <use-skill ref="recovery"/>
+    <action evaluation="cognitive">read-failed-evidence</action>
+    <action evaluation="cognitive">identify-root-cause</action>
+    <when condition="governance-drifted">
+      <use-skill ref="governance-drift"/>
+    </when>
+  </phase>
+  <phase id="correction" state="implementing">
+    <use-skill ref="implementation"/>
+    <execute/>
+  </phase>
+  <phase id="reverification" state="verifying">
+    <emit event="task.verify"/>
+    <use-skill ref="verification"/>
+    <retry max="3" on="verification-failed">
+      <recover policy="policy.recovery">Fix the cause, then verify again.</recover>
+    </retry>
+    <gate ref="task.verification"/>
+  </phase>
+  <phase id="confirmation" state="verified">
+    <gate ref="task.definition-of-done"/>
+    <checkpoint/>
+  </phase>
+</workflow>

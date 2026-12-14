@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.security" version="1.0" scope="onboarding" domain="security">
+  <title>Security</title>
+  <description>Which security analyses block a demand and who decides about what they find. Discovery finds the scanners. These questions decide how strict the project is.</description>
+
+  <question id="GOV-SEC-001" policy="security.static-analysis.required" severity="high" persistence="repository" authority="owner">
+    <title>Should static security analysis block a demand?</title>
+    <context>Static analysis finds injection, unsafe deserialization and similar defects in the code a demand wrote. When it blocks, a finding at or above the blocking severity is fixed before delivery. When it is off, the same findings appear in the pipeline or in production.</context>
+    <discovery>
+      <inspect>security.static-analysis</inspect>
+      <inspect>security.scanner-configuration</inspect>
+      <inspect>ci.security</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="block" value="true">
+        <label>Run it and block on findings</label>
+        <benefit>Vulnerabilities are fixed by the demand that introduced them.</benefit>
+        <trade-off>Demand verification takes longer and false positives need handling.</trade-off>
+      </option>
+      <option id="off" value="false">
+        <label>Do not run it as a control</label>
+        <benefit>Nothing to configure.</benefit>
+        <trade-off>Findings reach the pipeline, review or production.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="block">Recommended when the project or its pipeline already runs a scanner. Without one, choose off and record the gap, or provision a scanner first.</recommendation>
+    <impact>
+      <policy-ref>security.static-analysis.required</policy-ref>
+      <policy-ref>security.vulnerabilities.blocking-severity</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-SEC-003" when-option="block"/>
+      <question-ref id="GOV-SEC-004" when-option="block"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-SEC-002" policy="dependencies.vulnerability-scan.required" severity="high" persistence="repository" authority="owner">
+    <title>Should known vulnerabilities in dependencies block a demand?</title>
+    <context>Most of a product is code written by other people. A scan compares the dependencies with public advisories. It reports what the demand added and what was already there, and the two are treated differently.</context>
+    <discovery>
+      <inspect>security.dependency-scan</inspect>
+      <inspect>dependencies.lockfiles</inspect>
+      <inspect>ci.security</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="block" value="true">
+        <label>Scan and block on findings</label>
+        <benefit>No demand adds a dependency with a known vulnerability.</benefit>
+        <trade-off>A new advisory can block a demand that did not touch the dependency, depending on the next answers.</trade-off>
+      </option>
+      <option id="off" value="false">
+        <label>Do not scan as a control</label>
+        <benefit>Nothing to configure.</benefit>
+        <trade-off>Vulnerable versions are delivered until another process notices.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="block">Recommended when a scanner is available for the package manager of the project. Without one, choose off and record the gap.</recommendation>
+    <impact>
+      <policy-ref>dependencies.vulnerability-scan.required</policy-ref>
+      <policy-ref>security.vulnerabilities.pre-existing</policy-ref>
+      <policy-ref>dependencies.update.automatic</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-SEC-003" when-option="block"/>
+      <question-ref id="GOV-SEC-004" when-option="block"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-SEC-003" policy="security.vulnerabilities.blocking-severity" severity="high" persistence="repository" authority="owner">
+    <title>From which severity does a new vulnerability block delivery?</title>
+    <context>Scanners grade findings from low to critical. Findings below the chosen severity are recorded and delivery continues. A strict level protects more and stops more demands on findings that are hard to exploit.</context>
+    <discovery>
+      <inspect>security.scanner-configuration</inspect>
+      <inspect>security.policy-document</inspect>
+      <inspect>ci.security</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="high" value="high">
+        <label>High and critical</label>
+        <benefit>What is likely to be exploited is fixed before delivery.</benefit>
+        <trade-off>Medium findings are delivered and wait in the record.</trade-off>
+      </option>
+      <option id="critical" value="critical">
+        <label>Critical only</label>
+        <benefit>Demands are rarely blocked.</benefit>
+        <trade-off>High severity findings are delivered.</trade-off>
+      </option>
+      <option id="medium" value="medium">
+        <label>Medium and above</label>
+        <benefit>Little known risk is delivered.</benefit>
+        <trade-off>More demands stop on findings with low real exposure.</trade-off>
+      </option>
+      <option id="low" value="low">
+        <label>Every finding</label>
+        <benefit>Nothing known is delivered.</benefit>
+        <trade-off>Noise blocks work, and pressure to suppress findings grows.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="high">Block on high and critical. Lower findings stay visible in the record of every demand.</recommendation>
+    <impact>
+      <policy-ref>security.vulnerabilities.blocking-severity</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-SEC-004" policy="security.vulnerabilities.pre-existing" severity="medium" persistence="repository" authority="owner">
+    <title>What happens with a vulnerability that existed before the demand?</title>
+    <context>The first scan of an existing project usually finds old vulnerabilities. The demand did not introduce them. Blocking on them stops unrelated work. Ignoring them leaves known risk without an owner.</context>
+    <discovery>
+      <inspect>security.baseline</inspect>
+      <inspect>security.dependency-scan</inspect>
+      <inspect>project.issue-tracker</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="record" value="record">
+        <label>Record it with its exposure</label>
+        <benefit>Unrelated demands are delivered, and the risk is written down.</benefit>
+        <trade-off>The vulnerability stays until someone opens a demand for it.</trade-off>
+      </option>
+      <option id="fix-related" value="fix-related">
+        <label>Fix it when the demand touches that code or dependency</label>
+        <benefit>Old findings shrink with every demand that passes near them.</benefit>
+        <trade-off>Some demands grow beyond what was asked.</trade-off>
+      </option>
+      <option id="block" value="block">
+        <label>Block the demand</label>
+        <benefit>Nothing is delivered on top of a known serious vulnerability.</benefit>
+        <trade-off>All work stops until old findings are fixed or accepted.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="record">Recommended for a project with many old findings. With a clean baseline, choose block to keep it clean.</recommendation>
+    <impact>
+      <policy-ref>security.vulnerabilities.pre-existing</policy-ref>
+      <policy-ref>engineering.technical-debt.handling</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-SEC-005" policy="security.risk-acceptance.authority" severity="high" persistence="repository" authority="owner">
+    <title>Who may accept a security risk instead of fixing it?</title>
+    <context>Some findings cannot be fixed now: no patched version exists, or the fix breaks a contract. Somebody then accepts the risk, with a reason and an expiry date. The agent records that decision and never takes it.</context>
+    <discovery>
+      <inspect>security.policy-document</inspect>
+      <inspect>project.code-owners</inspect>
+      <inspect>project.maintainers</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner" value="owner">
+        <label>The owner of the project</label>
+        <benefit>One person, known to the agent, answers quickly.</benefit>
+        <trade-off>The owner carries decisions that may need security expertise.</trade-off>
+      </option>
+      <option id="maintainer" value="maintainer">
+        <label>A maintainer named by the owner</label>
+        <benefit>The decision sits with whoever knows the affected code.</benefit>
+        <trade-off>The demand waits for a person outside the session.</trade-off>
+      </option>
+      <option id="organization" value="organization">
+        <label>The security authority of the organization</label>
+        <benefit>Risk is accepted by those accountable for it.</benefit>
+        <trade-off>The slowest path. Blocked demands wait for another team.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="owner">Recommended for a single owner or a small team. In an organization with a security team, choose organization.</recommendation>
+    <impact>
+      <policy-ref>security.risk-acceptance.authority</policy-ref>
+      <policy-ref>security.risk-acceptance.expiration-required</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-SEC-006" policy="security.false-positives.handling" severity="medium" persistence="repository" authority="owner">
+    <title>What should the agent do with a finding it judges to be a false positive?</title>
+    <context>Scanners report findings that are not exploitable in their context. Suppressing one hides it from every later scan. If the judgement was wrong, a real vulnerability is hidden with it.</context>
+    <discovery>
+      <inspect>security.scanner-configuration</inspect>
+      <inspect>security.suppressions</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="ask" value="ask">
+        <label>Present the evidence and wait</label>
+        <benefit>No finding disappears without a person agreeing.</benefit>
+        <trade-off>A noisy scanner interrupts demands.</trade-off>
+      </option>
+      <option id="record-and-suppress" value="record-and-suppress">
+        <label>Suppress that single finding and record why</label>
+        <benefit>Demands are not interrupted by scanner noise.</benefit>
+        <trade-off>A wrong judgement hides a real vulnerability until someone reviews the record.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="ask">Present and wait. When the same false positive returns often, fix the scanner rule once instead of suppressing each case.</recommendation>
+    <impact>
+      <policy-ref>security.false-positives.handling</policy-ref>
+      <policy-ref>security.risk-acceptance.authority</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

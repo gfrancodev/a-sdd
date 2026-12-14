@@ -1,0 +1,1837 @@
+{
+ "transitions": [
+  {
+   "sequence": 112,
+   "entity": "task",
+   "id": "TASK-008",
+   "from": "ready",
+   "to": "blocked",
+   "transition": "block",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:07Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 111,
+   "entity": "task",
+   "id": "TASK-007",
+   "from": "verifying",
+   "to": "rework-required",
+   "transition": "fail-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:51:07Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 110,
+   "entity": "task",
+   "id": "TASK-007",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:07Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 109,
+   "entity": "task",
+   "id": "TASK-007",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:07Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 108,
+   "entity": "task",
+   "id": "TASK-007",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:07Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 107,
+   "entity": "task",
+   "id": "TASK-007",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:06Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 106,
+   "entity": "task",
+   "id": "TASK-010",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:06Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 105,
+   "entity": "task",
+   "id": "TASK-010",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:06Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 104,
+   "entity": "task",
+   "id": "TASK-010",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:06Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 103,
+   "entity": "task",
+   "id": "TASK-014",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:06Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 102,
+   "entity": "task",
+   "id": "TASK-014",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:06Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 101,
+   "entity": "task",
+   "id": "TASK-014",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:05Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 100,
+   "entity": "task",
+   "id": "TASK-013",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:05Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 99,
+   "entity": "task",
+   "id": "TASK-013",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:05Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 98,
+   "entity": "task",
+   "id": "TASK-013",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:51:05Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 97,
+   "entity": "task",
+   "id": "TASK-012",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:55Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 96,
+   "entity": "task",
+   "id": "TASK-012",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:54Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 95,
+   "entity": "task",
+   "id": "TASK-012",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:54Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 94,
+   "entity": "task",
+   "id": "TASK-012",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:54Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 93,
+   "entity": "task",
+   "id": "TASK-012",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:54Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 92,
+   "entity": "task",
+   "id": "TASK-014",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:39Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 91,
+   "entity": "task",
+   "id": "TASK-013",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:39Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 90,
+   "entity": "task",
+   "id": "TASK-012",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:39Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 89,
+   "entity": "task",
+   "id": "TASK-011",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:39Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 88,
+   "entity": "task",
+   "id": "TASK-011",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:39Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 87,
+   "entity": "task",
+   "id": "TASK-011",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:38Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 86,
+   "entity": "task",
+   "id": "TASK-011",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:38Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 85,
+   "entity": "task",
+   "id": "TASK-011",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:38Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 84,
+   "entity": "task",
+   "id": "TASK-011",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:38Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 83,
+   "entity": "task",
+   "id": "TASK-010",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:38Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 82,
+   "entity": "task",
+   "id": "TASK-005",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:38Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 81,
+   "entity": "task",
+   "id": "TASK-005",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:37Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 80,
+   "entity": "task",
+   "id": "TASK-005",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:37Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 79,
+   "entity": "task",
+   "id": "TASK-005",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:37Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 78,
+   "entity": "task",
+   "id": "TASK-005",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:37Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 77,
+   "entity": "task",
+   "id": "TASK-005",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:37Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 76,
+   "entity": "task",
+   "id": "TASK-005",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:37Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 75,
+   "entity": "task",
+   "id": "TASK-004",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:36Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 74,
+   "entity": "task",
+   "id": "TASK-004",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:36Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 73,
+   "entity": "task",
+   "id": "TASK-004",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:36Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 72,
+   "entity": "task",
+   "id": "TASK-004",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:36Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 71,
+   "entity": "task",
+   "id": "TASK-004",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:36Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 70,
+   "entity": "task",
+   "id": "TASK-004",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:36Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 69,
+   "entity": "task",
+   "id": "TASK-007",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:06Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 68,
+   "entity": "task",
+   "id": "TASK-006",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:05Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 67,
+   "entity": "task",
+   "id": "TASK-006",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:05Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 66,
+   "entity": "task",
+   "id": "TASK-006",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:05Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 65,
+   "entity": "task",
+   "id": "TASK-006",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:04Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 64,
+   "entity": "task",
+   "id": "TASK-006",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:04Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 63,
+   "entity": "task",
+   "id": "TASK-006",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:04Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 62,
+   "entity": "task",
+   "id": "TASK-003",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:03Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 61,
+   "entity": "task",
+   "id": "TASK-003",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:03Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 60,
+   "entity": "task",
+   "id": "TASK-003",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 59,
+   "entity": "task",
+   "id": "TASK-003",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 58,
+   "entity": "task",
+   "id": "TASK-003",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 57,
+   "entity": "task",
+   "id": "TASK-003",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 56,
+   "entity": "task",
+   "id": "TASK-011",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 55,
+   "entity": "task",
+   "id": "TASK-009",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 54,
+   "entity": "task",
+   "id": "TASK-008",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 53,
+   "entity": "task",
+   "id": "TASK-006",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 52,
+   "entity": "task",
+   "id": "TASK-004",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:02Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 51,
+   "entity": "task",
+   "id": "TASK-003",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:50:01Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 50,
+   "entity": "task",
+   "id": "TASK-002",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:51Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 49,
+   "entity": "task",
+   "id": "TASK-002",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:49:51Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 48,
+   "entity": "task",
+   "id": "TASK-002",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:50Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 47,
+   "entity": "task",
+   "id": "TASK-002",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:50Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 46,
+   "entity": "task",
+   "id": "TASK-002",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:50Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 45,
+   "entity": "task",
+   "id": "TASK-002",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:50Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 44,
+   "entity": "task",
+   "id": "TASK-002",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:49:50Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 43,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:50Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 42,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:49:49Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 41,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:49Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 40,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "specified",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:31Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 39,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "specifying",
+   "to": "specified",
+   "transition": "finish-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:49:31Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 38,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "ready",
+   "to": "specifying",
+   "transition": "start-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:48:51Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 37,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:48:45Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 36,
+   "entity": "demand",
+   "id": "DEMAND-004",
+   "from": "specification",
+   "to": "execution",
+   "transition": "begin-execution",
+   "actor": "agent",
+   "at": "2026-12-14T12:48:44Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 35,
+   "entity": "demand",
+   "id": "DEMAND-004",
+   "from": "refinement",
+   "to": "specification",
+   "transition": "begin-specification",
+   "actor": "agent",
+   "at": "2026-12-14T12:48:27Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 34,
+   "entity": "demand",
+   "id": "DEMAND-004",
+   "from": "planning",
+   "to": "refinement",
+   "transition": "begin-refinement",
+   "actor": "agent",
+   "at": "2026-12-14T12:48:17Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 33,
+   "entity": "demand",
+   "id": "DEMAND-004",
+   "from": "understanding",
+   "to": "planning",
+   "transition": "begin-planning",
+   "actor": "agent",
+   "at": "2026-12-14T12:48:10Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 32,
+   "entity": "demand",
+   "id": "DEMAND-004",
+   "from": "classified",
+   "to": "understanding",
+   "transition": "begin-understanding",
+   "actor": "agent",
+   "at": "2026-12-14T12:48:04Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 31,
+   "entity": "demand",
+   "id": "DEMAND-004",
+   "from": "created",
+   "to": "classified",
+   "transition": "classify",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:58Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 30,
+   "entity": "demand",
+   "id": "DEMAND-004",
+   "from": "",
+   "to": "created",
+   "transition": "create",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:58Z",
+   "demand": "DEMAND-004"
+  },
+  {
+   "sequence": 29,
+   "entity": "demand",
+   "id": "DEMAND-003",
+   "from": "planning",
+   "to": "blocked",
+   "transition": "block",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:57Z",
+   "demand": "DEMAND-003"
+  },
+  {
+   "sequence": 28,
+   "entity": "demand",
+   "id": "DEMAND-003",
+   "from": "classified",
+   "to": "planning",
+   "transition": "begin-planning",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:24Z",
+   "demand": "DEMAND-003"
+  },
+  {
+   "sequence": 27,
+   "entity": "demand",
+   "id": "DEMAND-003",
+   "from": "created",
+   "to": "classified",
+   "transition": "classify",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:20Z",
+   "demand": "DEMAND-003"
+  },
+  {
+   "sequence": 26,
+   "entity": "demand",
+   "id": "DEMAND-003",
+   "from": "",
+   "to": "created",
+   "transition": "create",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:20Z",
+   "demand": "DEMAND-003"
+  },
+  {
+   "sequence": 25,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "verifying",
+   "to": "rework-required",
+   "transition": "fail-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:47:11Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 24,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:10Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 23,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "rework-required",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:47:08Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 22,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "verifying",
+   "to": "rework-required",
+   "transition": "fail-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:46:52Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 21,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:51Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 20,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "ready",
+   "to": "implementing",
+   "transition": "start-direct-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:51Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 19,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:46:51Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 18,
+   "entity": "demand",
+   "id": "DEMAND-002",
+   "from": "classified",
+   "to": "execution",
+   "transition": "begin-direct-execution",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:51Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 17,
+   "entity": "demand",
+   "id": "DEMAND-002",
+   "from": "created",
+   "to": "classified",
+   "transition": "classify",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:51Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 16,
+   "entity": "demand",
+   "id": "DEMAND-002",
+   "from": "",
+   "to": "created",
+   "transition": "create",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:51Z",
+   "demand": "DEMAND-002"
+  },
+  {
+   "sequence": 15,
+   "entity": "delivery",
+   "id": "DEMAND-001",
+   "from": "implemented",
+   "to": "verified",
+   "transition": "mark-verified",
+   "actor": "runtime",
+   "at": "2026-12-14T12:46:27Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 14,
+   "entity": "delivery",
+   "id": "DEMAND-001",
+   "from": "",
+   "to": "implemented",
+   "transition": "mark-implemented",
+   "actor": "runtime",
+   "at": "2026-12-14T12:46:27Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 13,
+   "entity": "demand",
+   "id": "DEMAND-001",
+   "from": "verification",
+   "to": "delivery",
+   "transition": "begin-delivery",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:27Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 12,
+   "entity": "demand",
+   "id": "DEMAND-001",
+   "from": "execution",
+   "to": "verification",
+   "transition": "begin-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:22Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 11,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "verified",
+   "to": "completed",
+   "transition": "complete",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:09Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 10,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "verifying",
+   "to": "verified",
+   "transition": "pass-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:46:09Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 9,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:09Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 8,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "rework-required",
+   "to": "implementing",
+   "transition": "start-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:09Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 7,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "verifying",
+   "to": "rework-required",
+   "transition": "fail-verification",
+   "actor": "runtime",
+   "at": "2026-12-14T12:46:02Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 6,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "implementing",
+   "to": "verifying",
+   "transition": "start-verification",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:02Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 5,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "ready",
+   "to": "implementing",
+   "transition": "start-direct-implementation",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:02Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 4,
+   "entity": "task",
+   "id": "TASK-001",
+   "from": "",
+   "to": "ready",
+   "transition": "make-ready",
+   "actor": "runtime",
+   "at": "2026-12-14T12:46:02Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 3,
+   "entity": "demand",
+   "id": "DEMAND-001",
+   "from": "classified",
+   "to": "execution",
+   "transition": "begin-direct-execution",
+   "actor": "agent",
+   "at": "2026-12-14T12:46:02Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 2,
+   "entity": "demand",
+   "id": "DEMAND-001",
+   "from": "created",
+   "to": "classified",
+   "transition": "classify",
+   "actor": "agent",
+   "at": "2026-12-14T12:45:54Z",
+   "demand": "DEMAND-001"
+  },
+  {
+   "sequence": 1,
+   "entity": "demand",
+   "id": "DEMAND-001",
+   "from": "",
+   "to": "created",
+   "transition": "create",
+   "actor": "agent",
+   "at": "2026-12-14T12:45:54Z",
+   "demand": "DEMAND-001"
+  }
+ ],
+ "events": [
+  {
+   "sequence": 88,
+   "event": "usage.recorded",
+   "demand": "DEMAND-004",
+   "task": "TASK-010",
+   "at": "2026-12-14T12:51:08Z"
+  },
+  {
+   "sequence": 87,
+   "event": "usage.recorded",
+   "demand": "DEMAND-004",
+   "task": "TASK-013",
+   "at": "2026-12-14T12:51:07Z"
+  },
+  {
+   "sequence": 86,
+   "event": "task.blocked",
+   "demand": "DEMAND-004",
+   "task": "TASK-008",
+   "at": "2026-12-14T12:51:07Z"
+  },
+  {
+   "sequence": 85,
+   "event": "task.verification.failed",
+   "demand": "DEMAND-004",
+   "task": "TASK-007",
+   "at": "2026-12-14T12:51:07Z"
+  },
+  {
+   "sequence": 84,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-007",
+   "at": "2026-12-14T12:51:07Z"
+  },
+  {
+   "sequence": 83,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-007",
+   "at": "2026-12-14T12:51:07Z"
+  },
+  {
+   "sequence": 82,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-007",
+   "at": "2026-12-14T12:51:07Z"
+  },
+  {
+   "sequence": 81,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-010",
+   "at": "2026-12-14T12:51:06Z"
+  },
+  {
+   "sequence": 80,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-014",
+   "at": "2026-12-14T12:51:06Z"
+  },
+  {
+   "sequence": 79,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-013",
+   "at": "2026-12-14T12:51:05Z"
+  },
+  {
+   "sequence": 78,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-012",
+   "at": "2026-12-14T12:50:55Z"
+  },
+  {
+   "sequence": 77,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-012",
+   "at": "2026-12-14T12:50:54Z"
+  },
+  {
+   "sequence": 76,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-012",
+   "at": "2026-12-14T12:50:54Z"
+  },
+  {
+   "sequence": 75,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-012",
+   "at": "2026-12-14T12:50:54Z"
+  },
+  {
+   "sequence": 74,
+   "event": "usage.recorded",
+   "demand": "DEMAND-004",
+   "task": "TASK-005",
+   "at": "2026-12-14T12:50:39Z"
+  },
+  {
+   "sequence": 73,
+   "event": "task.completed",
+   "demand": "DEMAND-004",
+   "task": "TASK-011",
+   "at": "2026-12-14T12:50:39Z"
+  },
+  {
+   "sequence": 72,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-011",
+   "at": "2026-12-14T12:50:39Z"
+  },
+  {
+   "sequence": 71,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-011",
+   "at": "2026-12-14T12:50:38Z"
+  },
+  {
+   "sequence": 70,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-011",
+   "at": "2026-12-14T12:50:38Z"
+  },
+  {
+   "sequence": 69,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-011",
+   "at": "2026-12-14T12:50:38Z"
+  },
+  {
+   "sequence": 68,
+   "event": "task.completed",
+   "demand": "DEMAND-004",
+   "task": "TASK-005",
+   "at": "2026-12-14T12:50:38Z"
+  },
+  {
+   "sequence": 67,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-005",
+   "at": "2026-12-14T12:50:37Z"
+  },
+  {
+   "sequence": 66,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-005",
+   "at": "2026-12-14T12:50:37Z"
+  },
+  {
+   "sequence": 65,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-005",
+   "at": "2026-12-14T12:50:37Z"
+  },
+  {
+   "sequence": 64,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-005",
+   "at": "2026-12-14T12:50:37Z"
+  },
+  {
+   "sequence": 63,
+   "event": "task.completed",
+   "demand": "DEMAND-004",
+   "task": "TASK-004",
+   "at": "2026-12-14T12:50:36Z"
+  },
+  {
+   "sequence": 62,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-004",
+   "at": "2026-12-14T12:50:36Z"
+  },
+  {
+   "sequence": 61,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-004",
+   "at": "2026-12-14T12:50:36Z"
+  },
+  {
+   "sequence": 60,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-004",
+   "at": "2026-12-14T12:50:36Z"
+  },
+  {
+   "sequence": 59,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-004",
+   "at": "2026-12-14T12:50:36Z"
+  },
+  {
+   "sequence": 58,
+   "event": "usage.recorded",
+   "demand": "DEMAND-004",
+   "task": "TASK-011",
+   "at": "2026-12-14T12:50:06Z"
+  },
+  {
+   "sequence": 57,
+   "event": "task.completed",
+   "demand": "DEMAND-004",
+   "task": "TASK-006",
+   "at": "2026-12-14T12:50:05Z"
+  },
+  {
+   "sequence": 56,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-006",
+   "at": "2026-12-14T12:50:05Z"
+  },
+  {
+   "sequence": 55,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-006",
+   "at": "2026-12-14T12:50:05Z"
+  },
+  {
+   "sequence": 54,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-006",
+   "at": "2026-12-14T12:50:05Z"
+  },
+  {
+   "sequence": 53,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-006",
+   "at": "2026-12-14T12:50:04Z"
+  },
+  {
+   "sequence": 52,
+   "event": "usage.recorded",
+   "demand": "DEMAND-004",
+   "task": "TASK-004",
+   "at": "2026-12-14T12:50:03Z"
+  },
+  {
+   "sequence": 51,
+   "event": "usage.recorded",
+   "demand": "DEMAND-004",
+   "task": "TASK-003",
+   "at": "2026-12-14T12:50:03Z"
+  },
+  {
+   "sequence": 50,
+   "event": "task.completed",
+   "demand": "DEMAND-004",
+   "task": "TASK-003",
+   "at": "2026-12-14T12:50:03Z"
+  },
+  {
+   "sequence": 49,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-003",
+   "at": "2026-12-14T12:50:03Z"
+  },
+  {
+   "sequence": 48,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-003",
+   "at": "2026-12-14T12:50:02Z"
+  },
+  {
+   "sequence": 47,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-003",
+   "at": "2026-12-14T12:50:02Z"
+  },
+  {
+   "sequence": 46,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-003",
+   "at": "2026-12-14T12:50:02Z"
+  },
+  {
+   "sequence": 45,
+   "event": "task.completed",
+   "demand": "DEMAND-004",
+   "task": "TASK-002",
+   "at": "2026-12-14T12:49:51Z"
+  },
+  {
+   "sequence": 44,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-002",
+   "at": "2026-12-14T12:49:51Z"
+  },
+  {
+   "sequence": 43,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-002",
+   "at": "2026-12-14T12:49:50Z"
+  },
+  {
+   "sequence": 42,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-002",
+   "at": "2026-12-14T12:49:50Z"
+  },
+  {
+   "sequence": 41,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-002",
+   "at": "2026-12-14T12:49:50Z"
+  },
+  {
+   "sequence": 40,
+   "event": "task.completed",
+   "demand": "DEMAND-004",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:49:50Z"
+  },
+  {
+   "sequence": 39,
+   "event": "task.verified",
+   "demand": "DEMAND-004",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:49:50Z"
+  },
+  {
+   "sequence": 38,
+   "event": "task.verify",
+   "demand": "DEMAND-004",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:49:49Z"
+  },
+  {
+   "sequence": 37,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:49:49Z"
+  },
+  {
+   "sequence": 36,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-004",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:49:31Z"
+  },
+  {
+   "sequence": 35,
+   "event": "demand.started",
+   "demand": "DEMAND-004",
+   "at": "2026-12-14T12:48:45Z"
+  },
+  {
+   "sequence": 34,
+   "event": "demand.classified",
+   "demand": "DEMAND-004",
+   "at": "2026-12-14T12:47:58Z"
+  },
+  {
+   "sequence": 33,
+   "event": "demand.received",
+   "demand": "DEMAND-004",
+   "at": "2026-12-14T12:47:58Z"
+  },
+  {
+   "sequence": 32,
+   "event": "demand.blocked",
+   "demand": "DEMAND-003",
+   "at": "2026-12-14T12:47:58Z"
+  },
+  {
+   "sequence": 31,
+   "event": "demand.classified",
+   "demand": "DEMAND-003",
+   "at": "2026-12-14T12:47:20Z"
+  },
+  {
+   "sequence": 30,
+   "event": "demand.received",
+   "demand": "DEMAND-003",
+   "at": "2026-12-14T12:47:20Z"
+  },
+  {
+   "sequence": 29,
+   "event": "usage.recorded",
+   "demand": "DEMAND-002",
+   "at": "2026-12-14T12:47:12Z"
+  },
+  {
+   "sequence": 28,
+   "event": "task.verification.failed",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:47:11Z"
+  },
+  {
+   "sequence": 27,
+   "event": "task.verify",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:47:10Z"
+  },
+  {
+   "sequence": 26,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:47:10Z"
+  },
+  {
+   "sequence": 25,
+   "event": "usage.recorded",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:47:10Z"
+  },
+  {
+   "sequence": 24,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:47:08Z"
+  },
+  {
+   "sequence": 23,
+   "event": "task.verification.failed",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:52Z"
+  },
+  {
+   "sequence": 22,
+   "event": "task.verify",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:51Z"
+  },
+  {
+   "sequence": 21,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:51Z"
+  },
+  {
+   "sequence": 20,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-002",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:51Z"
+  },
+  {
+   "sequence": 19,
+   "event": "demand.started",
+   "demand": "DEMAND-002",
+   "at": "2026-12-14T12:46:51Z"
+  },
+  {
+   "sequence": 18,
+   "event": "demand.classified",
+   "demand": "DEMAND-002",
+   "at": "2026-12-14T12:46:51Z"
+  },
+  {
+   "sequence": 17,
+   "event": "demand.received",
+   "demand": "DEMAND-002",
+   "at": "2026-12-14T12:46:51Z"
+  },
+  {
+   "sequence": 16,
+   "event": "demand.verified",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T12:46:27Z"
+  },
+  {
+   "sequence": 15,
+   "event": "usage.recorded",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T12:46:27Z"
+  },
+  {
+   "sequence": 14,
+   "event": "demand.verify",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T12:46:27Z"
+  },
+  {
+   "sequence": 13,
+   "event": "demand.verify",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T12:46:22Z"
+  },
+  {
+   "sequence": 12,
+   "event": "task.completed",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:09Z"
+  },
+  {
+   "sequence": 11,
+   "event": "task.verified",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:09Z"
+  },
+  {
+   "sequence": 10,
+   "event": "task.verify",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:09Z"
+  },
+  {
+   "sequence": 9,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:09Z"
+  },
+  {
+   "sequence": 8,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:09Z"
+  },
+  {
+   "sequence": 7,
+   "event": "task.verification.failed",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:02Z"
+  },
+  {
+   "sequence": 6,
+   "event": "task.verify",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:02Z"
+  },
+  {
+   "sequence": 5,
+   "event": "task.after-implementation",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:02Z"
+  },
+  {
+   "sequence": 4,
+   "event": "task.before-implementation",
+   "demand": "DEMAND-001",
+   "task": "TASK-001",
+   "at": "2026-12-14T12:46:02Z"
+  },
+  {
+   "sequence": 3,
+   "event": "demand.started",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T12:46:02Z"
+  },
+  {
+   "sequence": 2,
+   "event": "demand.classified",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T12:45:54Z"
+  },
+  {
+   "sequence": 1,
+   "event": "demand.received",
+   "demand": "DEMAND-001",
+   "at": "2026-12-14T12:45:54Z"
+  }
+ ]
+}

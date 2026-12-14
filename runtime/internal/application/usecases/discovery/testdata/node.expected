@@ -1,0 +1,19 @@
+
++node-test-script +node-test-script-pnpm +node-test-unit-script-pnpm +node-test-coverage-script-pnpm -node-coverage-script
++node-lint-script-pnpm -node-lint-script-writes +node-format-check-script-pnpm -node-format-script-pnpm -node-format-script
++node-format-script-writes +node-typecheck-script-pnpm -node-type-check-script +node-build-script-pnpm -node-test-script-yarn -node-test-script-bun
++vitest-configuration +vitest +coverage-threshold-vitest -coverage-threshold-jest +playwright -cypress -jest-configuration
++eslint-configuration +eslint +prettier-configuration +prettier +typescript-configuration +typescript-compiler -biome-configuration
++framework-nextjs +framework-react -framework-vue -framework-angular +stack-javascript +stack-typescript -stack-go -stack-python
++lockfile-pnpm -lockfile-npm +workspace-pnpm +workspace-node -workspace-turborepo
++git-repository -git-linked-worktree +git-remote-origin +git-provider-github +git-provider-github-files -git-provider-gitlab -git-provider-bitbucket -git-provider-azure-devops
++github-pull-requests +github-pull-requests-files -gitlab-merge-requests +default-branch-main -default-branch-master +branch-naming-type-prefix -branching-gitflow -commit-signing
++commitlint-configuration +commit-convention-conventional -commit-convention-gitmoji +commit-message-hook-husky -commit-message-hook-lefthook
++git-hooks-husky +git-hooks-lint-staged -git-hooks-lefthook -git-hooks-pre-commit +code-owners +pull-request-template +contribution-guide
++ci-github-actions +ci-github-actions-lint +ci-github-actions-test +ci-github-actions-security -ci-gitlab-ci -ci-jenkins
++codeql +dependabot -renovate +gitleaks-configuration +secret-scan-git-hook -semgrep-configuration +secret-injection-environment-file
++project-instructions-agents-md +project-instructions-claude-code +project-instructions-cursor -project-instructions-copilot
++project-agents-claude-code -project-agents-codex +project-skills-claude-code -project-skills-shared-agents-directory +project-mcp-shared-file -project-mcp-cursor
++container-dockerfile +container-compose +trivy-infrastructure +editorconfig +git-ignore-rules +documentation-readme
++make-test-target +make-lint-target +make-build-target +make-fmt-check-target +make-test-unit-target -make-coverage-target -make-typecheck-target +tooling-make -tooling-just
++pnpm-audit -npm-audit +bootstrap-pnpm -bootstrap-npm -bootstrap-yarn -go-test -cargo-test -pytest +trivy-dependencies +osv-scanner-dependencies

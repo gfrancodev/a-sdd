@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow id="bootstrap" version="1.0" entity="project" enters-from="uninitialized">
+  <description>First contact with a machine, a harness and a project: recognize what exists, diagnose the environment, resolve governance gaps and make the project ready.</description>
+  <applicability condition="bootstrap-required"/>
+  <phase id="discovery" state="discovering">
+    <use-skill ref="bootstrap"/>
+    <use-skill ref="environment-discovery"/>
+    <use-skill ref="harness-discovery"/>
+    <use-skill ref="project-discovery"/>
+    <use-skill ref="workspace-discovery"/>
+    <use-skill ref="capability-discovery"/>
+    <use-skill ref="doctor"/>
+    <gate ref="environment.ready"/>
+  </phase>
+  <phase id="configuration" state="configuring">
+    <use-skill ref="governance-reconciliation"/>
+    <when condition="critical-governance-gap">
+      <use-skill ref="governance-refinement"/>
+      <question ref="governance-gaps"/>
+    </when>
+    <use-skill ref="hook-reconciliation"/>
+    <persist artifact="project-governance"/>
+    <gate ref="governance.ready"/>
+  </phase>
+  <phase id="readiness" state="ready">
+    <use-skill ref="agent-discovery"/>
+    <use-skill ref="skill-discovery"/>
+    <checkpoint/>
+  </phase>
+</workflow>

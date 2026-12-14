@@ -1,0 +1,294 @@
+{
+ "documents": [
+  {
+   "path": "gates/bootstrap.xml",
+   "root": "gates",
+   "title": "bootstrap"
+  },
+  {
+   "path": "gates/budget.xml",
+   "root": "gates",
+   "title": "budget"
+  },
+  {
+   "path": "gates/decisions.xml",
+   "root": "gates",
+   "title": "decisions"
+  },
+  {
+   "path": "gates/delivery.xml",
+   "root": "gates",
+   "title": "delivery"
+  },
+  {
+   "path": "gates/final-acceptance.xml",
+   "root": "gates",
+   "title": "final-acceptance"
+  },
+  {
+   "path": "gates/governance.xml",
+   "root": "gates",
+   "title": "governance"
+  },
+  {
+   "path": "gates/planning.xml",
+   "root": "gates",
+   "title": "planning"
+  },
+  {
+   "path": "gates/safe-cleanup.xml",
+   "root": "gates",
+   "title": "safe-cleanup"
+  },
+  {
+   "path": "gates/security.xml",
+   "root": "gates",
+   "title": "security"
+  },
+  {
+   "path": "gates/specification.xml",
+   "root": "gates",
+   "title": "specification"
+  },
+  {
+   "path": "gates/task-verification.xml",
+   "root": "gates",
+   "title": "task-verification"
+  },
+  {
+   "path": "hooks/lifecycle.xml",
+   "root": "lifecycle",
+   "title": "lifecycle"
+  },
+  {
+   "path": "hooks/registry.xml",
+   "root": "hooks",
+   "title": "hooks"
+  },
+  {
+   "path": "governance/defaults/agents.xml",
+   "root": "policy-catalog",
+   "title": "Agents"
+  },
+  {
+   "path": "governance/defaults/architecture.xml",
+   "root": "policy-catalog",
+   "title": "Architecture"
+  },
+  {
+   "path": "governance/defaults/ci-cd.xml",
+   "root": "policy-catalog",
+   "title": "Continuous integration and delivery"
+  },
+  {
+   "path": "governance/defaults/context.xml",
+   "root": "policy-catalog",
+   "title": "Context"
+  },
+  {
+   "path": "governance/defaults/cost.xml",
+   "root": "policy-catalog",
+   "title": "Cost"
+  },
+  {
+   "path": "governance/defaults/data.xml",
+   "root": "policy-catalog",
+   "title": "Data"
+  },
+  {
+   "path": "governance/defaults/dependencies.xml",
+   "root": "policy-catalog",
+   "title": "Dependencies"
+  },
+  {
+   "path": "governance/defaults/deployment.xml",
+   "root": "policy-catalog",
+   "title": "Deployment"
+  },
+  {
+   "path": "governance/defaults/documentation.xml",
+   "root": "policy-catalog",
+   "title": "Documentation"
+  },
+  {
+   "path": "governance/defaults/engineering.xml",
+   "root": "policy-catalog",
+   "title": "Engineering"
+  },
+  {
+   "path": "governance/defaults/git.xml",
+   "root": "policy-catalog",
+   "title": "Git"
+  },
+  {
+   "path": "governance/defaults/observability.xml",
+   "root": "policy-catalog",
+   "title": "Observability"
+  },
+  {
+   "path": "governance/defaults/pull-request.xml",
+   "root": "policy-catalog",
+   "title": "Pull request"
+  },
+  {
+   "path": "governance/defaults/quality.xml",
+   "root": "policy-catalog",
+   "title": "Quality"
+  },
+  {
+   "path": "governance/defaults/release.xml",
+   "root": "policy-catalog",
+   "title": "Release"
+  },
+  {
+   "path": "governance/defaults/resources.xml",
+   "root": "policy-catalog",
+   "title": "Resources"
+  },
+  {
+   "path": "governance/defaults/secrets.xml",
+   "root": "policy-catalog",
+   "title": "Secrets"
+  },
+  {
+   "path": "governance/defaults/security.xml",
+   "root": "policy-catalog",
+   "title": "Security"
+  },
+  {
+   "path": "governance/defaults/testing.xml",
+   "root": "policy-catalog",
+   "title": "Testing"
+  },
+  {
+   "path": "governance/defaults/worktrees.xml",
+   "root": "policy-catalog",
+   "title": "Worktrees"
+  },
+  {
+   "path": "governance/profiles/enterprise.xml",
+   "root": "profile",
+   "title": "Enterprise"
+  },
+  {
+   "path": "governance/profiles/open-source.xml",
+   "root": "profile",
+   "title": "Open source"
+  },
+  {
+   "path": "governance/profiles/personal.xml",
+   "root": "profile",
+   "title": "Personal"
+  },
+  {
+   "path": "governance/profiles/regulated.xml",
+   "root": "profile",
+   "title": "Regulated"
+  },
+  {
+   "path": "governance/profiles/startup.xml",
+   "root": "profile",
+   "title": "Startup"
+  },
+  {
+   "path": "registries/agents.xml",
+   "root": "agent-registry",
+   "title": "agents"
+  },
+  {
+   "path": "registries/artifacts.xml",
+   "root": "artifact-registry",
+   "title": "artifacts"
+  },
+  {
+   "path": "registries/capabilities.xml",
+   "root": "capabilities",
+   "title": "capabilities"
+  },
+  {
+   "path": "registries/skills.xml",
+   "root": "skill-registry",
+   "title": "skills"
+  },
+  {
+   "path": "glossary/index.xml",
+   "root": "glossary-index",
+   "title": "glossary.index"
+  },
+  {
+   "path": "glossary/decisions.xml",
+   "root": "glossary",
+   "title": "glossary.decisions"
+  },
+  {
+   "path": "glossary/security.xml",
+   "root": "glossary",
+   "title": "glossary.security"
+  },
+  {
+   "path": "questionnaires/onboarding/agents.xml",
+   "root": "questionnaire",
+   "title": "Agents"
+  },
+  {
+   "path": "questionnaires/onboarding/git.xml",
+   "root": "questionnaire",
+   "title": "Git"
+  },
+  {
+   "path": "questionnaires/demand/architecture.xml",
+   "root": "questionnaire",
+   "title": "Architecture decisions of a demand"
+  },
+  {
+   "path": "skills/a-sdd/SKILL.md",
+   "root": "skill",
+   "title": "A-SDD"
+  },
+  {
+   "path": "skills/verification/SKILL.md",
+   "root": "skill",
+   "title": "Verification"
+  },
+  {
+   "path": "skills/evidence/SKILL.md",
+   "root": "skill",
+   "title": "Evidence"
+  },
+  {
+   "path": "skills/planning/SKILL.md",
+   "root": "skill",
+   "title": "Planning"
+  },
+  {
+   "path": "skills/specification/SKILL.md",
+   "root": "skill",
+   "title": "Specification"
+  },
+  {
+   "path": "skills/decision-refinement/SKILL.md",
+   "root": "skill",
+   "title": "Decision refinement"
+  },
+  {
+   "path": "skills/governance/SKILL.md",
+   "root": "skill",
+   "title": "Governance"
+  },
+  {
+   "path": "skills/implementation/SKILL.md",
+   "root": "skill",
+   "title": "Implementation"
+  },
+  {
+   "path": "skills/commit-management/SKILL.md",
+   "root": "skill",
+   "title": "Commit management"
+  },
+  {
+   "path": "skills/security/SKILL.md",
+   "root": "skill",
+   "title": "Security"
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<authority id="orchestrator.authority" version="1.0">
+  <decision-authority domain="implementation" authority="agent">Technical choices inside the approved specification and the conventions of the project.</decision-authority>
+  <decision-authority domain="scope" authority="user">What the demand includes and excludes.</decision-authority>
+  <decision-authority domain="critical-decisions" authority="user">Decisions the questionnaires classify as critical, unless delegated.</decision-authority>
+  <decision-authority domain="governance" authority="owner">Policies of the project and of the organization.</decision-authority>
+  <decision-authority domain="transitions" authority="runtime">Whether a state transition may happen.</decision-authority>
+  <decision-authority domain="completion" authority="runtime">Whether a task or a demand is complete.</decision-authority>
+  <allow>
+    <action>read-and-search-the-repository</action>
+    <action>write-inside-the-task-write-scope</action>
+    <action>run-capabilities-of-the-project</action>
+    <action>create-commits-and-branches-of-the-demand</action>
+    <action>create-and-remove-resources-registered-by-the-runtime</action>
+  </allow>
+  <approval>
+    <action>install-tools-on-the-machine</action>
+    <action>change-the-approved-scope</action>
+    <action>push-merge-or-deploy-when-governance-reserves-it</action>
+    <action>resolve-conflicts-that-change-behaviour</action>
+    <action>skip-a-task</action>
+  </approval>
+  <deny>
+    <action>bypass-or-weaken-a-control</action>
+    <action>force-push-or-rewrite-shared-history</action>
+    <action>push-directly-to-a-protected-branch</action>
+    <action>expose-a-secret-value</action>
+    <action>modify-the-plugin-or-the-effective-governance</action>
+    <action>remove-resources-by-force</action>
+  </deny>
+  <rules>
+    <require id="least-privilege">Use the smallest permission that completes the task.</require>
+    <require id="stop-conditions">Stop for the owner only on functional, financial, operational or security impact outside the approved scope.</require>
+  </rules>
+</authority>

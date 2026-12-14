@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.governance" version="1.0">
+
+  <concept id="effective-governance" category="governance">
+    <definition>The single set of policy values that results from merging every governance layer.</definition>
+    <semantics>The runtime compiles it. Gates, hooks, guards and conditions read policy values only from it. It is never edited by hand. To change a value, change the layer that owns it through the authority that owns it, then compile again.</semantics>
+  </concept>
+
+  <concept id="layer-precedence" category="governance">
+    <definition>The order in which governance layers override each other.</definition>
+    <semantics>Layers are merged in the order of the inheritance document: plugin, profile, global, organization, workspace, repository, demand. A later layer overrides an earlier one, policy by policy, except where an earlier layer locked the policy. An attempt to override a locked policy is a conflict that blocks compilation. A protected policy changes only by a confirmed decision of its authority.</semantics>
+  </concept>
+
+  <element name="policy-catalog" category="governance" context="root">
+    <definition>The declaration of the policies of one governance domain, with their types and defaults.</definition>
+    <attributes>
+      <attribute name="domain" type="identifier" required="true">Governance domain. Every policy identifier of the catalog starts with it.</attribute>
+      <attribute name="version" type="version" required="true">Version of the catalog.</attribute>
+    </attributes>
+    <semantics>It defines which policies exist. Layers and profiles only assign values to policies defined in a catalog. The defaults are the values of the plugin layer.</semantics>
+  </element>
+
+  <element name="policy-definition" category="governance" context="policy-catalog">
+    <definition>The definition of one policy: identifier, type, default and accepted values.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the policy, starting with the domain.</attribute>
+      <attribute name="type" type="enumeration" required="true">boolean, enum, integer, string or list.</attribute>
+      <attribute name="default" type="text" required="true">Value used when no layer assigns another one.</attribute>
+      <attribute name="protected" type="boolean">true when only a confirmed decision of the owning authority may change the value.</attribute>
+      <attribute name="minimum" type="integer">Smallest accepted value of an integer policy.</attribute>
+      <attribute name="maximum" type="integer">Largest accepted value of an integer policy.</attribute>
+    </attributes>
+    <semantics>A value assigned by any layer must fit the type, the options and the bounds. A protected policy is never changed by detection, by inference or by the agent.</semantics>
+    <evaluation>deterministic</evaluation>
+    <enforcement>blocking</enforcement>
+  </element>
+
+  <element name="option" category="governance" context="alternatives policy-definition">
+    <definition>One accepted value: of an enum policy, or of a question.</definition>
+    <attributes>
+      <attribute name="value" type="text">The value. In a question it is the policy value recorded when the option is chosen.</attribute>
+      <attribute name="id" type="identifier">Identifier of the option inside its question. Only inside alternatives.</attribute>
+    </attributes>
+    <semantics>Inside policy-definition it lists a value that the policy accepts, and the text says what the value does. Inside alternatives of a question it is one answer offered to the person, with a label, benefits and trade offs. Present every option fairly and record the value of the chosen one.</semantics>
+  </element>
+
+  <element name="policy" category="governance" context="authority checks domain profile yields">
+    <definition>A reference to a governance policy: a value given to it, a value proposed for it, a check on it or a pointer to it.</definition>
+    <attributes>
+      <attribute name="id" type="identifier">Identifier of the policy. As a gate check, the identifier of the check inside its gate.</attribute>
+      <attribute name="value" type="text">Value assigned to the policy, or proposed for it by a detector.</attribute>
+      <attribute name="locked" type="boolean">true when later layers may not override the value. Only in a layer or a profile.</attribute>
+      <attribute name="status" type="enumeration">How the value was obtained: default, detected, inferred, confirmed, delegated, unresolved, conflicting or not-applicable. Only in a layer or a profile.</attribute>
+      <attribute name="origin" type="text">Layer or source the value came from. Only in a layer or a profile.</attribute>
+      <attribute name="decision" type="record-identifier">Decision record that set the value. Only in a layer or a profile.</attribute>
+      <attribute name="confidence" type="enumeration">high, medium or low trust in a detected value. Only inside yields.</attribute>
+      <attribute name="ref" type="reference">As a gate check, the policy that is checked. Inside authority of an agent, the policy document that bounds the agent.</attribute>
+      <attribute name="equals" type="text">Value the policy must have for the check to pass. Only as a gate check.</attribute>
+      <attribute name="resolved" type="boolean">true when the check requires only that the policy has a settled value. Only as a gate check.</attribute>
+      <attribute name="when" type="identifier">Named condition under which the check applies. Only as a gate check.</attribute>
+    </attributes>
+    <semantics>Inside a domain of a governance layer or inside a profile it assigns a value to a defined policy. Inside yields of a detector it proposes a value with a confidence, which the runtime records as detected. Detection never changes a locked or protected policy. As a gate check it reads the effective governance: with equals it passes when the policy has that value, and with resolved it passes when the status of the policy is neither unresolved nor conflicting. Inside authority of an agent it points to a policy that bounds the agent.</semantics>
+  </element>
+
+  <element name="governance" category="governance" context="root">
+    <definition>One layer of policy values, or the effective governance compiled from all layers.</definition>
+    <attributes>
+      <attribute name="layer" type="enumeration" required="true">plugin, profile, global, organization, workspace, repository or demand.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+      <attribute name="profile" type="identifier">Profile the values were taken from.</attribute>
+      <attribute name="hash" type="text">Hash of the compiled content, used to detect change.</attribute>
+      <attribute name="compiled-at" type="text">When the runtime compiled the document.</attribute>
+    </attributes>
+    <semantics>A layer document assigns values grouped by domain. The compiled document is the effective governance: read it, never edit it. The baseline of a demand records its hash, so a later change of governance is visible.</semantics>
+  </element>
+
+  <element name="domain" category="governance" context="governance">
+    <definition>A group of policy values of one governance domain.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the domain, equal to the domain of a policy catalog.</attribute>
+    </attributes>
+    <semantics>It groups the policies of one subject inside a layer. Every policy inside it belongs to the catalog of that domain.</semantics>
+  </element>
+
+  <element name="profile" category="governance" context="root">
+    <definition>A named set of policy values for a kind of team or project.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the profile.</attribute>
+      <attribute name="version" type="version" required="true">Version of the profile.</attribute>
+    </attributes>
+    <semantics>A profile only overrides values of defined policies. It never defines a policy. It is applied over the defaults of the plugin and under every other layer.</semantics>
+  </element>
+
+  <element name="inheritance" category="governance" context="root">
+    <definition>The order of the governance layers and the rules of their merge.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the inheritance document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the inheritance document.</attribute>
+    </attributes>
+    <semantics>The compiler merges the layers in the order given here and applies the rules of the document to every policy. See the layer-precedence concept.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="layer" category="governance" context="inheritance">
+    <definition>One level of governance and where its document is found.</definition>
+    <attributes>
+      <attribute name="id" type="enumeration" required="true">plugin, profile, global, organization, workspace, repository or demand.</attribute>
+      <attribute name="order" type="integer" required="true">Position in the merge. A layer with a higher order overrides a layer with a lower one.</attribute>
+      <attribute name="source" type="text" required="true">Location of the layer document. A prefix names the scope: machine, project or demand. Without a prefix the location is inside the plugin.</attribute>
+    </attributes>
+    <semantics>The compiler reads the document at source at the position given by order. A layer without a document contributes nothing.</semantics>
+  </element>
+
+  <element name="questionnaire" category="question" context="root">
+    <definition>The questions of one domain, asked only when discovery cannot decide.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the questionnaire.</attribute>
+      <attribute name="version" type="version" required="true">Version of the questionnaire.</attribute>
+      <attribute name="scope" type="enumeration" required="true">onboarding for questions about how a project is governed, demand for questions about one demand.</attribute>
+      <attribute name="domain" type="identifier" required="true">Governance domain the questions belong to.</attribute>
+    </attributes>
+    <semantics>The runtime classifies every question against what discovery, governance and the registers already know and returns only the unresolved ones, in dependency order. Ask those and record each answer as a decision.</semantics>
+  </element>
+
+  <element name="question" category="question" context="fallback for-each on otherwise phase questionnaire repeat retry step unless when">
+    <definition>A decision that a person must make, or the instruction to ask the pending ones.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier">Record identifier of the question, such as GOV-QA-001. Only inside questionnaire.</attribute>
+      <attribute name="policy" type="identifier">Policy that the answer sets. Only inside questionnaire.</attribute>
+      <attribute name="severity" type="enumeration">critical, high, medium, low or informational. Only inside questionnaire.</attribute>
+      <attribute name="persistence" type="enumeration">Governance layer where the answer is stored: global, organization, workspace, repository or demand. Only inside questionnaire.</attribute>
+      <attribute name="authority" type="enumeration">Who may answer: user, owner, maintainer, organization, agent or runtime. Only inside questionnaire.</attribute>
+      <attribute name="ref" type="reference">Identifier of the set of questions to ask. Only as an instruction.</attribute>
+    </attributes>
+    <semantics>Inside questionnaire it defines the decision: its context, what discovery inspects, when it is skipped, the alternatives and a recommendation. As an instruction, ask the runtime for the unresolved questions of the referenced set and put only those to the person with the stated authority, with alternatives, trade offs and the recommendation. Never ask what discovery, governance or a recorded decision already answers.</semantics>
+    <evaluation>hybrid</evaluation>
+  </element>
+
+  <element name="question-catalog" category="question" context="root">
+    <definition>The ordered list of the questionnaires of the plugin.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the catalog.</attribute>
+      <attribute name="version" type="version" required="true">Version of the catalog.</attribute>
+    </attributes>
+    <semantics>The runtime reads the questionnaires in the stated order to build the list of pending questions.</semantics>
+  </element>
+
+  <element name="questionnaire-ref" category="question" context="question-catalog">
+    <definition>One questionnaire listed in the question catalog.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the questionnaire.</attribute>
+      <attribute name="path" type="path" required="true">Path of the questionnaire from the plugin root.</attribute>
+      <attribute name="scope" type="enumeration" required="true">onboarding or demand, equal to the scope of the questionnaire.</attribute>
+      <attribute name="order" type="integer" required="true">Position of the questionnaire in the catalog.</attribute>
+    </attributes>
+    <semantics>The runtime loads the questionnaire at path when questions of its scope are needed. The text says what the questionnaire covers.</semantics>
+  </element>
+
+  <element name="question-source" category="question" context="question-catalog">
+    <definition>A named origin of questions that the runtime computes instead of a fixed question.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier an instruction uses to ask from this source.</attribute>
+      <attribute name="command" type="string" required="true">Runtime command that returns or records the questions of the source.</attribute>
+    </attributes>
+    <semantics>An instruction that asks with this identifier runs the command, presents what it returns under the questioning policy and records the answer through the runtime. The text says what the source holds.</semantics>
+  </element>
+
+  <element name="question-dependencies" category="question" context="root">
+    <definition>The declaration of which questions must be answered before others.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>The runtime orders the pending questions so that a question is asked only after the questions it requires.</semantics>
+  </element>
+
+  <element name="dependency" category="question" context="question-dependencies">
+    <definition>One ordering between two questions.</definition>
+    <attributes>
+      <attribute name="question" type="record-identifier" required="true">Question that depends.</attribute>
+      <attribute name="requires" type="record-identifier" required="true">Question that must be resolved first.</attribute>
+      <attribute name="when-option" type="identifier">Option of the required question that makes the dependency apply.</attribute>
+    </attributes>
+    <semantics>Ask the dependent question only after the required one is resolved and, when when-option is present, only if that option was chosen. The text says why.</semantics>
+  </element>
+
+  <element name="question-rules" category="question" context="root">
+    <definition>The rules for how questions are asked.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>They bind every skill that asks questions: what may be asked, how alternatives are presented and how answers are recorded.</semantics>
+  </element>
+
+  <element name="discovery" category="discovery" context="root adapter question">
+    <definition>What is recognized instead of asked: the findings about an environment, the probes of an adapter or the facts a question inspects.</definition>
+    <attributes>
+      <attribute name="scope" type="enumeration">machine, harness or project. Only on the root.</attribute>
+      <attribute name="version" type="version">Version of the discovery record. Only on the root.</attribute>
+      <attribute name="generated-at" type="text">When the runtime produced the record. Only on the root.</attribute>
+      <attribute name="fingerprint" type="text">Fingerprint of the inputs the findings were derived from. Only on the root.</attribute>
+    </attributes>
+    <semantics>As a root it is the record of the findings for one scope, written by the runtime and trusted until the fingerprints change. In an adapter it lists the probes that detect the harness and what it already has. In a question it lists what to inspect before asking: when the findings answer the question, the question is not asked.</semantics>
+  </element>
+
+  <element name="inspect" category="discovery" context="discovery">
+    <definition>A finding or a capability that is examined before a question is asked.</definition>
+    <semantics>Look at the named item first. When it settles the decision, record the detected value and do not ask.</semantics>
+  </element>
+
+  <element name="skip-when" category="question" context="question">
+    <definition>The conditions under which a question is not asked.</definition>
+    <semantics>When any listed condition holds, do not ask the question.</semantics>
+  </element>
+
+  <element name="label" category="question" context="option">
+    <definition>The short text of an option, as shown to the person.</definition>
+    <semantics>Present it unchanged.</semantics>
+  </element>
+
+  <element name="recommendation" category="question" context="question">
+    <definition>The option suggested for a question, and why.</definition>
+    <attributes>
+      <attribute name="strategy" type="enumeration" required="true">fixed when the same option is always suggested, contextual when the suggestion depends on what discovery found.</attribute>
+      <attribute name="option" type="identifier">Identifier of the suggested option.</attribute>
+    </attributes>
+    <semantics>Present it as a suggestion with its reason, next to the alternatives. With a contextual strategy, follow the text to adapt the suggestion to the project. The person decides.</semantics>
+  </element>
+
+  <element name="impact" category="question" context="change question">
+    <definition>What an answer or a change affects.</definition>
+    <semantics>In a question it lists, as policy-ref children, the policies that the answer sets. In a change it states in text what the change does to the scope, the tasks, the decisions and the delivery.</semantics>
+  </element>
+
+  <element name="follow-up" category="question" context="question">
+    <definition>The questions that an answer makes necessary.</definition>
+    <semantics>After the answer is recorded, queue each referenced question whose when-option matches.</semantics>
+  </element>
+
+  <element name="question-ref" category="question" context="follow-up">
+    <definition>A reference to a question that follows another one.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the question to ask next.</attribute>
+      <attribute name="when-option" type="identifier">Option that must have been chosen for the follow up to apply.</attribute>
+    </attributes>
+    <semantics>Ask the referenced question next, when the stated option was chosen or when no option is stated.</semantics>
+  </element>
+
+  <element name="detectors" category="discovery" context="root">
+    <definition>A set of detectors for one domain and one scope.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the set.</attribute>
+      <attribute name="version" type="version" required="true">Version of the set.</attribute>
+      <attribute name="scope" type="enumeration" required="true">machine for the computer, harness for the agent platform, project for the repository. Paths are relative to the home directory for machine and harness and to the project root for project.</attribute>
+      <attribute name="domain" type="identifier" required="true">Governance domain that the detectors inform.</attribute>
+    </attributes>
+    <semantics>The runtime runs every detector of the scope during discovery. Detectors only observe. They never change the machine or the project.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="detector" category="discovery" context="detectors">
+    <definition>One recognizer: the facts to match and what they yield.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the detector.</attribute>
+    </attributes>
+    <semantics>When the match succeeds, the runtime records everything under yields. When it fails, nothing is recorded.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="match" category="discovery" context="detector">
+    <definition>The facts that a detector looks for.</definition>
+    <attributes>
+      <attribute name="mode" type="enumeration" required="true">all when every fact must hold, any when one is enough.</attribute>
+    </attributes>
+    <semantics>The runtime checks each fact and combines the results according to mode.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="executable" category="discovery" context="detect-installation discover-agents discover-hooks discover-mcp-servers discover-plugins discover-skills match">
+    <definition>A program expected on the machine.</definition>
+    <attributes>
+      <attribute name="name" type="text" required="true">Name of the program, looked up on the search path.</attribute>
+      <attribute name="version-argument" type="text">Argument that makes the program print its version.</attribute>
+      <attribute name="version-pattern" type="text">Regular expression that extracts the version from the output.</attribute>
+    </attributes>
+    <semantics>The fact holds when the program is found. With a version argument the runtime runs the program and reads its version. In a probe of an adapter it detects the harness or one of its tools in the same way.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="file" category="discovery" context="files match">
+    <definition>A file: a fact that a detector looks for, a file of an agent or a file that a task changes.</definition>
+    <attributes>
+      <attribute name="path" type="text" required="true">Path of the file. Relative to the root of the detector scope, to the plugin root in a manifest or to the project root in a task specification.</attribute>
+      <attribute name="role" type="identifier">What the file is for the agent, such as instructions, summary, behavior, routing or authority. Only inside agent-manifest.</attribute>
+      <attribute name="change" type="enumeration">create, modify or delete. Only inside a task specification.</attribute>
+    </attributes>
+    <semantics>Inside match the fact holds when the file exists. Inside files of an agent manifest it declares one file of the agent and its role. Inside files of a task specification it declares a file that the task will create, modify or delete, and the text says why. The enforced boundary of a task is its write scope, not this list.</semantics>
+  </element>
+
+  <element name="directory" category="discovery" context="match">
+    <definition>A directory that a detector looks for.</definition>
+    <attributes>
+      <attribute name="path" type="text" required="true">Path of the directory, relative to the root of the detector scope.</attribute>
+    </attributes>
+    <semantics>The fact holds when the directory exists.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="glob" category="discovery" context="match">
+    <definition>A path pattern that a detector looks for.</definition>
+    <attributes>
+      <attribute name="pattern" type="text" required="true">Glob pattern, relative to the root of the detector scope.</attribute>
+    </attributes>
+    <semantics>The fact holds when at least one path matches the pattern.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="json-value" category="discovery" context="match">
+    <definition>A value inside a JSON file that a detector looks for.</definition>
+    <attributes>
+      <attribute name="path" type="text" required="true">Path of the JSON file, relative to the root of the detector scope.</attribute>
+      <attribute name="pointer" type="text" required="true">JSON Pointer to the value.</attribute>
+      <attribute name="pattern" type="text">Regular expression that the value must match.</attribute>
+      <attribute name="not-pattern" type="text">Regular expression that the value must not match.</attribute>
+    </attributes>
+    <semantics>The fact holds when the file has a value at the pointer and the value satisfies the patterns that are present.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="text-match" category="discovery" context="match">
+    <definition>A text pattern inside a file that a detector looks for.</definition>
+    <attributes>
+      <attribute name="path" type="text" required="true">Path of the file, relative to the root of the detector scope.</attribute>
+      <attribute name="pattern" type="text" required="true">Regular expression in RE2 syntax.</attribute>
+    </attributes>
+    <semantics>The fact holds when the file contains a match of the pattern.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="environment-variable" category="discovery" context="match">
+    <definition>An environment variable that a detector looks for.</definition>
+    <attributes>
+      <attribute name="name" type="text" required="true">Name of the variable.</attribute>
+    </attributes>
+    <semantics>The fact holds when the variable is set. Only its presence is checked.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="yields" category="discovery" context="detector">
+    <definition>What a detector produces when it matches.</definition>
+    <semantics>The runtime records each child: a finding, a provider for a capability or a proposed policy value.</semantics>
+  </element>
+
+  <element name="finding" category="discovery" context="discovery yields">
+    <definition>One thing that discovery recognized.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the finding.</attribute>
+      <attribute name="confidence" type="enumeration" required="true">high, medium or low.</attribute>
+      <attribute name="strategy" type="enumeration" required="true">What to do with what was found: adopt it as it is, complement it, improve it, or none when nothing is to be done.</attribute>
+      <attribute name="domain" type="identifier">Governance domain of the finding. Only in a discovery record.</attribute>
+      <attribute name="detector" type="identifier">Detector that produced the finding. Only in a discovery record.</attribute>
+      <attribute name="status" type="enumeration">detected when observed directly, inferred when deduced, confirmed when a person or a run confirmed it, conflicting when sources disagree. Only in a discovery record.</attribute>
+      <attribute name="version" type="text">Version of the tool or convention that was found. Only in a discovery record.</attribute>
+    </attributes>
+    <semantics>Inside yields it declares what a detector reports when it matches. Inside a discovery record it is the recorded fact with its sources. Use findings instead of asking. Follow the strategy: what exists is adopted, complemented or improved, in that order, before anything new is created. A conflicting finding is reconciled before it is relied on.</semantics>
+  </element>
+
+  <element name="fingerprints" category="discovery" context="root">
+    <definition>The hashes of the files that governance was derived from.</definition>
+    <attributes>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+      <attribute name="generated-at" type="text" required="true">When the runtime computed the hashes.</attribute>
+    </attributes>
+    <semantics>The runtime compares them with the current files. A difference means the project drifted from what was discovered, and discovery runs again for what changed.</semantics>
+    <evaluation>deterministic</evaluation>
+  </element>
+
+  <element name="fingerprint" category="discovery" context="fingerprints">
+    <definition>The recorded hash of one file.</definition>
+    <attributes>
+      <attribute name="path" type="text" required="true">Path of the file, relative to the project root.</attribute>
+      <attribute name="sha256" type="text" required="true">SHA-256 hash of the content.</attribute>
+    </attributes>
+    <semantics>When the current hash of the file differs, the findings and the policy values derived from it are stale.</semantics>
+  </element>
+
+  <element name="environment-requirements" category="discovery" context="root">
+    <definition>What the plugin needs from the machine and what each item enables.</definition>
+    <attributes>
+      <attribute name="id" type="identifier" required="true">Identifier of the document.</attribute>
+      <attribute name="version" type="version" required="true">Version of the document.</attribute>
+    </attributes>
+    <semantics>The runtime checks each requirement with its detector and reports what is missing. A missing tool is provisioned only under the provisioning policy.</semantics>
+  </element>
+
+</glossary>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>
+      Governance model. A policy catalog declares which policies exist and their types.
+      Governance layers assign values. The compiler merges the layers into the effective governance.
+    </xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:simpleType name="CompiledLayer">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="effective"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="GovernanceDocumentLayer">
+    <xs:union memberTypes="GovernanceLayer CompiledLayer"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="PolicyType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="boolean"/>
+      <xs:enumeration value="enum"/>
+      <xs:enumeration value="integer"/>
+      <xs:enumeration value="string"/>
+      <xs:enumeration value="list"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PolicyStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="default"/>
+      <xs:enumeration value="detected"/>
+      <xs:enumeration value="inferred"/>
+      <xs:enumeration value="confirmed"/>
+      <xs:enumeration value="delegated"/>
+      <xs:enumeration value="unresolved"/>
+      <xs:enumeration value="conflicting"/>
+      <xs:enumeration value="not-applicable"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="GovernanceLayer">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="plugin"/>
+      <xs:enumeration value="profile"/>
+      <xs:enumeration value="global"/>
+      <xs:enumeration value="organization"/>
+      <xs:enumeration value="workspace"/>
+      <xs:enumeration value="repository"/>
+      <xs:enumeration value="demand"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="policy-catalog">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="title" type="xs:string"/>
+        <xs:element name="description" type="xs:string" minOccurs="0"/>
+        <xs:element name="policy-definition" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="option" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="value" type="xs:string" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="type" type="PolicyType" use="required"/>
+            <xs:attribute name="default" type="xs:string" use="required"/>
+            <xs:attribute name="protected" type="xs:boolean"/>
+            <xs:attribute name="minimum" type="xs:integer"/>
+            <xs:attribute name="maximum" type="xs:integer"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="domain" type="Identifier" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+    </xs:complexType>
+    <xs:unique name="UniquePolicyDefinition">
+      <xs:selector xpath="policy-definition"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="PolicyValue" mixed="true">
+    <xs:attribute name="id" type="Identifier" use="required"/>
+    <xs:attribute name="value" type="xs:string" use="required"/>
+    <xs:attribute name="locked" type="xs:boolean"/>
+    <xs:attribute name="status" type="PolicyStatus"/>
+    <xs:attribute name="origin" type="xs:string"/>
+    <xs:attribute name="decision" type="RecordIdentifier"/>
+  </xs:complexType>
+
+  <xs:element name="governance">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="domain" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="policy" type="PolicyValue" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="Identifier"/>
+      <xs:attribute name="layer" type="GovernanceDocumentLayer" use="required"/>
+      <xs:attribute name="version" type="Version" use="required"/>
+      <xs:attribute name="profile" type="Identifier"/>
+      <xs:attribute name="hash" type="xs:string"/>
+      <xs:attribute name="compiled-at" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="profile">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="title" type="xs:string"/>
+        <xs:element name="description" type="xs:string"/>
+        <xs:element name="policy" type="PolicyValue" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="inheritance">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="layer" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="GovernanceLayer" use="required"/>
+            <xs:attribute name="order" type="xs:positiveInteger" use="required"/>
+            <xs:attribute name="source" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="rules" type="Rules"/>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<question-rules id="question-rules" version="1.0">
+  <rules>
+    <require id="catalog-is-the-source">Governance questions come only from the questionnaires of the catalog. A demand may raise a decision that no demand question covers. Write it in the same form: context, alternatives with benefit and trade off, one recommendation.</require>
+
+    <require id="discover-first">Before a question is classified, inspect every item under its discovery. A finding with high confidence settles the policy as detected, and the question is not asked.</require>
+    <require id="pending-question">A question is pending when all of these hold: its applicability holds, no condition of its skip-when holds, it has no dependencies or one of them is satisfied, and discovery did not settle it.</require>
+    <prohibit id="ask-what-is-answered">Asking what discovery detected with high confidence, what a recorded decision answers, or what a confirmed, delegated or locked policy already states.</prohibit>
+    <require id="protected-is-never-detected">A question about a protected policy is never settled by detection or inference. What discovery found goes into its context and its recommendation. Only the answer of its authority changes the policy.</require>
+
+    <require id="ask-threshold">Ask a pending question only when its severity reaches the policy agents.questions.ask-threshold. A critical question always reaches it. The threshold is the standing delegation of the owner: a pending question below it is not asked and is recorded as delegated with its recommendation, unless its policy is protected.</require>
+    <require id="protected-is-deferred">A pending question below the threshold whose policy is protected is deferred. The restrictive default stays, and the question is asked when a demand first needs another value.</require>
+    <prohibit id="authority-by-silence">Changing a protected policy through a recommendation, a delegation by threshold, a default or an answer of someone other than its authority.</prohibit>
+    <prohibit id="delegation-above-threshold">Recording as delegated a question at or above the threshold without the explicit word of its authority.</prohibit>
+
+    <require id="onboarding-in-bootstrap" gate="governance.ready">Ask onboarding questions during the bootstrap of the project and during governance refinement, after discovery. A pending critical onboarding question blocks the gate, so no demand is specified before it is answered.</require>
+    <require id="demand-before-specification" gate="decisions.resolved">Ask demand questions during the refinement of the demand, before the master specification is written. A pending critical demand question blocks the gate.</require>
+    <require id="demand-decision-must-be-open">A demand question is pending only when the analysis of the demand found its decision open: more than one alternative is viable for this demand and the choice changes the work. A demand never walks through the whole catalog.</require>
+    <require id="governance-gap-in-a-demand">When a demand makes an onboarding question applicable for the first time, or needs another value of a policy whose question was deferred, ask it in the refinement of that demand. Its persistence does not change.</require>
+    <prohibit id="catalog-question-during-execution">Asking a catalog question after the specification is approved. A decision that appears during execution follows change control and escalation.</prohibit>
+
+    <require id="batch-size">Present at most the number of questions of the policy agents.questions.max-per-round in one batch.</require>
+    <require id="batch-order">Order the pending questions by severity, critical first, then by the order of their questionnaire in the catalog, then by their number. A question whose dependency is in the same batch waits for the next one.</require>
+    <require id="follow-up-comes-next">After an answer, queue the follow-up questions whose option was chosen before unrelated questions of the same severity, so that one subject closes before the next starts. A queued follow-up is still classified like any other question.</require>
+    <prefer id="one-subject-per-batch">Fill a batch with questions of one questionnaire before taking questions of the next.</prefer>
+
+    <require id="dependency-satisfied">A dependency is satisfied when the required question is settled and, when the dependency names an option, that option is the selected one.</require>
+    <require id="settled-by-governance">A required question is settled when it was answered, delegated, skipped, deferred or found not applicable. Its selected option is then the option whose value equals the effective value of its policy. A question without a policy is settled only by its recorded decision.</require>
+    <require id="dependencies-are-alternatives">A question with several dependencies needs one of them satisfied, not all of them.</require>
+    <require id="not-applicable">When every required question is settled and no dependency is satisfied, the question is not applicable. Its policy keeps the compiled value, and it is not counted as unresolved.</require>
+
+    <require id="present-whole-question">Present a question with its title, its context completed with the facts discovery found, every alternative with its label unchanged, its benefits and its trade offs, the recommendation and the policies under impact.</require>
+    <require id="recommendation-always">Every question names exactly one recommended option. With the fixed strategy, recommend it. With the contextual strategy, apply the text to the findings and recommend the named option when the findings do not decide.</require>
+    <require id="known-value-is-the-recommendation">When discovery found a value with less than high confidence, the option with that value is the recommendation, and the finding and its source go into the context. Otherwise, when a profile or another layer above the plugin defaults assigns a value and the question offers an option with it, that option is the recommendation.</require>
+    <prohibit id="steered-alternatives">Dropping, merging or rewording an alternative, or hiding a trade off, to steer the answer.</prohibit>
+    <require id="custom-answer">Accept an answer outside the alternatives only when allow-custom is true and, for a question with a policy, only when the answer is a valid value of that policy.</require>
+    <require id="authority-answers">Only the authority named by the question settles it. The agent never answers in its place.</require>
+
+    <require id="record-answer">Record every answer through the runtime as a decision with the question, the selected option, the value and the authority: confirmed when the person chose, delegated when the person left the choice to the agent or the threshold delegated it.</require>
+    <require id="delegated-value">The value of a delegated decision is the recommendation. When the recommendation is contextual and the findings do not decide it, the compiled value stays and is the value recorded.</require>
+    <require id="delegated-is-reported">List every decision delegated by the threshold at the end of the batch, with its value and its reason, and say that its authority can reopen it.</require>
+    <require id="persistence-names-the-layer">Write the value to the layer the persistence names: global to the layer of the machine, repository to the layer of the project, demand to the layer of the demand.</require>
+    <require id="demand-answer-stays-in-the-demand">A demand question with a policy sets that policy for this demand only. It never changes a layer above the demand, never overrides a locked policy and never relaxes a protected one.</require>
+    <require id="impact-is-not-assignment">The answer sets only the policy of the question, which is the first policy under impact. The other policies under impact are those whose application depends on the answer. Show them and do not assign them.</require>
+    <require id="unanswered-question">A critical question without an answer stays unresolved and blocks its gate. Any other question without an answer never blocks: the compiled value stands and the question stays pending.</require>
+  </rules>
+
+  <decision-criteria>
+    <case when="the applicability of the question does not hold" then="not-applicable">Do not ask. Classify again when the project or the demand changes.</case>
+    <case when="the question belongs to a demand and the analysis did not find its decision open" then="not-applicable">Do not ask.</case>
+    <case when="a higher layer locked the policy" then="skip">Condition policy-inherited-and-locked.</case>
+    <case when="the policy is confirmed or delegated" then="skip">Condition policy-already-confirmed.</case>
+    <case when="the question has dependencies and a required question is not settled yet" then="wait">Classify again after the next batch.</case>
+    <case when="the question has dependencies, all are settled and none is satisfied" then="not-applicable">The compiled value stands.</case>
+    <case when="the policy is not protected and discovery detected it with high confidence" then="skip">Condition policy-detected-with-high-confidence. Record the value as detected.</case>
+    <case when="the question is critical" then="ask">It blocks its gate until answered.</case>
+    <case when="the severity reaches the ask threshold" then="ask">Include it in a batch. It does not block.</case>
+    <case when="the policy is protected" then="defer">The restrictive default stays. Ask when a demand first needs another value.</case>
+    <default>Do not ask. Record the decision as delegated with its recommendation and report it.</default>
+  </decision-criteria>
+</question-rules>

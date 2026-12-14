@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glossary id="glossary.decisions" version="1.0">
+
+  <element name="decision-register" category="decision" context="root">
+    <definition>The register of the decisions of a project or of a demand.</definition>
+    <attributes>
+      <attribute name="demand" type="record-identifier">Demand the register belongs to. Absent in the register of a project.</attribute>
+      <attribute name="version" type="version" required="true">Version of the register.</attribute>
+    </attributes>
+    <semantics>Every decision that shapes governance, a specification or a task is recorded here, with its alternatives, its status and its authority. Query the register before asking a question: a decision that is already confirmed is never asked again. A decision is changed by recording a new status through the runtime, never by rewriting its history.</semantics>
+  </element>
+
+  <element name="decision" category="decision" context="decision-register">
+    <definition>One recorded choice among alternatives, with who made it and what it affects.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the decision.</attribute>
+      <attribute name="domain" type="identifier" required="true">Governance domain or subject the decision belongs to.</attribute>
+      <attribute name="severity" type="enumeration" required="true">critical, high, medium, low or informational, according to what a wrong choice would cost.</attribute>
+      <attribute name="status" type="enumeration" required="true">detected when discovery observed it, inferred when it was deduced, confirmed when the authority decided it, delegated when the authority left it to the agent, unresolved when nobody decided yet, conflicting when sources disagree, not-applicable when the question does not apply.</attribute>
+      <attribute name="authority" type="enumeration" required="true">Who owns the choice: user, owner, maintainer, organization, agent or runtime.</attribute>
+      <attribute name="question" type="record-identifier">Question whose answer this decision records.</attribute>
+      <attribute name="decided-at" type="text">When the decision reached its current status.</attribute>
+    </attributes>
+    <semantics>Follow a confirmed or delegated decision in everything it affects. A critical decision that is unresolved, conflicting or only inferred keeps the decision and specification gates from passing. A detected or inferred decision is a working value that the authority can still overrule. The agent decides alone only when the authority is agent or the decision was delegated to it.</semantics>
+    <evaluation>hybrid</evaluation>
+    <enforcement>blocking</enforcement>
+    <on-failure>
+      <action>ask-the-authority-through-a-question</action>
+      <action>record-the-answer</action>
+    </on-failure>
+  </element>
+
+  <element name="alternatives" category="decision" context="decision question">
+    <definition>The options that were considered for a decision or that are offered for a question.</definition>
+    <attributes>
+      <attribute name="allow-custom" type="boolean">true when the person may answer with something that is not among the options. Only in a question.</attribute>
+    </attributes>
+    <semantics>In a decision it records every option that was weighed, including the ones not chosen, so that the choice can be reviewed. In a question it lists the options offered to the person. Offer real alternatives with their trade offs, never a single option dressed as a choice.</semantics>
+  </element>
+
+  <element name="alternative" category="decision" context="alternatives">
+    <definition>One option considered for a decision.</definition>
+    <attributes>
+      <attribute name="id" type="name" required="true">Name of the alternative inside the decision, which selected refers to.</attribute>
+    </attributes>
+    <semantics>It states what the option is, what it gives and what it costs. A rejected alternative stays in the record.</semantics>
+  </element>
+
+  <element name="benefit" category="decision" context="alternative option">
+    <definition>What an alternative or an option gives.</definition>
+    <semantics>Present it next to the trade off of the same option. Do not present benefits alone.</semantics>
+  </element>
+
+  <element name="trade-off" category="decision" context="alternative option trade-offs">
+    <definition>What an alternative, an option or a design choice costs.</definition>
+    <semantics>Inside an alternative or an option it states the cost of choosing it and is shown to the person together with the benefit. Inside trade-offs of a master specification it records a cost that the approved design accepted. Do not undo an accepted trade off while implementing.</semantics>
+  </element>
+
+  <element name="selected" category="decision" context="decision">
+    <definition>The alternative that was chosen.</definition>
+    <attributes>
+      <attribute name="ref" type="name">Name of the chosen alternative.</attribute>
+      <attribute name="provisional" type="boolean">true when the choice is a working assumption that the authority has not confirmed.</attribute>
+    </attributes>
+    <semantics>Act on the selected alternative. A provisional selection is a recommendation recorded by the agent: it may guide the work, it is reported as open, and only the runtime, on the word of the authority, makes it final.</semantics>
+  </element>
+
+  <element name="justification" category="decision" context="decision">
+    <definition>Why the selected alternative was chosen.</definition>
+    <semantics>State the reason in terms of the context and the trade offs, so that a later reader can judge whether it still holds.</semantics>
+  </element>
+
+  <element name="affects" category="decision" context="decision">
+    <definition>What a decision changes.</definition>
+    <semantics>It lists the tasks and the policies that the decision touches. When the decision changes, revisit each one of them.</semantics>
+  </element>
+
+  <element name="policy-ref" category="decision" context="affects impact">
+    <definition>A reference to a governance policy.</definition>
+    <semantics>Inside affects it names a policy whose value the decision sets. Inside impact of a question it names a policy that the answer will set. The text is the identifier of the policy.</semantics>
+  </element>
+
+  <element name="decisions" category="decision" context="specification">
+    <definition>The pointer from a master specification to the decision register of its demand.</definition>
+    <attributes>
+      <attribute name="ref" type="path" required="true">Path of the decision register document.</attribute>
+    </attributes>
+    <semantics>Read the register through the runtime when a requirement or a design choice depends on a decision. The specification never copies the decisions.</semantics>
+  </element>
+
+  <element name="decision-references" category="decision" context="specification">
+    <definition>The decisions that a task specification depends on.</definition>
+    <semantics>Load each referenced decision before implementing the task and follow it.</semantics>
+  </element>
+
+  <element name="decision-ref" category="decision" context="decision-references">
+    <definition>A reference to one decision.</definition>
+    <attributes>
+      <attribute name="id" type="record-identifier" required="true">Record identifier of the decision.</attribute>
+    </attributes>
+    <semantics>The task is implemented as that decision states. The reference must exist in the decision register.</semantics>
+  </element>
+
+  <element name="trade-offs" category="decision" context="specification">
+    <definition>The costs that the design of a demand accepted.</definition>
+    <semantics>They are part of what was approved. A solution that avoids one of them by breaking a requirement or a constraint is not acceptable.</semantics>
+  </element>
+
+</glossary>

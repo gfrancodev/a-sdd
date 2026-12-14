@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:annotation>
+    <xs:documentation>Semantic query engine: document collections and registered queries with bound parameters.</xs:documentation>
+  </xs:annotation>
+
+  <xs:include schemaLocation="core.xsd"/>
+
+  <xs:simpleType name="CollectionScope">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="plugin"/>
+      <xs:enumeration value="machine"/>
+      <xs:enumeration value="project"/>
+      <xs:enumeration value="demand"/>
+      <xs:enumeration value="task"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="collections">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="collection" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="scope" type="CollectionScope" use="required"/>
+            <xs:attribute name="pattern" type="RelativePath" use="required"/>
+            <xs:attribute name="format">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="xml"/>
+                  <xs:enumeration value="markdown-xml"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueCollection">
+      <xs:selector xpath="collection"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="query-registry">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="query" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="description" type="xs:string"/>
+              <xs:element name="parameter" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType mixed="true">
+                  <xs:attribute name="name" type="xs:NCName" use="required"/>
+                  <xs:attribute name="type">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="string"/>
+                        <xs:enumeration value="identifier"/>
+                        <xs:enumeration value="record"/>
+                        <xs:enumeration value="name"/>
+                        <xs:enumeration value="integer"/>
+                        <xs:enumeration value="boolean"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="required" type="xs:boolean" use="required"/>
+                  <xs:attribute name="default" type="xs:string"/>
+                  <xs:attribute name="pattern" type="xs:string"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="bind" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="variable" type="xs:NCName" use="required"/>
+                  <xs:attribute name="collection" type="Identifier" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="expression" type="xs:string"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="collection" type="Identifier" use="required"/>
+            <xs:attribute name="scope" type="CollectionScope"/>
+            <xs:attribute name="limit" type="xs:positiveInteger"/>
+            <xs:attribute name="tags" type="IdentifierList"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:unique name="UniqueQuery">
+      <xs:selector xpath="query"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:element name="query-result">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="source" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="collection" type="Identifier" use="required"/>
+            <xs:attribute name="path" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="result">
+          <xs:complexType mixed="true">
+            <xs:sequence>
+              <xs:any processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="query" type="xs:string"/>
+      <xs:attribute name="count" type="xs:nonNegativeInteger" use="required"/>
+      <xs:attribute name="truncated" type="xs:boolean" use="required"/>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="reference-rules">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="target" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="collection" type="Identifier" use="required"/>
+            <xs:attribute name="select" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="rule" maxOccurs="unbounded">
+          <xs:complexType mixed="true">
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="collection" type="Identifier" use="required"/>
+            <xs:attribute name="select" type="xs:string" use="required"/>
+            <xs:attribute name="target" type="Identifier" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attributeGroup ref="Component"/>
+    </xs:complexType>
+    <xs:key name="TargetKey">
+      <xs:selector xpath="target"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <xs:keyref name="RuleTarget" refer="TargetKey">
+      <xs:selector xpath="rule"/>
+      <xs:field xpath="@target"/>
+    </xs:keyref>
+  </xs:element>
+
+</xs:schema>

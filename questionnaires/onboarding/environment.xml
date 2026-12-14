@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.environment" version="1.0" scope="onboarding" domain="resources">
+  <title>Environment</title>
+  <description>What the agent may use on this machine and outside it. Discovery finds what is installed. These questions decide what may be used.</description>
+
+  <question id="GOV-ENV-001" policy="resources.containers.usage" severity="medium" persistence="global" authority="user">
+    <title>Where may the agent start containers?</title>
+    <context>Integration tests and local services often need a database or a queue in a container. Containers started on this machine use its memory, disk and ports. Without them some controls cannot run and are recorded as not executable.</context>
+    <discovery>
+      <inspect>machine.container-runtime</inspect>
+      <inspect>project.compose-files</inspect>
+      <inspect>testing.services</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="local" value="local">
+        <label>On this machine</label>
+        <benefit>Tests that need real services run without any setup by the owner.</benefit>
+        <trade-off>Memory, disk and ports of the machine are used while a demand runs.</trade-off>
+      </option>
+      <option id="remote" value="remote">
+        <label>Only in the remote environment of the project</label>
+        <benefit>The machine stays free and every developer uses the same services.</benefit>
+        <trade-off>The project has to configure that environment, and tests depend on the network.</trade-off>
+      </option>
+      <option id="deny" value="deny">
+        <label>Nowhere</label>
+        <benefit>Nothing runs on the machine besides the tools of the project.</benefit>
+        <trade-off>Controls that need a service are skipped and recorded as a gap.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="local">Recommended when a container runtime is installed and the project declares services. Choose remote when the project already points its tests at a shared environment.</recommendation>
+    <impact>
+      <policy-ref>resources.containers.usage</policy-ref>
+      <policy-ref>testing.integration.required</policy-ref>
+      <policy-ref>resources.cleanup.automatic</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ENV-002" policy="context.cross-project.read-allowed" severity="medium" persistence="global" authority="user">
+    <title>May the agent read other repositories on this machine?</title>
+    <context>Another repository can show how a library is used or how a sibling service behaves. It can also hold code and data of another client or employer that must not flow into this project.</context>
+    <discovery>
+      <inspect>machine.repositories</inspect>
+      <inspect>workspace.repositories</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="workspace-only" value="false">
+        <label>Only the workspace of the demand</label>
+        <benefit>Nothing of one project leaks into another.</benefit>
+        <trade-off>The agent cannot check a sibling repository and asks the owner instead.</trade-off>
+      </option>
+      <option id="other-repositories" value="true">
+        <label>Other repositories may be read</label>
+        <benefit>Integrations between sibling projects are checked against the real code.</benefit>
+        <trade-off>Code under different confidentiality rules can enter the context of the agent.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="workspace-only">Keep projects isolated. Repositories that belong together go into one workspace, where they are read by design.</recommendation>
+    <impact>
+      <policy-ref>context.cross-project.read-allowed</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ENV-003" policy="context.web-research.allowed" severity="low" persistence="global" authority="user">
+    <title>May the agent consult public documentation and search engines?</title>
+    <context>Current documentation avoids code written against an interface that no longer exists. Every query leaves the machine, so it never carries code, names or data of the project.</context>
+    <discovery>
+      <inspect>harness.network-tools</inspect>
+      <inspect>harness.search-tools</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="allow" value="true">
+        <label>Yes, with generic queries</label>
+        <benefit>Decisions about libraries and tools rest on their current documentation.</benefit>
+        <trade-off>The subject of the work is visible to the services that answer the queries.</trade-off>
+      </option>
+      <option id="deny" value="false">
+        <label>No, only what is on the machine</label>
+        <benefit>Nothing about the work leaves the machine through research.</benefit>
+        <trade-off>The agent relies on what it remembers, which may be out of date.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="allow">Allow it. The rule that keeps project content out of queries holds under both answers.</recommendation>
+    <impact>
+      <policy-ref>context.web-research.allowed</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-ENV-004" policy="resources.cloud.provisioning.agent-allowed" severity="high" persistence="repository" authority="owner">
+    <title>May the agent create resources on external services?</title>
+    <context>A demand may need a database, a queue, a bucket or an account on an external service. Creating one costs money, outlives the demand and is rarely undone by deleting it.</context>
+    <discovery>
+      <inspect>infrastructure.definitions</inspect>
+      <inspect>project.cloud-configuration</inspect>
+      <inspect>machine.cloud-tools</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="owner-creates" value="false">
+        <label>No, the owner creates them</label>
+        <benefit>Every resource and every cost is a decision of a person.</benefit>
+        <trade-off>A demand that needs a new resource waits for the owner.</trade-off>
+      </option>
+      <option id="agent-creates" value="true">
+        <label>Yes, the agent creates what a demand needs</label>
+        <benefit>Demands that need infrastructure finish without a pause.</benefit>
+        <trade-off>Resources and their cost appear without a person creating them, and may be forgotten.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="fixed" option="owner-creates">Keep creation with the owner. The agent states exactly what is needed, so the pause is short.</recommendation>
+    <impact>
+      <policy-ref>resources.cloud.provisioning.agent-allowed</policy-ref>
+      <policy-ref>cost.paid-services.agent-allowed</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

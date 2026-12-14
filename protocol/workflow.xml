@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workflow-index id="workflows" version="1.0">
+  <workflow ref="bootstrap" resource="protocol/workflows/bootstrap.xml" condition="bootstrap-required">Recognize the environment and make the project ready.</workflow>
+  <workflow ref="fast-path" resource="protocol/workflows/fast-path.xml" condition="fast-path-eligible">One task, direct execution, full verification.</workflow>
+  <workflow ref="lightweight" resource="protocol/workflows/lightweight.xml" condition="lightweight-eligible">Short plan and lean master specification.</workflow>
+  <workflow ref="standard" resource="protocol/workflows/standard.xml" condition="standard-required">Complete specification driven flow.</workflow>
+  <workflow ref="advanced" resource="protocol/workflows/advanced.xml" condition="advanced-required">Reinforced flow for large or critical demands.</workflow>
+  <workflow ref="milestone" resource="protocol/workflows/milestone.xml" condition="milestone-required">Delivery in verified milestones.</workflow>
+  <workflow ref="delivery" resource="protocol/workflows/delivery.xml">Delivery, cleanup and closure.</workflow>
+  <workflow ref="recovery" resource="protocol/workflows/recovery.xml">Recovery of failed verification.</workflow>
+  <selection>
+    <case condition="milestone-required" workflow="milestone"/>
+    <case condition="advanced-required" workflow="advanced"/>
+    <case condition="fast-path-eligible" workflow="fast-path"/>
+    <case condition="lightweight-eligible" workflow="lightweight"/>
+    <default workflow="standard"/>
+  </selection>
+</workflow-index>

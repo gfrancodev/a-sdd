@@ -1,0 +1,40 @@
+/* Light theme. The base: it always applies, and dark.css overrides it when selected. */
+:root {
+  color-scheme: light;
+
+  --canvas: #eef4f4;
+  --surface: #f9fcfc;
+  --surface-sunken: #e5eded;
+  --surface-raised: #ffffff;
+
+  --line: #d2dbdb;
+  --line-strong: #9aa8a8;
+  --line-control: #6f7f80;
+
+  --text: #152527;
+  --text-muted: #455658;
+  --text-faint: #5c6c6e;
+
+  --inverse: #152527;
+  --on-inverse: #f8fbfb;
+
+  /* Blue means "now": focus, links, the current phase, work in progress. */
+  --accent: #005db6;
+  --accent-wash: #e0f1ff;
+
+  /* Status. Each tone also has its own mark shape, colour never stands alone. */
+  --positive: #007a3b;
+  --positive-wash: #e0f7e5;
+  --negative: #c52c2a;
+  --negative-wash: #ffe9e6;
+  --attention: #bc7300;
+  --attention-text: #854a00;
+  --attention-wash: #fff0d0;
+  --hold: #9e366f;
+  --hold-wash: #feeaf2;
+  --neutral: #6f7f80;
+
+  --grid-dot: #d7e0e0;
+  --shadow-overlay: 0 12px 32px -12px rgb(21 37 39 / 0.35), 0 0 0 1px rgb(21 37 39 / 0.08);
+  --focus: #005db6;
+}

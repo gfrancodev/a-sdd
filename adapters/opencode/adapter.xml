@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.opencode" version="1.0">
+  <identity>
+    <harness>opencode</harness>
+    <name>OpenCode</name>
+    <documentation>https://opencode.ai/docs/</documentation>
+    <documentation>https://opencode.ai/docs/build/api/</documentation>
+  </identity>
+  <compatibility level="L3" verification="documentation-only" verified-version="2.4.3">OpenCode has no manifest, no shell hooks and no plugin validate command. A plugin is code inside the server, so the package carries a generated bridge that forwards each hook to the runtime. The bridge blocks a tool call and injects the orientation before each model call. OpenCode has no hook that blocks a stop, so the completion guard cannot keep the agent working. The bridge was checked for syntax only and was not loaded by OpenCode.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="opencode" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".config/opencode">The global configuration directory.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".config/opencode/agents" pattern="**/*.md"/>
+      <location scope="project" path=".opencode/agents" pattern="**/*.md"/>
+    </discover-agents>
+    <discover-skills>
+      <location scope="user" path=".config/opencode/skills" pattern="*/SKILL.md"/>
+      <location scope="project" path=".opencode/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="project" path=".opencode/plugins" pattern="*">Hooks are registered by plugin code, so the plugins are the place to look.</location>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="project" path="." pattern="opencode.json*">The mcp.servers key.</location>
+      <location scope="user" path=".config/opencode" pattern="opencode.json*"/>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="project" path=".opencode/plugins" pattern="*"/>
+      <location scope="user" path=".config/opencode/plugins" pattern="*"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md under the configuration directory, which OpenCode scans for skills.</register-central-skill>
+    <register-central-agent>agents/a-sdd-orchestrator.md under the configuration directory, with mode all so that it runs as a primary agent or as a subagent.</register-central-agent>
+    <register-lifecycle-hooks>plugins/a-sdd/index.js, a local plugin directory that OpenCode discovers by itself. It registers the tool, context and compaction hooks and subscribes to the session events.</register-lifecycle-hooks>
+    <register-mcp-server>plugins/a-sdd/integration/opencode.json holds the mcp.servers entry. The user merges it into the opencode.json of the project, because a plugin cannot register an MCP server.</register-mcp-server>
+    <register-instructions>The bridge pushes the orientation into the system context before each model call. plugins/a-sdd/integration/AGENTS.md is the instruction fragment for the AGENTS.md of the project.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/opencode/templates/index.js.jinja" target="plugins/a-sdd/index.js"/>
+    <render template="adapters/opencode/templates/opencode.json.jinja" target="plugins/a-sdd/integration/opencode.json"/>
+    <render template="adapters/opencode/templates/agent.md.jinja" target="agents/a-sdd-orchestrator.md"/>
+    <render template="adapters/shared/templates/instructions.md.jinja" target="plugins/a-sdd/integration/AGENTS.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="plugins/a-sdd/README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="plugins/a-sdd/bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <library target="plugins/a-sdd/library"/>
+  </distribution>
+  <installation>
+    <target scope="project" path=".opencode">The project configuration directory: plugins, skills and agents are discovered there.</target>
+    <target scope="user" path=".config/opencode">The global configuration directory, under the directory that stands for the home of the user.</target>
+    <instruction>Merge {location}/plugins/a-sdd/integration/opencode.json into the opencode.json of the project to register the MCP server.</instruction>
+    <instruction>Put the asdd binary on the PATH, or set ASDD_BIN. The bridge starts it as a child process.</instruction>
+  </installation>
+  <events protocol="bridge">
+    <event native="tool.execute.before" canonical="tool.before" blocking="true">The tool hook execute.before. The bridge throws an error with the reason to block the call. It cannot ask, so a guard that asks blocks with its reason.</event>
+    <event native="tool.execute.after" canonical="tool.after" blocking="false">The tool hook execute.after.</event>
+    <event native="session.context" canonical="context.inject" blocking="false">The session hook context, before each model call. The orientation is pushed into the system context and kept for one minute.</event>
+    <event native="session.compaction" canonical="context.compacting" blocking="false">The session hook compaction.</event>
+    <event native="session.created" canonical="session.started" blocking="false">An event of the event stream. It cannot add context.</event>
+    <event native="session.idle" canonical="session.stopping" blocking="false">An event of the event stream. The completion guard runs and its answer is not enforced: OpenCode has no hook that blocks a stop.</event>
+    <event native="session.deleted" canonical="session.ended" blocking="false">An event of the event stream.</event>
+    <unsupported canonical="prompt.submitted">The prompt hook has no typed way to reject a prompt, and the bridge does not register it. The context hook reminds the agent of the active demand instead.</unsupported>
+    <unsupported canonical="subagent.started">No documented hook or event marks the start of a subagent.</unsupported>
+    <unsupported canonical="subagent.stopped">No documented hook or event marks the end of a subagent, so the skill checks the contract of a delegation through the runtime.</unsupported>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">SKILL.md directories under the configuration directory.</capability>
+    <capability id="central-agent" supported="true">Markdown agents under agents.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="true">Through the generated bridge plugin, not through shell hooks.</capability>
+    <capability id="tool-blocking" supported="true">An error thrown from execute.before.</capability>
+    <capability id="stop-blocking" supported="false">No blocking stop hook exists. Continuing an idle session from the plugin is an inference from the API and is not generated.</capability>
+    <capability id="context-injection" supported="true">The session hook context.</capability>
+    <capability id="mcp" supported="true">mcp.servers in opencode.json, merged by the user.</capability>
+    <capability id="subagents" supported="true">Agents with the subagent mode.</capability>
+    <capability id="marketplace" supported="false">Plugins are npm packages or local directories. There is no marketplace manifest.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>The instruction fragment tells the agent to run asdd guard completion before it declares the work finished, because no hook can hold the stop.</use-runtime-cli>
+    <use-portable-skills>The public skill also loads from .agents/skills and .claude/skills.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: there is no exit code to choose, because the bridge runs inside OpenCode. When the binary cannot be started the bridge prints one message on the standard error of the server and lets the call proceed, which is the same non blocking behavior the shell harnesses get from exit code 1.</limitation>
+    <limitation>Unverified: how a local plugin directory resolves the import of the plugin package of OpenCode, and the fields of the tool event beyond tool and input.</limitation>
+    <limitation>Unverified: the payload of the session events. The bridge sends only the directory of the workspace.</limitation>
+    <limitation>The hook entry scripts are not part of this package: the bridge starts the binary itself.</limitation>
+  </limitations>
+</adapter>

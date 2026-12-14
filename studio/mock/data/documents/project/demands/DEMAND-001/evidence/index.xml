@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evidence-register demand="DEMAND-001" version="1.0">
+  <evidence id="EV-000001" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-scope" capability="workspace.scope-check" exit-code="0" attempt="1" started-at="2026-12-14T12:46:02Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>the task declares no write scope</summary>
+  </evidence>
+  <evidence id="EV-000002" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-format" capability="quality.format" exit-code="0" attempt="1" started-at="2026-12-14T12:46:02Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000003" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-lint" capability="quality.lint" exit-code="0" attempt="1" started-at="2026-12-14T12:46:02Z" duration-ms="49" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>vet</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000004" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-typecheck" capability="quality.typecheck" exit-code="0" attempt="1" started-at="2026-12-14T12:46:02Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000005" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-build" capability="build.compile" exit-code="0" attempt="1" started-at="2026-12-14T12:46:02Z" duration-ms="12" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>build</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000006" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-tests" capability="test.unit" exit-code="0" attempt="1" started-at="2026-12-14T12:46:02Z" duration-ms="138" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty" output="demands/DEMAND-001/evidence/000001-test-unit.log" sha256="3a528c3ba8f11205d9c1a9a5bec02ca8543e336f679926f37ba6ee5f3e005353">
+    <command>
+      <arg>go</arg>
+      <arg>test</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000007" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-secrets" capability="security.secrets" exit-code="0" attempt="1" started-at="2026-12-14T12:46:02Z" duration-ms="26" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>2 changed file(s) scanned, no secret found</summary>
+  </evidence>
+  <evidence id="EV-000008" type="attestation" status="passed" task="TASK-001" subject="AC-001" authority="agent" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>Ran go test -run TestSubtract -v: Subtract(5, 3) returned 2, the test passed</summary>
+  </evidence>
+  <evidence id="EV-000009" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-scope" capability="workspace.scope-check" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>the task declares no write scope</summary>
+  </evidence>
+  <evidence id="EV-000010" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-format" capability="quality.format" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000011" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-lint" capability="quality.lint" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="40" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>vet</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000012" type="command" status="skipped" task="TASK-001" event="task.verify" hook="task-typecheck" capability="quality.typecheck" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>skipped: the project has no tool for this control</summary>
+  </evidence>
+  <evidence id="EV-000013" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-build" capability="build.compile" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="7" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <command>
+      <arg>go</arg>
+      <arg>build</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000014" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-tests" capability="test.unit" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="44" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty" output="demands/DEMAND-001/evidence/000002-test-unit.log" sha256="7f025d18a375d91140bd7b6d9b94441793f45e72265c0c455bd6e7b8e3c514f7">
+    <command>
+      <arg>go</arg>
+      <arg>test</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000015" type="command" status="passed" task="TASK-001" event="task.verify" hook="task-secrets" capability="security.secrets" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="26" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>2 changed file(s) scanned, no secret found</summary>
+  </evidence>
+  <evidence id="EV-000016" type="command" status="not-verified" task="TASK-001" capability="task.commit" exit-code="0" attempt="1" started-at="2026-12-14T12:46:09Z" duration-ms="0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>the builtin task.commit is not available in this build</summary>
+  </evidence>
+  <evidence id="EV-000017" type="command" status="passed" event="demand.verify" hook="demand-tests" capability="test.all" exit-code="0" attempt="1" started-at="2026-12-14T12:46:22Z" duration-ms="46" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty" output="demands/DEMAND-001/evidence/000003-test-all.log" sha256="7f025d18a375d91140bd7b6d9b94441793f45e72265c0c455bd6e7b8e3c514f7">
+    <command>
+      <arg>go</arg>
+      <arg>test</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000018" type="command" status="passed" event="demand.verify" hook="demand-secrets" capability="security.secrets" exit-code="0" attempt="1" started-at="2026-12-14T12:46:22Z" duration-ms="29" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>2 changed file(s) scanned, no secret found</summary>
+  </evidence>
+  <evidence id="EV-000019" type="command" status="passed" event="demand.verify" hook="demand-tests" capability="test.all" exit-code="0" attempt="1" started-at="2026-12-14T12:46:27Z" duration-ms="42" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty" output="demands/DEMAND-001/evidence/000004-test-all.log" sha256="7f025d18a375d91140bd7b6d9b94441793f45e72265c0c455bd6e7b8e3c514f7">
+    <command>
+      <arg>go</arg>
+      <arg>test</arg>
+      <arg>./...</arg>
+    </command>
+    <summary>exit code 0</summary>
+  </evidence>
+  <evidence id="EV-000020" type="command" status="passed" event="demand.verify" hook="demand-secrets" capability="security.secrets" exit-code="0" attempt="1" started-at="2026-12-14T12:46:27Z" duration-ms="27" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324" tree-state="dirty">
+    <summary>2 changed file(s) scanned, no secret found</summary>
+  </evidence>
+</evidence-register>

@@ -1,0 +1,10 @@
+
++stack-rust +workspace-cargo +framework-axum -framework-actix-web -framework-tauri +rustfmt-configuration +clippy-configuration +cargo-test +cargo-check +cargo-build
++cargo-deny-configuration +lockfile-cargo +stack-go +framework-gin +framework-echo -framework-fiber -framework-chi +workspace-go +golangci-lint-configuration -golangci-lint
++go-test +gofmt +go-vet +go-build +stack-jvm +stack-kotlin -stack-android +framework-spring-boot -framework-quarkus +manifest-maven +manifest-gradle
++maven-wrapper-test -maven-test +maven-wrapper-build +coverage-threshold-jacoco +pitest-configuration +kotlin-linter
++ci-azure-pipelines +ci-azure-pipelines-test +ci-jenkins +ci-jenkins-test -ci-jenkins-lint -ci-github-actions
++git-provider-azure-devops +git-provider-azure-devops-files -git-provider-github -git-provider-gitlab +branching-gitflow +branching-develop +commit-signing +git-hooks-custom-path
++framework-laravel -framework-symfony +stack-php +framework-rails +stack-ruby +framework-flutter +stack-dart
++git-hooks-lefthook +commit-message-hook-lefthook +commitlint-configuration +commit-convention-gitmoji -commit-convention-conventional
++release-release-please -release-semantic-release +tooling-task -tooling-make -stack-python

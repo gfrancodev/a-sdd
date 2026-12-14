@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="quality" version="1.0">
+  <title>Quality</title>
+  <description>Controls that keep the code of the project consistent and reviewable. Every enabled control becomes a verification hook.</description>
+
+  <policy-definition id="quality.format.enabled" type="boolean" default="true">
+    <description>Check the formatting of changed code with the formatter of the project.</description>
+  </policy-definition>
+  <policy-definition id="quality.lint.enabled" type="boolean" default="true">
+    <description>Run the static analysis of the project on every task.</description>
+  </policy-definition>
+  <policy-definition id="quality.typecheck.enabled" type="boolean" default="true">
+    <description>Run the type checker of the project on every task.</description>
+  </policy-definition>
+  <policy-definition id="quality.build.enabled" type="boolean" default="true">
+    <description>Build the project on every task.</description>
+  </policy-definition>
+  <policy-definition id="quality.missing-tool" type="enum" default="skip-with-record">
+    <description>What happens when an enabled quality control has no tool in the project.</description>
+    <option value="skip-with-record">Skip the control and record that the project has no tool for it.</option>
+    <option value="ask">Ask the owner whether to provision a tool.</option>
+    <option value="block">Block until a tool exists.</option>
+  </policy-definition>
+  <policy-definition id="quality.independent-review.enabled" type="boolean" default="false">
+    <description>Review every demand in a separate context before delivery.</description>
+  </policy-definition>
+  <policy-definition id="quality.warnings-as-errors" type="boolean" default="false">
+    <description>Treat warnings of the quality tools as failures.</description>
+  </policy-definition>
+  <policy-definition id="quality.max-rework-attempts" type="integer" default="3" minimum="1" maximum="10">
+    <description>How many times a task that failed verification is reworked before it fails and waits for a decision.</description>
+  </policy-definition>
+  <policy-definition id="quality.conventions.source" type="enum" default="project">
+    <description>Which conventions win when the project and the plugin disagree.</description>
+    <option value="project">The conventions already in the project.</option>
+    <option value="organization">The conventions of the organization layer.</option>
+  </policy-definition>
+</policy-catalog>

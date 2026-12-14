@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<task-graph demand="DEMAND-001" version="1.0">
+  <task id="TASK-001" status="completed" priority="medium">
+    <title>Add Subtract to the arithmetic package</title>
+    <objective>Subtract(a, b) returns a minus b and is covered by a unit test</objective>
+    <deliverables>
+      <deliverable>Subtract(a, b) returns a minus b and is covered by a unit test</deliverable>
+    </deliverables>
+  </task>
+</task-graph>

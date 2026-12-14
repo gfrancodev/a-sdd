@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contract id="contract.skill" version="1.0" subject="skill">
+  <purpose>The universal contract of a skill. Every skill has the same sections in the same order, so that an agent reads any skill without learning its shape first. A section that does not apply is omitted.</purpose>
+
+  <section name="identity" required="true">Name, role and mission of the skill. Orientation only. It grants no authority.</section>
+  <section name="purpose" required="true">What only this responsibility knows and where it ends, in a few sentences. It does not explain the process as a whole.</section>
+  <section name="activation" required="true">The mode, automatic or on-demand, and what loads the skill: lifecycle events for an on-demand skill, included and excluded requests for the automatic one.</section>
+  <section name="bootstrap" required="false">Central skill only. The one resource loaded when the skill starts.</section>
+  <section name="navigation" required="false">Central skill only. Index identifiers of the other resources. Nothing listed is loaded until an instruction asks for it.</section>
+  <section name="applicability" required="false">The demands, workflows or conditions the skill includes and excludes, when it does not apply to every demand.</section>
+  <section name="inputs" required="false">Each artifact the skill reads, with an identifier and whether it is required.</section>
+  <section name="preconditions" required="false">What holds before the skill acts, as require rules that a state or a register can confirm.</section>
+  <section name="knowledge" required="false">Facts of the domain that the agent needs and cannot read from the project. No general teaching.</section>
+  <section name="principles" required="false">The principles of the constitution the skill applies, restated by identifier in the words of the skill.</section>
+  <section name="rules" required="true">The obligations of the skill as require, prefer and recommend items with identifiers unique in the skill. Each one changes what the agent does.</section>
+  <section name="prohibitions" required="false">What the agent never does while the skill is loaded, as prohibit items that name the tempting shortcut.</section>
+  <section name="routing" required="false">Which other skill or executor takes over, and under which named condition.</section>
+  <section name="procedures" required="false">Ordered steps. Each step names the command of the runtime, the skill, the gate or the cognitive action it performs.</section>
+  <section name="decision-criteria" required="false">Cases with an observable situation and a short outcome, ordered so that the first match is the right one, and a default.</section>
+  <section name="error-handling" required="false">One reaction for each failure the skill expects: the skill to load, the bounded retry with its recovery policy, or the block with its reason.</section>
+  <section name="outputs" required="false">Each artifact the skill leaves, with an identifier and the register or document that holds it.</section>
+  <section name="postconditions" required="false">What holds after the skill acted, as require rules that a state or a register can confirm.</section>
+  <section name="verification" required="false">The gates, by identifier, and the criteria that prove the outputs.</section>
+  <section name="completion" required="false">When the work of the skill is finished, stated as something the runtime reports.</section>
+  <section name="entrypoint" required="false">Central skill only. The behavior that starts the execution.</section>
+
+  <require id="one-file">A skill is one directory with one file, SKILL.md: a YAML frontmatter with name and description, then the XML body with the root skill. Nothing else is in the file.</require>
+  <require id="one-name">The name of the frontmatter, the directory, the identifier of the root and the entry of the skill registry are equal.</require>
+  <require id="description-from-registry">The description of the frontmatter is copied from the skill registry, inside double quotes, in at most 1024 characters. It says what the skill does and when it is used.</require>
+  <require id="registered">A skill is declared in the skill registry with its path, category, visibility and description before any document refers to it.</require>
+  <require id="section-order">The sections appear in the order of this contract.</require>
+  <require id="specialized-skill-core">A specialized skill has procedures, decision-criteria, error-handling, outputs and completion. Only the central skill omits them: it routes and decides nothing.</require>
+  <require id="one-public-skill">Exactly one skill has public visibility and automatic activation: the central skill. Every other skill is a library skill, loaded on demand by an instruction.</require>
+  <require id="principles-by-identifier">Every principle a skill states carries the identifier of a principle of the constitution.</require>
+  <require id="references-resolve">Every gate, event, skill, capability, condition, policy and workflow a skill names is declared where the reference rules expect it.</require>
+  <require id="runtime-produces-outcomes">Where a state, a gate or evidence is needed, the skill names the asdd command that produces it.</require>
+  <require id="failures-follow-the-error-model">Each failure a skill handles receives the reaction of its class in the error model: correct and continue, rework, block and escalate, or stop.</require>
+  <require id="bounded-retries">Every retry of a skill states its maximum and the failure it repeats on.</require>
+  <require id="self-sufficient">A skill can be followed by an agent that loaded only the central skill, this skill and what this skill tells it to load.</require>
+
+  <prohibit id="invented-principle">Stating a principle the constitution does not declare.</prohibit>
+  <prohibit id="asserted-outcome">Telling the agent to declare a gate passed, a task verified or a demand complete.</prohibit>
+  <prohibit id="granted-authority">Granting a permission that the authority model or the effective governance does not grant.</prohibit>
+  <prohibit id="weakened-control">Instructing to skip, disable or loosen a control, under any condition.</prohibit>
+  <prohibit id="restated-process">Explaining the whole process or restating what another skill or a protocol document defines. Refer to it by identifier.</prohibit>
+  <prohibit id="empty-section">Keeping a section with no content, or with content that changes nothing the agent does.</prohibit>
+  <prohibit id="secret-value">Containing a secret value, a personal path or data of one project.</prohibit>
+
+</contract>

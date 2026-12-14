@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<questionnaire id="onboarding.commits" version="1.0" scope="onboarding" domain="git">
+  <title>Commits</title>
+  <description>When the agent commits and what its commits look like. The history of the project answers most of this. The questions appear when the history is new, mixed or silent.</description>
+
+  <question id="GOV-COM-001" policy="git.commits.strategy" severity="high" persistence="repository" authority="owner">
+    <title>When should the agent commit?</title>
+    <context>A commit per task gives small steps that are easy to review and to revert, and a history with many commits. A commit per demand gives one clean commit and loses the steps. With manual commits the owner reads the whole change before anything enters history.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.history</inspect>
+      <inspect>git.provider.merge-settings</inspect>
+      <inspect>pull-request.history</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="per-task" value="per-task">
+        <label>After each verified task</label>
+        <benefit>Every step is a verified, revertible point, and an interrupted demand loses nothing.</benefit>
+        <trade-off>The branch has many commits unless the merge squashes them.</trade-off>
+      </option>
+      <option id="per-demand" value="per-demand">
+        <label>Once, when the demand is verified</label>
+        <benefit>One commit tells the whole story.</benefit>
+        <trade-off>Until the end, all work sits uncommitted in the working tree.</trade-off>
+      </option>
+      <option id="manual" value="manual">
+        <label>Never, the owner commits</label>
+        <benefit>Nothing enters history that the owner did not read.</benefit>
+        <trade-off>The delivery stops at a verified working tree, and pushing or opening a pull request stays manual.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="per-task">Recommended in most cases, and always when pull requests are squashed. Choose manual to read every change before it is committed.</recommendation>
+    <impact>
+      <policy-ref>git.commits.strategy</policy-ref>
+      <policy-ref>git.commits.convention</policy-ref>
+      <policy-ref>pull-request.merge.strategy</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-COM-002" policy="git.commits.convention" severity="medium" persistence="repository" authority="owner">
+    <title>Which format do commit messages follow?</title>
+    <context>Release tools and changelogs read commit messages. A message in the wrong format is ignored by them or rejected by a hook. The history of the project usually shows the format in use.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.history</inspect>
+      <inspect>git.hooks</inspect>
+      <inspect>git.commit-lint</inspect>
+      <inspect>project.contribution-guide</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="conventional" value="conventional">
+        <label>Conventional Commits</label>
+        <benefit>Tools derive versions and changelogs from the messages.</benefit>
+        <trade-off>Every message needs a type that fits.</trade-off>
+      </option>
+      <option id="gitmoji-conventional" value="gitmoji-conventional">
+        <label>Conventional Commits with a leading gitmoji</label>
+        <benefit>The kind of change is visible at a glance in the log.</benefit>
+        <trade-off>Some tools do not parse the prefix, and the set of symbols has to be learned.</trade-off>
+      </option>
+      <option id="free" value="free">
+        <label>No fixed format</label>
+        <benefit>Nothing to enforce.</benefit>
+        <trade-off>No tool can read the history, and messages drift in style.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="conventional">Follow what the last commits of the project use. Without a visible format, use Conventional Commits.</recommendation>
+    <impact>
+      <policy-ref>git.commits.convention</policy-ref>
+      <policy-ref>git.commits.convention-enforced</policy-ref>
+      <policy-ref>release.version.bump</policy-ref>
+    </impact>
+    <follow-up>
+      <question-ref id="GOV-COM-003" when-option="conventional"/>
+      <question-ref id="GOV-COM-003" when-option="gitmoji-conventional"/>
+    </follow-up>
+  </question>
+
+  <question id="GOV-COM-003" policy="git.commits.convention-enforced" severity="medium" persistence="repository" authority="owner">
+    <title>Should a commit with a message outside the convention be blocked?</title>
+    <context>When the convention is enforced, a wrong message never enters history and release tools can rely on it. When it is only advised, a wrong message is a warning and stays in history.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.hooks</inspect>
+      <inspect>git.commit-lint</inspect>
+      <inspect>ci.checks</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="block" value="true">
+        <label>Block the commit</label>
+        <benefit>History stays readable by tools.</benefit>
+        <trade-off>A commit is rejected for its message and has to be written again.</trade-off>
+      </option>
+      <option id="advise" value="false">
+        <label>Warn only</label>
+        <benefit>No commit is ever lost to a formality.</benefit>
+        <trade-off>One wrong message is enough to confuse a release tool.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="block">Recommended when a release tool or a changelog reads the messages. Otherwise warn only.</recommendation>
+    <impact>
+      <policy-ref>git.commits.convention-enforced</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-COM-004" policy="git.commits.harness-co-author" severity="medium" persistence="repository" authority="owner">
+    <title>Should commits carry the co-author trailer of the agent harness?</title>
+    <context>Some harnesses add a trailer that names the assistant as co-author. It shows in the history, and in the list of contributors, which commits an agent wrote. Some teams want that record. Others do not want a tool listed as a contributor.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.history</inspect>
+      <inspect>project.contribution-guide</inspect>
+      <inspect>harness.commit-settings</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="remove" value="false">
+        <label>No trailer</label>
+        <benefit>History names only the people accountable for the code.</benefit>
+        <trade-off>Nothing in the history tells which commits an agent wrote.</trade-off>
+      </option>
+      <option id="keep" value="true">
+        <label>Keep the trailer</label>
+        <benefit>Assisted commits are disclosed and can be listed later.</benefit>
+        <trade-off>The tool appears among the contributors of the repository.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="remove">Follow the recent history: when no commit carries such a trailer, do not add one. Keep it when the project asks contributors to disclose assisted commits.</recommendation>
+    <impact>
+      <policy-ref>git.commits.harness-co-author</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-COM-005" policy="git.commits.language" severity="low" persistence="repository" authority="owner">
+    <title>In which language are commit messages and pull requests written?</title>
+    <context>History and pull requests are read by the whole team and, in public projects, by strangers. Mixed languages make history hard to search and to read.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.history</inspect>
+      <inspect>pull-request.history</inspect>
+      <inspect>project.contribution-guide</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+      <condition>policy-detected-with-high-confidence</condition>
+    </skip-when>
+    <alternatives allow-custom="true">
+      <option id="english" value="en">
+        <label>English</label>
+        <benefit>Readable by any contributor and by every tool.</benefit>
+        <trade-off>A team that works in another language writes history in a second language.</trade-off>
+      </option>
+      <option id="portuguese" value="pt-BR">
+        <label>Brazilian Portuguese</label>
+        <benefit>The team writes and reads history in its working language.</benefit>
+        <trade-off>Contributors from outside cannot read it.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="english">Use the language of the recent history. Choose English when the history is mixed or the project is public. Any other language code can be given as a custom answer.</recommendation>
+    <impact>
+      <policy-ref>git.commits.language</policy-ref>
+      <policy-ref>documentation.language</policy-ref>
+    </impact>
+  </question>
+
+  <question id="GOV-COM-006" policy="git.commits.protected-branch-allowed" severity="high" persistence="repository" authority="owner">
+    <title>May the agent commit directly on a protected branch?</title>
+    <context>A developer working alone often commits straight to the main branch. In a team, a direct commit skips review. The commits stay on the machine until someone pushes them, and pushing has its own policy.</context>
+    <applicability>
+      <require when="git-repository">The project is inside a Git repository.</require>
+    </applicability>
+    <discovery>
+      <inspect>git.branching</inspect>
+      <inspect>git.remotes</inspect>
+      <inspect>git.history</inspect>
+      <inspect>git.provider.branch-protection</inspect>
+    </discovery>
+    <skip-when>
+      <condition>policy-already-confirmed</condition>
+      <condition>policy-inherited-and-locked</condition>
+    </skip-when>
+    <alternatives allow-custom="false">
+      <option id="branch-first" value="false">
+        <label>No, always on a branch of the demand</label>
+        <benefit>The main branch only changes through an explicit integration.</benefit>
+        <trade-off>Even a one line fix needs a branch and a merge.</trade-off>
+      </option>
+      <option id="direct" value="true">
+        <label>Yes, local commits only</label>
+        <benefit>No branch ceremony for a developer who works alone.</benefit>
+        <trade-off>A wrong commit sits on the main branch and has to be reverted there.</trade-off>
+      </option>
+    </alternatives>
+    <recommendation strategy="contextual" option="branch-first">Recommended whenever more than one person uses the repository. Choose direct commits for a personal repository whose history already shows commits straight to the main branch.</recommendation>
+    <impact>
+      <policy-ref>git.commits.protected-branch-allowed</policy-ref>
+      <policy-ref>git.branch.per-demand</policy-ref>
+      <policy-ref>git.protected-branches</policy-ref>
+    </impact>
+  </question>
+
+</questionnaire>

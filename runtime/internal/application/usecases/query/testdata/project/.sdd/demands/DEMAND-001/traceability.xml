@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<traceability demand="DEMAND-001" version="1.0" generated-at="2026-12-14T10:10:00Z">
+  <trace requirement="REQ-001" status="verified">
+    <objective ref="OBJ-001"/>
+    <task ref="TASK-002"/>
+    <criterion ref="AC-201"/>
+    <evidence ref="EV-001"/>
+  </trace>
+  <trace requirement="REQ-002" status="uncovered">
+    <objective ref="OBJ-001"/>
+    <task ref="TASK-003"/>
+  </trace>
+</traceability>

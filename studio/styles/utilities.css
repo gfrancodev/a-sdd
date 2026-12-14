@@ -1,0 +1,147 @@
+/* Utilities and print. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.push-end {
+  margin-inline-start: auto;
+}
+
+.text-end {
+  text-align: end;
+}
+
+.strong {
+  font-weight: var(--weight-strong);
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+.tone-negative {
+  color: var(--negative);
+}
+
+.tone-positive {
+  color: var(--positive);
+}
+
+.tone-attention {
+  color: var(--attention-text);
+}
+
+.tone-active {
+  color: var(--accent);
+}
+
+.tone-hold {
+  color: var(--hold);
+}
+
+.only-print {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .mark {
+    forced-color-adjust: none;
+  }
+
+  .rail-step::before {
+    background: CanvasText;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    display: block;
+    background: #ffffff;
+    font-size: 10pt;
+  }
+
+  .bar,
+  .nav,
+  .skip-link,
+  .page-actions,
+  .toolbar,
+  .tabs,
+  .no-print,
+  form {
+    display: none !important;
+  }
+
+  .only-print {
+    display: block;
+  }
+
+  .main {
+    padding: 0;
+  }
+
+  .view {
+    max-width: none;
+  }
+
+  .panel,
+  .decision,
+  .gate,
+  .card,
+  tr {
+    break-inside: avoid;
+  }
+
+  .lane-list,
+  .graph-wrap,
+  .source,
+  .table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .board {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .table thead th {
+    position: static;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}
+
+/* Short identifiers (a revision, an owner) read as one token and never break inside. */
+.nowrap {
+  white-space: nowrap;
+}

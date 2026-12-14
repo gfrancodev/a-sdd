@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verification demand="DEMAND-001" task="TASK-001" version="1.0" revision="b78a097a8470c470aa4ecfbff60e6bdbb21e2324">
+  <criterion id="AC-001" status="passed">
+    <method>attestation</method>
+    <evidence ref="EV-000008"></evidence>
+    <notes>Ran go test -run TestSubtract -v: Subtract(5, 3) returned 2, the test passed</notes>
+  </criterion>
+  <criterion id="AC-002" status="passed">
+    <method>test.unit</method>
+    <evidence ref="EV-000014"></evidence>
+    <notes>exit code 0</notes>
+  </criterion>
+</verification>

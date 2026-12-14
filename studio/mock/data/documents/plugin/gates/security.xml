@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="security" version="1.0">
+  <gate id="security.clean" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Security clean</title>
+    <description>The security controls that governance requires passed on the delivered revision and no secret leaked into the registers.</description>
+    <checks>
+      <hooks-passed id="demand-verification-hooks" event="demand.verify">Every blocking hook of demand.verify passed on the current revision.</hooks-passed>
+      <workspace-check id="registers-without-secrets" probe="registers-without-secrets">No document or evidence of the demand holds a secret value.</workspace-check>
+    </checks>
+    <on-failure>
+      <action>remediate-finding</action>
+      <action>apply-recovery-policy</action>
+    </on-failure>
+  </gate>
+</gates>

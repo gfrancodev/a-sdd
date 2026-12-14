@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy-catalog domain="dependencies" version="1.0">
+  <title>Dependencies</title>
+  <description>When the agent may add or update a dependency and what it checks first. A library is never added only because it solves the problem.</description>
+
+  <policy-definition id="dependencies.vulnerability-scan.required" type="boolean" default="false">
+    <description>Scan the dependencies for known vulnerabilities during demand verification. A blocking finding sends the demand to rework.</description>
+  </policy-definition>
+  <policy-definition id="dependencies.evaluation.required" type="boolean" default="true">
+    <description>Before adding a dependency the agent records its license, maintenance activity, known vulnerabilities, transitive weight and whether the platform already offers the same.</description>
+  </policy-definition>
+  <policy-definition id="dependencies.add.production" type="enum" default="specified">
+    <description>Whether the agent may add a dependency that ships with the product.</description>
+    <option value="allow">The agent adds it when a task needs it.</option>
+    <option value="specified">The agent adds it when the approved master specification names it. Otherwise it asks.</option>
+    <option value="ask">Each new dependency waits for the owner.</option>
+    <option value="deny">No dependency is added. A task that needs one is blocked.</option>
+  </policy-definition>
+  <policy-definition id="dependencies.add.development" type="enum" default="allow">
+    <description>Whether the agent may add a dependency used only to build, test or check the project.</description>
+    <option value="allow">The agent adds it when a task needs it.</option>
+    <option value="specified">The agent adds it when the approved master specification names it. Otherwise it asks.</option>
+    <option value="ask">Each new dependency waits for the owner.</option>
+    <option value="deny">No dependency is added. A task that needs one is blocked.</option>
+  </policy-definition>
+  <policy-definition id="dependencies.update.automatic" type="enum" default="patch">
+    <description>The largest version change the agent applies on its own, to fix a vulnerability or because a task needs it. A larger change becomes a decision for the owner.</description>
+    <option value="none">Every version change waits for the owner.</option>
+    <option value="patch">Patch releases.</option>
+    <option value="minor">Patch and minor releases.</option>
+    <option value="major">Any release, including one with breaking changes.</option>
+  </policy-definition>
+  <policy-definition id="dependencies.lockfile.changes" type="enum" default="package-manager">
+    <description>How the lock file may change.</description>
+    <option value="package-manager">Only as the result of a package manager command that follows a manifest change. The agent never edits it by hand.</option>
+    <option value="deny">The lock file never changes. A task that needs it is blocked.</option>
+  </policy-definition>
+  <policy-definition id="dependencies.license.policy" type="enum" default="record-only">
+    <description>Which licenses a new dependency may carry.</description>
+    <option value="record-only">The license is recorded in the evaluation and nothing is refused.</option>
+    <option value="no-strong-copyleft">A dependency under a strong or network copyleft license is refused.</option>
+    <option value="permissive-only">Only permissive licenses are accepted.</option>
+  </policy-definition>
+  <policy-definition id="dependencies.minimum-release-age-days" type="integer" default="0" minimum="0" maximum="90">
+    <description>The agent does not add or update to a version published fewer days ago than this, unless the version fixes a vulnerability. Zero turns the rule off.</description>
+  </policy-definition>
+</policy-catalog>

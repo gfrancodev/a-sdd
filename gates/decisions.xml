@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gates id="decisions" version="1.0">
+  <gate id="decisions.resolved" scope="demand" evaluation="deterministic" enforcement="blocking">
+    <title>Critical decisions resolved</title>
+    <description>No critical decision is unresolved, conflicting or merely inferred when the master specification is written.</description>
+    <checks>
+      <assert id="no-open-critical-decision" collection="demand.decisions" test="not(//decision[@severity = 'critical' and @status = ('unresolved', 'conflicting', 'inferred')])">Every critical decision is confirmed, delegated, detected or not applicable.</assert>
+      <assert id="resolved-decisions-have-selection" collection="demand.decisions" test="not(//decision[@status = ('confirmed', 'delegated')][not(selected)])">Every resolved decision records what was selected.</assert>
+    </checks>
+    <on-failure>
+      <action>refine-decisions</action>
+    </on-failure>
+  </gate>
+</gates>

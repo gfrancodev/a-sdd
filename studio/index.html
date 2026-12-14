@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A-SDD Studio</title>
+  <meta name="description" content="Local control room of a project governed by A-SDD: where each demand is, which gate blocks and why, who holds each task, the evidence behind each criterion, governance and costs.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f9fcfc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1819" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/icons/mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/reset.css">
+  <link rel="stylesheet" href="styles/themes/light.css">
+  <link rel="stylesheet" href="styles/themes/dark.css" media="(prefers-color-scheme: dark)" id="theme-dark">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/utilities.css">
+  <link rel="preload" href="assets/fonts/instrument-sans-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/commit-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="core/app.js">
+  <script type="module" src="core/app.js"></script>
+</head>
+<body data-nav="closed">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bar">
+    <button class="button button-icon nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Views">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+    <a class="brand" href="#/overview">
+      <img class="brand-mark" src="assets/icons/mark.svg" alt="" width="22" height="22">
+      <span>A-SDD <span class="brand-name-long">Studio</span></span>
+    </a>
+    <div class="bar-project" id="bar-project" aria-label="Project"></div>
+    <div class="bar-tools">
+      <span class="connection" id="connection" role="status" aria-live="polite"></span>
+      <button class="button" id="theme" type="button" data-kind="quiet">Theme</button>
+    </div>
+  </header>
+  <nav class="nav" id="nav" aria-label="Views"></nav>
+  <main class="main" id="main" tabindex="-1">
+    <noscript><p class="notice">The Studio needs JavaScript. Every view is also available with the command line, for example asdd status --json.</p></noscript>
+    <div class="skeleton" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
+  </main>
+</body>
+</html>
