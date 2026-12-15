@@ -329,7 +329,18 @@ function closeNav(returnFocus = true) {
   if (returnFocus) navToggle.focus();
 }
 
+// The title of a view takes the focus after a route change, so a screen reader starts there. Its
+// ring shows only when the route was changed from the keyboard: the root remembers how the last
+// interaction came, and a click or a load leaves the title focused without a ring.
+function wireInput() {
+  const root = document.documentElement;
+  const mark = (input) => { if (root.dataset.input !== input) root.dataset.input = input; };
+  addEventListener('keydown', (event) => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) mark('keyboard'); }, true);
+  addEventListener('pointerdown', () => mark('pointer'), true);
+}
+
 function wire() {
+  wireInput();
   navToggle.addEventListener('click', () => (document.body.dataset.nav === 'open' ? closeNav() : openNav()));
   scrim.addEventListener('click', () => closeNav());
   addEventListener('keydown', (event) => {

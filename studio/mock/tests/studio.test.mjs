@@ -375,6 +375,75 @@ const stageReading = (page) => page.evaluate(() => {
   await context.close();
 }
 {
+  // At a desktop width no card or label of the cloud covers another, and the title of the overview
+  // takes the focus after a route change without a ring when the change came from the mouse, and
+  // with one when it came from the keyboard.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const { page, errors } = await open(context, 'overview?scope=all&picture=cloud');
+  await page.waitForSelector('asdd-stage-field[data-picture="cloud"]');
+  await page.waitForTimeout(1800);
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('asdd-stage-field .scene-label')]
+    .filter((node) => !node.hidden && !['lobe', 'centre'].includes(node.dataset.kind))
+    .map((node) => {
+      const box = node.getBoundingClientRect();
+      return { key: node.dataset.key, kind: node.dataset.kind, x: box.left, y: box.top, width: box.width, height: box.height };
+    }));
+  const collisions = boxes.flatMap((a, index) => boxes.slice(index + 1)
+    .filter((b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height)
+    .map((b) => `${a.key} and ${b.key}`));
+  const cards = boxes.filter((box) => box.kind === 'demand').length;
+  check('the cards of the cloud do not cover each other at 1440 px', cards > 0 && !collisions.length, `${cards} cards, ${boxes.length} labels${collisions.length ? `: ${collisions.join(', ')}` : ''}`);
+  const titleState = () => page.evaluate(() => {
+    const title = document.getElementById('view-title');
+    return { focused: document.activeElement === title, outline: title ? getComputedStyle(title).outlineStyle : '' };
+  });
+  // The root of the title of a demand leads back to every demand: a route change inside the overview.
+  const back = 'a.stage-title-root';
+  await page.goto(`${base}/#/overview?demand=DEMAND-001&picture=rings`);
+  await ready(page);
+  await page.click(back);
+  await page.waitForFunction(() => location.hash.includes('scope=all'), null, { timeout: 5000 }).catch(() => null);
+  await ready(page);
+  const byMouse = await titleState();
+  check('after a click the title of the overview has the focus and no ring', byMouse.focused && byMouse.outline === 'none', JSON.stringify(byMouse));
+  await page.goto(`${base}/#/overview?demand=DEMAND-001&picture=rings`);
+  await ready(page);
+  await page.focus(back);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.hash.includes('scope=all'), null, { timeout: 5000 }).catch(() => null);
+  await ready(page);
+  const byKeyboard = await titleState();
+  check('after Enter the title of the overview has the focus and its ring', byKeyboard.focused && byKeyboard.outline !== 'none', JSON.stringify(byKeyboard));
+  check('the cloud and the title run without a script error', !errors.length, errors.join(' | ').slice(0, 200));
+  await context.close();
+}
+if (mode === 'mock') {
+  // Around the arena of a demand no label or card covers another, nor the legend of the centre:
+  // the labels of the sources and the cards of the sectors stand outside the disc.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const { page, errors } = await open(context, 'overview?demand=DEMAND-001&picture=rings');
+  for (const demand of ['DEMAND-001', 'DEMAND-004']) {
+    await page.goto(`${base}/#/overview?demand=${demand}&picture=rings`);
+    await page.waitForSelector('asdd-stage-field[data-picture="rings"][data-records]');
+    await page.waitForTimeout(1800);
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('asdd-stage-field .scene-label')]
+      .filter((node) => !node.hidden)
+      .map((node) => {
+        const box = node.getBoundingClientRect();
+        return { key: node.dataset.key, kind: node.dataset.kind, x: box.left, y: box.top, width: box.width, height: box.height };
+      }));
+    const collisions = boxes.flatMap((a, index) => boxes.slice(index + 1)
+      .filter((b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height)
+      .map((b) => `${a.key} and ${b.key}`));
+    const centre = boxes.some((box) => box.kind === 'centre');
+    const around = boxes.filter((box) => box.kind === 'source' || box.kind === 'sector').length;
+    check(`the labels of the arena of ${demand} cover neither each other nor the centre at 1440 px`, centre && around > 0 && !collisions.length,
+      `${around} labels and cards around the centre, ${boxes.length} in all${collisions.length ? `: ${collisions.join(', ')}` : ''}`);
+  }
+  check('the arenas run without a script error', !errors.length, errors.join(' | ').slice(0, 200));
+  await context.close();
+}
+{
   // Live events travel the brain and blocked lines spark on the graph and the cloud. Every picture
   // is shown while they run, and no frame may fail.
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

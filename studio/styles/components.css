@@ -4081,6 +4081,43 @@ asdd-stage-field {
   height: 100%;
 }
 
+/* The edges of the scene fall into the room: a vignette over the canvas, under the labels. */
+.scene-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 72% at 46% 52%, transparent 58%, color-mix(in oklch, var(--canvas) 62%, transparent) 100%);
+}
+
+/* Leader lines: one pixel from what a card names to the card. */
+.scene-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.scene-leader {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity var(--duration-2) var(--ease);
+}
+
+.scene-leader[data-lit="true"] {
+  stroke: var(--text);
+  stroke-opacity: 0.9;
+}
+
+.scene-leader[data-lit="dim"] {
+  stroke-opacity: 0.22;
+}
+
 /* Labels of the scene: DOM text projected from 3D anchors every frame. */
 .scene-labels {
   position: absolute;
@@ -4250,8 +4287,7 @@ asdd-stage-field {
   pointer-events: none;
 }
 
-/* The annotation of a blocking source, and the card of what is hovered or focused. */
-.scene-annotation,
+/* The card of what is hovered or focused, and the card of a cause on the brain. */
 .scene-card,
 .scene-label[data-kind="cause"] {
   display: grid;
@@ -4265,7 +4301,6 @@ asdd-stage-field {
   text-shadow: none;
 }
 
-.scene-annotation .scene-facts,
 .scene-card .scene-facts,
 .scene-label[data-kind="cause"] .scene-facts {
   display: grid;
@@ -4274,7 +4309,6 @@ asdd-stage-field {
   max-width: 19rem;
 }
 
-.scene-annotation .scene-facts > div,
 .scene-card .scene-facts > div,
 .scene-label[data-kind="cause"] .scene-facts > div {
   display: contents;
@@ -4304,6 +4338,171 @@ asdd-stage-field {
 .scene-hint {
   color: var(--text-faint);
   font-size: 0.6875rem;
+}
+
+/* Cards of demands and sectors: three short lines beside a one pixel bar, the bar on the side of
+   the leader. Figures sit in columns, the term above its value, as on an instrument. */
+.scene-label[data-kind="demand"],
+.scene-label[data-kind="sector"] {
+  gap: 3px;
+  padding: 1px 0 1px 9px;
+  border-left: var(--rule) solid color-mix(in oklch, var(--text) 55%, transparent);
+}
+
+.scene-label[data-kind="demand"][data-side="left"],
+.scene-label[data-kind="sector"][data-side="left"] {
+  padding: 1px 9px 1px 0;
+  border-right: var(--rule) solid color-mix(in oklch, var(--text) 55%, transparent);
+  border-left: 0;
+}
+
+.scene-label[data-kind="demand"] .scene-kicker,
+.scene-label[data-kind="sector"] .scene-kicker {
+  font-size: 0.625rem;
+}
+
+.scene-label[data-kind="demand"] .scene-title,
+.scene-label[data-kind="sector"] .scene-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: 1.25;
+}
+
+.scene-facts[data-layout="columns"] {
+  gap: 0 0.95rem;
+  margin-top: 3px;
+}
+
+.scene-facts[data-layout="columns"] > div {
+  display: grid;
+  gap: 1px;
+}
+
+.scene-facts[data-layout="columns"] dt {
+  font-size: 0.5625rem;
+}
+
+.scene-facts[data-layout="columns"] dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+}
+
+.scene-facts[data-layout="columns"] dd[data-tone] {
+  color: var(--text);
+}
+
+.scene-facts[data-layout="columns"] dd[data-tone]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: var(--tone);
+}
+
+/* A port: where a source meets a demand, named in small capitals with its count. */
+.scene-port {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scene-port-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.scene-port[data-tone="blocking"],
+.scene-port[data-tone="failed"],
+.scene-port[data-tone="waiting"] {
+  color: var(--tone);
+}
+
+.scene-label[data-kind="port"] {
+  text-shadow: 0 0 3px var(--hud-halo);
+}
+
+.scene-label[data-kind="source"] .scene-caption {
+  font-size: 0.6875rem;
+}
+
+/* The record that matters most in a sector, with its state at the end of a rule. */
+.scene-item {
+  display: grid;
+  grid-template-columns: auto auto minmax(0.75rem, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 4px;
+  font-size: 0.6875rem;
+}
+
+.scene-item-name {
+  max-width: 7.5rem;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font-mono);
+  text-overflow: ellipsis;
+}
+
+.scene-item-rule {
+  border-top: var(--rule) solid var(--line-strong);
+}
+
+.scene-item .scene-state::before {
+  content: none;
+}
+
+.scene-figure-unit {
+  margin-left: 0.08em;
+  font-size: 0.45em;
+  vertical-align: 0.95em;
+}
+
+.scene-label[data-kind="centre"] .scene-kicker {
+  font-size: 0.5625rem;
+}
+
+.scene-label[data-kind="centre"] .scene-caption {
+  color: var(--text-faint);
+  font-size: 0.625rem;
+}
+
+/* What the picture holds, at the top right of the free part of the stage, under a corner. */
+.stage-corner {
+  top: calc(var(--reserve-top) * 1px + var(--space-3));
+  right: calc(var(--reserve-right) * 1px + var(--space-4));
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin: 0;
+  padding: 3px 12px 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.stage-corner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-top: var(--rule) solid var(--line-strong);
+  border-right: var(--rule) solid var(--line-strong);
+}
+
+.stage-corner span:last-child {
+  color: var(--text-faint);
 }
 
 .scene-ring {
@@ -4370,6 +4569,11 @@ asdd-stage-field {
 .stage-title:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
+}
+
+/* The title takes the focus after every route change; the ring is for keyboard travel only. */
+:root:not([data-input="keyboard"]) .stage-title:focus-visible {
+  outline: none;
 }
 
 .stage-title-root {
@@ -5065,6 +5269,10 @@ a.stage-title-root:hover {
     width: auto;
     max-height: none;
   }
+
+  .stage-corner {
+    display: none;
+  }
 }
 
 
@@ -5072,6 +5280,11 @@ a.stage-title-root:hover {
 @media (max-width: 47.99rem) {
   asdd-stage-field {
     height: 48vh;
+  }
+
+  /* The legend of the centre keeps its figure and count, so it stays inside the small arena. */
+  .scene-label[data-kind="centre"] .scene-caption {
+    display: none;
   }
 
   .stage-chips {

@@ -83,30 +83,30 @@ function recordsOf(data, window) {
   const records = [];
   for (const { demand, view, evidence, decisions, debug } of data.per) {
     const id = demand.id;
-    for (const task of view?.tasks ?? []) records.push({ key: `task:${id}:${task.id}`, demand: id, area: 'tasks', kind: 'task', tone: TASK_TONE[task.state] ?? 'core', held: HELD_TASK.has(task.state), task: task.id });
+    for (const task of view?.tasks ?? []) records.push({ key: `task:${id}:${task.id}`, demand: id, area: 'tasks', kind: 'task', tone: TASK_TONE[task.state] ?? 'core', held: HELD_TASK.has(task.state), task: task.id, label: task.id, state: sentence(task.state ?? '') });
     for (const gate of view?.exit_gates ?? []) {
       for (const check of gate.checks ?? []) {
         const failed = check.status === 'failed';
-        records.push({ key: `check:${id}:${gate.id}:${check.id}`, demand: id, area: 'gates', kind: 'check', source: 'gates', held: failed, tone: failed ? (gate.enforcement === 'blocking' ? 'negative' : 'attention') : check.status === 'passed' ? 'positive' : 'core' });
+        records.push({ key: `check:${id}:${gate.id}:${check.id}`, demand: id, area: 'gates', kind: 'check', source: 'gates', held: failed, tone: failed ? (gate.enforcement === 'blocking' ? 'negative' : 'attention') : check.status === 'passed' ? 'positive' : 'core', label: gate.id, state: sentence(check.status ?? '') });
       }
     }
     for (const item of evidence.filter((entry) => within(entry.started_at))) {
-      records.push({ key: `evidence:${id}:${item.id}`, demand: id, area: 'evidence', kind: 'evidence', source: item.hook ? 'hooks' : 'evidence', task: item.task, at: item.started_at, held: item.status === 'failed', tone: item.status === 'failed' ? 'negative' : item.status === 'passed' ? 'positive' : 'core' });
+      records.push({ key: `evidence:${id}:${item.id}`, demand: id, area: 'evidence', kind: 'evidence', source: item.hook ? 'hooks' : 'evidence', task: item.task, at: item.started_at, held: item.status === 'failed', tone: item.status === 'failed' ? 'negative' : item.status === 'passed' ? 'positive' : 'core', label: item.id, state: sentence(item.status ?? '') });
     }
     for (const item of decisions) {
       const open = OPEN_DECISION.has(item.status);
-      records.push({ key: `decision:${id}:${item.id}`, demand: id, area: 'decisions', kind: 'decision', source: open && item.authority === 'owner' ? 'owner' : 'decisions', held: open, tone: open ? 'attention' : 'core' });
+      records.push({ key: `decision:${id}:${item.id}`, demand: id, area: 'decisions', kind: 'decision', source: open && item.authority === 'owner' ? 'owner' : 'decisions', held: open, tone: open ? 'attention' : 'core', label: item.id, state: sentence(item.status ?? '') });
     }
-    for (const session of debug) records.push({ key: `debug:${id}:${session.id}`, demand: id, area: 'debugging', kind: 'debug', held: false, at: session.created_at, tone: session.status === 'verified' ? 'positive' : 'signal' });
+    for (const session of debug) records.push({ key: `debug:${id}:${session.id}`, demand: id, area: 'debugging', kind: 'debug', held: false, at: session.created_at, tone: session.status === 'verified' ? 'positive' : 'signal', label: session.id, state: sentence(session.status ?? '') });
   }
   const known = new Set(data.demands.map((demand) => demand.id));
   for (const item of (data.audit?.transitions ?? []).filter((entry) => known.has(entry.demand) && within(entry.at))) {
-    records.push({ key: `transition:${item.sequence}`, demand: item.demand, area: 'audit', kind: 'transition', at: item.at, held: false, tone: item.to === 'blocked' ? 'hold' : item.to === 'verified' ? 'positive' : item.to === 'rework-required' ? 'negative' : 'core' });
+    records.push({ key: `transition:${item.sequence}`, demand: item.demand, area: 'audit', kind: 'transition', at: item.at, held: false, tone: item.to === 'blocked' ? 'hold' : item.to === 'verified' ? 'positive' : item.to === 'rework-required' ? 'negative' : 'core', label: [item.entity, item.id].filter(Boolean).join(' '), state: sentence(item.to ?? '') });
   }
   for (const item of (data.audit?.events ?? []).filter((entry) => known.has(entry.demand) && within(entry.at))) {
-    records.push({ key: `event:${item.sequence}`, demand: item.demand, area: 'audit', kind: 'event', at: item.at, held: false, tone: /fail/.test(item.event) ? 'negative' : 'core' });
+    records.push({ key: `event:${item.sequence}`, demand: item.demand, area: 'audit', kind: 'event', at: item.at, held: false, tone: /fail/.test(item.event) ? 'negative' : 'core', label: item.event, state: /fail/.test(item.event) ? 'Failed' : '' });
   }
-  for (const capture of data.captures) records.push({ key: `capture:${capture.id}`, demand: known.has(capture.demand) ? capture.demand : null, area: 'network', kind: 'capture', at: capture.imported_at, held: false, tone: capture.errors ? 'attention' : 'core' });
+  for (const capture of data.captures) records.push({ key: `capture:${capture.id}`, demand: known.has(capture.demand) ? capture.demand : null, area: 'network', kind: 'capture', at: capture.imported_at, held: false, tone: capture.errors ? 'attention' : 'core', label: capture.id, state: capture.errors ? `${capture.errors} errors` : '' });
   for (const hook of data.hooks) records.push({ key: `hook:${hook.id}`, demand: null, area: 'hooks', kind: 'hook', source: 'hooks', held: false, tone: hook.enabled === false ? 'core' : 'signal' });
   for (const ask of Array.isArray(data.questions?.ask) ? data.questions.ask : []) records.push({ key: `ask:${ask.id}`, demand: null, area: 'questionnaires', kind: 'ask', source: 'questionnaires', held: true, tone: 'attention' });
   for (const agent of data.agents) records.push({ key: `agent:${agent.id}`, demand: null, area: 'agents', kind: 'agent', held: false, tone: 'core' });
@@ -284,6 +284,18 @@ function timeline(records, window) {
   return { now, start, stamped, share, series };
 }
 
+/* The wall of the arena: the timed records of the demand counted in each step of the window. */
+function wallOf(clockOf, steps) {
+  const order = { negative: 3, hold: 2, attention: 1 };
+  const buckets = Array.from({ length: steps }, () => ({ count: 0, tone: null }));
+  for (const record of clockOf.stamped) {
+    const bucket = buckets[Math.min(steps - 1, Math.floor(clockOf.share(record) * steps))];
+    bucket.count += 1;
+    if ((order[record.tone] ?? 0) > (order[bucket.tone] ?? 0)) bucket.tone = record.tone;
+  }
+  return buckets;
+}
+
 /* The model of the stage for one scope. */
 function modelOf(data, records, scope, window) {
   const sources = sourcesOf(data, records, scope);
@@ -295,9 +307,11 @@ function modelOf(data, records, scope, window) {
     const blocking = failing.some((gate) => gate.enforcement === 'blocking');
     const held = mine.filter((record) => record.held).length;
     const spent = data.byDemand.get(entry.demand.id)?.budget?.spent_usd;
+    const heldTasks = tasks.filter((task) => HELD_TASK.has(task.state));
     return {
       id: entry.demand.id, title: entry.demand.title, phase: sentence(entry.demand.state), records: mine.length,
       share: tasks.length ? verified / tasks.length : 0,
+      dial: { tasks: tasks.length, verified, held: heldTasks.length, heldTone: heldTasks.some((task) => task.state !== 'blocked') ? 'negative' : 'hold' },
       tone: blocking ? 'blocking' : entry.demand.state === 'blocked' ? 'hold' : held ? 'attention' : 'signal',
       stats: [
         ['Tasks', tasks.length ? `${number(verified)}/${number(tasks.length)}` : '0'],
@@ -316,8 +330,8 @@ function modelOf(data, records, scope, window) {
     model.ring = {
       figure: tasks.length ? `${Math.round((verified / tasks.length) * 100)}%` : '0%', caption: tasks.length ? `${number(verified)} of ${number(tasks.length)} verified` : 'No task yet',
       sub: `${sentence(entry?.demand.state ?? '')}${entry?.view?.next_state ? `, next ${sentence(entry.view.next_state).toLowerCase()}` : ''}`,
-      steps: window.steps, every: window.every,
-      ticks: clockOf.stamped.map((record) => ({ share: clockOf.share(record), tone: record.tone === 'core' ? 'signal' : record.tone })),
+      steps: window.steps, every: window.every, window: window.label,
+      buckets: wallOf(clockOf, window.steps),
     };
   }
   return model;
@@ -571,6 +585,7 @@ export async function render(ctx) {
     },
   }, `${PICTURES.find((item) => item.id === picture).name} of ${scope === 'all' ? `${plural(model.demands.length, 'demand')}` : scope}: ${plural(inScope.length, 'record')}, ${number(heldCount)} held. ${PICTURES.find((item) => item.id === picture).meaning}`);
   const words = stage.show(model, { picture, held });
+  const corner = stage.meta;
   if (refocus) {
     refocus = false;
     requestAnimationFrame(() => stage.focusMap());
@@ -635,6 +650,7 @@ export async function render(ctx) {
     h('p', { class: 'hud-meta stage-meta' }, ...meta.filter(Boolean))),
   h('ul', { class: 'stage-chips hud', 'aria-label': 'Readings' }, chipsOf(filtered, records, scope, clockOf)),
   rail,
+  corner.length ? h('p', { class: 'stage-corner hud' }, corner.map((line) => h('span', null, line))) : null,
   h('aside', { class: 'stage-feed hud', 'aria-label': scope === 'all' ? 'What needs attention in the project' : `What needs attention in ${scope}` },
     attentionColumn(ctx, causes, scope), tasksColumn(ctx, filtered, scope)),
   listPanel);

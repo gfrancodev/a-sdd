@@ -111,12 +111,12 @@ Several contexts are written in parallel, so nobody edits a shared list. Each co
 - Prefix every package level identifier you add there with the name of your context (`discoveryScopeFlag`, `DiscoveryFindingMapper`), so two contexts never collide.
 - Never leave a shared package broken. Write your use cases and adapters in your own packages first, then add the shared files and build at once. When the build fails because of your file, fix it before doing anything else.
 - Never run `go mod tidy`, `go get -u` or anything that rewrites `go.mod` beyond adding the one module you need with `go get module@version`. `pongo2/v6`, `google/uuid`, `modelcontextprotocol/go-sdk`, `cobra`, `helium`, `yaml/v4` and `modernc.org/sqlite` are already there.
-- Never run `git commit`, `git stash`, `git checkout`, `git reset`, `git clean` or `git add` in this repository. Nothing here is committed yet and every context shares the working tree.
+- When several contexts are built at the same time in one working tree, only the integrator commits: a context never runs `git commit`, `git stash`, `git checkout`, `git reset`, `git clean` or `git add`.
 
 ## Verifying
 
 ```bash
-cd /home/gfrancodev/Documentos/ASDD
+cd a-sdd                               # the root of the repository
 gofmt -l runtime/                      # prints nothing
 go vet ./runtime/...                   # clean
 go build ./...                         # passes
