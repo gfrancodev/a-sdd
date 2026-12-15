@@ -85,6 +85,7 @@
   <command id="knowledge.add" usage="asdd knowledge add [flags]" mutating="true">Record a durable fact about the project learned during work</command>
   <command id="knowledge.list" usage="asdd knowledge list [flags]" mutating="false">List what is known about the project</command>
   <command id="mcp.serve" usage="asdd mcp serve" mutating="true">Serve the tools of registries/tools.xml over standard input and output</command>
+  <command id="mcp.servers" usage="asdd mcp servers" mutating="false">List the MCP servers the harnesses and the project configure, without their credentials</command>
   <command id="mcp.tools" usage="asdd mcp tools" mutating="false">List the tools the server offers, with their input schema and the command each one runs</command>
   <command id="metrics.record" usage="asdd metrics record [flags]" mutating="true">Report tokens and cost consumed; the runtime compares them with the budget</command>
   <command id="metrics.show" usage="asdd metrics show [flags]" mutating="false">Time per phase, rework, evidence, human interventions, usage and budget of a demand</command>

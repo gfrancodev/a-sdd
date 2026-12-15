@@ -226,6 +226,7 @@ var readingCommands = map[string]bool{
 	"list": true, "show": true, "status": true, "search": true, "resolve": true, "route": true, "evaluate": true,
 	"validate": true, "questions": true, "tools": true, "restore": true, "doctor": true, "documents": true,
 	"document": true, "glossary": true, "renderers": true, "events": true, "next-step": true, "audit": true,
+	"servers": true,
 }
 
 // TestCommandRegistryIsCurrent keeps registries/commands.xml equal to the command tree. Run it with

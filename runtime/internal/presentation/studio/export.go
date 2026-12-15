@@ -37,7 +37,7 @@ var exportStyles = []string{
 // exportReadings are the endpoints of the project that the report keeps as they answer.
 var exportReadings = []string{
 	"/api/v1/status", "/api/v1/metrics", "/api/v1/governance", "/api/v1/governance/questions", "/api/v1/hooks",
-	"/api/v1/gates", "/api/v1/capabilities", "/api/v1/skills", "/api/v1/agents", "/api/v1/workspace",
+	"/api/v1/gates", "/api/v1/capabilities", "/api/v1/skills", "/api/v1/agents", "/api/v1/mcp/servers", "/api/v1/mcp/tools", "/api/v1/workspace",
 	"/api/v1/environment", "/api/v1/glossary", "/api/v1/renderers", "/api/v1/audit", "/api/v1/evaluations",
 }
 

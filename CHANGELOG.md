@@ -11,6 +11,12 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
   from the second failure of the same task, or never. Sessions are also limited by
   `debugging.session.max-minutes` and `debugging.session.max-cost-usd`, besides the hypothesis
   budget.
+- MCP servers: `asdd mcp servers` lists the MCP servers each harness configures in the home of the
+  user and in the project, at the locations of the detectors, with only their name, harness,
+  scope, source, transport, executable base name, host and whether they are enabled; environment,
+  headers, arguments and credentials never leave the reader. It also reports where it looked, the
+  managed lists, the MCP trust policies and the number of tools A-SDD serves. The Studio API gains
+  `GET /api/v1/mcp/servers` and `GET /api/v1/mcp/tools`, and the report keeps both.
 - Witness as an optional browser provider: discovery reports `tools.browser.witness` in a project
   with `witness.config.json`, and the network-debugging skill imports the HAR its runs write.
 - Protocol: constitution, conditions, state machines for project, demand, task, decision, delivery and resource, and the workflows fast path, lightweight, standard, advanced, milestone and delivery.

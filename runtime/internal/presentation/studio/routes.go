@@ -44,6 +44,8 @@ var routes = []route{
 	{method: http.MethodGet, pattern: "/api/v1/governance/questions", arguments: []string{"governance", "questions", "--all"}},
 	{method: http.MethodGet, pattern: "/api/v1/skills", arguments: []string{"skill", "list"}},
 	{method: http.MethodGet, pattern: "/api/v1/agents", arguments: []string{"agent", "list"}},
+	{method: http.MethodGet, pattern: "/api/v1/mcp/servers", arguments: []string{"mcp", "servers"}},
+	{method: http.MethodGet, pattern: "/api/v1/mcp/tools", arguments: []string{"mcp", "tools"}},
 	{method: http.MethodGet, pattern: "/api/v1/environment", arguments: []string{"doctor"}},
 	{method: http.MethodGet, pattern: "/api/v1/workspace", arguments: []string{"workspace", "status"}},
 	{method: http.MethodGet, pattern: "/api/v1/audit", arguments: []string{"audit"}},

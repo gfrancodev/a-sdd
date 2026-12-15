@@ -19,7 +19,7 @@ import (
 
 const (
 	versionTimeout       = 5 * time.Second
-	contentLimit         = 8 << 20
+	contentLimit         = entities.DiscoveryContentLimit
 	globEvidenceLimit    = 3
 	valueEvidenceLimit   = 120
 	versionEvidenceLimit = 64

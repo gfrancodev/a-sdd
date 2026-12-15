@@ -67,17 +67,10 @@ func (c *Container) Discovery() DiscoveryUseCases {
 // which is never written: what discovery records about them goes to the machine store.
 func (c *Container) assembleDiscovery() discoveryAssembly {
 	k := c.Kernel
-	home, _ := os.UserHomeDir()
-	projectInspector := infrastructurediscovery.NewProjectInspector(c.ProjectRoot, infrastructurediscovery.NewGitDirectory(c.ProjectRoot, k.Runner).Common)
-	homeInspector := infrastructurediscovery.NewHomeInspector(home)
-	inspectors := map[entities.DiscoveryScope]interfaces.DiscoveryInspector{
-		entities.DiscoveryScopeProject: projectInspector,
-		entities.DiscoveryScopeMachine: homeInspector,
-		entities.DiscoveryScopeHarness: homeInspector,
-	}
+	inspectors := c.discoveryInspectors()
 	assembly := discoveryAssembly{catalog: xmlstore.NewDiscoveryCatalog(c.Resources), records: xmlstore.NewDiscoveryStore(c.Project, c.Machine, c.Engine)}
 	engine := discovery.NewDetectorEngine(k.Runner, infrastructurediscovery.ProcessEnvironment{}, inspectors, os.TempDir())
-	assembly.fingerprints = discovery.NewFingerprintReader(assembly.catalog, projectInspector, k.Clock)
+	assembly.fingerprints = discovery.NewFingerprintReader(assembly.catalog, inspectors[entities.DiscoveryScopeProject], k.Clock)
 	assembly.tools = discovery.NewToolChecker(assembly.catalog, engine, k.Evidence)
 	assembly.lifecycle = discovery.NewProjectLifecycle(k.Transitions, k.Hooks, k.Governance, k.Documents, assembly.records, k.Clock)
 	assembly.recognizer = discovery.NewRecognizer(discovery.RecognizerDependencies{
@@ -85,4 +78,16 @@ func (c *Container) assembleDiscovery() discoveryAssembly {
 		Store: k.Store, Resolver: k.Resolver, Governance: k.Governance, Evidence: k.Evidence, Clock: k.Clock,
 	})
 	return assembly
+}
+
+// discoveryInspectors returns the inspector of each scope: the project through its own root, the
+// machine and the harness from the home of the user, which is never written.
+func (c *Container) discoveryInspectors() map[entities.DiscoveryScope]interfaces.DiscoveryInspector {
+	home, _ := os.UserHomeDir()
+	homeInspector := infrastructurediscovery.NewHomeInspector(home)
+	return map[entities.DiscoveryScope]interfaces.DiscoveryInspector{
+		entities.DiscoveryScopeProject: infrastructurediscovery.NewProjectInspector(c.ProjectRoot, infrastructurediscovery.NewGitDirectory(c.ProjectRoot, c.Kernel.Runner).Common),
+		entities.DiscoveryScopeMachine: homeInspector,
+		entities.DiscoveryScopeHarness: homeInspector,
+	}
 }

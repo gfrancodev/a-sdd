@@ -57,6 +57,59 @@ engine and no authorized transformation, `xml_get` resolves references, `asdd_va
 `asdd_check_gate` validate and assert, and registered queries such as `tasks.count-by-status`
 aggregate.
 
+## Servers the harnesses configure
+
+`asdd mcp servers` lists the MCP servers each harness and the project configure, without changing
+anything. It reads the files the detectors of `discovery/detectors/mcp-servers.xml` and the
+`project-mcp` detectors of `discovery/detectors/frameworks.xml` point at, with the same content
+limit as discovery:
+
+| Harness | Scope | File | Where the servers are |
+|---------|-------|------|-----------------------|
+| `claude-code` | user | `~/.claude.json` | `mcpServers` |
+| `claude-code` | local | `~/.claude.json` | `projects` entry of the project root, `mcpServers` |
+| `codex` | user | `~/.codex/config.toml` | `[mcp_servers.NAME]` tables |
+| `copilot` | user | `~/.copilot/mcp-config.json` | `mcpServers` |
+| `cursor` | user | `~/.cursor/mcp.json` | `mcpServers` |
+| `grok-build` | user | `~/.grok/config.toml` | `[mcp_servers.NAME]` tables |
+| `opencode` | user | `~/.config/opencode/opencode.json` and `.jsonc` | `mcp`, comments allowed |
+| `openclaw` | user | `~/.openclaw/openclaw.json` | `mcp.servers`, an object or a list of entries with `name` |
+| `zeroclaw` | user | `~/.zeroclaw/config.toml` | `[[mcp.servers]]` with `name` |
+| `claude-code` | project | `.mcp.json` | `mcpServers` |
+| `copilot` | project | `.github/mcp.json` | `mcpServers` |
+| `cursor` | project | `.cursor/mcp.json` | `mcpServers` |
+| `codex` | project | `.codex/config.toml` | `[mcp_servers.NAME]` tables |
+| `opencode` | project | `opencode.json` and `opencode.jsonc` | `mcp`, comments allowed |
+
+Server entries hold credentials, so the reader keeps an allow-list and nothing else: the name,
+the harness, the scope, the file (under the home written as `~/`), the transport, the base name of
+the executable of a local server, the host of the address of a remote one and whether it is
+enabled. Environment, headers, arguments, the working directory and the credentials, path, query
+and fragment of an address never leave it. Arguments are looked at for one thing only: whether the
+entry is the A-SDD server itself, the executable `asdd` with `mcp` and `serve`. A missing file is
+listed as not found and a file that cannot be read or parsed as not readable; neither fails the
+command.
+
+```json
+{
+  "servers": [
+    {"name": "context7", "harness": "claude-code", "scope": "user", "source": "~/.claude.json",
+     "transport": "stdio", "executable": "npx", "host": "", "enabled": true, "asdd": false}
+  ],
+  "sources": [
+    {"harness": "claude-code", "scope": "user", "path": "~/.claude.json", "found": true, "readable": true, "servers": 1}
+  ],
+  "managed": [{"harness": "claude-code", "path": "/etc/claude-code/managed-mcp.json"}],
+  "trust": {"output_trusted": false, "credential_inheritance": false},
+  "asdd_tools": 30
+}
+```
+
+`sources` has one entry for every location examined, found or not. `managed` lists the managed
+server lists of Claude Code that exist on the machine. `trust` carries the governance policies
+`tools.mcp.output-trusted` and `tools.mcp.credential-inheritance`, and `asdd_tools` is the number
+of tools `asdd mcp tools` lists. Without `--json` the command prints the same as a table.
+
 ## Adding a tool
 
 Add the tool to `registries/tools.xml` with its parameters and its `run`. The tests check it:

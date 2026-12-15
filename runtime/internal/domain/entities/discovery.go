@@ -60,6 +60,9 @@ const (
 	DiscoveryChangeRemoved  = "removed"
 
 	DiscoveryOriginProvider = "discovery"
+
+	// DiscoveryContentLimit is how many bytes of a file discovery reads at most.
+	DiscoveryContentLimit = 8 << 20
 )
 
 // DiscoveryScopes lists the scopes in the order they are recognized.

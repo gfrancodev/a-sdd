@@ -19,7 +19,7 @@ func init() { commandRegistrations = append(commandRegistrations, registerMcpCom
 
 func registerMcpCommands(root *cobra.Command, current *session) {
 	commands := current.group(root, "mcp", "Serve the tools of the runtime to a harness over the Model Context Protocol")
-	commands.AddCommand(mcpServeCommand(current), mcpToolsCommand(current))
+	commands.AddCommand(mcpServeCommand(current), mcpToolsCommand(current), mcpServersCommand(current))
 }
 
 func mcpServeCommand(current *session) *cobra.Command {
@@ -53,6 +53,24 @@ func mcpToolsCommand(current *session) *cobra.Command {
 				return err
 			}
 			return current.printer.Print(responses.ToolMapper{}.ToList(tools))
+		},
+	}
+}
+
+func mcpServersCommand(current *session) *cobra.Command {
+	return &cobra.Command{
+		Use:   "servers",
+		Short: "List the MCP servers the harnesses and the project configure, without their credentials",
+		Long: "Reads the MCP configuration of each harness in the home of the user and in the project, at the locations of the detectors, and changes nothing. " +
+			"Each server shows only its name, harness, scope, source, transport, the base name of its executable or the host of its address, and whether it is enabled; " +
+			"environment, headers, arguments and every other key never leave the reader. A missing file is skipped and a malformed one is listed as not readable.",
+		Args: cobra.NoArgs,
+		RunE: func(command *cobra.Command, _ []string) error {
+			inventory, err := current.container.Mcp().Servers.Execute(command.Context())
+			if err != nil {
+				return err
+			}
+			return current.printer.Print(responses.McpServerMapper{}.ToList(inventory))
 		},
 	}
 }

@@ -52,6 +52,7 @@ description: "Recognize the MCP servers the harness and the project configure, w
       <step id="discover">
         <execute>asdd discover --scope harness</execute>
         <execute>asdd discover --scope project</execute>
+        <execute>asdd mcp servers</execute>
       </step>
       <step id="trust" title="What governance lets MCP output and credentials do">
         <execute>asdd governance show tools.mcp.output-trusted</execute>
