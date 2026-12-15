@@ -21,7 +21,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$Targets = @("claude-code", "codex", "copilot", "cursor", "grok-build", "opencode", "openclaw", "zeroclaw")
+$Targets = @("antigravity", "claude-code", "codex", "copilot", "cursor", "grok-build", "opencode", "openclaw", "zeroclaw")
 
 function Stop-Removal([string]$Message, [int]$Code = 1) {
     [Console]::Error.WriteLine("uninstall.ps1: $Message")

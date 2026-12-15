@@ -1,6 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <detectors id="harnesses" version="1.0" scope="harness" domain="harness">
 
+  <detector id="harness-antigravity-cli">
+    <description>Google Antigravity command line, agy, on the path.</description>
+    <match mode="all">
+      <executable name="agy" version-argument="--version" version-pattern="(\d+\.\d+\.\d+)"/>
+    </match>
+    <yields>
+      <finding id="harness.cli.antigravity" confidence="high" strategy="adopt">The Antigravity command line is installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-antigravity-configuration">
+    <description>Configuration and data directories of Antigravity in the user directory, shared by the app, the command line and the IDE.</description>
+    <match mode="any">
+      <directory path=".gemini/config"/>
+      <directory path=".gemini/antigravity"/>
+      <directory path=".gemini/antigravity-cli"/>
+      <directory path=".gemini/antigravity-ide"/>
+    </match>
+    <yields>
+      <finding id="harness.configuration.antigravity" confidence="high" strategy="adopt">Antigravity has a configuration home in the user directory. It exists even when the command line is not installed.</finding>
+    </yields>
+  </detector>
+
+  <detector id="harness-antigravity-plugins">
+    <description>Plugins installed for Antigravity.</description>
+    <match mode="any">
+      <glob pattern=".gemini/config/plugins/*/plugin.json"/>
+      <glob pattern=".gemini/config/plugins/*/.antigravity-plugin/plugin.json"/>
+    </match>
+    <yields>
+      <finding id="harness.plugins.antigravity" confidence="high" strategy="adopt">Plugins are installed for Antigravity. Check them for an equivalent before adding a component.</finding>
+    </yields>
+  </detector>
+
   <detector id="harness-claude-code-cli">
     <description>Claude Code command line, on the path or at its default install location.</description>
     <match mode="any">

@@ -64,8 +64,10 @@ func (f *lenientFlag) UnmarshalJSON(data []byte) error {
 }
 
 // toolFieldsModel names the fields of a tool call that a guard judges, across harnesses.
+// Keys match without regard to case, so the Path argument of Antigravity reads as path.
 type toolFieldsModel struct {
 	Command       lenientText `json:"command"`
+	CommandLine   lenientText `json:"CommandLine"`
 	FilePath      lenientText `json:"file_path"`
 	FilePathCamel lenientText `json:"filePath"`
 	Path          lenientText `json:"path"`
@@ -92,29 +94,44 @@ func (a *toolArguments) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (a toolArguments) commands() []string {
+	return []string{string(a.fields.Command), string(a.fields.CommandLine)}
+}
+
 func (a toolArguments) paths() []string {
 	fields := a.fields
 	return append([]string{string(fields.FilePath), string(fields.FilePathCamel), string(fields.Path), string(fields.NotebookPath), string(fields.TargetFile)}, fields.Paths...)
 }
 
+// toolCallModel is the tool call Antigravity nests in its payload: the name of the tool and
+// its arguments.
+type toolCallModel struct {
+	Name      lenientText   `json:"name"`
+	Arguments toolArguments `json:"args"`
+}
+
 // payloadModel is the union of the fields the harnesses send. Each harness fills its own
-// names: snake case for Claude Code, Codex and Cursor, camel case for Copilot and Grok
-// Build, and the neutral names of the bridge for OpenCode and OpenClaw.
+// names: snake case for Claude Code, Codex and Cursor, camel case for Antigravity, Copilot
+// and Grok Build, and the neutral names of the bridge for OpenCode and OpenClaw.
 type payloadModel struct {
-	Cwd                 lenientText   `json:"cwd"`
-	WorkspaceRoot       lenientText   `json:"workspaceRoot"`
-	WorkspaceRoots      lenientList   `json:"workspace_roots"`
-	ToolName            lenientText   `json:"tool_name"`
-	ToolNameCamel       lenientText   `json:"toolName"`
-	Tool                lenientText   `json:"tool"`
-	ToolInput           toolArguments `json:"tool_input"`
-	ToolInputCamel      toolArguments `json:"toolInput"`
-	ToolArgs            toolArguments `json:"toolArgs"`
-	Input               toolArguments `json:"input"`
-	Command             lenientText   `json:"command"`
-	FilePath            lenientText   `json:"file_path"`
-	StopHookActive      lenientFlag   `json:"stop_hook_active"`
-	StopHookActiveCamel lenientFlag   `json:"stopHookActive"`
+	Cwd                     lenientText   `json:"cwd"`
+	WorkspaceRoot           lenientText   `json:"workspaceRoot"`
+	WorkspaceRoots          lenientList   `json:"workspace_roots"`
+	WorkspacePaths          lenientList   `json:"workspacePaths"`
+	ToolName                lenientText   `json:"tool_name"`
+	ToolNameCamel           lenientText   `json:"toolName"`
+	Tool                    lenientText   `json:"tool"`
+	ToolCall                toolCallModel `json:"toolCall"`
+	ToolInput               toolArguments `json:"tool_input"`
+	ToolInputCamel          toolArguments `json:"toolInput"`
+	ToolArgs                toolArguments `json:"toolArgs"`
+	Input                   toolArguments `json:"input"`
+	Command                 lenientText   `json:"command"`
+	FilePath                lenientText   `json:"file_path"`
+	StopHookActive          lenientFlag   `json:"stop_hook_active"`
+	StopHookActiveCamel     lenientFlag   `json:"stopHookActive"`
+	ContinuationActive      lenientFlag   `json:"continuationActive"`
+	ContinuationActiveSnake lenientFlag   `json:"continuation_active"`
 }
 
 // payloadReader extracts what the guards need from the payload of any harness.
@@ -137,13 +154,13 @@ func (r payloadReader) Read(_ entities.AdapterEvent, payload []byte) (entities.A
 }
 
 func (r payloadReader) input(model payloadModel) entities.AdapterHookInput {
-	arguments := []toolArguments{model.ToolInput, model.ToolInputCamel, model.ToolArgs, model.Input}
+	arguments := []toolArguments{model.ToolInput, model.ToolInputCamel, model.ToolArgs, model.Input, model.ToolCall.Arguments}
 	input := entities.AdapterHookInput{
-		Tool:             firstText(string(model.ToolName), string(model.ToolNameCamel), string(model.Tool)),
+		Tool:             firstText(string(model.ToolName), string(model.ToolNameCamel), string(model.Tool), string(model.ToolCall.Name)),
 		Command:          firstText(append([]string{string(model.Command)}, commands(arguments)...)...),
 		Paths:            distinctTexts(append([]string{string(model.FilePath)}, paths(arguments)...)),
-		ProjectDirectory: firstText(append(append([]string{}, model.WorkspaceRoots...), string(model.WorkspaceRoot), string(model.Cwd))...),
-		Continuing:       bool(model.StopHookActive) || bool(model.StopHookActiveCamel),
+		ProjectDirectory: firstText(projectDirectories(model)...),
+		Continuing:       continuing(model),
 	}
 	if r.policy.CarriesPatch(input.Tool) {
 		input.Paths = distinctTexts(append(input.Paths, r.policy.PatchPaths(input.Command)...))
@@ -153,10 +170,30 @@ func (r payloadReader) input(model payloadModel) entities.AdapterHookInput {
 	return input
 }
 
+// projectDirectories are the directories a payload names, in the order they are trusted: the
+// workspace roots a harness sends, the working directory, then the workspaces of Antigravity,
+// whose working directory is empty in a conversation without a workspace.
+func projectDirectories(model payloadModel) []string {
+	directories := append([]string{}, model.WorkspaceRoots...)
+	directories = append(directories, string(model.WorkspaceRoot), string(model.Cwd))
+	return append(directories, model.WorkspacePaths...)
+}
+
+// continuing reports whether the harness is already continuing the agent after a refused stop.
+func continuing(model payloadModel) bool {
+	flags := []lenientFlag{model.StopHookActive, model.StopHookActiveCamel, model.ContinuationActive, model.ContinuationActiveSnake}
+	for _, flag := range flags {
+		if flag {
+			return true
+		}
+	}
+	return false
+}
+
 func commands(arguments []toolArguments) []string {
-	found := make([]string, 0, len(arguments))
+	found := []string{}
 	for _, argument := range arguments {
-		found = append(found, string(argument.fields.Command))
+		found = append(found, argument.commands()...)
 	}
 	return found
 }

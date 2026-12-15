@@ -23,6 +23,12 @@ const plantedJSONEntries = `
 	"local-planted": {"type": "stdio", "command": "npx", "args": ["-y", "pkg", "--api-key=PLANTED-SECRET"], "env": {"API_TOKEN": "PLANTED-SECRET"}, "cwd": "/PLANTED-SECRET"},
 	"remote-planted": {"type": "http", "url": "` + plantedAddress + `", "headers": {"Authorization": "Bearer PLANTED-SECRET"}}`
 
+// plantedAntigravityEntries are the same servers in the format of Antigravity, whose remote
+// address is serverUrl.
+const plantedAntigravityEntries = `
+	"local-planted": {"command": "npx", "args": ["-y", "pkg", "--api-key=PLANTED-SECRET"], "env": {"API_TOKEN": "PLANTED-SECRET"}, "cwd": "/PLANTED-SECRET"},
+	"remote-planted": {"serverUrl": "` + plantedAddress + `", "headers": {"Authorization": "Bearer PLANTED-SECRET"}}`
+
 const plantedTOMLTables = `[mcp_servers.local-planted]
 command = "npx"
 args = ["-y", "pkg", "--api-key=PLANTED-SECRET"]
@@ -120,6 +126,8 @@ func TestMcpServersNeverCarryCredentials(t *testing.T) {
 	writeFile(t, home, ".config/opencode/opencode.jsonc", plantedJSONC)
 	writeFile(t, home, ".openclaw/openclaw.json", plantedOpenClawList)
 	writeFile(t, home, ".zeroclaw/config.toml", plantedTOMLArray)
+	writeFile(t, home, ".gemini/config/mcp_config.json", `{"mcpServers": {`+plantedAntigravityEntries+`}}`)
+	writeFile(t, project.Root, ".agents/mcp_config.json", `{"mcpServers": {`+plantedAntigravityEntries+`}}`)
 	writeFile(t, project.Root, ".mcp.json", `{"mcpServers": {`+plantedJSONEntries+`, "asdd": {"command": "${CLAUDE_PLUGIN_ROOT}/bin/asdd", "args": ["mcp", "serve"]}}}`)
 	writeFile(t, project.Root, ".github/mcp.json", `{"mcpServers": {`+plantedJSONEntries+`}}`)
 	writeFile(t, project.Root, ".cursor/mcp.json", `{"mcpServers": {`+plantedJSONEntries+`}}`)
@@ -137,14 +145,15 @@ func TestMcpServersNeverCarryCredentials(t *testing.T) {
 		"API_TOKEN", "api-key", "cwd", "env", "headers", "args", "-y", "pkg", home, project.Root)
 
 	decoded := decodeServers(t, result)
-	if len(decoded.Sources) != 16 {
-		t.Fatalf("expected one source for each of the 16 locations, found %d", len(decoded.Sources))
+	if len(decoded.Sources) != 18 {
+		t.Fatalf("expected one source for each of the 18 locations, found %d", len(decoded.Sources))
 	}
 	readable := map[string]int{
 		"user ~/.claude.json": 2, "local ~/.claude.json": 1, "user ~/.codex/config.toml": 2, "user ~/.copilot/mcp-config.json": 2,
 		"user ~/.cursor/mcp.json": 2, "user ~/.grok/config.toml": 2, "user ~/.config/opencode/opencode.jsonc": 2,
 		"user ~/.openclaw/openclaw.json": 2, "user ~/.zeroclaw/config.toml": 2, "project .mcp.json": 3, "project .github/mcp.json": 2,
 		"project .cursor/mcp.json": 2, "project .codex/config.toml": 2, "project opencode.json": 2,
+		"user ~/.gemini/config/mcp_config.json": 2, "project .agents/mcp_config.json": 2,
 	}
 	total := 0
 	for _, source := range decoded.Sources {
@@ -212,6 +221,8 @@ func TestMcpServersToleratesMissingAndMalformedFiles(t *testing.T) {
 		{scope: "user", path: "~/.config/opencode/opencode.json", found: true},
 		{scope: "user", path: "~/.cursor/mcp.json"},
 		{scope: "user", path: "~/.zeroclaw/config.toml"},
+		{scope: "user", path: "~/.gemini/config/mcp_config.json"},
+		{scope: "project", path: ".agents/mcp_config.json"},
 		{scope: "project", path: ".mcp.json", found: true, readable: true, servers: 1},
 		{scope: "project", path: ".cursor/mcp.json", found: true},
 		{scope: "project", path: ".github/mcp.json"},
@@ -228,7 +239,7 @@ func TestMcpServersToleratesMissingAndMalformedFiles(t *testing.T) {
 	}
 
 	text := project.Run("mcp", "servers").Expect(t, exitSuccess)
-	expectText(t, text.Stdout, "MCP servers: 1, locations examined: 16", "context7", "not readable", "not found", "trust: output trusted false")
+	expectText(t, text.Stdout, "MCP servers: 1, locations examined: 18", "context7", "not readable", "not found", "trust: output trusted false")
 }
 
 func mustQuote(t *testing.T, text string) string {

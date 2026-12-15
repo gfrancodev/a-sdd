@@ -29,7 +29,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $HarnessExecutables = [ordered]@{
-    "claude-code" = "claude"; "codex" = "codex"; "copilot" = "copilot"; "cursor" = "cursor-agent"
+    "antigravity" = "agy"; "claude-code" = "claude"; "codex" = "codex"; "copilot" = "copilot"; "cursor" = "cursor-agent"
     "grok-build" = "grok"; "opencode" = "opencode"; "openclaw" = "openclaw"; "zeroclaw" = "zeroclaw"
 }
 

@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <detectors id="mcp-servers" version="1.0" scope="harness" domain="mcp">
 
+  <detector id="mcp-antigravity">
+    <description>MCP servers of Antigravity, in its global configuration file.</description>
+    <match mode="all">
+      <json-value path=".gemini/config/mcp_config.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.configuration.antigravity" confidence="medium" strategy="adopt">Antigravity declares MCP servers. The key may be empty. Server entries can hold credentials, so only their presence is recorded.</finding>
+    </yields>
+  </detector>
+
   <detector id="mcp-claude-code">
     <description>MCP servers of Claude Code at user scope, in its state file.</description>
     <match mode="all">

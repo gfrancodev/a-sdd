@@ -40,12 +40,15 @@ jobs:
       - name: Install, reinstall and uninstall
         run: |
           home="$RUNNER_TEMP/home" && mkdir -p "$home"
-          HOME="$home" installers/install.sh --from-source . --harness claude-code --harness grok-build --yes
+          HOME="$home" installers/install.sh --from-source . --harness claude-code --harness grok-build --harness antigravity --yes
           test -x "$home/.local/bin/asdd"
           test -f "$home/.asdd-install/grok-build/manifest.json"
+          test -f "$home/.asdd-install/antigravity/manifest.json"
+          test -x "$home/.gemini/config/plugins/a-sdd/hooks/scripts/asdd-hook.sh"
           HOME="$home" installers/install.sh --from-source . --harness grok-build --yes
           HOME="$home" installers/uninstall.sh --yes --remove-binary
           test ! -e "$home/.asdd-install/grok-build/manifest.json"
+          test ! -e "$home/.asdd-install/antigravity/manifest.json"
           test ! -e "$home/.local/bin/asdd"
 
   windows:

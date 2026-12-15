@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <detectors id="agents" version="1.0" scope="harness" domain="agents">
 
+  <detector id="agents-antigravity">
+    <description>Agents defined for Antigravity in the user directory.</description>
+    <match mode="any">
+      <glob pattern=".gemini/config/agents/*.md"/>
+      <glob pattern=".gemini/config/agents/*/agent.md"/>
+    </match>
+    <yields>
+      <finding id="agents.installed.antigravity" confidence="high" strategy="adopt">Agents are defined for Antigravity at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
   <detector id="agents-claude-code">
     <description>Agents defined for Claude Code in the user directory.</description>
     <match mode="all">
@@ -80,6 +91,18 @@
     </match>
     <yields>
       <finding id="agents.installed.zeroclaw" confidence="medium" strategy="adopt">Agents are defined for ZeroClaw at user level. Catalogue them before creating an agent. A definition on disk does not prove the agent is authorized or available.</finding>
+    </yields>
+  </detector>
+
+  <detector id="agents-antigravity-instructions">
+    <description>Instructions that Antigravity loads for every project of the user.</description>
+    <match mode="any">
+      <glob pattern=".gemini/{AGENTS.md,GEMINI.md}"/>
+      <glob pattern=".gemini/config/{AGENTS.md,GEMINI.md}"/>
+      <glob pattern=".gemini/config/rules/*.md"/>
+    </match>
+    <yields>
+      <finding id="harness.user-instructions.antigravity" confidence="high" strategy="adopt">User level instructions exist for Antigravity. They apply in every project and are never overwritten.</finding>
     </yields>
   </detector>
 

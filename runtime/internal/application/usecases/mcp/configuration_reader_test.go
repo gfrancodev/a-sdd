@@ -158,6 +158,22 @@ command = "nameless"
 			},
 		},
 		{
+			name:     "json object of Antigravity with serverUrl, url and a disabled server",
+			location: serverLocation{harness: harnessAntigravity, scope: entities.McpServerScopeUser, path: ".gemini/config/mcp_config.json", format: formatJSON, keys: []string{keyServersCamel}},
+			content: `{"mcpServers": {
+				"searxng": {"command": "uvx", "args": ["mcp-searxng", "--token=PLANTED-SECRET"], "env": {"API_TOKEN": "PLANTED-SECRET"}},
+				"docs": {"serverUrl": "` + plantedAddress + `", "headers": {"Authorization": "Bearer PLANTED-SECRET"}, "timeoutSeconds": 600},
+				"memory": {"url": "https://memory.example.test/mcp", "disabled": true},
+				"asdd": {"command": "asdd", "args": ["mcp", "serve"]}
+			}}`,
+			expected: []expectedServer{
+				{name: "asdd", transport: entities.McpTransportStdio, executable: "asdd", enabled: true, asdd: true},
+				{name: "docs", transport: entities.McpTransportHTTP, host: "mcp.example.test", enabled: true},
+				{name: "memory", transport: entities.McpTransportHTTP, host: "memory.example.test", enabled: false},
+				{name: "searxng", transport: entities.McpTransportStdio, executable: "uvx", enabled: true},
+			},
+		},
+		{
 			name:     "a file without the servers key declares none",
 			location: serverLocation{harness: harnessCursor, scope: entities.McpServerScopeUser, path: ".cursor/mcp.json", format: formatJSON, keys: []string{keyServersCamel}},
 			content:  `{"theme": "dark"}`,

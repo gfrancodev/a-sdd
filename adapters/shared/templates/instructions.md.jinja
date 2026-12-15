@@ -2,7 +2,9 @@
 
 {{ plugin.description }}
 
-This workspace follows {{ plugin.display_name }}, Autonomous Spec-Driven Development. The `{{ runtime.command }}` runtime holds the state, the governance, the gates and the evidence of the work. The rules below apply in {{ harness.name }}.
+{{ plugin.display_name }} is Autonomous Spec-Driven Development. The `{{ runtime.command }}` runtime holds the state, the governance, the gates and the evidence of the work.
+
+The rules below apply in {{ harness.name }} only in a workspace that adopted {{ plugin.display_name }}: it has a `.sdd` directory at its root, or an `.asdd-install` directory there because a package was installed for that project. A package installed for the user reaches every workspace, so in any other workspace these rules do not apply: work as if they were absent, and use {{ plugin.display_name }} only when the user asks for it.
 
 - Start every request with the `{{ skill.name }}` skill. It classifies the request and routes it to the right workflow.
 - Run `{{ runtime.command }} status` first. It says whether the project is initialized, which demand is active and what the next step is.

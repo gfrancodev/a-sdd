@@ -1030,7 +1030,19 @@
       <glob pattern="{AGENTS.md,AGENTS.override.md,AGENT.md}"/>
     </match>
     <yields>
-      <finding id="harness.instruction-files.agents-md" confidence="high" strategy="complement">The project has an AGENTS.md file. Codex, Copilot CLI, Cursor, Grok Build and OpenCode read it. It belongs to the project and is never overwritten.</finding>
+      <finding id="harness.instruction-files.agents-md" confidence="high" strategy="complement">The project has an AGENTS.md file. Antigravity, Codex, Copilot CLI, Cursor, Grok Build and OpenCode read it. It belongs to the project and is never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-instructions-antigravity">
+    <description>Rule files of Antigravity in the project.</description>
+    <match mode="any">
+      <glob pattern=".agents/rules/*.md"/>
+      <glob pattern=".agents/{AGENTS.md,GEMINI.md}"/>
+      <file path="GEMINI.md"/>
+    </match>
+    <yields>
+      <finding id="harness.instruction-files.antigravity" confidence="high" strategy="complement">The project has rule files for Antigravity. It belongs to the project and is never overwritten.</finding>
     </yields>
   </detector>
 
@@ -1074,6 +1086,17 @@
     </match>
     <yields>
       <finding id="harness.instruction-files.grok-build" confidence="high" strategy="complement">The project has rule files for Grok Build. It belongs to the project and is never overwritten.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-agents-antigravity">
+    <description>Agents defined for Antigravity in the project.</description>
+    <match mode="any">
+      <glob pattern=".agents/agents/*.md"/>
+      <glob pattern=".agents/agents/*/agent.md"/>
+    </match>
+    <yields>
+      <finding id="agents.project.antigravity" confidence="high" strategy="adopt">Agents are defined for Antigravity in the project. Catalogue them before creating one. A definition in the repository is shared with every contributor.</finding>
     </yields>
   </detector>
 
@@ -1204,6 +1227,16 @@
     </match>
     <yields>
       <finding id="skills.project.opencode" confidence="high" strategy="adopt">Skills are kept in the project for OpenCode. Reuse one before writing a new skill.</finding>
+    </yields>
+  </detector>
+
+  <detector id="project-mcp-antigravity">
+    <description>MCP servers declared for Antigravity in the project.</description>
+    <match mode="all">
+      <json-value path=".agents/mcp_config.json" pointer="/mcpServers"/>
+    </match>
+    <yields>
+      <finding id="mcp.project.antigravity" confidence="high" strategy="adopt">The project declares MCP servers for Antigravity. Server entries can hold credentials, so only their presence is recorded.</finding>
     </yields>
   </detector>
 

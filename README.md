@@ -79,7 +79,7 @@ harness calls the same way. The agent cannot talk its way past it.
 
 ## It learns your project before it asks you anything
 
-On the first run, 562 detectors read the machine, the harness and the project: languages, package
+On the first run, 572 detectors read the machine, the harness and the project: languages, package
 managers, test runners, CI, Git conventions, debugging tools. Only the questions those detectors
 cannot answer reach you.
 
@@ -127,6 +127,7 @@ From then on, ask your agent for work as you always do.
 | Claude Code | L5, full enforcement | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.1.346 |
 | GitHub Copilot | L5, full enforcement | Central skill, agent, lifecycle hooks, MCP server | From its documentation |
 | Cursor | L5, full enforcement | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.0.13 |
+| Google Antigravity | L5, full enforcement | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 1.5.18 |
 | Codex | L4, autonomous | Central skill, agent, lifecycle hooks, MCP server | From its documentation |
 | Grok Build | L4, autonomous | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.0.13 |
 | OpenCode | L3, native integration | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.4.3 |
@@ -141,7 +142,7 @@ adapter in [`adapters/`](adapters) declares what it enforces and what it cannot.
 
 ## In the repository today
 
-82 skills, 193 governance policies, 562 detectors, 29 gates, 30 MCP tools, 28 Studio views and 8
+82 skills, 193 governance policies, 572 detectors, 29 gates, 30 MCP tools, 28 Studio views and 9
 harness adapters.
 
 ## Learn more

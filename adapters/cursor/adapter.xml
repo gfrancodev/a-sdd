@@ -38,7 +38,7 @@
     <register-central-agent>agents/a-sdd-orchestrator.md, named by the agents field of the manifest.</register-central-agent>
     <register-lifecycle-hooks>hooks/hooks.json in the Cursor format, version 1, named by the hooks field of the manifest. The commands reach the script through CURSOR_PLUGIN_ROOT, because plugin hooks run from the plugin directory and the stop hooks from the workspace root.</register-lifecycle-hooks>
     <register-mcp-server>mcp.json at the plugin root, named by the mcpServers field of the manifest.</register-mcp-server>
-    <register-instructions>rules/a-sdd.mdc with alwaysApply true carries the instructions. The orientation also arrives as additional_context of sessionStart.</register-instructions>
+    <register-instructions>rules/a-sdd.mdc with alwaysApply true carries the instructions, which apply only in a workspace with a .sdd or an .asdd-install directory at its root, so a package installed for the user stays quiet in the other workspaces. The orientation also arrives as additional_context of sessionStart.</register-instructions>
   </integration>
   <distribution>
     <render template="adapters/cursor/templates/plugin.json.jinja" target=".cursor-plugin/plugin.json"/>

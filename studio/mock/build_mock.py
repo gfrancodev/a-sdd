@@ -565,7 +565,7 @@ checks.append({"id": "state.store", "category": "state", "required": True, "stat
 checks.append({"id": "governance.compiles", "category": "governance", "required": True,
                "status": "passed" if status["project"]["governance_valid"] else "failed",
                "found": status["project"]["governance_hash"][:12], "path": ""})
-HARNESS_BINARIES = {"claude-code": "claude", "codex": "codex", "copilot": "copilot", "cursor": "cursor-agent",
+HARNESS_BINARIES = {"antigravity": "agy", "claude-code": "claude", "codex": "codex", "copilot": "copilot", "cursor": "cursor-agent",
                     "grok-build": "grok", "opencode": "opencode", "openclaw": "openclaw", "zeroclaw": "zeroclaw"}
 harnesses = []
 for descriptor in sorted(glob.glob(os.path.join(PLUGIN, "adapters", "*", "adapter.xml"))):

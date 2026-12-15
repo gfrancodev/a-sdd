@@ -6,7 +6,7 @@
 # specifications and evidence belong to the project, not to the plugin.
 set -Eeuo pipefail
 
-readonly HARNESS_TARGETS=(claude-code codex copilot cursor grok-build opencode openclaw zeroclaw)
+readonly HARNESS_TARGETS=(antigravity claude-code codex copilot cursor grok-build opencode openclaw zeroclaw)
 
 BIN_DIRECTORY="${HOME}/.local/bin"
 INSTALL_DIRECTORY="${HOME}"

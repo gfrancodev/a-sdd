@@ -7,7 +7,17 @@
       <glob pattern=".agents/skills/**/SKILL.md"/>
     </match>
     <yields>
-      <finding id="skills.installed.shared-agents-directory" confidence="high" strategy="adopt">Skills are installed in the shared agents directory of the user. Codex, Copilot CLI, Cursor, Grok Build, OpenCode and OpenClaw read it.</finding>
+      <finding id="skills.installed.shared-agents-directory" confidence="high" strategy="adopt">Skills are installed in the shared agents directory of the user. Antigravity, Codex, Copilot CLI, Cursor, Grok Build, OpenCode and OpenClaw read it.</finding>
+    </yields>
+  </detector>
+
+  <detector id="skills-antigravity">
+    <description>Skills installed for Antigravity in the user directory.</description>
+    <match mode="all">
+      <glob pattern=".gemini/config/skills/**/SKILL.md"/>
+    </match>
+    <yields>
+      <finding id="skills.installed.antigravity" confidence="high" strategy="adopt">Skills are installed for Antigravity at user level. They win over a skill of the same name in the shared agents directory. Reuse one before writing a new skill.</finding>
     </yields>
   </detector>
 

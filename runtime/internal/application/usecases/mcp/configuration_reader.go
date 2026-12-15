@@ -23,6 +23,9 @@ const (
 	keyEnabled   = "enabled"
 	keyDisabled  = "disabled"
 
+	// keyServerAddress is the address key of Antigravity, which also accepts url.
+	keyServerAddress = "serverUrl"
+
 	asddExecutable      = "asdd"
 	asddGroupArgument   = "mcp"
 	asddServeArgument   = "serve"
@@ -203,6 +206,9 @@ func (r configurationReader) entry(name string, fields map[string]json.RawMessag
 	entry.command = r.command(fields[keyCommand])
 	entry.arguments, _ = r.texts(fields[keyArguments])
 	entry.address, _ = r.text(fields[keyAddress])
+	if entry.address == "" {
+		entry.address, _ = r.text(fields[keyServerAddress])
+	}
 	entry.kind, _ = r.text(fields[keyType])
 	if entry.kind == "" {
 		entry.kind, _ = r.text(fields[keyTransport])

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <eval-matrix id="evals.harnesses" version="1.0">
-  <description>Harnesses that can receive a prompt without a person, with the command checked against the help of the installed version on 2026-12-14. Cursor, OpenClaw and ZeroClaw are not listed: their commands were not checked on a machine that has them. Playing a scenario with a harness starts an agent with permission to edit the copy of the fixture and spends what that harness costs.</description>
+  <description>Harnesses that can receive a prompt without a person, with the command checked against the help of the installed version on 2026-12-14, and on 2026-12-15 for Antigravity. Cursor, OpenClaw and ZeroClaw are not listed: their commands were not checked on a machine that has them. Playing a scenario with a harness starts an agent with permission to edit the copy of the fixture and spends what that harness costs.</description>
+  <harness id="antigravity">
+    <description>Antigravity command line in print mode, accepting edits. The prompt is the value of --print.</description>
+    <command><arg>agy</arg><arg>--print</arg><arg>{prompt}</arg><arg>--mode</arg><arg>accept-edits</arg></command>
+    <model-arguments><arg>--model</arg><arg>{model}</arg></model-arguments>
+  </harness>
   <harness id="claude-code">
     <description>Claude Code in print mode, accepting edits inside the copy of the fixture.</description>
     <command><arg>claude</arg><arg>--print</arg><arg>{prompt}</arg><arg>--permission-mode</arg><arg>acceptEdits</arg></command>

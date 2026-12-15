@@ -66,6 +66,7 @@ limit as discovery:
 
 | Harness | Scope | File | Where the servers are |
 |---------|-------|------|-----------------------|
+| `antigravity` | user | `~/.gemini/config/mcp_config.json` | `mcpServers`, a remote address in `serverUrl` or `url` |
 | `claude-code` | user | `~/.claude.json` | `mcpServers` |
 | `claude-code` | local | `~/.claude.json` | `projects` entry of the project root, `mcpServers` |
 | `codex` | user | `~/.codex/config.toml` | `[mcp_servers.NAME]` tables |
@@ -75,6 +76,7 @@ limit as discovery:
 | `opencode` | user | `~/.config/opencode/opencode.json` and `.jsonc` | `mcp`, comments allowed |
 | `openclaw` | user | `~/.openclaw/openclaw.json` | `mcp.servers`, an object or a list of entries with `name` |
 | `zeroclaw` | user | `~/.zeroclaw/config.toml` | `[[mcp.servers]]` with `name` |
+| `antigravity` | project | `.agents/mcp_config.json` | `mcpServers`, a remote address in `serverUrl` or `url` |
 | `claude-code` | project | `.mcp.json` | `mcpServers` |
 | `copilot` | project | `.github/mcp.json` | `mcpServers` |
 | `cursor` | project | `.cursor/mcp.json` | `mcpServers` |

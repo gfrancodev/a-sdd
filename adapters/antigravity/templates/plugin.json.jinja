@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": {{ plugin.name|quoted }},
+  "displayName": {{ plugin.display_name|quoted }},
+  "version": {{ plugin.version|quoted }},
+  "description": {{ plugin.description|quoted }},
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Initialize {{ plugin.display_name }} in this project and summarize what discovery found",
+    "Show where the work of this project stands and what the next step is",
+    "Verify the active task against its acceptance criteria and record the evidence"
+  ],
+  "author": { "name": {{ plugin.author|quoted }}, "url": {{ plugin.repository|quoted }} },
+  "homepage": {{ plugin.repository|quoted }},
+  "repository": {{ plugin.repository|quoted }},
+  "license": {{ plugin.license|quoted }},
+  "keywords": [{% for keyword in plugin.keywords|split:"," %}{{ keyword|quoted }}{% if not forloop.Last %}, {% endif %}{% endfor %}]
+}

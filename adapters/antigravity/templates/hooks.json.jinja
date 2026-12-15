@@ -1,0 +1,21 @@
+{
+  {{ plugin.name|quoted }}: {
+{% for event in events %}    {{ event.native|quoted }}: [
+{% if event.canonical == "tool.before" or event.canonical == "tool.after" %}      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./{{ runtime.script }}.sh --harness {{ harness.id }} --event {{ event.native }}",
+            "timeout": 30
+          }
+        ]
+      }
+{% endif %}{% if event.canonical != "tool.before" and event.canonical != "tool.after" %}      {
+        "type": "command",
+        "command": "bash ./{{ runtime.script }}.sh --harness {{ harness.id }} --event {{ event.native }}",
+        "timeout": 30
+      }
+{% endif %}    ]{% if not forloop.Last %},{% endif %}
+{% endfor %}  }
+}

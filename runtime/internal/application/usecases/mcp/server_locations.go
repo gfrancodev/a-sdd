@@ -11,14 +11,15 @@ const (
 	formatTOMLTables serverFormat = "toml-tables"
 	formatTOMLArray  serverFormat = "toml-array"
 
-	harnessClaudeCode = "claude-code"
-	harnessCodex      = "codex"
-	harnessCopilot    = "copilot"
-	harnessCursor     = "cursor"
-	harnessGrokBuild  = "grok-build"
-	harnessOpenCode   = "opencode"
-	harnessOpenClaw   = "openclaw"
-	harnessZeroClaw   = "zeroclaw"
+	harnessAntigravity = "antigravity"
+	harnessClaudeCode  = "claude-code"
+	harnessCodex       = "codex"
+	harnessCopilot     = "copilot"
+	harnessCursor      = "cursor"
+	harnessGrokBuild   = "grok-build"
+	harnessOpenCode    = "opencode"
+	harnessOpenClaw    = "openclaw"
+	harnessZeroClaw    = "zeroclaw"
 
 	keyServersCamel = "mcpServers"
 	keyServersSnake = "mcp_servers"
@@ -54,6 +55,7 @@ func (l serverLocation) display() string {
 // serverLocations are the locations the detectors of discovery/detectors/mcp-servers.xml and the
 // project-mcp detectors of discovery/detectors/frameworks.xml declare, in the order they are examined.
 var serverLocations = []serverLocation{
+	{harness: harnessAntigravity, scope: entities.McpServerScopeUser, path: ".gemini/config/mcp_config.json", format: formatJSON, keys: []string{keyServersCamel}},
 	{harness: harnessClaudeCode, scope: entities.McpServerScopeUser, path: ".claude.json", format: formatJSON, keys: []string{keyServersCamel}},
 	{harness: harnessClaudeCode, scope: entities.McpServerScopeLocal, path: ".claude.json", format: formatJSON, keys: []string{keyProjects, projectRootKey, keyServersCamel}},
 	{harness: harnessCodex, scope: entities.McpServerScopeUser, path: ".codex/config.toml", format: formatTOMLTables, keys: []string{keyServersSnake}},
@@ -64,6 +66,7 @@ var serverLocations = []serverLocation{
 	{harness: harnessOpenCode, scope: entities.McpServerScopeUser, path: ".config/opencode/opencode.jsonc", format: formatJSONC, keys: []string{keyServerGroup}},
 	{harness: harnessOpenClaw, scope: entities.McpServerScopeUser, path: ".openclaw/openclaw.json", format: formatJSON, keys: []string{keyServerGroup, keyServerList}},
 	{harness: harnessZeroClaw, scope: entities.McpServerScopeUser, path: ".zeroclaw/config.toml", format: formatTOMLArray, keys: []string{keyServerGroup, keyServerList}},
+	{harness: harnessAntigravity, scope: entities.McpServerScopeProject, path: ".agents/mcp_config.json", format: formatJSON, keys: []string{keyServersCamel}},
 	{harness: harnessClaudeCode, scope: entities.McpServerScopeProject, path: ".mcp.json", format: formatJSON, keys: []string{keyServersCamel}},
 	{harness: harnessCopilot, scope: entities.McpServerScopeProject, path: ".github/mcp.json", format: formatJSON, keys: []string{keyServersCamel}},
 	{harness: harnessCursor, scope: entities.McpServerScopeProject, path: ".cursor/mcp.json", format: formatJSON, keys: []string{keyServersCamel}},

@@ -31,6 +31,7 @@ description: "Recognize the harness in use, its version, its extension points an
   </inputs>
 
   <knowledge>
+    <reference id="antigravity">One configuration home, .gemini/config, for the app, the command line agy and the IDE, and .agents in the workspace. Probe with agy plugin list in JSON. Hooks block before a tool call and at stop, and a hook that fails or times out lets the action through.</reference>
     <reference id="claude-code">Session markers CLAUDECODE and CLAUDE_CODE_SESSION_ID. Configuration in the .claude directories. Hooks block tool calls. Subagents nest three layers and can run in worktrees.</reference>
     <reference id="codex">Configuration under CODEX_HOME. Probe with codex features list. Hooks stay inactive until trusted in the harness, an untrusted project skips its .codex layer and delegation depth is one.</reference>
     <reference id="copilot">Configuration under COPILOT_HOME. Probe with copilot plugin list and copilot skill list in JSON. A crashed tool guard denies the call and a timed out one lets it through.</reference>

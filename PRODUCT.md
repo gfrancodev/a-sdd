@@ -12,7 +12,7 @@ The primary user is the owner of a software project, or its tech lead, who has d
 
 ## Product Purpose
 
-A-SDD is an agent plugin that governs software engineering work from the request to verified delivery, in any harness (Claude Code, Codex, GitHub Copilot, Cursor, Grok Build, OpenCode, OpenClaw and ZeroClaw). Studio is its local, read-only window: it shows the project, its demands, tasks, decisions, evidence, controls, costs, diagnostics and delivery as the runtime recorded them. Success is that the owner knows within seconds what needs them, and can trust what they see because every figure traces back to a runtime record.
+A-SDD is an agent plugin that governs software engineering work from the request to verified delivery, in any harness (Claude Code, Codex, GitHub Copilot, Cursor, Google Antigravity, Grok Build, OpenCode, OpenClaw and ZeroClaw). Studio is its local, read-only window: it shows the project, its demands, tasks, decisions, evidence, controls, costs, diagnostics and delivery as the runtime recorded them. Success is that the owner knows within seconds what needs them, and can trust what they see because every figure traces back to a runtime record.
 
 ## Positioning
 

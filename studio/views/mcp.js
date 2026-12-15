@@ -16,7 +16,7 @@ import { exportActions } from './shared.js';
 const TABS = [['servers', 'Recognized servers'], ['tools', 'A-SDD tools'], ['sources', 'Where discovery looked'], ['trust', 'Trust']];
 const SCOPES = [['user', 'User', 'Home configuration of the harness'], ['local', 'Local', 'Private to this project, kept in the home configuration'], ['project', 'Project', 'Files in the repository']];
 const HARNESSES = {
-  'claude-code': 'Claude Code', codex: 'Codex', copilot: 'Copilot', cursor: 'Cursor', 'grok-build': 'Grok Build',
+  antigravity: 'Antigravity', 'claude-code': 'Claude Code', codex: 'Codex', copilot: 'Copilot', cursor: 'Cursor', 'grok-build': 'Grok Build',
   opencode: 'OpenCode', openclaw: 'OpenClaw', zeroclaw: 'ZeroClaw',
 };
 const REMOTE = new Set(['http', 'sse', 'streamable-http']);

@@ -9,8 +9,8 @@ set -Eeuo pipefail
 
 # Each harness and the executable that tells it is installed, in the same order. Plain arrays,
 # because macOS still ships bash 3.2.
-readonly HARNESS_TARGETS=(claude-code codex copilot cursor grok-build opencode openclaw zeroclaw)
-readonly HARNESS_EXECUTABLES=(claude codex copilot cursor-agent grok opencode openclaw zeroclaw)
+readonly HARNESS_TARGETS=(antigravity claude-code codex copilot cursor grok-build opencode openclaw zeroclaw)
+readonly HARNESS_EXECUTABLES=(agy claude codex copilot cursor-agent grok opencode openclaw zeroclaw)
 
 REPOSITORY="gfrancodev/a-sdd"
 VERSION=""

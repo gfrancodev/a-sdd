@@ -6,11 +6,16 @@ import (
 )
 
 const (
-	decisionBlock      = "block"
-	askUnsupported     = "The user must approve this action and this hook cannot ask, so it is denied. "
-	cursorShellEvent   = "beforeShellExecution"
-	bridgeDecisionNone = policies.GuardAllow
+	decisionBlock       = "block"
+	askUnsupported      = "The user must approve this action and this hook cannot ask, so it is denied. "
+	cursorShellEvent    = "beforeShellExecution"
+	bridgeDecisionNone  = policies.GuardAllow
+	antigravityForceAsk = "force_ask"
+	antigravityContinue = "continue"
 )
+
+// antigravityDecisions are the decisions of Antigravity for the verdicts that object to a tool call.
+var antigravityDecisions = map[string]string{policies.GuardDeny: policies.GuardDeny, policies.GuardAsk: antigravityForceAsk}
 
 // blockModel stops a prompt, a stop or a compaction in Claude Code, Codex, Copilot and Grok Build.
 type blockModel struct {
@@ -75,6 +80,32 @@ type grokDecisionModel struct {
 type grokMessageModel struct {
 	answerMarker
 	SystemMessage string `json:"systemMessage"`
+}
+
+// antigravityDecisionModel is the answer of a PreToolUse and of a Stop hook of Antigravity.
+type antigravityDecisionModel struct {
+	answerMarker
+	Decision string `json:"decision"`
+	Reason   string `json:"reason,omitempty"`
+}
+
+// antigravityEmptyModel is the empty object Antigravity reads as an answer that changes nothing.
+type antigravityEmptyModel struct {
+	answerMarker
+}
+
+type antigravitySystemMessageModel struct {
+	SystemMessage string `json:"systemMessage"`
+}
+
+type antigravityStepModel struct {
+	SystemMessage antigravitySystemMessageModel `json:"systemMessage"`
+}
+
+// antigravityInjectModel adds steps to the conversation, as a SessionStart hook may.
+type antigravityInjectModel struct {
+	answerMarker
+	InjectSteps []antigravityStepModel `json:"injectSteps"`
 }
 
 // bridgeModel is the neutral answer the generated OpenCode and OpenClaw plugins read.
@@ -225,6 +256,59 @@ func grokMessage(_ entities.AdapterEvent, verdict entities.AdapterHookVerdict) (
 		return nil, false
 	}
 	return grokMessageModel{SystemMessage: verdict.Context}, true
+}
+
+// antigravityWriters answer every event the adapter registers with a JSON object, because
+// Antigravity expects one from a hook that exits with code zero.
+func antigravityWriters() map[string]answerWriter {
+	return map[string]answerWriter{
+		policies.AdapterEventToolBefore:      antigravityPermission,
+		policies.AdapterEventToolAfter:       antigravityEmpty,
+		policies.AdapterEventSessionStopping: antigravityStop,
+		policies.AdapterEventSessionStarted:  antigravityContext,
+	}
+}
+
+// antigravityPermission always names the decision: before version 1.5.30 Antigravity denied a
+// tool call whose hook printed an object without one.
+func antigravityPermission(_ entities.AdapterEvent, verdict entities.AdapterHookVerdict) (answerModel, bool) {
+	if allowed(verdict) {
+		return antigravityDecisionModel{Decision: policies.GuardAllow}, true
+	}
+	return antigravityDecisionModel{Decision: antigravityDecision(verdict.Decision), Reason: verdict.Reason}, true
+}
+
+// antigravityDecision writes ask as force_ask, so an approval the user saved for the same
+// command never answers what A-SDD asks the owner. A decision Antigravity would not know is a
+// deny, because Antigravity lets the call through on a decision it does not recognize.
+func antigravityDecision(decision string) string {
+	native, known := antigravityDecisions[decision]
+	if !known {
+		return policies.GuardDeny
+	}
+	return native
+}
+
+// antigravityStop keeps the agent working with the reason as a system message. Antigravity
+// stops honoring continue after a number of consecutive continuations, so the loop ends.
+func antigravityStop(_ entities.AdapterEvent, verdict entities.AdapterHookVerdict) (answerModel, bool) {
+	if !denied(verdict) {
+		return antigravityEmptyModel{}, true
+	}
+	return antigravityDecisionModel{Decision: antigravityContinue, Reason: verdict.Reason}, true
+}
+
+// antigravityContext gives the orientation to the model as a system message step.
+func antigravityContext(_ entities.AdapterEvent, verdict entities.AdapterHookVerdict) (answerModel, bool) {
+	if verdict.Context == "" {
+		return antigravityEmptyModel{}, true
+	}
+	step := antigravityStepModel{SystemMessage: antigravitySystemMessageModel{SystemMessage: verdict.Context}}
+	return antigravityInjectModel{InjectSteps: []antigravityStepModel{step}}, true
+}
+
+func antigravityEmpty(_ entities.AdapterEvent, _ entities.AdapterHookVerdict) (answerModel, bool) {
+	return antigravityEmptyModel{}, true
 }
 
 func bridgeWriters() map[string]answerWriter {

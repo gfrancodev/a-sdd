@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<adapter id="adapter.antigravity" version="1.0">
+  <identity>
+    <harness>antigravity</harness>
+    <name>Google Antigravity</name>
+    <documentation>https://antigravity.google/docs/build-plugins</documentation>
+    <documentation>https://antigravity.google/docs/hooks</documentation>
+    <documentation>https://antigravity.google/docs/plugins</documentation>
+    <documentation>https://antigravity.google/docs/mcp</documentation>
+  </identity>
+  <compatibility level="L5" verification="validated-locally" verified-version="1.5.18">The package passes agy plugin validate --strict, which reads it with the loader of Antigravity and checks the manifest, the logo, the skill, the agent, the rule, the hooks and the MCP server. One plugin directory serves the app, the command line and the IDE. The level is L5 because a hook can deny any tool call, commands, writes and reads alike, can force the approval of the user on one, keeps the agent working after a refused stop and gives the orientation to the model, and because the runtime answers its own failures with a deny that exits with code zero, which is what Antigravity asks of a safety gate. Hook behavior comes from the documentation and the changelog of the command line and was not exercised in a session, which needs an account of the vendor.</compatibility>
+  <discovery>
+    <detect-installation>
+      <executable name="agy" version-argument="--version" version-pattern="([0-9]+\.[0-9]+\.[0-9]+)"/>
+      <location scope="user" path=".gemini/config">The configuration directory the app, the command line and the IDE share.</location>
+    </detect-installation>
+    <discover-agents>
+      <location scope="user" path=".gemini/config/agents" pattern="*.md"/>
+      <location scope="project" path=".agents/agents" pattern="*.md"/>
+    </discover-agents>
+    <discover-skills>
+      <location scope="user" path=".gemini/config/skills" pattern="*/SKILL.md"/>
+      <location scope="project" path=".agents/skills" pattern="*/SKILL.md"/>
+    </discover-skills>
+    <discover-hooks>
+      <location scope="user" path=".gemini/config" pattern="hooks.json"/>
+      <location scope="project" path=".agents" pattern="hooks.json"/>
+    </discover-hooks>
+    <discover-mcp-servers>
+      <location scope="user" path=".gemini/config" pattern="mcp_config.json"/>
+      <location scope="project" path=".agents" pattern="mcp_config.json"/>
+    </discover-mcp-servers>
+    <discover-plugins>
+      <location scope="user" path=".gemini/config/plugins" pattern="*/plugin.json"/>
+      <location scope="project" path=".agents/plugins" pattern="*/plugin.json"/>
+    </discover-plugins>
+  </discovery>
+  <integration>
+    <register-central-skill>skills/a-sdd/SKILL.md, from the default skills directory of the plugin. It is also invoked as /a-sdd.</register-central-skill>
+    <register-central-agent>agents/a-sdd-orchestrator.md. It can be chosen as the agent of a session, with agy --agent a-sdd-orchestrator, and the main agent can spawn it as a subagent.</register-central-agent>
+    <register-lifecycle-hooks>hooks.json at the plugin root, with one hook group named a-sdd. Antigravity runs a plugin hook with the plugin root as its working directory, so each entry runs bash on the relative path of the hook script, with the harness and the event as arguments.</register-lifecycle-hooks>
+    <register-mcp-server>mcp_config.json at the plugin root. Antigravity names the server a-sdd_asdd.</register-mcp-server>
+    <register-instructions>rules/AGENTS.md, which Antigravity loads as an always on rule while the plugin is enabled. The orientation also reaches the model as a system message step of SessionStart.</register-instructions>
+  </integration>
+  <distribution>
+    <render template="adapters/antigravity/templates/plugin.json.jinja" target="plugin.json"/>
+    <render template="adapters/antigravity/templates/mcp_config.json.jinja" target="mcp_config.json"/>
+    <render template="adapters/antigravity/templates/hooks.json.jinja" target="hooks.json"/>
+    <render template="adapters/antigravity/templates/agent.md.jinja" target="agents/a-sdd-orchestrator.md"/>
+    <render template="adapters/shared/templates/instructions.md.jinja" target="rules/AGENTS.md"/>
+    <render template="adapters/shared/templates/readme.md.jinja" target="README.md"/>
+    <render template="adapters/shared/templates/binary.md.jinja" target="bin/README.md"/>
+    <copy source="skills/a-sdd" target="skills/a-sdd"/>
+    <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
+    <copy source="LICENSE" target="LICENSE"/>
+    <copy source="adapters/shared/assets/logo.png" target="assets/logo.png"/>
+    <library target="library"/>
+  </distribution>
+  <installation>
+    <target scope="user" path=".gemini/config/plugins/a-sdd">The global plugin directory of the app, the command line and the IDE, under the directory that stands for the home of the user. agy plugin install places a plugin there too.</target>
+    <target scope="project" path=".agents/plugins/a-sdd">The workspace plugin directory. A plugin placed there is active only in that workspace.</target>
+    <instruction>Check the package: agy plugin validate --strict {location}</instruction>
+    <instruction>Start a new conversation so that Antigravity loads the plugin. In the command line, /plugin and /hooks show what it loaded.</instruction>
+    <instruction>Place the asdd binary on the PATH, or in {location}/bin for the hooks. The MCP server starts asdd from the PATH.</instruction>
+  </installation>
+  <events protocol="antigravity">
+    <event native="SessionStart" canonical="session.started" blocking="false">Fires once, before the first model call. The orientation is answered as injectSteps with one systemMessage step, which reaches the model and stays in the conversation. Without an orientation the answer is an empty object.</event>
+    <event native="PreToolUse" canonical="tool.before" blocking="true">Registered with the matcher *, so every tool is judged. The payload nests the call in toolCall: run_command gives the command in CommandLine, write_file and edit_file a Path to write, read_file a Path to read. Allow is answered as decision allow, because before 1.5.30 an object without a decision denied the call. Deny is decision deny with the reason. A guard that asks is answered as force_ask with the reason, so an approval saved earlier never skips it.</event>
+    <event native="PostToolUse" canonical="tool.after" blocking="false">The tool already ran. The answer is an empty object, which leaves the output of the tool unchanged.</event>
+    <event native="Stop" canonical="session.stopping" blocking="true">A denied stop is answered as decision continue with the reason, which Antigravity injects as a system message. An allowed stop is an empty object. continuationActive marks a turn that a stop hook already continued: a stop that cannot be judged then is let through instead of refused again, and Antigravity stops honoring continue after a limit of consecutive continuations, ten by default.</event>
+    <unsupported canonical="prompt.submitted">PreInvocation fires before every model call, not once for each prompt, and the steps it injects stay in the conversation, so the adapter does not register it.</unsupported>
+    <unsupported canonical="subagent.started">No hook event marks the start of a subagent.</unsupported>
+    <unsupported canonical="subagent.stopped">No hook event marks the end of a subagent. A subagent that inherits the customizations runs the PreToolUse and Stop hooks of the plugin.</unsupported>
+    <unsupported canonical="context.compacting">No hook event marks a compaction.</unsupported>
+    <unsupported canonical="session.ended">No hook event marks the end of a session.</unsupported>
+  </events>
+  <capabilities>
+    <capability id="skills" supported="true">The skills directory of the plugin. A skill is also a slash command.</capability>
+    <capability id="central-agent" supported="true">Markdown agents under agents, as the agent of a session or as a subagent.</capability>
+    <capability id="commands" supported="true">Skills are the commands.</capability>
+    <capability id="lifecycle-hooks" supported="true">Command hooks in hooks.json at the plugin root.</capability>
+    <capability id="tool-blocking" supported="true">PreToolUse with decision deny or force_ask, on every tool.</capability>
+    <capability id="stop-blocking" supported="true">Stop with decision continue, up to the continuation limit of Antigravity.</capability>
+    <capability id="context-injection" supported="true">injectSteps on SessionStart, and the always on rule rules/AGENTS.md.</capability>
+    <capability id="mcp" supported="true">stdio server in mcp_config.json.</capability>
+    <capability id="subagents" supported="true">The invoke_subagent tool, with an isolated Git worktree on request.</capability>
+    <capability id="marketplace" supported="false">The Antigravity Marketplace takes plugins through a partner form, and no catalog file for another marketplace is documented. agy plugin install takes the package directory instead.</capability>
+  </capabilities>
+  <fallback>
+    <use-runtime-cli>When the hooks do not run, the rule tells the agent to call asdd guard tool-use and asdd guard completion itself.</use-runtime-cli>
+    <use-portable-skills>The public skill also loads from .agents/skills of the workspace and from .gemini/config/skills of the user without the plugin.</use-portable-skills>
+  </fallback>
+  <limitations>
+    <limitation>Missing binary: the hook script prints a message and ends with exit code 1. Antigravity logs a plugin hook that fails, times out or prints invalid JSON and lets the action proceed, so a machine without the binary is not locked out and only a hook that exits with code zero and decision deny blocks. The changelog says that before 1.5.24 a failing PreToolUse hook of the user or the workspace blocked every matching tool call instead; whether a plugin hook did the same in those versions is unverified.</limitation>
+    <limitation>Use 1.5.27 or later. The changelog lists fixes that matter here: before 1.5.24 the modes default, accept-edits and auto skipped force_ask on file reads and writes, and before 1.5.27 a deny or an ask was let through on a tool without a static permission resource.</limitation>
+    <limitation>A call that must be approved is denied in print mode and in autonomous runs, where nobody can approve it.</limitation>
+    <limitation>A package installed for the user carries rules/AGENTS.md, which Antigravity loads in every workspace while the plugin is enabled. The rule itself says it applies only in a workspace with a .sdd or an .asdd-install directory at its root, as the hooks stay dormant elsewhere, but it is text the model reads: it costs context in every workspace and its effect is not enforced. A single project is better served by the project scope.</limitation>
+    <limitation>Unverified: whether the command line loads a plugin from .agents/plugins of a workspace. The plugins guide documents that directory for the app and the IDE, and .gemini/config/plugins for the command line.</limitation>
+    <limitation>Unverified: the working directory Antigravity gives a plugin MCP server. asdd mcp serve works on the project of its working directory, so with a user installation its tools may not see the project. The hooks read the project from the payload and are not affected.</limitation>
+    <limitation>Unverified: whether the plugin hooks run for a custom agent that sets inheritCustomizations to false, and with --dangerously-skip-permissions.</limitation>
+    <limitation>The hook entries run the bash script. On Windows Antigravity passes a hook command to cmd.exe, so bash must be on the PATH there. Unverified.</limitation>
+  </limitations>
+</adapter>

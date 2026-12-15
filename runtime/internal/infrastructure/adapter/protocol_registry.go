@@ -10,12 +10,13 @@ import (
 
 // Identifiers of the hook protocols an adapter can name in its events element.
 const (
-	ProtocolClaudeCode = "claude-code"
-	ProtocolCodex      = "codex"
-	ProtocolCopilot    = "copilot"
-	ProtocolCursor     = "cursor"
-	ProtocolGrokBuild  = "grok-build"
-	ProtocolBridge     = "bridge"
+	ProtocolAntigravity = "antigravity"
+	ProtocolClaudeCode  = "claude-code"
+	ProtocolCodex       = "codex"
+	ProtocolCopilot     = "copilot"
+	ProtocolCursor      = "cursor"
+	ProtocolGrokBuild   = "grok-build"
+	ProtocolBridge      = "bridge"
 )
 
 // answerModel is the JSON a harness reads from the standard output of a hook.
@@ -63,12 +64,13 @@ type ProtocolRegistry struct {
 // NewProtocolRegistry creates the registry with every protocol the runtime speaks.
 func NewProtocolRegistry() *ProtocolRegistry {
 	return &ProtocolRegistry{protocols: map[string]interfaces.AdapterProtocol{
-		ProtocolClaudeCode: hookProtocol{writers: claudeWriters(claudePermission)},
-		ProtocolCodex:      hookProtocol{writers: claudeWriters(codexPermission)},
-		ProtocolCopilot:    hookProtocol{writers: copilotWriters()},
-		ProtocolCursor:     hookProtocol{writers: cursorWriters()},
-		ProtocolGrokBuild:  hookProtocol{writers: grokWriters()},
-		ProtocolBridge:     hookProtocol{writers: bridgeWriters()},
+		ProtocolAntigravity: hookProtocol{writers: antigravityWriters()},
+		ProtocolClaudeCode:  hookProtocol{writers: claudeWriters(claudePermission)},
+		ProtocolCodex:       hookProtocol{writers: claudeWriters(codexPermission)},
+		ProtocolCopilot:     hookProtocol{writers: copilotWriters()},
+		ProtocolCursor:      hookProtocol{writers: cursorWriters()},
+		ProtocolGrokBuild:   hookProtocol{writers: grokWriters()},
+		ProtocolBridge:      hookProtocol{writers: bridgeWriters()},
 	}}
 }
 
