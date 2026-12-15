@@ -7,15 +7,22 @@
 <p align="center"><strong>Your coding agent says it is done. A-SDD makes it prove it.</strong></p>
 
 <p align="center">
-  Autonomous Spec-Driven Development for Claude Code, Codex, GitHub Copilot, Cursor, Grok Build,
-  OpenCode, OpenClaw and ZeroClaw.
+  Every requirement traced to the evidence that proves it, every decision on record and every dollar
+  accounted for, inside the coding agent you already use.
 </p>
 
-<p align="center">
-  <img src="docs/assets/studio-overview.webp" alt="A-SDD Studio showing four demands as orbs, the items waiting on the owner, and the money spent per demand" width="900">
-  <br>
-  <sub>A-SDD Studio on a sample project: what waits on you, every demand, and where the money went.</sub>
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/studio-overview.webp" alt="Overview: the active demand as a 3D arena with its sources on the rim, progress, held work and spend at the top, and what waits on the owner at the right"><br><sub><b>Overview.</b> The active demand as an arena: progress, what is held and why, and what waits on you.</sub></td>
+    <td width="50%"><img src="docs/assets/studio-tasks.webp" alt="Tasks: every task of the demand as a constellation ordered by dependency, colored by state"><br><sub><b>Tasks.</b> Every task in dependency order, with its state and the evidence that moved it.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/studio-network.webp" alt="Network: an HTTP Archive capture as a waterfall colored by phase, grouped by domain, with filters and secrets redacted"><br><sub><b>Network.</b> HTTP captures as a waterfall by phase, with the secrets redacted on import.</sub></td>
+    <td width="50%"><img src="docs/assets/studio-debugging.webp" alt="Debugging: a debug session as a disc of stages with its hypotheses, next to the list of sessions"><br><sub><b>Debugging.</b> One hypothesis at a time, inside a time and a cost budget.</sub></td>
+  </tr>
+</table>
+
+<p align="center"><sub>A-SDD Studio on a sample project, as served by <code>asdd studio</code>.</sub></p>
 
 ## You have seen this
 
@@ -115,9 +122,22 @@ From then on, ask your agent for work as you always do.
 
 ## Works where you already work
 
-Claude Code, Codex, GitHub Copilot, Cursor, Grok Build, OpenCode, OpenClaw and ZeroClaw. Each
-harness exposes different hooks, so each adapter in [`adapters/`](adapters) declares what it
-enforces there and what it cannot.
+| Harness | Level | What A-SDD installs | Verified |
+|---|---|---|---|
+| Claude Code | L5, full enforcement | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.1.346 |
+| GitHub Copilot | L5, full enforcement | Central skill, agent, lifecycle hooks, MCP server | From its documentation |
+| Cursor | L5, full enforcement | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.0.13 |
+| Codex | L4, autonomous | Central skill, agent, lifecycle hooks, MCP server | From its documentation |
+| Grok Build | L4, autonomous | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.0.13 |
+| OpenCode | L3, native integration | Central skill, agent, lifecycle hooks, MCP server | Validated locally, 2.4.3 |
+| OpenClaw | L3, native integration | Central skill, agent, lifecycle hooks, MCP server | From its documentation |
+| ZeroClaw | L2, runtime | Central skill, agent, MCP server | From its documentation |
+
+Levels follow the adapter contract: L2 is the runtime (command line, governance, specifications
+and gates), L3 adds native integration (central agent, activation and native events), L4 adds
+autonomy (delegation, isolation, recovery and delivery) and L5 full enforcement (permissions,
+external control, evidence and audit). At every level the runtime decides what is done. Each
+adapter in [`adapters/`](adapters) declares what it enforces and what it cannot.
 
 ## In the repository today
 
