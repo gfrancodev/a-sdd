@@ -13,12 +13,12 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/studio-overview.webp" alt="Overview: the active demand as a 3D arena with its sources on the rim, progress, held work and spend at the top, and what waits on the owner at the right"><br><sub><b>Overview.</b> The active demand as an arena: progress, what is held and why, and what waits on you.</sub></td>
-    <td width="50%"><img src="docs/assets/studio-tasks.webp" alt="Tasks: every task of the demand as a constellation ordered by dependency, colored by state"><br><sub><b>Tasks.</b> Every task in dependency order, with its state and the evidence that moved it.</sub></td>
+    <td width="50%"><img src="docs/assets/studio/overview.webp" alt="Overview: the active demand as a 3D arena with its sources on the rim, progress, held work and spend at the top, and what waits on the owner at the right"><br><sub><b>Overview.</b> The active demand as an arena: progress, what is held and why, and what waits on you.</sub></td>
+    <td width="50%"><img src="docs/assets/studio/tasks.webp" alt="Tasks: every task of the demand as a constellation ordered by dependency, colored by state"><br><sub><b>Tasks.</b> Every task in dependency order, with its state and the evidence that moved it.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/studio-network.webp" alt="Network: an HTTP Archive capture as a waterfall colored by phase, grouped by domain, with filters and secrets redacted"><br><sub><b>Network.</b> HTTP captures as a waterfall by phase, with the secrets redacted on import.</sub></td>
-    <td width="50%"><img src="docs/assets/studio-debugging.webp" alt="Debugging: a debug session as a disc of stages with its hypotheses, next to the list of sessions"><br><sub><b>Debugging.</b> One hypothesis at a time, inside a time and a cost budget.</sub></td>
+    <td width="50%"><img src="docs/assets/studio/network.webp" alt="Network: an HTTP Archive capture as a waterfall colored by phase, grouped by domain, with filters and secrets redacted"><br><sub><b>Network.</b> HTTP captures as a waterfall by phase, with the secrets redacted on import.</sub></td>
+    <td width="50%"><img src="docs/assets/studio/debugging.webp" alt="Debugging: a debug session as a disc of stages with its hypotheses, next to the list of sessions"><br><sub><b>Debugging.</b> One hypothesis at a time, inside a time and a cost budget.</sub></td>
   </tr>
 </table>
 
