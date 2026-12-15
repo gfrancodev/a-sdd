@@ -1,0 +1,261 @@
+{
+  "servers": [
+    {
+      "name": "context7",
+      "harness": "claude-code",
+      "scope": "user",
+      "source": "~/.claude.json",
+      "transport": "stdio",
+      "executable": "npx",
+      "host": "",
+      "enabled": true,
+      "asdd": false
+    },
+    {
+      "name": "playwright",
+      "harness": "claude-code",
+      "scope": "user",
+      "source": "~/.claude.json",
+      "transport": "stdio",
+      "executable": "npx",
+      "host": "",
+      "enabled": true,
+      "asdd": false
+    },
+    {
+      "name": "sentry",
+      "harness": "claude-code",
+      "scope": "user",
+      "source": "~/.claude.json",
+      "transport": "http",
+      "executable": "",
+      "host": "mcp.sentry.dev",
+      "enabled": true,
+      "asdd": false
+    },
+    {
+      "name": "figma",
+      "harness": "claude-code",
+      "scope": "user",
+      "source": "~/.claude.json",
+      "transport": "sse",
+      "executable": "",
+      "host": "127.0.0.1:3845",
+      "enabled": false,
+      "asdd": false
+    },
+    {
+      "name": "asdd",
+      "harness": "claude-code",
+      "scope": "local",
+      "source": "~/.claude.json",
+      "transport": "stdio",
+      "executable": "asdd",
+      "host": "",
+      "enabled": true,
+      "asdd": true
+    },
+    {
+      "name": "asdd",
+      "harness": "claude-code",
+      "scope": "project",
+      "source": ".mcp.json",
+      "transport": "stdio",
+      "executable": "asdd",
+      "host": "",
+      "enabled": true,
+      "asdd": true
+    },
+    {
+      "name": "docs-search",
+      "harness": "claude-code",
+      "scope": "project",
+      "source": ".mcp.json",
+      "transport": "streamable-http",
+      "executable": "",
+      "host": "docs.example.test",
+      "enabled": true,
+      "asdd": false
+    },
+    {
+      "name": "context7",
+      "harness": "codex",
+      "scope": "user",
+      "source": "~/.codex/config.toml",
+      "transport": "stdio",
+      "executable": "npx",
+      "host": "",
+      "enabled": true,
+      "asdd": false
+    },
+    {
+      "name": "github",
+      "harness": "codex",
+      "scope": "user",
+      "source": "~/.codex/config.toml",
+      "transport": "streamable-http",
+      "executable": "",
+      "host": "api.githubcopilot.com",
+      "enabled": true,
+      "asdd": false
+    },
+    {
+      "name": "filesystem",
+      "harness": "codex",
+      "scope": "user",
+      "source": "~/.codex/config.toml",
+      "transport": "stdio",
+      "executable": "node",
+      "host": "",
+      "enabled": false,
+      "asdd": false
+    },
+    {
+      "name": "local-models",
+      "harness": "opencode",
+      "scope": "user",
+      "source": "~/.config/opencode/opencode.json",
+      "transport": "unknown",
+      "executable": "",
+      "host": "",
+      "enabled": true,
+      "asdd": false
+    },
+    {
+      "name": "asdd",
+      "harness": "cursor",
+      "scope": "project",
+      "source": ".cursor/mcp.json",
+      "transport": "stdio",
+      "executable": "asdd",
+      "host": "",
+      "enabled": true,
+      "asdd": true
+    }
+  ],
+  "sources": [
+    {
+      "harness": "claude-code",
+      "scope": "user",
+      "path": "~/.claude.json",
+      "found": true,
+      "readable": true,
+      "servers": 4
+    },
+    {
+      "harness": "claude-code",
+      "scope": "local",
+      "path": "~/.claude.json",
+      "found": true,
+      "readable": true,
+      "servers": 1
+    },
+    {
+      "harness": "codex",
+      "scope": "user",
+      "path": "~/.codex/config.toml",
+      "found": true,
+      "readable": true,
+      "servers": 3
+    },
+    {
+      "harness": "copilot",
+      "scope": "user",
+      "path": "~/.copilot/mcp-config.json",
+      "found": true,
+      "readable": false,
+      "servers": 0
+    },
+    {
+      "harness": "cursor",
+      "scope": "user",
+      "path": "~/.cursor/mcp.json",
+      "found": false,
+      "readable": false,
+      "servers": 0
+    },
+    {
+      "harness": "grok-build",
+      "scope": "user",
+      "path": "~/.grok/config.toml",
+      "found": false,
+      "readable": false,
+      "servers": 0
+    },
+    {
+      "harness": "opencode",
+      "scope": "user",
+      "path": "~/.config/opencode/opencode.json",
+      "found": true,
+      "readable": true,
+      "servers": 1
+    },
+    {
+      "harness": "openclaw",
+      "scope": "user",
+      "path": "~/.openclaw/openclaw.json",
+      "found": false,
+      "readable": false,
+      "servers": 0
+    },
+    {
+      "harness": "zeroclaw",
+      "scope": "user",
+      "path": "~/.zeroclaw/config.toml",
+      "found": false,
+      "readable": false,
+      "servers": 0
+    },
+    {
+      "harness": "claude-code",
+      "scope": "project",
+      "path": ".mcp.json",
+      "found": true,
+      "readable": true,
+      "servers": 2
+    },
+    {
+      "harness": "copilot",
+      "scope": "project",
+      "path": ".github/mcp.json",
+      "found": false,
+      "readable": false,
+      "servers": 0
+    },
+    {
+      "harness": "cursor",
+      "scope": "project",
+      "path": ".cursor/mcp.json",
+      "found": true,
+      "readable": true,
+      "servers": 1
+    },
+    {
+      "harness": "codex",
+      "scope": "project",
+      "path": ".codex/config.toml",
+      "found": false,
+      "readable": false,
+      "servers": 0
+    },
+    {
+      "harness": "opencode",
+      "scope": "project",
+      "path": "opencode.json",
+      "found": false,
+      "readable": false,
+      "servers": 0
+    }
+  ],
+  "managed": [
+    {
+      "harness": "claude-code",
+      "path": "/etc/claude-code/managed-mcp.json"
+    }
+  ],
+  "trust": {
+    "output_trusted": false,
+    "credential_inheritance": false
+  },
+  "asdd_tools": 30
+}

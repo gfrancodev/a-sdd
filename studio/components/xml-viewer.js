@@ -2,6 +2,7 @@
 // built only when opened, and secret values are withheld in it as on the rendered side.
 
 import { h } from '../core/dom.js';
+import { codeBlock } from './code.js';
 import { sourceOf } from '../core/xml-parser.js';
 import { isSecretAttribute, isSecretElement, REDACTED } from '../core/sanitizer.js';
 
@@ -26,15 +27,15 @@ export function sourceToggle(element, label = 'XML') {
   const details = h('details', { class: 'xml-source' },
     h('summary', { 'aria-label': `XML source of ${element.localName}${element.getAttribute('id') ? ` ${element.getAttribute('id')}` : ''}` }, label));
   details.addEventListener('toggle', () => {
-    if (!details.open || details.querySelector('pre')) return;
-    details.append(h('pre', { class: 'source', tabindex: '0' }, sourceOf(redact(element))));
+    if (!details.open || details.querySelector('.code-block')) return;
+    details.append(codeBlock(sourceOf(redact(element)), { language: 'xml', label: `XML source of ${element.localName}` }));
   }, { once: false });
   return details;
 }
 
-/** The whole document as text, with line numbers kept by the browser selection untouched. */
-export function documentSource(text, { tone, label = 'Document source' } = {}) {
-  return h('pre', { class: 'source', tabindex: '0', 'aria-label': label, data: { tone } }, text);
+/** The whole document as coloured text, unfolded; the language is guessed when not given. */
+export function documentSource(text, { tone, label = 'Document source', language, fold = false } = {}) {
+  return codeBlock(text, { language, label, tone, fold });
 }
 
 /** Source of a parsed document, redacted. */

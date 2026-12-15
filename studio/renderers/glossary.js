@@ -31,3 +31,5 @@ function glossary(element, rc) {
 }
 
 defineComponent('glossary-terms', glossary);
+// The same component under the name the artifacts registry gives it.
+defineComponent('glossary-document', glossary);

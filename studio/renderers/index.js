@@ -8,3 +8,4 @@ import './hook.js';
 import './gate.js';
 import './evidence.js';
 import './glossary.js';
+import './records.js';

@@ -5,6 +5,7 @@ import { h } from '../core/dom.js';
 import { paths } from '../core/api.js';
 import { number, sentence } from '../core/format.js';
 import { pageHead, panel, facts, table, status, unavailable, empty } from '../components/ui.js';
+import { inlineCode } from '../components/code.js';
 import { demandScope, exportActions } from './shared.js';
 import { evidenceList } from './evidence.js';
 
@@ -56,7 +57,7 @@ export async function renderArea(ctx, area) {
         columns: [
           { label: 'Capability', cell: (item) => h('span', { class: 'id' }, item.id) },
           { label: 'Category', cell: (item) => sentence(item.category) },
-          { label: 'Provider', cell: (item) => (item.resolved ? h('span', { class: 'code' }, Array.isArray(item.command) ? item.command.join(' ') : item.provider) : status('unresolved', { label: 'No provider' })) },
+          { label: 'Provider', cell: (item) => (item.resolved ? (Array.isArray(item.command) ? inlineCode(item.command.join(' '), 'shell') : h('span', { class: 'code' }, item.provider)) : status('unresolved', { label: 'No provider' })) },
           { label: 'Origin', cell: (item) => h('span', { class: 'tag' }, item.origin ?? 'unknown') },
         ],
       }) : h('div', { class: 'panel-body' }, unavailable(capabilityAnswer, 'The capability list')),

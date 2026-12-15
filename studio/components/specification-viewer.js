@@ -23,7 +23,7 @@ function bodyOf(mode, text, options) {
   if (mode === 'rendered') return renderDocument(text, options);
   try {
     const document = parseXml(text);
-    return mode === 'tree' ? xmlTree(document.documentElement) : documentSource(redactedDocument(document));
+    return mode === 'tree' ? xmlTree(document.documentElement) : documentSource(redactedDocument(document), { language: 'xml' });
   } catch (error) {
     if (!(error instanceof XmlError)) throw error;
     return renderDocument(text, options);

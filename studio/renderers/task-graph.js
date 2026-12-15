@@ -66,4 +66,6 @@ function taskCard(element, rc) {
 }
 
 defineComponent('dependency-graph', graphDocument);
+// The same component under the name the artifacts registry gives it.
+defineComponent('task-graph', graphDocument);
 defineComponent('task-card', taskCard);

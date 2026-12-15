@@ -62,5 +62,7 @@ function catalog(element, rc) {
 }
 
 defineComponent('governance-policies', governance);
+// The same component under the name the artifacts registry gives it.
+defineComponent('governance-document', governance);
 defineComponent('policy-row', policyRow);
 

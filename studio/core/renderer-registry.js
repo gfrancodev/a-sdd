@@ -64,7 +64,9 @@ export async function loadRegistry() {
     }
     mapping.set(entry.element, { ...mapping.get(entry.element), ...entry });
   }
-  if (unknown.length) console.info(`Renderer registry names ${unknown.length} components this Studio does not ship: ${unknown.map((entry) => entry.component).join(', ')}`);
+  // Verbose level only: an organization may name components of its own, and the generic tree
+  // already shows their elements, so this is a note for whoever debugs the registry.
+  if (unknown.length) console.debug(`Renderer registry names ${unknown.length} components this Studio does not ship: ${unknown.map((entry) => entry.component).join(', ')}`);
   if (answer.value.fallback) fallback = answer.value.fallback;
   return { source: (answer.value.renderers ?? []).length ? 'server' : 'defaults' };
 }

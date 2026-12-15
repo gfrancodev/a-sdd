@@ -48,4 +48,7 @@ function lifecycle(element, rc) {
 
 defineComponent('lifecycle-step', hook);
 defineComponent('hook-list', hookList);
+// The same component under the name the artifacts registry gives it.
+defineComponent('hook-registry', hookList);
 defineComponent('lifecycle', lifecycle);
+defineComponent('lifecycle-events', lifecycle);

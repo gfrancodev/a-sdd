@@ -53,10 +53,12 @@ body::before {
   position: relative;
   display: grid;
   grid-template-columns: var(--nav-width) minmax(0, 1fr);
-  grid-template-rows: var(--bar-height) minmax(0, 1fr);
+  grid-template-rows: var(--bar-height) auto minmax(0, 1fr) auto;
   grid-template-areas:
     "nav bar"
-    "nav main";
+    "nav tabs"
+    "nav main"
+    "nav strip";
   min-height: calc(100dvh - var(--device-gap) * 2);
   max-width: var(--device-max);
   margin-inline: auto;
@@ -85,35 +87,181 @@ body::before {
   margin-inline: auto;
 }
 
-/* Scrollbars: thin, in the graphite ramp. */
-html,
-.nav-views,
-.table-wrap,
-.heat-wrap,
-.select-list,
-.palette-list,
-pre {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar) transparent;
-}
-
+/* Scrollbars: an overlay of four pixels, six under the pointer, on a track that is not there. A
+   region shows its bar only while it is under the pointer or scrolling (scroll-regions.js marks
+   it for 800 ms), so long sessions see content, not chrome. Chromium draws ::-webkit-scrollbar;
+   the standard properties, which would switch those off in Chromium, are for the other engines. */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
+  width: 6px;
+  height: 6px;
   background: transparent;
 }
 
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 ::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--scrollbar) padding-box;
+  background: transparent padding-box;
+}
+
+:hover::-webkit-scrollbar-thumb,
+[data-scrolling]::-webkit-scrollbar-thumb,
+:focus-visible::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-hover) padding-box;
+  border-width: 0;
+  background-color: var(--scrollbar-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  :hover,
+  [data-scrolling],
+  :focus-visible {
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+}
+
+/* A region with more above or below fades at that edge, so scrolling is found without a bar. */
+[data-edge="top"] {
+  --fade-y: linear-gradient(transparent, #000 16px);
+}
+
+[data-edge="bottom"] {
+  --fade-y: linear-gradient(#000 calc(100% - 16px), transparent);
+}
+
+[data-edge="both"] {
+  --fade-y: linear-gradient(transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+
+[data-edge-x="start"] {
+  --fade-x: linear-gradient(to right, transparent, #000 24px);
+}
+
+[data-edge-x="end"] {
+  --fade-x: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+
+[data-edge-x="both"] {
+  --fade-x: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+/* Both fades meet where a region scrolls both ways: each mask keeps only what the other keeps. */
+:is([data-edge], [data-edge-x]) {
+  mask-image: var(--fade-y, linear-gradient(#000, #000)), var(--fade-x, linear-gradient(#000, #000));
+  mask-composite: intersect;
+}
+
+/* Sideways regions: a round glass button at each end that has more, anchored to its region. */
+[data-sideways="true"] {
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
+
+[data-sideways="true"]:is(.code-pre) {
+  cursor: auto;
+}
+
+[data-sideways="true"][data-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.sideways-button {
+  position: absolute;
+  z-index: 3;
+  top: anchor(center);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: var(--rule) solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-3);
+  box-shadow: var(--glass-edge), var(--shadow-popup);
+  color: var(--text);
+  translate: 0 -50%;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  position-visibility: anchor-visible;
+  animation: sideways-in var(--duration-2) var(--ease) both;
+  transition: background-color var(--duration-1) var(--ease), border-color var(--duration-1) var(--ease), scale var(--duration-1) var(--ease);
+}
+
+.sideways-button[data-side="start"] {
+  left: calc(anchor(left) + 0.375rem);
+}
+
+.sideways-button[data-side="end"] {
+  right: calc(anchor(right) + 0.375rem);
+}
+
+/* On a tall region the button rides at the middle of what is visible of it. */
+.sideways-button[data-tall="true"] {
+  top: clamp(calc(anchor(top) + 0.5rem), 50%, calc(anchor(bottom) - 2.25rem));
+  translate: none;
+}
+
+.sideways-button:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+
+.sideways-button:active {
+  background: var(--press);
+  scale: 0.94;
+}
+
+.sideways-button[hidden] {
+  display: none;
+}
+
+/* An open list or menu is never covered by a button of the region beneath it. */
+body:has([aria-expanded="true"][aria-haspopup], [role="combobox"][aria-expanded="true"]) .sideways-button {
+  visibility: hidden;
+}
+
+@keyframes sideways-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@supports not (anchor-name: --a) {
+  .sideways-button {
+    display: none;
+  }
+}
+
+/* Discrete items snap: tabs, chips and the columns of the board. */
+.tabs,
+.area-tab-track,
+.board {
+  scroll-snap-type: x proximity;
+}
+
+.tabs > *,
+.area-tab-list > li,
+.board > * {
+  scroll-snap-align: start;
 }
 
 /* Bar: the demand in focus on the left, the connection and the theme on the right. */
@@ -194,8 +342,8 @@ header.bar {
 }
 
 .brand-mark {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 6px;
 }
 
@@ -322,6 +470,11 @@ header.bar {
   background: var(--negative);
 }
 
+/* A count to know, such as the MCP servers recognized: the number alone, no mark. */
+.nav-count[data-tone="neutral"]::before {
+  display: none;
+}
+
 .nav-scrim {
   display: none;
 }
@@ -341,29 +494,6 @@ header.bar {
   display: grid;
   gap: var(--space-5);
   align-content: start;
-}
-
-/* A new view rises into place, one block after the other. Transform only: the content is
-   readable from the first frame, and a refresh of the same view does not move. */
-.view[data-enter="true"] > * {
-  animation: rise var(--duration-3) var(--ease) both;
-}
-
-.view[data-enter="true"] > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
-.view[data-enter="true"] > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
-.view[data-enter="true"] > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
-.view[data-enter="true"] > :nth-child(n + 5) { animation-delay: calc(var(--stagger) * 4); }
-
-@keyframes rise {
-  from {
-    translate: 0 6px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .view[data-enter="true"] > * {
-    animation: none;
-  }
 }
 
 .page-head {
@@ -502,17 +632,15 @@ header.bar {
   }
 }
 
-/* Narrow screens: the sidebar becomes a drawer opened from the Menu button in the bar. */
-@media (max-width: 61.99rem) {
+/* Under 1024 pixels the sidebar is a drawer, opened by More in the bar of areas. */
+@media (max-width: 63.99rem) {
   .device {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--bar-height) auto auto;
     grid-template-areas:
       "bar"
+      "tabs"
       "main";
-  }
-
-  .nav-toggle {
-    display: inline-flex;
   }
 
   .nav {
@@ -553,8 +681,13 @@ header.bar {
     min-height: var(--target);
   }
 
+  .nav-fold {
+    display: none;
+  }
+
   .main {
     padding-top: var(--space-4);
+    padding-bottom: calc(var(--hud-bar-room) + var(--dock-room));
   }
 
   .bar-inner {
@@ -586,6 +719,1156 @@ header.bar {
     font-size: var(--text-xl);
   }
 
+}
+
+/* ---------------- The game panel ---------------- */
+/* The hue of an area, for its small marks: the rail notch, the flyout dot, the tab indicator, the
+   breadcrumb dot, the top edge of the glass. Any element that names an area picks its hue. */
+:root,
+[data-area="overview"] { --area: var(--area-overview); }
+[data-area="demand"] { --area: var(--area-demand); }
+[data-area="memory"] { --area: var(--area-memory); }
+[data-area="controls"] { --area: var(--area-controls); }
+[data-area="diagnostics"] { --area: var(--area-diagnostics); }
+[data-area="delivery"] { --area: var(--area-delivery); }
+[data-area="platform"] { --area: var(--area-platform); }
+
+body {
+  --glass-edge: inset 0 1px 0 color-mix(in oklch, var(--area) var(--edge-tint), transparent);
+  --hud-bar-room: 0rem;
+}
+
+.area-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--area);
+}
+
+.crumb .area-dot {
+  margin-inline-end: 0.45rem;
+}
+
+.keycaps {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* The device fits the window on a desktop: nothing scrolls but the regions inside it. */
+@media (min-width: 64rem) and (min-height: 40rem) {
+  html,
+  body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body {
+    min-height: 0;
+  }
+
+  .device {
+    height: calc(100dvh - var(--device-gap) * 2);
+    min-height: 0;
+  }
+
+  .connection {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .page-lede {
+    max-width: 100ch;
+  }
+
+  .view:not([data-view="overview"]) .facts {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  .nav {
+    grid-row: 1 / -1;
+    height: auto;
+  }
+
+  header.bar {
+    position: relative;
+  }
+
+  .main {
+    container: main / size;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--space-5);
+  }
+
+
+
+  /* A long view keeps its head and lets its last block scroll in place: a table, a list, or the
+     two panes of a master and its detail. When the head leaves less than 18rem, the main column
+     scrolls as a whole. */
+  .view:not([data-view="overview"]) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .view:not([data-view="overview"]) > * {
+    flex: none;
+  }
+
+  .view:not([data-view="overview"]) > :is(.panel, .master-detail, .stack-tight, .split, .split-even):last-child {
+    flex: 1 1 0;
+    min-height: 18rem;
+  }
+
+  .view:not([data-view="overview"]) > :is(.master-detail, .split, .split-even):last-child {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .view:not([data-view="overview"]) > .panel:last-child,
+  .view:not([data-view="overview"]) > :is(.master-detail, .split, .split-even):last-child > .panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+
+  .view:not([data-view="overview"]) > .panel:last-child > :is(.panel-body, .panel-body-flush),
+  .view:not([data-view="overview"]) > :is(.master-detail, .split, .split-even):last-child > .panel > :is(.panel-body, .panel-body-flush) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .view:not([data-view="overview"]) > :is(.master-detail, .split, .split-even):last-child {
+    align-items: stretch;
+  }
+
+  .view:not([data-view="overview"]) > .stack-tight:last-child {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .view:not([data-view="overview"]) > .stack-tight:last-child > :last-child {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* A tab panel that ends a view fills it, and so does the panel or the master and detail it ends with. */
+  .view:not([data-view="overview"]) > [role="tabpanel"]:last-child {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 18rem;
+  }
+
+  .view:not([data-view="overview"]) > [role="tabpanel"]:last-child > :is(.panel, .master-detail):last-child {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .view:not([data-view="overview"]) > [role="tabpanel"]:last-child > .panel:last-child,
+  .view:not([data-view="overview"]) > [role="tabpanel"]:last-child > .master-detail:last-child > .panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+
+  .view:not([data-view="overview"]) > [role="tabpanel"]:last-child > .panel:last-child > :is(.panel-body, .panel-body-flush),
+  .view:not([data-view="overview"]) > [role="tabpanel"]:last-child > .master-detail:last-child > .panel > :is(.panel-body, .panel-body-flush) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* A column of panels inside the last split scrolls as a column. */
+  .view:not([data-view="overview"]) > :is(.split, .split-even, .master-detail):last-child > :not(.panel, .viewer) {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* A document viewer, alone or as the detail of an index, keeps its tab bar and scrolls its text. */
+  .view:not([data-view="overview"]) > .viewer:last-child {
+    flex: 1 1 0;
+    min-height: 18rem;
+  }
+
+  .view:not([data-view="overview"]) > .viewer:last-child,
+  .view:not([data-view="overview"]) > .master-detail:last-child > .viewer {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .view:not([data-view="overview"]) > .viewer:last-child > :last-child,
+  .view:not([data-view="overview"]) > .master-detail:last-child > .viewer > :last-child {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* A view whose last line is a footnote fills with the block above it. */
+  .view:not([data-view="overview"]) > .panel:has(+ .small:last-child) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 18rem;
+  }
+
+  .view:not([data-view="overview"]) > .panel:has(+ .small:last-child) > :is(.panel-body, .panel-body-flush) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* Any other block of a view stays within six tenths of the window and scrolls inside, so no view
+     turns back into a long page. */
+  .view:not([data-view="overview"]) > .panel:not(:last-child, :has(+ .small:last-child)) > :is(.panel-body, .panel-body-flush),
+  .view:not([data-view="overview"]) > :is(.split, .split-even):not(:last-child) > .panel > :is(.panel-body, .panel-body-flush) {
+    max-height: 60cqb;
+    overflow: auto;
+  }
+}
+
+/* The rail: areas as large icons, a notch in the area's hue on the current one, a badge for what
+   waits. Unfolded it lists every view under its area. */
+.nav-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.nav-head > .brand {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.nav-fold {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.nav-head > .nav-project {
+  grid-column: 1 / -1;
+}
+
+.areas {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area + .area {
+  margin-top: var(--space-1);
+}
+
+.area-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-3);
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  text-decoration: none;
+  transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease), transform var(--duration-1) var(--ease);
+}
+
+.area-button:hover,
+.area[data-open="true"] > .area-button {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.area-button:active {
+  background: var(--press);
+  transform: translateY(1px);
+}
+
+.area[data-current="true"] > .area-button {
+  color: var(--text);
+}
+
+.area[data-current="true"] > .area-button::before {
+  content: "";
+  position: absolute;
+  inset: 0.55rem auto 0.55rem calc(var(--space-2) * -1);
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--area);
+}
+
+.area-icon {
+  flex: none;
+  color: var(--text-faint);
+  transition: color var(--duration-1) var(--ease);
+}
+
+.area-button:hover .area-icon,
+.area[data-current="true"] .area-icon {
+  color: var(--area);
+}
+
+.area-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.area-button .keycaps {
+  opacity: 0;
+  transition: opacity var(--duration-1) var(--ease);
+}
+
+.area-button:hover .keycaps,
+.area-button:focus-visible .keycaps {
+  opacity: 1;
+}
+
+.keycaps .kbd,
+.nav-key {
+  min-width: 1.05rem;
+  padding: 0 0.2rem;
+  font-size: 0.625rem;
+  line-height: 1rem;
+  text-align: center;
+}
+
+.area-badge {
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--attention) 22%, var(--surface-solid));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--attention) 55%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.05rem;
+  text-align: center;
+}
+
+.area-badge[data-tone="negative"] {
+  background: color-mix(in oklch, var(--negative) 22%, var(--surface-solid));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--negative) 55%, transparent);
+}
+
+.flyout-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area-flyout .nav-link {
+  padding-inline-start: 2.4rem;
+}
+
+.flyout-head,
+.nav-key {
+  display: none;
+}
+
+.nav-link[aria-current="page"]::before {
+  background: var(--area);
+}
+
+.nav-link[aria-current="page"] .nav-icon {
+  color: var(--area);
+}
+
+@media (min-width: 64rem) {
+  body[data-rail="folded"] {
+    --nav-width: 3.5rem;
+  }
+
+  body[data-rail="folded"] .nav-head {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-inline: 0;
+  }
+
+  body[data-rail="folded"] .nav-fold {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  body[data-rail="folded"] .brand-name,
+  body[data-rail="folded"] .nav-project,
+  body[data-rail="folded"] .area-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body[data-rail="folded"] .nav-views {
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  body[data-rail="folded"] .area-button {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  body[data-rail="folded"] .area[data-current="true"] > .area-button::before {
+    left: -0.375rem;
+  }
+
+  body[data-rail="folded"] .area-button .keycaps {
+    position: absolute;
+    right: -0.55rem;
+    bottom: -0.3rem;
+    z-index: 1;
+  }
+
+  body[data-rail="folded"] .area-badge {
+    position: absolute;
+    top: 0.1rem;
+    right: -0.2rem;
+  }
+
+  /* The flyout: a glass sub-menu beside the rail, placed by hud.js. Closed, it stays in the page
+     for the keyboard and for assistive technology, and opens as soon as anything in it has focus. */
+  body[data-rail="folded"] .area-flyout {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--layer-popup);
+    width: 16rem;
+    padding: var(--space-2);
+    border: var(--rule) solid var(--glass-border);
+    border-radius: var(--radius-4);
+    background: var(--glass-3);
+    box-shadow: var(--glass-edge), var(--shadow-popup);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    translate: var(--x, -40rem) var(--y, 0);
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition: opacity var(--duration-2) var(--ease), transform var(--duration-2) var(--ease);
+  }
+
+  body[data-rail="folded"] .area[data-open="true"] > .area-flyout {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  body[data-rail="folded"] .flyout-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 var(--space-1);
+    padding: var(--space-1) var(--space-2) var(--space-2);
+    border-bottom: var(--rule) solid var(--line);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  body[data-rail="folded"] .flyout-title {
+    flex: 1 1 auto;
+  }
+
+  body[data-rail="folded"] .area-flyout .nav-link {
+    padding-inline-start: var(--space-2);
+  }
+
+  body[data-rail="folded"] .nav-key {
+    display: inline-block;
+    color: var(--text-faint);
+  }
+}
+
+/* The tabs of the area, over the main column: the views of the area as game menu tabs. */
+.area-tabs {
+  grid-area: tabs;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0 max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
+  border-bottom: var(--rule) solid var(--line);
+}
+
+.area-tabs[hidden] {
+  display: none;
+}
+
+.area-tabs-head {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.area-tab-track {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.area-tab-track::-webkit-scrollbar {
+  display: none;
+}
+
+.area-tab-list {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-2) var(--radius-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease);
+}
+
+.area-tab:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.area-tab:active {
+  background: var(--press);
+}
+
+.area-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.area-tab[aria-current="page"] {
+  color: var(--text);
+}
+
+.area-tab[aria-current="page"] .icon {
+  color: var(--area);
+}
+
+.area-tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--w, 0);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--area);
+  translate: var(--x, 0) 0;
+}
+
+.area-tab-indicator[data-animate="true"] {
+  transition: translate var(--duration-3) var(--ease), width var(--duration-3) var(--ease);
+}
+
+.area-tabs-keys {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  margin: 0 0 0 auto;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.area-tabs-keys span {
+  margin-inline-start: 0.3rem;
+}
+
+/* The status strip at the foot of the device: live and the clock, the dock, the last event. */
+.strip {
+  grid-area: strip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-2) var(--gutter);
+  border-top: var(--rule) solid var(--glass-border);
+}
+
+.strip-live,
+.strip-ticker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.strip-ticker {
+  justify-content: flex-end;
+  color: var(--text-faint);
+}
+
+.strip-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.strip-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+  padding: 0 var(--space-2);
+  border: var(--rule) solid var(--glass-border);
+  border-radius: var(--radius-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease), border-color var(--duration-1) var(--ease);
+}
+
+.strip-button:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.strip-button:active {
+  background: var(--press);
+}
+
+.strip-button[aria-expanded="true"] {
+  border-color: color-mix(in oklch, var(--area) 60%, transparent);
+  color: var(--text);
+}
+
+.strip-button[hidden] {
+  display: none;
+}
+
+.strip-event {
+  color: var(--text-muted);
+}
+
+.strip-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--neutral);
+}
+
+.strip-dot[data-tone="positive"] { background: var(--positive); }
+.strip-dot[data-tone="attention"] { background: var(--attention); }
+.strip-dot[data-tone="negative"] { background: var(--negative); }
+
+.strip-state {
+  color: var(--text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.strip-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: var(--space-2);
+  color: var(--text-faint);
+}
+
+@media (max-width: 89.99rem) {
+  .strip-hint {
+    display: none;
+  }
+}
+
+.strip .dock {
+  position: static;
+  translate: none;
+  max-width: none;
+}
+
+/* The minimap: the brain from the side in a corner of the main column, "you are here" ringed. */
+/* An overlay of the device, never a part of its grid: opening it changes neither the size nor the
+   scroll of the main column. It sits in the bottom right corner above the status strip, whose
+   height hud.js keeps in --strip-room, and rises out of the Map button. When a Scroll right button
+   of a region would fall under it, hud.js lifts it by --map-lift or folds it to its head. */
+.minimap {
+  position: absolute;
+  right: var(--space-4);
+  bottom: calc(var(--strip-room, 3.75rem) + var(--space-3) + var(--map-lift, 0px));
+  z-index: var(--layer-hud);
+  width: 11.5rem;
+  padding: var(--space-2);
+  border: var(--rule) solid var(--glass-border);
+  border-radius: var(--radius-4);
+  background: var(--glass-3);
+  box-shadow: var(--glass-edge), var(--shadow-popup);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  transform-origin: 100% 100%;
+  transition:
+    opacity var(--duration-2) var(--ease),
+    translate var(--duration-2) var(--ease),
+    bottom var(--duration-2) var(--ease),
+    display var(--duration-2) allow-discrete;
+}
+
+@starting-style {
+  .minimap {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.minimap[hidden] {
+  display: none;
+  opacity: 0;
+  translate: 0 8px;
+}
+
+.minimap[data-compact="true"] .minimap-svg {
+  display: none;
+}
+
+.minimap-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.minimap-here-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.minimap-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-2);
+  color: var(--text-muted);
+  transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease);
+}
+
+.minimap-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.minimap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-1);
+}
+
+.minimap-shell {
+  fill: none;
+  stroke: var(--line-strong);
+}
+
+.minimap-axon {
+  stroke: color-mix(in oklch, var(--area) 22%, transparent);
+  stroke-width: 0.6;
+}
+
+.minimap-node {
+  cursor: pointer;
+}
+
+.minimap-dot {
+  fill: color-mix(in oklch, var(--area) 75%, transparent);
+  transition: fill var(--duration-1) var(--ease);
+}
+
+.minimap-node[data-tone="attention"] .minimap-dot { fill: var(--attention); }
+.minimap-node[data-tone="negative"] .minimap-dot { fill: var(--negative); }
+
+.minimap-node:hover .minimap-dot {
+  fill: var(--text);
+}
+
+.minimap-here {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 1.5;
+}
+
+/* The bar of areas on narrow screens: icons and short names, 44 pixel targets. */
+.hud-bar {
+  display: none;
+}
+
+@media (max-width: 63.99rem) {
+  body {
+    --hud-bar-room: 4rem;
+  }
+
+  .hud-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: var(--layer-dock);
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.3rem max(var(--space-2), env(safe-area-inset-right)) calc(0.3rem + env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
+    border-top: var(--rule) solid var(--glass-border);
+    background: var(--glass-3);
+    box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+
+  .hud-bar-list {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: space-around;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hud-bar-item {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: var(--radius-3);
+    color: var(--text-muted);
+    font-size: 0.6875rem;
+    text-decoration: none;
+    transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease), transform var(--duration-1) var(--ease);
+  }
+
+  .hud-bar-item:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .hud-bar-item:active {
+    background: var(--press);
+    transform: translateY(1px);
+  }
+
+  .hud-bar-item[data-current="true"] {
+    color: var(--text);
+  }
+
+  .hud-bar-item[data-current="true"]::before {
+    content: "";
+    position: absolute;
+    top: -0.3rem;
+    left: 50%;
+    width: 1.25rem;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--area);
+    translate: -50% 0;
+  }
+
+  .hud-bar-item[data-current="true"] .icon {
+    color: var(--area);
+  }
+
+  .hud-bar .area-badge {
+    position: absolute;
+    top: 0.1rem;
+    right: 0.15rem;
+  }
+
+  .main {
+    padding-bottom: calc(var(--hud-bar-room) + var(--dock-room));
+  }
+
+  .strip {
+    display: contents;
+  }
+
+  .strip-live,
+  .strip-right {
+    display: none;
+  }
+
+  .strip .dock {
+    position: fixed;
+    bottom: calc(var(--hud-bar-room) + env(safe-area-inset-bottom) + var(--space-2));
+    left: 50%;
+    max-width: calc(100vw - 1.5rem);
+    translate: -50% 0;
+  }
+
+  .minimap {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .hud-bar-more {
+    display: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .hud-bar-list > li[data-phone="false"] {
+    display: none;
+  }
+
+  /* On a phone the tabs keep the width: the area name is in the bar below, the keys need a keyboard. */
+  .area-tabs-head,
+  .area-tabs-keys {
+    display: none;
+  }
+
+  .area-tab-track {
+    flex: 1 1 auto;
+    scroll-snap-type: x proximity;
+  }
+
+  .area-tab {
+    scroll-snap-align: start;
+  }
+}
+
+/* The sheet of an area on a narrow screen rises from the bottom. */
+.scrim:has(.area-sheet) {
+  align-items: end;
+  padding: 0;
+}
+
+.area-sheet {
+  width: min(32rem, 100%);
+  max-height: 70dvh;
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  border-radius: var(--radius-4) var(--radius-4) 0 0;
+  animation: sheet-rise var(--duration-3) var(--ease) both;
+}
+
+.sheet-title .area-dot {
+  margin-inline-end: 0.5rem;
+}
+
+.sheet-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+@keyframes sheet-rise {
+  from {
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+
+/* The quick switch wheel: the areas around the centre of the screen. */
+.scrim:has(.wheel) {
+  align-items: center;
+  padding: 0;
+}
+
+.wheel {
+  --wheel: min(27rem, 92vw);
+  position: relative;
+  width: var(--wheel);
+  height: var(--wheel);
+  border: var(--rule) solid var(--glass-border);
+  border-radius: 50%;
+  background: var(--glass-3);
+  box-shadow: var(--glass-edge), var(--shadow-popup);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  animation: wheel-open var(--duration-2) var(--ease) both;
+}
+
+.wheel::before {
+  content: "";
+  position: absolute;
+  inset: 26%;
+  border: var(--rule) solid var(--line);
+  border-radius: 50%;
+}
+
+.wheel-ring {
+  position: absolute;
+  inset: 0;
+}
+
+.wheel-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  width: calc(var(--wheel) * 0.2);
+  height: calc(var(--wheel) * 0.2);
+  margin: calc(var(--wheel) * -0.1);
+  border: var(--rule) solid transparent;
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  transform: rotate(var(--angle)) translate(calc(var(--wheel) * 0.37)) rotate(calc(var(--angle) * -1));
+  transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease), border-color var(--duration-1) var(--ease);
+}
+
+.wheel-item .kbd {
+  font-size: 0.5625rem;
+}
+
+.wheel-item:hover,
+.wheel-item[aria-checked="true"] {
+  border-color: color-mix(in oklch, var(--area) 60%, transparent);
+  background: color-mix(in oklch, var(--area) 16%, transparent);
+  color: var(--text);
+}
+
+.wheel-item[aria-checked="true"] .icon {
+  color: var(--area);
+}
+
+.wheel-centre {
+  position: absolute;
+  inset: 28%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.wheel-centre-name {
+  color: var(--text);
+  font-size: 1.375rem;
+  font-weight: 300;
+}
+
+.wheel-centre-views {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.wheel-hint {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+}
+
+@keyframes wheel-open {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* A view arrives from the direction of travel: sideways between tabs, up into another area. */
+.view[data-enter="right"] {
+  animation: enter-right var(--duration-2) var(--ease) both;
+}
+
+.view[data-enter="left"] {
+  animation: enter-left var(--duration-2) var(--ease) both;
+}
+
+.view[data-enter="up"] {
+  animation: enter-up var(--duration-2) var(--ease) both;
+}
+
+@keyframes enter-right {
+  from {
+    opacity: 0;
+    translate: 10px 0;
+  }
+}
+
+@keyframes enter-left {
+  from {
+    opacity: 0;
+    translate: -10px 0;
+  }
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* Pressed controls darken a step; focus is an ice ring two pixels off the edge. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sideways-button,
+  .view[data-enter],
+  .area-sheet,
+  .wheel {
+    animation: none;
+  }
+
+  body[data-rail="folded"] .area-flyout,
+  .area-tab-indicator[data-animate="true"],
+  .minimap {
+    transition: none;
+  }
 }
 
 /* Glass becomes opaque when the system asks for less transparency, or in forced colours. */

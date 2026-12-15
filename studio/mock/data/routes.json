@@ -157,6 +157,8 @@
  "/api/v1/demands/DEMAND-004/trace": "api/demands/DEMAND-004/trace.json",
  "/api/v1/demands/DEMAND-004/checkpoint": "api/demands/DEMAND-004/checkpoint.json",
  "/api/v1/skills": "api/skills.json",
+ "/api/v1/mcp/servers": "api/mcp-servers.json",
+ "/api/v1/mcp/tools": "api/mcp-tools.json",
  "/api/v1/agents": "api/agents.json",
  "/api/v1/workspace": "api/workspace.json",
  "/api/v1/environment": "api/environment.json",

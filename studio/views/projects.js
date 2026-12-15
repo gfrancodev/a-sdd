@@ -4,6 +4,7 @@ import { h } from '../core/dom.js';
 import { paths } from '../core/api.js';
 import { sentence } from '../core/format.js';
 import { pageHead, panel, kv, status, table, idLink, notice } from '../components/ui.js';
+import { codeBlock } from '../components/code.js';
 
 export async function render(ctx) {
   const [current, list] = await Promise.all([ctx.load(paths.status), ctx.load(paths.demands)]);
@@ -29,7 +30,7 @@ export async function render(ctx) {
         title: 'Open another project',
         body: h('div', { class: 'stack-tight' },
           h('p', null, 'Run the Studio from the root of that project. It starts its own server on a free port:'),
-          h('pre', { class: 'source' }, 'cd /path/to/other-project\nasdd studio --port 0')),
+          codeBlock('cd /path/to/other-project\nasdd studio --port 0', { language: 'shell', label: 'Commands', fold: false })),
       })),
     panel({
       title: 'Demands of this project', flush: true,

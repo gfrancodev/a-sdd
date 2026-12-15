@@ -47,9 +47,13 @@
   <link rel="modulepreload" href="components/task-graph.js">
   <link rel="modulepreload" href="components/timeline.js">
   <link rel="modulepreload" href="components/ui.js">
-  <link rel="modulepreload" href="components/orbit-field.js">
+  <link rel="modulepreload" href="components/scene3d.js">
+  <link rel="modulepreload" href="components/pictures.js">
+  <link rel="modulepreload" href="components/stage-field.js">
   <link rel="modulepreload" href="components/instruments.js">
   <link rel="modulepreload" href="components/dock.js">
+  <link rel="modulepreload" href="components/hud.js">
+  <link rel="modulepreload" href="components/scroll-regions.js">
   <link rel="modulepreload" href="components/xml-viewer.js">
   <link rel="modulepreload" href="components/icons.js">
   <link rel="modulepreload" href="components/controls.js">
@@ -65,6 +69,7 @@
   <link rel="modulepreload" href="renderers/hook.js">
   <link rel="modulepreload" href="renderers/index.js">
   <link rel="modulepreload" href="renderers/master-spec.js">
+  <link rel="modulepreload" href="renderers/records.js">
   <link rel="modulepreload" href="renderers/task-graph.js">
   <link rel="modulepreload" href="renderers/task-spec.js">
   <link rel="modulepreload" href="views/agents.js">
@@ -85,6 +90,7 @@
   <link rel="modulepreload" href="views/governance.js">
   <link rel="modulepreload" href="views/harnesses.js">
   <link rel="modulepreload" href="views/hooks.js">
+  <link rel="modulepreload" href="views/registry.js">
   <link rel="modulepreload" href="views/index.js">
   <link rel="modulepreload" href="views/overview.js">
   <link rel="modulepreload" href="views/planning.js">
@@ -105,13 +111,13 @@
   <link rel="modulepreload" href="exports/print.js">
   <script type="module" src="core/app.js"></script>
 </head>
-<body data-nav="closed">
+<body data-nav="closed" data-rail="folded">
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="device">
     <nav class="nav" id="nav" aria-label="Views">
       <div class="nav-head">
         <a class="brand" href="#/overview">
-          <img class="brand-mark" src="assets/icons/mark.svg" alt="" width="24" height="24">
+          <img class="brand-mark" src="assets/icons/mark.svg" alt="" width="28" height="28">
           <span class="brand-name">A-SDD Studio</span>
         </a>
         <div class="nav-project" id="nav-project"></div>
@@ -120,10 +126,6 @@
     <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
     <header class="bar">
       <div class="bar-inner">
-        <button class="button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" data-kind="quiet">
-          <svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
-          <span>Menu</span>
-        </button>
         <div class="bar-demand" id="bar-demand"></div>
         <div class="bar-tools">
           <span class="connection" id="connection" role="status" aria-live="polite"></span>
@@ -131,11 +133,23 @@
         </div>
       </div>
     </header>
+    <nav class="area-tabs" id="area-tabs" aria-label="Views of this area" hidden></nav>
     <main class="main" id="main" tabindex="-1">
       <noscript><p class="notice">The Studio needs JavaScript. Every view is also available with the command line, for example asdd status --json.</p></noscript>
       <div class="skeleton" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div>
     </main>
+    <aside class="minimap" id="minimap" aria-label="Map of the views" hidden></aside>
+    <div class="strip" id="strip">
+      <p class="strip-live" id="strip-live" aria-hidden="true"></p>
+      <aside class="dock" id="dock" aria-label="Quick switch"></aside>
+      <p class="strip-ticker" id="strip-ticker" aria-hidden="true"></p>
+    </div>
   </div>
-  <aside class="dock" id="dock" aria-label="Quick switch"></aside>
+  <nav class="hud-bar" id="hud-bar" aria-label="Areas">
+    <button class="hud-bar-item hud-bar-more" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+      <svg class="icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="1" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="19" cy="12" r="1" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      <span class="hud-bar-name">More</span>
+    </button>
+  </nav>
 </body>
 </html>

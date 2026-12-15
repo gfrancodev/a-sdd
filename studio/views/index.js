@@ -1,5 +1,7 @@
-// Every view of the contract, in the order of the navigation.
+// Every view of the contract, in the order of the navigation: the names of views/registry.js with
+// their modules.
 
+import { CATALOG } from './registry.js';
 import * as overview from './overview.js';
 import * as projects from './projects.js';
 import * as brainstorming from './brainstorming.js';
@@ -24,31 +26,18 @@ import * as branches from './branches.js';
 import * as delivery from './delivery.js';
 import * as agents from './agents.js';
 import * as skills from './skills.js';
+import * as mcp from './mcp.js';
 import * as environment from './environment.js';
 import * as harnesses from './harnesses.js';
 import * as glossary from './glossary.js';
 import * as documents from './documents.js';
 
-export const GROUPS = [
-  { title: 'Project', views: [['overview', 'Overview', overview], ['projects', 'Projects', projects]] },
-  {
-    title: 'Demand',
-    views: [['brainstorming', 'Brainstorming', brainstorming], ['planning', 'Planning', planning], ['specifications', 'Specifications', specifications],
-      ['tasks', 'Tasks', tasks], ['decisions', 'Decisions', decisions], ['evidence', 'Evidence', evidence],
-      ['traceability', 'Traceability', traceability], ['costs', 'Costs', costs]],
-  },
-  {
-    title: 'Controls',
-    views: [['governance', 'Governance', governance], ['questionnaires', 'Questionnaires', questionnaires], ['gates', 'Gates', gates],
-      ['hooks', 'Hooks', hooks], ['quality', 'Quality', quality], ['security', 'Security', security], ['audit', 'Audit', audit]],
-  },
-  { title: 'Diagnostics', views: [['debugging', 'Debugging', debugging], ['network', 'Network', network]] },
-  { title: 'Delivery', views: [['delivery', 'Delivery', delivery], ['branches', 'Branches', branches], ['worktrees', 'Worktrees', worktrees]] },
-  {
-    title: 'Platform',
-    views: [['agents', 'Agents', agents], ['skills', 'Skills', skills], ['environment', 'Environment', environment],
-      ['harnesses', 'Harnesses', harnesses], ['glossary', 'Glossary', glossary], ['documents', 'Documents', documents]],
-  },
-];
+const MODULES = {
+  overview, projects, brainstorming, planning, specifications, tasks, decisions, evidence, traceability, costs,
+  governance, questionnaires, gates, hooks, quality, security, audit, debugging, network,
+  delivery, branches, worktrees, agents, skills, mcp, environment, harnesses, glossary, documents,
+};
+
+export const GROUPS = CATALOG.map((group) => ({ title: group.title, views: group.views.map(([id, title]) => [id, title, MODULES[id]]) }));
 
 export const VIEWS = new Map(GROUPS.flatMap((group) => group.views.map(([id, title, module]) => [id, { id, title, module, group: group.title }])));

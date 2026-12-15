@@ -95,6 +95,8 @@ export const paths = {
   gates: '/api/v1/gates',
   capabilities: '/api/v1/capabilities',
   skills: '/api/v1/skills',
+  mcpServers: '/api/v1/mcp/servers',
+  mcpTools: '/api/v1/mcp/tools',
   agents: '/api/v1/agents',
   workspace: '/api/v1/workspace',
   environment: '/api/v1/environment',

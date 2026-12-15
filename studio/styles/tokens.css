@@ -119,6 +119,7 @@
   --stagger: 40ms;
 
   /* Layers */
+  --layer-hud: 15;
   --layer-nav: 20;
   --layer-rail: 25;
   --layer-bar: 30;

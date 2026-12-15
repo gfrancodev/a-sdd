@@ -6,7 +6,7 @@
 import { h } from '../core/dom.js';
 import { href, navigate } from '../core/router.js';
 import { catalog, recent } from '../core/catalog.js';
-import { GROUPS, VIEWS } from '../views/index.js';
+import { NAMES, ORDER as VIEW_ORDER } from '../views/registry.js';
 import { icon } from './icons.js';
 import { modal, layerOpen } from './controls.js';
 
@@ -15,7 +15,7 @@ const ON_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
 export const MODIFIER = ON_MAC ? 'Cmd' : 'Ctrl';
 
 function viewEntries() {
-  return [...VIEWS.values()].map((entry) => ({ key: `view:${entry.id}`, kind: entry.group, title: entry.title, id: '', icon: entry.id, view: entry.id, params: {} }));
+  return [...NAMES.values()].map((entry) => ({ key: `view:${entry.id}`, kind: entry.group, title: entry.title, id: '', icon: entry.id, view: entry.id, params: {} }));
 }
 
 function itemEntries() {
@@ -148,7 +148,11 @@ export const SHORTCUTS = [
   [['d'], 'Choose the demand in focus'],
   [['['], 'Previous view in the sidebar'],
   [[']'], 'Next view in the sidebar'],
+  [['q', 'e'], 'Previous or next view of the area, like its tabs'],
   [['g', 'o'], 'Go to the overview'],
+  [['g', 'd'], 'Open an area: d Demand, m Memory, c Controls, i Diagnostics, l Delivery, p Platform'],
+  [['`'], 'Hold for the quick switch wheel; tap to keep it open'],
+  [[`${MODIFIER} B`], 'Fold or unfold the sidebar'],
   [['Arrow keys'], 'Move in lists, tabs, menus and the graph'],
   [['Esc'], 'Close what is open and return the focus'],
 ];
@@ -158,7 +162,7 @@ export function openHelp() {
   const panel = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'help-title' },
     h('div', { class: 'sheet-head' }, h('h2', { class: 'sheet-title', id: 'help-title' }, icon('keyboard', { size: 18 }), 'Keyboard shortcuts'), closeButton),
     h('dl', { class: 'shortcuts' }, SHORTCUTS.map(([keys, what]) => h('div', { class: 'shortcut' },
-      h('dt', null, keys.map((key, index) => [index ? h('span', { class: 'muted' }, keys.length === 2 && key === 'o' ? ' then ' : ' or ') : null, h('kbd', { class: 'kbd' }, key)])),
+      h('dt', null, keys.map((key, index) => [index ? h('span', { class: 'muted' }, keys[0] === 'g' ? ' then ' : ' or ') : null, h('kbd', { class: 'kbd' }, key)])),
       h('dd', null, what)))),
     h('p', { class: 'small muted' }, 'Shortcuts work when the focus is not in a text field. Every action has a control on screen too.'));
   const close = modal(panel, { focus: closeButton });
@@ -167,7 +171,7 @@ export function openHelp() {
 }
 
 /* Shortcuts */
-const ORDER = GROUPS.flatMap((group) => group.views.map(([id]) => id));
+const ORDER = VIEW_ORDER;
 let pending = '';
 let pendingAt = 0;
 
@@ -178,11 +182,16 @@ function typing(target) {
 /**
  * Listen for the shortcuts. current() gives the route; chooseDemand() opens the demand switcher.
  */
-export function wireShortcuts({ current, chooseDemand }) {
+export function wireShortcuts({ current, chooseDemand, stepInArea, openArea, areaKeys = {} }) {
   addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       if (!layerOpen()) openPalette();
+      return;
+    }
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && ['PageUp', 'PageDown'].includes(event.key) && !layerOpen() && stepInArea) {
+      event.preventDefault();
+      stepInArea(event.key === 'PageUp' ? -1 : 1);
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey || layerOpen() || typing(event.target)) return;
@@ -194,12 +203,19 @@ export function wireShortcuts({ current, chooseDemand }) {
       navigate('overview', route.params.demand ? { demand: route.params.demand } : {});
       return;
     }
+    if (chord === 'g' && areaKeys[event.key] && openArea) {
+      event.preventDefault();
+      openArea(areaKeys[event.key]);
+      return;
+    }
     const actions = {
       '/': () => openPalette(),
       '?': () => openHelp(),
       d: () => chooseDemand(),
       '[': () => step(route, -1),
       ']': () => step(route, 1),
+      q: () => stepInArea?.(-1),
+      e: () => stepInArea?.(1),
       g: () => { pending = 'g'; pendingAt = Date.now(); },
     };
     const action = actions[event.key];

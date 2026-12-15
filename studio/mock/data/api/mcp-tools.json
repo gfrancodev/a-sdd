@@ -1,0 +1,928 @@
+{
+  "tools": [
+    {
+      "name": "asdd_get_status",
+      "description": "Orient the session: the project, its governance, the active demand and the next step.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "command": [
+        "status"
+      ]
+    },
+    {
+      "name": "asdd_discover",
+      "description": "Recognize the machine, the harness and the project with the declared detectors and record the findings.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "description": "What to recognize; all by default.",
+            "enum": [
+              "machine",
+              "harness",
+              "project",
+              "all"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "discover",
+        "--scope={scope}"
+      ]
+    },
+    {
+      "name": "asdd_get_governance",
+      "description": "Read the effective governance: every policy with its value and the layer it came from.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand whose governance is read; the project governance by default."
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "governance",
+        "show",
+        "--demand={demand}"
+      ]
+    },
+    {
+      "name": "asdd_get_skill",
+      "description": "Read a skill by section instead of loading the whole file.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "array",
+            "description": "Sections to return: summary, all or the name of a section such as rules.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skill": {
+            "type": "string",
+            "description": "Identifier of the skill, such as planning."
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "skill",
+        "show",
+        "--section={section}",
+        "--",
+        "{skill}"
+      ]
+    },
+    {
+      "name": "asdd_resolve_capability",
+      "description": "Say which provider would run a capability in this project, without running it.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "type": "string",
+            "description": "Identifier of the capability, such as test.unit."
+          }
+        },
+        "required": [
+          "capability"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "capability",
+        "resolve",
+        "--",
+        "{capability}"
+      ]
+    },
+    {
+      "name": "asdd_resolve_agent",
+      "description": "Recommend who should take a task or a capability, and say why. Nothing is started.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "type": "string",
+            "description": "Capability the work needs; task.execution for a task."
+          },
+          "demand": {
+            "type": "string",
+            "description": "Demand of the task; the active one by default."
+          },
+          "harness": {
+            "type": "string",
+            "description": "Harness that will run the executor."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task to place."
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "agent",
+        "route",
+        "--task={task}",
+        "--capability={capability}",
+        "--harness={harness}",
+        "--demand={demand}"
+      ]
+    },
+    {
+      "name": "asdd_get_context",
+      "description": "Recover where a demand stands after a restart or a compaction: the latest checkpoint next to what is true now, what is open and the exact next command.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand to recover; the active one by default."
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "checkpoint",
+        "restore",
+        "--demand={demand}"
+      ]
+    },
+    {
+      "name": "asdd_create_demand",
+      "description": "Register a demand with its objective and acceptance criteria.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "criterion": {
+            "type": "array",
+            "description": "Acceptance criteria, one item each.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "objective": {
+            "type": "string",
+            "description": "What must be true when the demand is done."
+          },
+          "request": {
+            "type": "string",
+            "description": "The request exactly as the user stated it."
+          },
+          "title": {
+            "type": "string",
+            "description": "Short title of the demand."
+          }
+        },
+        "required": [
+          "title",
+          "objective",
+          "criterion"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "demand",
+        "create",
+        "--title={title}",
+        "--objective={objective}",
+        "--criterion={criterion}",
+        "--request={request}"
+      ]
+    },
+    {
+      "name": "asdd_get_next_task",
+      "description": "Make ready the tasks whose dependencies are verified and list what can be worked on now.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand of the tasks; the active one by default."
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "task",
+        "next",
+        "--demand={demand}"
+      ]
+    },
+    {
+      "name": "asdd_update_task",
+      "description": "Ask for a transition of a task. The gates of the transition decide; a refusal says which check failed. Skipping a task belongs to the owner and is not offered here.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "start reserves the task and moves it toward implementation, verify runs its controls, complete closes a verified task, release gives up its lease.",
+            "enum": [
+              "start",
+              "verify",
+              "complete",
+              "release"
+            ]
+          },
+          "demand": {
+            "type": "string",
+            "description": "Demand of the task; the active one by default."
+          },
+          "task": {
+            "type": "string",
+            "description": "Identifier of the task, such as TASK-001."
+          }
+        },
+        "required": [
+          "action",
+          "task"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "task",
+        "{action}",
+        "--demand={demand}",
+        "--",
+        "{task}"
+      ]
+    },
+    {
+      "name": "asdd_block_task",
+      "description": "Park a task that cannot continue, with what is missing and who can provide it.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand of the task; the active one by default."
+          },
+          "reason": {
+            "type": "string",
+            "description": "What is missing and who can provide it."
+          },
+          "task": {
+            "type": "string",
+            "description": "Identifier of the task, such as TASK-001."
+          }
+        },
+        "required": [
+          "task",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "task",
+        "block",
+        "--reason={reason}",
+        "--demand={demand}",
+        "--",
+        "{task}"
+      ]
+    },
+    {
+      "name": "asdd_validate_spec",
+      "description": "Validate a document against its schema and its semantic assertions.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Path of the document, relative to the project root."
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "spec",
+        "validate",
+        "--",
+        "{file}"
+      ]
+    },
+    {
+      "name": "asdd_execute_hook",
+      "description": "Emit a lifecycle event and run the hooks that apply to it, as the skills require before a push, a pull request or a release.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "description": "Identifier of the event, such as delivery.before-push."
+          },
+          "payload": {
+            "type": "array",
+            "description": "Payload of the event, one key=value item each.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "hook",
+        "run",
+        "--payload={payload}",
+        "--",
+        "{event}"
+      ]
+    },
+    {
+      "name": "asdd_check_gate",
+      "description": "Evaluate a gate and report each of its checks.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand the gate applies to; the active one by default."
+          },
+          "gate": {
+            "type": "string",
+            "description": "Identifier of the gate, such as task.verification."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task the gate applies to."
+          }
+        },
+        "required": [
+          "gate"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "gate",
+        "evaluate",
+        "--task={task}",
+        "--demand={demand}",
+        "--",
+        "{gate}"
+      ]
+    },
+    {
+      "name": "asdd_register_evidence",
+      "description": "Record what the agent observed for an acceptance criterion. The evidence is bound to the current tree, so it goes stale when the files change.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand of the criterion; the active one by default."
+          },
+          "observation": {
+            "type": "string",
+            "description": "What was observed and how it was observed."
+          },
+          "status": {
+            "type": "string",
+            "description": "passed by default.",
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "description": "Acceptance criterion or attestation subject, such as AC-001."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task the observation belongs to."
+          }
+        },
+        "required": [
+          "subject",
+          "observation"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "evidence",
+        "attest",
+        "--observation={observation}",
+        "--status={status}",
+        "--task={task}",
+        "--demand={demand}",
+        "--",
+        "{subject}"
+      ]
+    },
+    {
+      "name": "asdd_verify_demand",
+      "description": "Run the verification of the whole demand and check every acceptance criterion against evidence of the current tree.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand to verify; the active one by default."
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "demand",
+        "verify",
+        "--demand={demand}"
+      ]
+    },
+    {
+      "name": "asdd_sync_workspace",
+      "description": "Bring the current branch up to date with its base under the synchronization policy. A conflict stops and is reported; nothing is forced.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "command": [
+        "workspace",
+        "sync"
+      ]
+    },
+    {
+      "name": "asdd_cleanup_workspace",
+      "description": "Remove the worktrees, branches and temporary resources the runtime created, only when the safe cleanup gate passes: clean, integrated, unlocked and owned.",
+      "mutating": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "description": "Only report what would be removed."
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "workspace",
+        "cleanup",
+        "--dry-run"
+      ]
+    },
+    {
+      "name": "xml_query",
+      "description": "Run a read only XPath 3.1 expression over one collection of the semantic base and return the matching fragments, within the limits of the query policy.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "collection": {
+            "type": "string",
+            "description": "Collection to read, such as demand.tasks or governance.effective."
+          },
+          "demand": {
+            "type": "string",
+            "description": "Demand a demand collection is read for."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most items to return."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task a task collection is read for."
+          },
+          "xpath": {
+            "type": "string",
+            "description": "XPath 3.1 expression; functions that read files or the network are refused."
+          }
+        },
+        "required": [
+          "collection",
+          "xpath"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "query",
+        "run",
+        "--collection={collection}",
+        "--xpath={xpath}",
+        "--demand={demand}",
+        "--task={task}",
+        "--limit={limit}"
+      ]
+    },
+    {
+      "name": "xml_run_query",
+      "description": "Run a registered query by name, such as tasks.workable or criteria.unproven, with its parameters. Prefer it to xml_query: registered queries are reviewed and bounded.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand the query reads."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most items to return."
+          },
+          "param": {
+            "type": "array",
+            "description": "Parameters of the query, one name=value item each.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "query": {
+            "type": "string",
+            "description": "Name of the registered query; xml_index lists them."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task the query reads."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "query",
+        "run",
+        "--param={param}",
+        "--demand={demand}",
+        "--task={task}",
+        "--limit={limit}",
+        "--",
+        "{query}"
+      ]
+    },
+    {
+      "name": "xml_index",
+      "description": "List the registered queries with their parameters and what each returns.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "command": [
+        "query",
+        "list"
+      ]
+    },
+    {
+      "name": "xml_search",
+      "description": "Find documents and records of the plugin and of the project by text, best match first.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Most matches to return."
+          },
+          "scope": {
+            "type": "string",
+            "description": "Search only the plugin or only the project.",
+            "enum": [
+              "plugin",
+              "project"
+            ]
+          },
+          "terms": {
+            "type": "array",
+            "description": "Words to search for.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "terms"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "index",
+        "search",
+        "--scope={scope}",
+        "--limit={limit}",
+        "--",
+        "{terms}"
+      ]
+    },
+    {
+      "name": "xml_get",
+      "description": "Read one element, document or collection by reference, such as gate:task.verification, skill:planning or demand.master, optionally narrowed by an XPath expression. References between documents are resolved by the reference itself.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand a demand document is read for."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most items to return."
+          },
+          "reference": {
+            "type": "string",
+            "description": "TYPE:ID, a collection, an index identifier or a plugin path."
+          },
+          "task": {
+            "type": "string",
+            "description": "Task a task document is read for."
+          },
+          "xpath": {
+            "type": "string",
+            "description": "XPath 3.1 expression that selects the fragment wanted."
+          }
+        },
+        "required": [
+          "reference"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "resource",
+        "show",
+        "--xpath={xpath}",
+        "--demand={demand}",
+        "--task={task}",
+        "--limit={limit}",
+        "--",
+        "{reference}"
+      ]
+    },
+    {
+      "name": "xml_glossary",
+      "description": "Read what an XML element of the protocol means: its definition, attributes, semantics and how it is evaluated.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "term": {
+            "type": "string",
+            "description": "Name of the element, such as gate or acceptance-criteria."
+          }
+        },
+        "required": [
+          "term"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "query",
+        "run",
+        "--param=term={term}",
+        "--",
+        "glossary.term"
+      ]
+    },
+    {
+      "name": "xml_context",
+      "description": "Build the context of one task without loading the master specification: title, objective, dependencies, requirements, write scope and deliverables.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand of the task; the active one by default."
+          },
+          "task": {
+            "type": "string",
+            "description": "Identifier of the task."
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "query",
+        "run",
+        "--param=task={task}",
+        "--demand={demand}",
+        "--",
+        "task.get"
+      ]
+    },
+    {
+      "name": "asdd_har_analyze",
+      "description": "Overview of an imported HTTP Archive capture: counts, slowest requests, anomalies with their rules and correlation identifiers. The capture was sanitized on import.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "capture": {
+            "type": "string",
+            "description": "Identifier of the capture, such as HAR-001, from asdd har list."
+          }
+        },
+        "required": [
+          "capture"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "har",
+        "summary",
+        "--",
+        "{capture}"
+      ]
+    },
+    {
+      "name": "asdd_har_query",
+      "description": "Requests of a sanitized capture that pass every filter given, in the order they started.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "capture": {
+            "type": "string",
+            "description": "Identifier of the capture, such as HAR-001."
+          },
+          "failed": {
+            "type": "boolean",
+            "description": "Only requests that never got a response."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Most requests to return; 50 by default, 500 at most."
+          },
+          "method": {
+            "type": "string",
+            "description": "Only this HTTP method."
+          },
+          "min_duration_ms": {
+            "type": "integer",
+            "description": "Only requests that took at least this long."
+          },
+          "status_max": {
+            "type": "integer",
+            "description": "Only statuses up to this one."
+          },
+          "status_min": {
+            "type": "integer",
+            "description": "Only statuses from this one."
+          },
+          "type": {
+            "type": "string",
+            "description": "Only this resource type.",
+            "enum": [
+              "document",
+              "script",
+              "stylesheet",
+              "image",
+              "font",
+              "fetch",
+              "xhr",
+              "preflight",
+              "other"
+            ]
+          },
+          "url_contains": {
+            "type": "string",
+            "description": "Only addresses that contain this text."
+          }
+        },
+        "required": [
+          "capture"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "har",
+        "query",
+        "--method={method}",
+        "--status-min={status_min}",
+        "--status-max={status_max}",
+        "--url-contains={url_contains}",
+        "--min-duration-ms={min_duration_ms}",
+        "--type={type}",
+        "--failed",
+        "--limit={limit}",
+        "--",
+        "{capture}"
+      ]
+    },
+    {
+      "name": "asdd_har_compare",
+      "description": "How a capture taken after a change differs from one taken before it: requests, duration, errors, anomalies fixed, new and kept, and each endpoint.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "string",
+            "description": "Capture taken after the change."
+          },
+          "before": {
+            "type": "string",
+            "description": "Capture taken before the change."
+          }
+        },
+        "required": [
+          "before",
+          "after"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "har",
+        "compare",
+        "--",
+        "{before}",
+        "{after}"
+      ]
+    },
+    {
+      "name": "asdd_route_tool",
+      "description": "Which capability serves a need in this project, in the order of the routing registry, or the fallback when none resolves. Without a need, every need.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "need": {
+            "type": "string",
+            "description": "Identifier of the need, such as network.failure or code.find-references."
+          }
+        },
+        "additionalProperties": false
+      },
+      "command": [
+        "tool",
+        "route",
+        "--",
+        "{need}"
+      ]
+    },
+    {
+      "name": "asdd_debug_session",
+      "description": "A debug session with its reproduction, hypotheses, root cause, the steps of its strategy and the next step the protocol expects.",
+      "mutating": false,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "demand": {
+            "type": "string",
+            "description": "Demand of the session; the active one by default."
+          },
+          "session": {
+            "type": "string",
+            "description": "Identifier of the session, such as DEBUG-001."
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "additionalProperties": false
+      },
+      "command": [
+        "debug",
+        "show",
+        "--demand={demand}",
+        "--",
+        "{session}"
+      ]
+    }
+  ]
+}

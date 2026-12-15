@@ -35,3 +35,5 @@ function gateList(element, rc) {
 
 defineComponent('gate-status', gate);
 defineComponent('gate-list', gateList);
+// The same component under the name the artifacts registry gives it.
+defineComponent('gate-set', gateList);

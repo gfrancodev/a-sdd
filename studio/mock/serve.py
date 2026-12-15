@@ -35,7 +35,7 @@ RUNTIME_PREFIXES = ("/api/v1/status", "/api/v1/demands", "/api/v1/metrics", "/ap
 # Routes an earlier runtime lacked, kept to test tolerance of a missing endpoint.
 NOT_IN_RUNTIME = ("/decisions", "/trace", "/checkpoint", "/api/v1/governance/questions", "/api/v1/skills",
                   "/api/v1/agents", "/api/v1/environment", "/api/v1/workspace", "/api/v1/audit",
-                  "/api/v1/network", "/debug")
+                  "/api/v1/network", "/debug", "/api/v1/mcp")
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--port", type=int, default=18778)
