@@ -28,7 +28,8 @@ func (c *Container) Adapter(options Options) AdapterUseCases {
 	renderer := adapterinfrastructure.NewPongoTemplateRenderer(c.Resources)
 	assembler := adapterusecases.NewPackageAssembler(repository, c.Resources, renderer, c.Frontmatter, c.Collections)
 	deployer := adapterusecases.NewPackageDeployer(adapterinfrastructure.NewDirectoryDeploymentStore())
-	provider := adapterControlProvider{current: c, pinned: options.ProjectRoot != "", locator: adapterinfrastructure.NewEnvironmentProjectLocator()}
+	installations := adapterusecases.NewProjectInstallations(repository, deployer)
+	provider := adapterControlProvider{current: c, pinned: options.ProjectRoot != "", locator: adapterinfrastructure.NewEnvironmentProjectLocator(), installations: installations}
 	install := adapterusecases.NewInstallPackageUseCase(repository, assembler, deployer)
 	return AdapterUseCases{
 		Dispatch:  adapterusecases.NewDispatchHookUseCase(repository, adapterinfrastructure.NewProtocolRegistry(), provider),
@@ -43,30 +44,37 @@ func (c *Container) Adapter(options Options) AdapterUseCases {
 // A harness can run a hook from a directory that is not the project, so the project of
 // the payload wins over the working directory of the process.
 type adapterControlProvider struct {
-	current *Container
-	pinned  bool
-	locator interfaces.AdapterProjectLocator
+	current       *Container
+	pinned        bool
+	locator       interfaces.AdapterProjectLocator
+	installations adapterusecases.ProjectInstallations
 }
 
 // For returns the controls of the project that holds the directory.
 func (p adapterControlProvider) For(_ context.Context, projectDirectory string) (adapterusecases.HookControls, error) {
 	located := p.locator.Locate(projectDirectory)
 	if p.pinned || located == "" || located == p.current.ProjectRoot {
-		return adapterHookControls{container: p.current}, nil
+		return adapterHookControls{container: p.current, installations: p.installations}, nil
 	}
-	return adapterHookControls{container: NewContainer(Options{PluginRoot: p.current.PluginRoot, ProjectRoot: located}), owned: true}, nil
+	return adapterHookControls{container: NewContainer(Options{PluginRoot: p.current.PluginRoot, ProjectRoot: located}), owned: true, installations: p.installations}, nil
 }
 
 // adapterHookControls exposes the guards, the hooks and the orientation of one container
 // to the hook dispatch.
 type adapterHookControls struct {
-	container *Container
-	owned     bool
+	container     *Container
+	owned         bool
+	installations adapterusecases.ProjectInstallations
 }
 
 // Initialized reports whether the project has A-SDD state.
 func (a adapterHookControls) Initialized(ctx context.Context) bool {
 	return a.container.Kernel.Documents.Initialized(ctx)
+}
+
+// Adopted reports whether the project has A-SDD state or a package installed for itself.
+func (a adapterHookControls) Adopted(ctx context.Context) bool {
+	return a.Initialized(ctx) || a.installations.Present(ctx, a.container.ProjectRoot)
 }
 
 // GuardToolUse judges a command or an access to a path.

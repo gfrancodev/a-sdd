@@ -71,6 +71,9 @@ func NewDispatchHookUseCase(adapters interfaces.AdapterRepository, protocols int
 
 // Execute answers the hook call. A blocking event that cannot be judged is refused in
 // the protocol of the harness. An unmapped guard event fails with the blocking exit code.
+// A project that did not adopt A-SDD gets the answer of an allowed call and nothing else:
+// no guard, no hook and no orientation, so a package installed for the user stays
+// dormant in every project that never asked for it.
 func (u *DispatchHookUseCase) Execute(ctx context.Context, input DispatchHookInput) (entities.AdapterHookAnswer, error) {
 	target, known := u.resolve(ctx, input)
 	if !known {
@@ -85,6 +88,9 @@ func (u *DispatchHookUseCase) Execute(ctx context.Context, input DispatchHookInp
 		return u.fail(target, hook, err), nil
 	}
 	defer controls.Close()
+	if u.dormant(ctx, controls) {
+		return u.answer(target, u.policy.Allowed()), nil
+	}
 	verdict, err := u.judge(ctx, controls, target, hook)
 	if err != nil {
 		return u.fail(target, hook, err), nil
@@ -126,6 +132,10 @@ func (u *DispatchHookUseCase) read(target route, input DispatchHookInput) (entit
 
 func (u *DispatchHookUseCase) bind(ctx context.Context, hook entities.AdapterHookInput) (HookControls, error) {
 	return u.provider.For(ctx, hook.ProjectDirectory)
+}
+
+func (u *DispatchHookUseCase) dormant(ctx context.Context, controls HookControls) bool {
+	return !controls.Adopted(ctx)
 }
 
 func (u *DispatchHookUseCase) judge(ctx context.Context, controls HookControls, target route, hook entities.AdapterHookInput) (entities.AdapterHookVerdict, error) {

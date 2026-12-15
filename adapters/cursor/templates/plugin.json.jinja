@@ -6,6 +6,7 @@
   "homepage": {{ plugin.repository|quoted }},
   "repository": {{ plugin.repository|quoted }},
   "license": {{ plugin.license|quoted }},
+  "logo": "assets/logo.png",
   "keywords": [{% for keyword in plugin.keywords|split:"," %}{{ keyword|quoted }}{% if not forloop.Last %}, {% endif %}{% endfor %}],
   "skills": "./skills/",
   "agents": "./agents/",

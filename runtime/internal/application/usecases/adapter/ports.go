@@ -13,6 +13,10 @@ import (
 type HookControls interface {
 	// Initialized reports whether the project has A-SDD state.
 	Initialized(ctx context.Context) bool
+	// Adopted reports whether the project took A-SDD: it has A-SDD state, or a package of
+	// A-SDD was installed for the project itself. A package installed for the user reaches
+	// every project, so on its own it adopts none.
+	Adopted(ctx context.Context) bool
 	// GuardToolUse judges a command or an access to a path.
 	GuardToolUse(ctx context.Context, command string, path string, access string) (policies.GuardDecision, error)
 	// GuardCompletion judges whether the agent may stop now.

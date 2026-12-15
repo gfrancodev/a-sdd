@@ -52,6 +52,7 @@
     <copy source="skills/a-sdd" target="skills/a-sdd"/>
     <copy source="hooks/scripts" target="hooks/scripts" executable="true"/>
     <copy source="LICENSE" target="LICENSE"/>
+    <copy source="adapters/shared/assets/logo.png" target="assets/logo.png"/>
     <library target="library"/>
   </distribution>
   <installation>

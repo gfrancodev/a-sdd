@@ -7,6 +7,7 @@
   "homepage": {{ plugin.repository|quoted }},
   "repository": {{ plugin.repository|quoted }},
   "license": {{ plugin.license|quoted }},
+  "icon": "./assets/logo.png",
   "keywords": [{% for keyword in plugin.keywords|split:"," %}{{ keyword|quoted }}{% if not forloop.Last %}, {% endif %}{% endfor %}],
   "mcpServers": {
     {{ runtime.server|quoted }}: { "command": {{ runtime.command|quoted }}, "args": ["mcp", "serve"] }

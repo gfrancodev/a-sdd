@@ -54,6 +54,11 @@ The format follows Keep a Changelog and the project follows Semantic Versioning.
 
 ### Changed
 
+- A package installed for the user stays dormant in a project that did not adopt A-SDD, one with
+  no A-SDD state and no package installed for the project itself: its hooks answer as an allowed
+  call, with no guard, no orientation and nothing written.
+- The Claude Code and Cursor packages carry the A-SDD logo in `assets/logo.png`, named by `icon`
+  and `logo` in their manifests.
 - The project is released under the MIT License; every package carries the `LICENSE` file and its manifest names the license and the repository `github.com/gfrancodev/a-sdd`.
 
 ### Security

@@ -27,6 +27,15 @@ asdd update --dir ~ --dry-run   # what would change
 asdd update --dir ~
 ```
 
+## Installing for the user
+
+A package installed for the user (`--scope user`, the default of the installers) reaches every
+session of the harness, in every project. Its hooks stay dormant in a project that did not adopt
+A-SDD: one without A-SDD state (`.sdd/`) and without a package installed for the project itself.
+There every hook call gets the answer of an allowed call, with no guard, no orientation and
+nothing written, while the skills and the MCP server stay available. The first `asdd init`, or a
+package installed with `--scope project`, adopts the project and the hooks start to judge it.
+
 ## Installing on Windows
 
 `installers/install.ps1` does what `install.sh` does, and `install.bat` starts it from a console
