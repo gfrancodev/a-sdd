@@ -2,7 +2,7 @@
   <img src="docs/assets/logo.png" alt="A-SDD logo" width="132">
 </p>
 
-<h1 align="center">A-SDD</h1>
+<h1 align="center">Autonomous Spec-Driven Development (A-SDD)</h1>
 
 <p align="center"><strong>Your coding agent says it is done. A-SDD makes it prove it.</strong></p>
 
