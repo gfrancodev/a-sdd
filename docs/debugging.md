@@ -152,3 +152,9 @@ The `debugging` skill orchestrates an investigation and hands each signal to a s
 The Studio shows the captures in the Network view and the sessions of a demand in the Debugging
 view (see `docs/studio-api.md`). The MCP server offers `asdd_har_analyze`, `asdd_har_query`,
 `asdd_har_compare`, `asdd_route_tool` and `asdd_debug_session`, all read only.
+
+## Decisions
+
+- [ADR-001: Automatic investigation of failed verifications](adr/001-automatic-investigation.md)
+- [ADR-002: Time and cost budgets for debug sessions](adr/002-debug-session-budgets.md)
+- [ADR-003: Witness as an optional browser provider](adr/003-witness-as-optional-browser-provider.md)
