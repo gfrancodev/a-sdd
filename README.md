@@ -1,106 +1,139 @@
 <p align="center">
-  <img src="docs/assets/logo.png" alt="A-SDD logo" width="160">
+  <img src="docs/assets/logo.png" alt="A-SDD logo" width="132">
 </p>
 
-# A-SDD: Autonomous Spec-Driven Development
+<h1 align="center">A-SDD</h1>
 
-A-SDD is an agent plugin that governs software engineering work from the request to verified
-delivery, in any harness: Claude Code, Codex, GitHub Copilot, Cursor, Grok Build, OpenCode,
-OpenClaw and ZeroClaw.
+<p align="center"><strong>Your coding agent says it is done. A-SDD makes it prove it.</strong></p>
 
-The agent reasons; the runtime decides. Intelligence is probabilistic, so everything that must not
-depend on it (governance, gates, state, evidence and the conditions for calling something done)
-lives in a deterministic Go binary, `asdd`, that every harness calls the same way.
+<p align="center">
+  Autonomous Spec-Driven Development for Claude Code, Codex, GitHub Copilot, Cursor, Grok Build,
+  OpenCode, OpenClaw and ZeroClaw.
+</p>
 
-## What it does
+<p align="center">
+  <img src="docs/assets/studio-overview.webp" alt="A-SDD Studio showing four demands as orbs, the items waiting on the owner, and the money spent per demand" width="900">
+  <br>
+  <sub>A-SDD Studio on a sample project: what waits on you, every demand, and where the money went.</sub>
+</p>
 
-- **Recognizes** the machine, the harness and the project with 562 declared detectors, and asks
-  the owner only the governance questions that matter, in small batches.
-- **Classifies** each demand by type, complexity and risk, and picks a workflow: a fast path for
-  a typo, a specification and a task graph for a feature, milestones for a large change.
-- **Specifies** in XML: a master specification with objectives, requirements and acceptance
-  criteria, and a task specification written only when the task starts.
-- **Executes** task by task, with leases and write scopes, and verifies each one with the
-  project's own tools: tests, lint, type checks, builds and secret scans.
-- **Proves** every acceptance criterion with evidence bound to the Git tree it was observed on.
-  When the files change, the evidence goes stale and has to be gathered again.
-- **Delivers** under the Git, pull request and release policies of the project, and cleans up only
-  the worktrees and branches it created, when they are merged and clean.
+## You have seen this
 
-## Install
+- You asked for five things. The agent delivered four and wrote "done".
+- The tests "pass", but nobody ran them after the last edit.
+- A fix touched a file the task never mentioned.
+- A token ended up in a log, a fixture or a commit.
+- A debugging session kept spending while it chased the wrong cause.
+- The next morning, nobody can say what was decided, by whom, or why.
 
-From a release, on Linux or macOS:
+None of this is the model being careless. It is the model being asked to be its own judge.
+
+## The idea in one line
+
+**The agent reasons; the runtime decides.**
+
+Everything that must not depend on a probabilistic model (governance, gates, state, evidence and
+the conditions for calling something done) lives in `asdd`, a deterministic Go binary that every
+harness calls the same way. The agent cannot talk its way past it.
+
+## What changes
+
+| Without A-SDD | With A-SDD |
+|---|---|
+| "Done" is a sentence the agent writes | "Done" is a gate that checks every acceptance criterion against evidence |
+| Evidence is a green run from an hour ago | Evidence is bound to the Git tree it was observed on; when the files change, it goes stale |
+| The agent edits whatever looks related | Each task has a lease and a write scope; a change outside it fails verification |
+| Rules live in a prompt and drift | 193 governance policies in 22 domains, with defaults, profiles and your answers |
+| You find the leaked secret in review | Secret scans run in every verification, and network captures are stored redacted |
+| Debugging goes on until someone notices | A repeated failure opens a debug session that stops at a time and a cost budget |
+| You scroll the chat to know where things are | One status line, a trace from objective to evidence, and a local Studio |
+
+## How it feels to use
+
+1. **Ask as you always do.** "Add CSV export to invoices." The central skill takes it, classifies
+   the work by type, size and risk, and picks the path: a fast path for a typo, a specification and
+   a task graph for a feature, milestones for a large change.
+2. **The runtime holds the line.** Tasks run inside their scope and are verified with your project's
+   own tools: tests, lint, type checks, build and secret scan. Every result becomes evidence.
+3. **You decide only what is yours.** When a choice needs a person (a policy, a trade-off, a risky
+   step) it waits for you, in small batches, with the reason attached. Everything else moves on.
+
+## Built so you can trust it
+
+- **A deterministic core.** State, gates and evidence are computed by code, not by a prompt. The
+  same project gives the same verdict in every harness.
+- **Proof, not claims.** Each acceptance criterion traces to the evidence that proved it.
+  `asdd trace show` prints the chain from objective to evidence.
+- **Local and private.** It runs on your machine, with no account and no telemetry. The Studio
+  listens on 127.0.0.1 only, and it reads; it never changes anything.
+- **Reversible.** The installer shows what it will write before writing it and backs up every file
+  it replaces; the uninstaller restores them.
+- **Open.** MIT licensed, with the behavior evaluations that keep it honest in this repository.
+
+## It learns your project before it asks you anything
+
+On the first run, 562 detectors read the machine, the harness and the project: languages, package
+managers, test runners, CI, Git conventions, debugging tools. Only the questions those detectors
+cannot answer reach you.
+
+## When something breaks
+
+When the same task fails its verification a second time and the cause is not known, the runtime
+opens a debug session by itself. One hypothesis is tested at a time, and the session stops at 120
+minutes or 5 US dollars by default, both adjustable. Network failures can be captured as HTTP
+Archives, imported with their secrets redacted, compared and replayed. See
+[debugging](docs/debugging.md).
+
+## See it
+
+`asdd studio` opens A-SDD Studio in your browser: what waits on you first, then demands, tasks,
+decisions, evidence, gates, costs, debug sessions and network captures, updated live while the
+agents work. `asdd studio export` writes the same as one HTML file you can send to someone who does
+not run the tool.
+
+## Start in two minutes
+
+A-SDD is not released yet, so for now it installs from a clone, with Go 1.26:
 
 ```bash
-curl -fsSLo install.sh https://github.com/gfrancodev/a-sdd/releases/latest/download/install.sh
-less install.sh            # read it first
-bash install.sh --dry-run  # see what it would change
-bash install.sh
+git clone https://github.com/gfrancodev/a-sdd && cd a-sdd
+installers/install.sh --from-source . --dry-run   # see what it would change
+installers/install.sh --from-source .
 ```
 
-On Windows, `installers/install.ps1` does the same, and `install.bat` starts it from a console
-without PowerShell open. From a clone, with Go 1.26:
+The installer finds the harnesses on your machine and installs the package of each one. Then, in
+any project:
 
 ```bash
-installers/install.sh --from-source . --dry-run
+asdd init                     # recognize the project and create .sdd/
+asdd governance questions     # the few things only you can decide
+asdd status                   # where everything is, and the next step
+asdd studio                   # the same, in your browser
 ```
 
-```powershell
-.\installers\install.ps1 -FromSource . -Harness claude-code,codex -DryRun
-```
+From then on, ask your agent for work as you always do.
 
-The installer downloads the binary of your platform, checks it against `SHA256SUMS`, finds the
-harnesses you have and installs the package of each one after showing what it will write. Every
-replaced file is backed up; `installers/uninstall.sh` reads the manifest and restores them.
+## Works where you already work
 
-## Update
+Claude Code, Codex, GitHub Copilot, Cursor, Grok Build, OpenCode, OpenClaw and ZeroClaw. Each
+harness exposes different hooks, so each adapter in [`adapters/`](adapters) declares what it
+enforces there and what it cannot.
 
-Run the installer again: it replaces the binary after checking the download and keeps the old one
-as a backup. Then write the installed packages again with the new binary, for each directory that
-holds them:
+## In the repository today
 
-```bash
-asdd update --dir ~ --dry-run   # what would change
-asdd update --dir ~
-```
+82 skills, 193 governance policies, 562 detectors, 29 gates, 30 MCP tools, 28 Studio views and 8
+harness adapters.
 
-## Use
+## Learn more
 
-Ask your agent for the work as you always do. The central skill `a-sdd` takes over and drives the
-runtime. The commands are also yours:
-
-```bash
-asdd init                         # recognize the project and create .sdd/
-asdd governance questions         # what the agent needs you to decide
-asdd demand create --title "Export invoices" --objective "..." --criterion "..."
-asdd status                       # where everything is and the next step
-asdd trace show                   # every requirement from its objective to its evidence
-asdd studio                       # the same, in a local web view
-```
-
-## Repository
-
-| Path | What it holds |
-|------|---------------|
-| `skills/`, `agents/` | The central skill, 81 specialized skills and the orchestrator agent |
-| `protocol/`, `gates/`, `hooks/`, `policies/` | Workflows, state machines, gates, lifecycle events and policies |
-| `governance/`, `questionnaires/`, `discovery/` | Policies with defaults and profiles, the questions behind them, the detectors |
-| `schemas/`, `semantic/`, `glossary/`, `registries/` | XSD, Schematron assertions, queries, the meaning of every element, the registries |
-| `runtime/` | The `asdd` binary: command line, MCP server and Studio server |
-| `adapters/`, `installers/` | One adapter per harness, and the install scripts |
-| `studio/` | The A-SDD Studio, plain HTML, CSS and JavaScript |
-| `evals/` | Behavior scenarios with fixtures, and their baseline |
-
-## Documentation
-
-- [Runtime architecture](docs/runtime-architecture.md)
-- [Authoring content](docs/authoring.md)
-- [MCP server](docs/mcp-server.md)
-- [Studio API](docs/studio-api.md)
 - [Debugging, network captures and tool routing](docs/debugging.md)
-- [Evaluations](docs/evaluations.md)
+- [Studio API](docs/studio-api.md) and [MCP server](docs/mcp-server.md)
+- [Runtime architecture](docs/runtime-architecture.md) and [repository layout](docs/repository.md)
+- [Authoring content](docs/authoring.md) and [evaluations](docs/evaluations.md)
 - [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md)
 
 ## Status
 
 Version 0.1.0, not yet released. Released under the [MIT License](LICENSE).
+
+Stop taking the agent's word for it. Read the evidence.
